@@ -50,7 +50,7 @@ describe('importar nodos', () => {
   });
 
   it('un nodo que no está en la biblioteca, o repetido, es un error', () => {
-    expect(() => importarNodos(biblioteca, ['vce'])).toThrow(/no está en la biblioteca/);
+    expect(() => importarNodos(biblioteca, ['inventado'])).toThrow(/no está en la biblioteca/);
     expect(() => importarNodos(biblioteca, ['sal', 'sal'])).toThrow(/dos veces/);
   });
 });
@@ -136,6 +136,9 @@ describe('ajustes por tema', () => {
     expect(r[0]).toBe(base[0]);
     expect(r[1]).toEqual({ ...base[1], intensidad: 3 });
     expect((base[1] as RelacionSuma).intensidad).toBe(1);
-    expect(() => aplicarAjustes(importarRelaciones(biblioteca, [121]), [{ n: 121, campo: 'intensidad', antes: 0.5, despues: 1, motivo: '' }])).toThrow();
+    // Fase N3: una relación que modula también tiene peso; un bloqueo no.
+    expect(aplicarAjustes(importarRelaciones(biblioteca, [121]), [{ n: 121, campo: 'intensidad', antes: 0.5, despues: 1, motivo: '' }])[0]).toMatchObject({ n: 121, intensidad: 1 });
+    expect(() => aplicarAjustes(importarRelaciones(biblioteca, [121]), [{ n: 121, campo: 'intensidadNegativa', antes: 0.5, despues: 1, motivo: '' }])).toThrow();
+    expect(() => aplicarAjustes(importarRelaciones(biblioteca, [88]), [{ n: 88, campo: 'intensidad', antes: 0.5, despues: 1, motivo: '' }])).toThrow();
   });
 });

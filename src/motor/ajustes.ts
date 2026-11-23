@@ -19,6 +19,11 @@ export function aplicarAjustes(base: Relacion[], lista: readonly Ajuste[]): Rela
   return base.map((r) => {
     const propios = lista.filter((a) => a.n === r.n);
     if (propios.length === 0) return r;
+    // Fase N3: también el peso de una relación que modula (factor 1 ± intensidad × origen).
+    if (r.tipo === 'modula') {
+      if (propios.some((a) => a.campo !== 'intensidad')) throw new Error(`La relación ${r.n} solo tiene intensidad`);
+      return { ...r, intensidad: propios[propios.length - 1].despues };
+    }
     if (r.tipo !== 'suma') throw new Error(`La relación ${r.n} no tiene intensidad`);
     const copia = { ...r };
     for (const a of propios) copia[a.campo] = a.despues;

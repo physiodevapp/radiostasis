@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { articulos, biblioteca, frases } from '../src/fisiologia';
 import { cambiosNoDeclarados, referenciasMuertas } from '../src/fisiologia/importar';
 import { topesNoDeclarados } from '../src/motor/evaluar';
+import { modelosEnConstruccion, todosLosModelos } from '../src/temas/en-construccion';
 import { claveDelTema, TEMA_POR_DEFECTO, temaPorId, temas } from '../src/temas/registro';
 
 /**
  * Fase N2: lo que tiene que cumplir cada tema del registro. Las comprobaciones
- * propias de cada tema (casos, retos, fichas…) están en sus tests.
+ * propias de cada tema (casos, retos, fichas…) están en sus tests. Fase N3: las
+ * del modelo valen también para los temas que solo tienen modelo (la natremia).
  */
 const NODO_LIBRE = new Set(['codigo', 'nombre', 'etiquetas', 'frecuencia', 'frecuenciaExtremos', 'explicacion']);
 
@@ -32,9 +34,11 @@ describe('registro de temas', () => {
   });
 });
 
-describe.each(temas.map((t) => [t.id, t] as const))('tema %s', (_id, tema) => {
+describe.each(todosLosModelos.map((t) => [t.id, t] as const))('modelo del tema %s', (_id, tema) => {
   const m = tema.modelo;
   const nodos = new Map(m.nodos.map((n) => [n.id, n]));
+
+  it('su id es el del tema', () => expect(m.id).toBe(tema.id));
 
   it('sus nodos son de la biblioteca y solo cambian nombre, etiquetas, frecuencia, explicación o código', () => {
     for (const n of m.nodos) {
@@ -77,6 +81,18 @@ describe.each(temas.map((t) => [t.id, t] as const))('tema %s', (_id, tema) => {
       expect(m.parametros[k], k).toBeGreaterThan(0);
   });
 
+  it('los topes de los casos: los vigilados son nodos del tema y, si se declaran, ninguno sobra ni falta (M7)', () => {
+    const reglas = m.avisos?.fueraDeRango;
+    for (const id of [...(reglas?.nodos ?? []), ...Object.keys(reglas?.umbralNodo ?? {})]) expect(nodos.has(id), id).toBe(true);
+    for (const c of m.casos)
+      for (const id of Object.keys(c.topes ?? {})) expect(reglas?.nodos, `caso ${c.id}: ${id}`).toContain(id);
+    expect(topesNoDeclarados(m)).toEqual([]);
+  });
+});
+
+describe.each(temas.map((t) => [t.id, t] as const))('interfaz del tema %s', (_id, tema) => {
+  const nodos = new Map(tema.modelo.nodos.map((n) => [n.id, n]));
+
   it('los mandos, el panel de analítica, los valores, las fichas y los términos nombran nodos del tema', () => {
     const tipo = (id: string) => nodos.get(id)?.tipo;
     for (const id of tema.mandos.causas) expect(tipo(id), id).toBe('causa');
@@ -85,12 +101,13 @@ describe.each(temas.map((t) => [t.id, t] as const))('tema %s', (_id, tema) => {
     for (const id of [...tema.panelAnalitica, ...Object.keys(tema.valores.orientativos), ...Object.keys(tema.fichas), ...Object.keys(tema.terminos)])
       expect(nodos.has(id), id).toBe(true);
   });
+});
 
-  it('los topes de los casos: los vigilados son nodos del tema y, si se declaran, ninguno sobra ni falta (M7)', () => {
-    const reglas = m.avisos?.fueraDeRango;
-    for (const id of [...(reglas?.nodos ?? []), ...Object.keys(reglas?.umbralNodo ?? {})]) expect(nodos.has(id), id).toBe(true);
-    for (const c of m.casos)
-      for (const id of Object.keys(c.topes ?? {})) expect(reglas?.nodos, `caso ${c.id}: ${id}`).toContain(id);
-    expect(topesNoDeclarados(m)).toEqual([]);
+describe('temas en construcción', () => {
+  it('no están en el registro de la interfaz: la dirección no los abre', () => {
+    for (const t of modelosEnConstruccion) {
+      expect(temas.map((x) => x.id)).not.toContain(t.id);
+      expect(temaPorId(t.id).id).toBe(TEMA_POR_DEFECTO.id);
+    }
   });
 });

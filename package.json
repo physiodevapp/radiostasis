@@ -16,6 +16,7 @@
     "revision-retos": "tsx scripts/revision-retos.ts",
     "revision-fase-7": "tsx scripts/revision-fase-7.ts",
     "fuentes": "tsx scripts/fuentes.ts",
+    "cotejar": "tsx scripts/cotejar.ts",
     "instantanea": "tsx scripts/instantanea.ts"
   },
   "devDependencies": {

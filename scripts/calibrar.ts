@@ -12,11 +12,11 @@
  * src/temas/hipertension/calibracion.ts) con su motivo.
  */
 import { flecha, simular } from '../src/motor/motor';
-import type { Flecha, Modelo, Relacion, RelacionSuma } from '../src/motor/tipos';
+import type { Flecha, Modelo, Relacion, RelacionModula, RelacionSuma } from '../src/motor/tipos';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { temaDelScript } from './temas';
+import { modeloDelScript } from './temas';
 
-const { tema, sinCalibrar } = temaDelScript();
+const { tema, sinCalibrar } = modeloDelScript();
 
 const arg = (k: string, d: string) => {
   const i = process.argv.indexOf(k);
@@ -29,6 +29,8 @@ const NEGATIVAS = arg('--negativas', '').split(',').filter(Boolean).map(Number);
 const DESDE_CALIBRADO = process.argv.includes('--desde-calibrado');
 const FIJAS = arg('--fijas', '').split(',').filter(Boolean).map(Number);
 const SALIDA = arg('--salida', '');
+/** Iteraciones máximas de cada simulación (la natremia, con su paso más fino, necesita más). */
+const MAX_ITERACIONES = Number(arg('--max-iteraciones', '30000'));
 const DESDE = arg('--desde', '');
 /** Pesos que la búsqueda no puede mover (por ejemplo «40:intensidad,54:intensidad»). */
 const CONGELADAS = new Set(arg('--congeladas', '').split(',').filter(Boolean));
@@ -68,12 +70,24 @@ const inicial = DESDE_CALIBRADO ? tema.modelo : base;
 
 const pesos = new Map<Clave, number>();
 const pesosDoc = new Map<Clave, number>();
+const MODULA = process.argv.includes('--modula');
 for (const r of inicial.relaciones) {
+  // Fase N3: con --modula, también el peso de las relaciones que modulan.
+  if (MODULA && r.tipo === 'modula' && !FIJAS.includes(r.n)) {
+    const doc = base.relaciones.find((b) => b.n === r.n) as RelacionModula;
+    pesos.set(`${r.n}:intensidad`, r.intensidad ?? 1);
+    pesosDoc.set(`${r.n}:intensidad`, doc.intensidad ?? 1);
+    continue;
+  }
   if (r.tipo !== 'suma' || FIJAS.includes(r.n)) continue;
   const doc = base.relaciones.find((b) => b.n === r.n) as RelacionSuma;
-  pesos.set(`${r.n}:intensidad`, r.intensidad);
-  pesosDoc.set(`${r.n}:intensidad`, doc.intensidad);
-  if (r.intensidadNegativa !== undefined || NEGATIVAS.includes(r.n)) {
+  // Un peso 0 de partida (la 76: solo actúa por debajo de 0) no se busca: es
+  // estructura, no intensidad (y daba coste NaN en la penalización logarítmica).
+  if (doc.intensidad > 0) {
+    pesos.set(`${r.n}:intensidad`, r.intensidad);
+    pesosDoc.set(`${r.n}:intensidad`, doc.intensidad);
+  }
+  if ((r.intensidadNegativa !== undefined && (doc.intensidadNegativa ?? doc.intensidad) > 0) || NEGATIVAS.includes(r.n)) {
     pesos.set(`${r.n}:intensidadNegativa`, r.intensidadNegativa ?? r.intensidad);
     pesosDoc.set(`${r.n}:intensidadNegativa`, doc.intensidadNegativa ?? doc.intensidad);
   }
@@ -88,18 +102,19 @@ if (DESDE) {
 
 function construir(p: Map<Clave, number>): Modelo {
   const relaciones: Relacion[] = base.relaciones.map((r) => {
+    if (r.tipo === 'modula' && p.has(`${r.n}:intensidad`)) return { ...r, intensidad: p.get(`${r.n}:intensidad`) };
     if (r.tipo !== 'suma') return r;
     const c: RelacionSuma = { ...r };
     const i = p.get(`${r.n}:intensidad`);
     if (i !== undefined) c.intensidad = i;
     const ineg = p.get(`${r.n}:intensidadNegativa`);
     if (ineg !== undefined) c.intensidadNegativa = ineg;
-    else if (!FIJAS.includes(r.n)) delete c.intensidadNegativa;
+    // Sin peso en la búsqueda, el de partida (`c` ya lo lleva).
     const fija = inicial.relaciones.find((x) => x.n === r.n) as RelacionSuma;
     if (FIJAS.includes(r.n)) return fija;
     return c;
   });
-  return { ...base, relaciones, parametros: { ...base.parametros, maxIteraciones: 30000 } };
+  return { ...base, relaciones, parametros: { ...base.parametros, maxIteraciones: MAX_ITERACIONES } };
 }
 
 function evaluarPerdida(m: Modelo): { error: number; fallos: number } {

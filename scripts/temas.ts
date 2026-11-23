@@ -11,12 +11,14 @@
  */
 import { relacionesV21 } from '../src/fisiologia/relaciones';
 import type { Modelo } from '../src/motor/tipos';
+import { modelosEnConstruccion, type ModeloDeTema } from '../src/temas/en-construccion';
 import { hipertensionSinCalibrar } from '../src/temas/hipertension';
+import { natremiaSinCalibrar } from '../src/temas/natremia';
 import { TEMA_POR_DEFECTO, temas } from '../src/temas/registro';
 import type { Tema } from '../src/temas/tema';
 
-export interface TemaScripts {
-  tema: Tema;
+export interface TemaScripts<T extends ModeloDeTema = Tema> {
+  tema: T;
   /** Modelo sin calibrar: punto de partida de `npm run calibrar`. */
   sinCalibrar: Modelo;
   /** Documentos generados, desde la raíz del repositorio. */
@@ -26,6 +28,18 @@ export interface TemaScripts {
   /** Relaciones del documento del modelo; las demás salen en «añadidas después». Sin él, una sola tabla. */
   relacionesDocumento?: ReadonlySet<number>;
 }
+
+/** Rutas por defecto de un tema nuevo: sus documentos en docs/<tema>/ y sus datos en src/temas/<tema>/. */
+const porDefecto = (id: string): Omit<TemaScripts, 'tema' | 'sinCalibrar'> => ({
+  documentos: { fuentes: `docs/${id}/fuentes.md`, fichas: `docs/${id}/revision-fichas.md`, retos: `docs/${id}/retos.md` },
+  datos: {
+    fichas: `src/temas/${id}/fichas.ts`,
+    vista: `src/temas/${id}/vista.ts`,
+    retos: `src/temas/${id}/retos.ts`,
+    avisos: `src/temas/${id}/avisos.ts`,
+    casos: `src/temas/${id}/casos.ts`,
+  },
+});
 
 const CONFIGURACION: Record<string, Omit<TemaScripts, 'tema'>> = {
   hipertension: {
@@ -40,30 +54,34 @@ const CONFIGURACION: Record<string, Omit<TemaScripts, 'tema'>> = {
     },
     relacionesDocumento: new Set(relacionesV21.map((r) => r.n)),
   },
+  natremia: { sinCalibrar: natremiaSinCalibrar, ...porDefecto('natremia') },
 };
 
-/** Rutas por defecto de un tema nuevo: sus documentos en docs/<tema>/ y sus datos en src/temas/<tema>/. */
-const porDefecto = (id: string): Omit<TemaScripts, 'tema' | 'sinCalibrar'> => ({
-  documentos: { fuentes: `docs/${id}/fuentes.md`, fichas: `docs/${id}/revision-fichas.md`, retos: `docs/${id}/retos.md` },
-  datos: {
-    fichas: `src/temas/${id}/fichas.ts`,
-    vista: `src/temas/${id}/vista.ts`,
-    retos: `src/temas/${id}/retos.ts`,
-    avisos: `src/temas/${id}/avisos.ts`,
-    casos: `src/temas/${id}/casos.ts`,
-  },
-});
+const idDelArgumento = (argv: readonly string[]) => (argv[0] && !argv[0].startsWith('--') ? argv[0] : TEMA_POR_DEFECTO.id);
 
-/** Tema del primer argumento (si no empieza por «--»); sin él, el tema por defecto. Sale con error si no existe. */
-export function temaDelScript(argv: readonly string[] = process.argv.slice(2)): TemaScripts {
-  const id = argv[0] && !argv[0].startsWith('--') ? argv[0] : TEMA_POR_DEFECTO.id;
-  const tema = temas.find((t) => t.id === id);
+function elegir<T extends ModeloDeTema>(lista: readonly T[], argv: readonly string[]): TemaScripts<T> {
+  const id = idDelArgumento(argv);
+  const tema = lista.find((t) => t.id === id);
   if (!tema) {
-    console.error(`Tema desconocido «${id}». Temas: ${temas.map((t) => t.id).join(', ')}.`);
+    console.error(`Tema desconocido «${id}». Temas: ${lista.map((t) => t.id).join(', ')}.`);
     process.exit(1);
   }
   const c = CONFIGURACION[id];
   return { tema, ...porDefecto(id), ...(c ?? { sinCalibrar: tema.modelo }) };
+}
+
+/** Tema de la interfaz del primer argumento (si no empieza por «--»); sin él, el tema por defecto. Sale con error si no existe. */
+export function temaDelScript(argv: readonly string[] = process.argv.slice(2)): TemaScripts {
+  return elegir(temas, argv);
+}
+
+/**
+ * Como `temaDelScript`, pero admite también los temas que solo tienen modelo
+ * (src/temas/en-construccion.ts): para los scripts que solo necesitan el modelo
+ * (`calibrar`, `fuentes`).
+ */
+export function modeloDelScript(argv: readonly string[] = process.argv.slice(2)): TemaScripts<ModeloDeTema> {
+  return elegir<ModeloDeTema>([...temas, ...modelosEnConstruccion], argv);
 }
 
 /** URL de un archivo del repositorio para escribirlo (la ruta, desde la raíz). */

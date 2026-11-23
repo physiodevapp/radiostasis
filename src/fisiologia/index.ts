@@ -1,4 +1,5 @@
 import type { Nodo, Relacion } from '../motor/tipos';
+import { nodosAguaSodio, relacionesAguaSodio } from './agua-sodio';
 import { nodosEjercicio, relacionesEjercicio } from './ejercicio';
 import { nodosFarmacos, relacionesFarmacos } from './farmacos';
 import type { Biblioteca } from './importar';
@@ -9,11 +10,12 @@ import { relacionesEdad, relacionesLateralidad, relacionesPropuestas, relaciones
  * Biblioteca común de fisiología (fase N2): los nodos y las relaciones que
  * pueden compartir los temas, cada uno una sola vez, con su número, sus PMID y
  * su frase (`bibliografia.ts`). Cada tema importa lo que usa con `importar.ts`.
- * Hoy todo sale de la hipertensión, el primer tema.
+ * Sale de la hipertensión, el primer tema, y de la natremia (fase N3:
+ * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–232).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));

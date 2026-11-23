@@ -8,9 +8,9 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articulos, frases as frasesComunes } from '../src/fisiologia/bibliografia';
 import type { Frase, Relacion } from '../src/motor/tipos';
-import { rutaRepositorio, temaDelScript } from './temas';
+import { rutaRepositorio, modeloDelScript } from './temas';
 
-const { tema, documentos, relacionesDocumento } = temaDelScript();
+const { tema, documentos, relacionesDocumento } = modeloDelScript();
 const m = tema.modelo;
 const nombre = (id: string) => m.nodos.find((n) => n.id === id)?.nombre ?? id;
 const enlace = (p: string) => `[${p}](https://pubmed.ncbi.nlm.nih.gov/${p}/)`;
