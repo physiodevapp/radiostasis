@@ -71,6 +71,17 @@ const ADH_GLUCOSA = 'Suma el estímulo osmótico (como el caso 10, ↑↑) y el 
  */
 const VOMITOS_SIN_AGUA = 'Por la convención isotónica la pérdida no cambia la natremia: sin agua sube como en el caso 10 (↑↑). Propuesta: «↑ o ↑↑»';
 
+/**
+ * Caso 6: la tabla pide sed «↑» con diuresis «↓». En estado estable lo que se
+ * bebe (sed) iguala lo que se orina más lo que se pierde (202), y por la
+ * convención isotónica la 202 vale lo mismo que la 206, que no puede superar lo
+ * que el riñón recupera de sodio (205). Con la ADH «↑» la orina baja, y la sed
+ * queda en «=» o ligeramente por debajo. Decisión de Edu: aceptar «= o ↑», o
+ * que las pérdidas digestivas lleven más agua que sodio (romper la convención
+ * isotónica para la diarrea, que lleva 40–60 mmol/L: PMID 2701836).
+ */
+const SED_VOMITOS = 'La sed iguala la orina más las pérdidas (convención isotónica, limitada por la 205); con ADH ↑ y orina ↓ queda en «=». Propuesta: «= o ↑»';
+
 const SED_MAYOR = 'La edad no frena la sed en el modelo (solo la bebida, 121); haría falta una relación edad ⊗ 9 (PMID 6472364)';
 
 function fila(volumen: Esperado[], hormonas: Esperado[]): Record<string, Esperado> {
@@ -124,7 +135,7 @@ export const casos: Caso[] = [
   {
     id: 6, nombre: 'Vómitos o diarrea', causas: { perdidasDigestivas: 1 },
     esperado: [
-      estable(fila([['=', '↓'], ['↓', '↓↓'], '↓↓', '↓↓', '↓', '↓', ['=', '↑']], ['↑', '↑', '↑↑', '↑↑', '↑', '↓↓', '↓', '↓', '↑'])),
+      { ...estable(fila([['=', '↓'], ['↓', '↓↓'], '↓↓', '↓↓', '↓', '↓', ['=', '↑']], ['↑', '↑', '↑↑', '↑↑', '↑', '↓↓', '↓', '↓', '↑'])), pendientes: { sed: SED_VOMITOS } },
       { escala: 'dias', ajustes: SIN_AGUA, condicion: 'sin agua', valores: { natremia: '↑', osmP: '↑' }, pendientes: { natremia: VOMITOS_SIN_AGUA, osmP: VOMITOS_SIN_AGUA } },
     ],
     nota: 'El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. Con vómitos, el sodio urinario puede salir alto.',
