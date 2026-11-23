@@ -10,7 +10,7 @@ import type { Fichas } from './fichas';
  * orden de los mandos. Son datos: la interfaz no conoce ningún tema por su nombre.
  */
 export interface Tema {
-  /** Id del tema; va en la dirección (`#t=…`) salvo en el tema por defecto. */
+  /** Id del tema; va en la dirección (`#tema=…`) salvo en el tema por defecto. */
   id: string;
   /** Nombre corto del tema («Tensión arterial»). */
   nombre: string;

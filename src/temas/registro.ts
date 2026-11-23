@@ -3,7 +3,7 @@ import type { Tema } from './tema';
 
 /**
  * Temas del simulador (fase N2). Un satélite, varios temas: la dirección elige
- * el tema con `#t=<id>` (P8, aprobada por Edu). Sin `t=`, o con un tema que no
+ * el tema con `#tema=<id>` (P8, aprobada por Edu). Sin `tema=`, o con un tema que no
  * existe, se abre el tema por defecto: la hipertensión, como siempre.
  */
 export const temas: readonly Tema[] = [temaHipertension];

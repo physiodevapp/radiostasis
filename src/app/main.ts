@@ -24,7 +24,7 @@ import { crearVasos } from './vasos';
 import './estilos.css';
 
 // --- Tema del simulador (fase N2) ---
-// La dirección elige el tema (#t=…); sin él, o con uno que no existe, la hipertensión.
+// La dirección elige el tema (#tema=…); sin él, o con uno que no existe, la hipertensión.
 // Todo lo del tema sale del registro: la interfaz no conoce ningún tema por su nombre.
 const tema = temaPorId(leerTema(location.hash).tema);
 const { modelo, fichas, retos, terminos, panelAnalitica } = tema;

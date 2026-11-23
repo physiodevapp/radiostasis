@@ -421,7 +421,7 @@ El motor ya es genérico: `simular` no conoce ningún id y admite varios acumula
 5. **Qué es común y qué es de cada tema.** Común: signo, PMID y frase. Por tema: intensidad, `intensidadNegativa`, umbral, escala, origen o destino reasignado (con `aplicarAjustes` y su tabla de motivos, que pasa a ser por tema). Si se corrige un signo, cambia en los dos temas y los dos juegos de tests lo vigilan.
 6. **Parámetros por tema** (`parametros` ya está en `Modelo`): con dos acumuladores acoplados, el horizonte de «días» de la natremia se calibra aparte para que «días» quede a medio camino y no sature.
 7. **Bibliografía común**: `articulos` y `frases` pasan de `src/temas/hipertension/fuentes.ts` a la biblioteca común; `npm run fuentes` genera un `docs/fuentes.md` por tema (o uno con secciones).
-8. **Registro de temas en la interfaz.** Un objeto `Tema` (modelo, fichas, vista, panel de analítica, valores, retos, términos, orden de los mandos) elegido por la dirección (`#t=natremia&c=…`). Los enlaces y el hub PhysiQ ya pasan el fragmento: un satélite, dos temas. Los enlaces antiguos sin `t=` abren la hipertensión. **Lo que se guarda en el dispositivo** (preferencias por tema, último caso, retos hechos) y el reto por enlace del profesor se separan por tema.
+8. **Registro de temas en la interfaz.** Un objeto `Tema` (modelo, fichas, vista, panel de analítica, valores, retos, términos, orden de los mandos) elegido por la dirección (`#tema=natremia&c=…`; la clave pasó de `t=` a `tema=` el 23 nov 2026). Los enlaces y el hub PhysiQ ya pasan el fragmento: un satélite, dos temas. Los enlaces antiguos sin `tema=` abren la hipertensión. **Lo que se guarda en el dispositivo** (preferencias por tema, último caso, retos hechos) y el reto por enlace del profesor se separan por tema.
 9. **Vista propia** para la natremia (compartimentos y célula del cerebro).
 10. **Scripts por tema**: `revision-fichas`, `revision-retos`, `fuentes` y `calibrar` reciben el tema como argumento.
 11. **Avisos de tope por tema y por caso**: el tope de un acumulador es parte de la lección en «sin agua» y en el caso 7, y un defecto de calibración en los demás.
@@ -454,7 +454,7 @@ El motor ya es genérico: `simular` no conoce ningún id y admite varios acumula
 | P5 | Insuficiencia cardíaca y cirrosis juntas | Aprobada |
 | P6 | Relaciones con respaldo débil | Resuelta con las fuentes de la revisión; queda la 230 como supuesto |
 | P7 | Biblioteca común con intensidades por tema | Aprobada |
-| P8 | Un satélite con dos temas (`#t=`) | Aprobada |
+| P8 | Un satélite con dos temas (`#tema=`) | Aprobada |
 | P9 | Sal y solutos en la misma rueda | **Cambiada el 21 nov 2026**: rueda propia «Dieta pobre en solutos»; la sal se reutiliza tal cual |
 
 ### Revisión de Fable 5.2 (aprobadas el 21 nov 2026)

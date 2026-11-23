@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { articulos, biblioteca, frases } from '../src/fisiologia';
 import { cambiosNoDeclarados, referenciasMuertas } from '../src/fisiologia/importar';
-import { ESCALAS } from '../src/app/enlace-caso';
 import { topesNoDeclarados } from '../src/motor/evaluar';
 import { claveDelTema, TEMA_POR_DEFECTO, temaPorId, temas } from '../src/temas/registro';
 
@@ -12,12 +11,11 @@ import { claveDelTema, TEMA_POR_DEFECTO, temaPorId, temas } from '../src/temas/r
 const NODO_LIBRE = new Set(['codigo', 'nombre', 'etiquetas', 'frecuencia', 'frecuenciaExtremos', 'explicacion']);
 
 describe('registro de temas', () => {
-  it('ids únicos, válidos en la dirección y distintos de las escalas (comparten «t=»)', () => {
+  it('ids únicos y válidos en la dirección (#tema=)', () => {
     const ids = temas.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(/^[a-z][a-z0-9-]{0,39}$/);
-      expect(ESCALAS).not.toContain(id);
       expect(temaPorId(id).modelo.id).toBe(id);
     }
   });
