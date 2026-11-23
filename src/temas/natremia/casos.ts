@@ -62,6 +62,15 @@ const SODIO_U_GLUCOSA = 'El sodio urinario sigue a la ADH «↑»; la dilución 
  */
 const ADH_GLUCOSA = 'Suma el estímulo osmótico (como el caso 10, ↑↑) y el de volumen; no puede quedar por debajo del 10. Propuesta: «↑ o ↑↑»';
 
+/**
+ * Caso 6 sin agua (días): la tabla pide natremia y osmolaridad «↑», y la falta
+ * de agua sola (caso 10 en días) «↑↑». Por la convención isotónica, lo que se
+ * pierde por el tubo digestivo no cambia la natremia, y en días el sodio apenas
+ * se ha movido: sin agua, el 6 sube como el 10. La lección (hiponatremia si se
+ * bebe, hipernatremia si no) se cumple; decisión de Edu: aceptar «↑ o ↑↑».
+ */
+const VOMITOS_SIN_AGUA = 'Por la convención isotónica la pérdida no cambia la natremia: sin agua sube como en el caso 10 (↑↑). Propuesta: «↑ o ↑↑»';
+
 const SED_MAYOR = 'La edad no frena la sed en el modelo (solo la bebida, 121); haría falta una relación edad ⊗ 9 (PMID 6472364)';
 
 function fila(volumen: Esperado[], hormonas: Esperado[]): Record<string, Esperado> {
@@ -116,7 +125,7 @@ export const casos: Caso[] = [
     id: 6, nombre: 'Vómitos o diarrea', causas: { perdidasDigestivas: 1 },
     esperado: [
       estable(fila([['=', '↓'], ['↓', '↓↓'], '↓↓', '↓↓', '↓', '↓', ['=', '↑']], ['↑', '↑', '↑↑', '↑↑', '↑', '↓↓', '↓', '↓', '↑'])),
-      { escala: 'dias', ajustes: SIN_AGUA, condicion: 'sin agua', valores: { natremia: '↑', osmP: '↑' } },
+      { escala: 'dias', ajustes: SIN_AGUA, condicion: 'sin agua', valores: { natremia: '↑', osmP: '↑' }, pendientes: { natremia: VOMITOS_SIN_AGUA, osmP: VOMITOS_SIN_AGUA } },
     ],
     nota: 'El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. Con vómitos, el sodio urinario puede salir alto.',
   },

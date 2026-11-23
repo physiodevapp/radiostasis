@@ -108,7 +108,7 @@ export const relacionesSinCalibrar = filtrarReferencias(importarRelaciones(bibli
 export const parametros: ParametrosMotor = {
   amortiguacion: 0.3,
   paso: 0.005,
-  horizonteDias: 0.5,
+  horizonteDias: 0.4,
   tolerancia: 1e-6,
   maxIteraciones: 200000,
 };
