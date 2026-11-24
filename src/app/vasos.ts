@@ -1,4 +1,4 @@
-import type { Estado } from '../motor/tipos';
+import type { VistaCentral } from './vista-central';
 import { h, idUnico, s } from './dom';
 import { anchoVentana, rectCss } from './preferencias';
 
@@ -42,21 +42,8 @@ function latido(fase: number): number {
   return 0;
 }
 
-export interface Vasos {
-  raiz: HTMLElement;
-  /** Contenedor de los dibujos: la vista añade aquí la lista de propiedades. */
-  cuerpo: HTMLElement;
-  /** «Cómo leerlos»: botón, explicación plegable y nota final (en el móvil van a una hoja). */
-  botonLeer: HTMLButtonElement;
-  textoLeer: HTMLElement;
-  notaVasos: HTMLElement;
-  /** «Rotular capas»: botón y activación desde fuera (fichas de rigidez y placa). */
-  botonCapas: HTMLButtonElement;
-  ponerCapas(activo: boolean): void;
-  /** Resumen corto («luz 92 % · pared elástica») para la barra de los vasos plegados en el móvil. */
-  resumen: string;
-  poner(valores: Estado): void;
-}
+/** Los vasos son la vista central del tema de hipertensión (fase N5). */
+export type Vasos = VistaCentral & { botonCapas: HTMLButtonElement; ponerCapas(activo: boolean): void };
 
 /** Una capa de la pared que se numera en el dibujo. */
 export interface Capa {
@@ -496,6 +483,9 @@ export function crearVasos(alLatir?: () => void, alLeer?: () => boolean, capas: 
     notaVasos,
     botonCapas,
     ponerCapas,
+    nombre: 'Vasos',
+    tituloLectura: 'Cómo leer los vasos',
+    etiquetaLista: 'Qué muestran los vasos',
     resumen: '',
     poner(v) {
       const gc = v.gc ?? 0;

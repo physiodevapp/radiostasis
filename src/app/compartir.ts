@@ -29,6 +29,8 @@ export interface OpcionesCompartir {
   enlace: (pregunta: string) => string;
   /** Lo que lleva el enlace, en chips. */
   chips: () => ChipEnlace[];
+  /** Las salidas del tema en minúscula («determinantes de la presión»), para la ayuda del reto. */
+  salidas?: string;
   /** Fase 6, punto 4: imprimir o guardar en PDF la ficha de estudio. */
   alExportar: (tipo: TipoFicha, conFichas: boolean, pregunta: string) => void;
   /** Retos por enlace: dirección del reto con el enunciado y la explicación dados. */
@@ -214,7 +216,7 @@ export function crearCompartir(op: OpcionesCompartir) {
     clavesReto.hidden = !reto || !!problema;
     clavesReto.replaceChildren(
       ...(claves.length
-        ? ['Al comprobar se marcan en violeta los valores que más se mueven (hasta dos de la analítica y hasta dos entre mecanismos y determinantes de la presión): ',
+        ? [`Al comprobar se marcan en violeta los valores que más se mueven (hasta dos de la analítica y hasta dos entre mecanismos y ${op.salidas ?? 'determinantes de la presión'}): `,
             ...claves.flatMap((t, i) => [h('strong', {}, t), i < claves.length - 1 ? ' · ' : '']),
             '. Son los que más cambian, no necesariamente los que distinguen la causa: tu enunciado o tu explicación pueden señalar los que la delatan.']
         : ['Con estas causas no se mueve ningún valor de la analítica, de los mecanismos ni de los determinantes: al comprobar no se marcará nada y el alumno no tendrá de dónde deducirlas.']),

@@ -37,8 +37,10 @@ export interface Tema {
 
 /**
  * Vista del tema: textos y agrupaciones que pinta la interfaz. La de la
- * hipertensión dibuja vasos (arteria grande y arteriola); otro tema tendrá la
- * suya (fase N4 de la natremia: compartimentos y célula del cerebro).
+ * hipertensión dibuja vasos (arteria grande y arteriola) y un dial de presión;
+ * la de la natremia, compartimentos de agua y una célula del cerebro, con un
+ * dial de natremia (fase N5). El dibujo lo programa la interfaz
+ * (src/app/vistas.ts); el tema dice cuál usa y con qué datos.
  */
 export interface VistaTema {
   /** Línea de fuentes del pie. */
@@ -51,19 +53,56 @@ export interface VistaTema {
   nombreAnalitica: Record<string, string>;
   /** Grupos del panel de mecanismos. */
   gruposMecanismos: { nombre: string; nodos: string[] }[];
-  /** Determinantes de la presión (o de la salida principal del tema). */
+  /** Salidas en ventanas anchas junto al indicador principal (determinantes de la presión; balances y volúmenes). */
   determinantes: string[];
   /** Valores que la pista automática de un reto no nombra (se llaman como una causa). */
   evitaEnPista: string[];
   /** Grupos de las claves automáticas de un reto del profesor. */
   gruposClavesReto: string[][];
-  /** Propiedades del vaso y el nodo que las mueve. */
+  /** «Cómo leerla»: lo que muestra el dibujo central y el nodo que lo mueve. */
   propiedadesVaso: { propiedad: string; nodo: string; texto: string }[];
   /** «Qué mirar» de cada caso (por número de caso). */
   queMirar: Record<number, string>;
   /** Nota de los casos con fase de retención, y cuáles son. */
   notaRetencion: string;
   casosConRetencion: number[];
-  /** Capas de la pared de los vasos. */
+  /** Capas de la pared de los vasos (solo la vista de vasos). */
   capasVaso: { id: string; vaso: 'arteria' | 'arteriola'; nombre: string; texto: string }[];
+  /** Dibujo central del tema. */
+  central: VistaCentralTema;
+  /** Indicador principal (bajo el dibujo central). */
+  indicador: 'presion' | 'natremia';
+  /** Textos de la interfaz que dependen del tema. */
+  textos: TextosTema;
+}
+
+/**
+ * Dibujo central. `vasos`: arteria grande y arteriola. `agua-sodio` (natremia):
+ * tres depósitos de agua y una célula del cerebro; la bebida sale de los aportes
+ * del modelo al agua corporal por las relaciones `bebida`, normalizados con la
+ * intensidad de `referenciaBebida` (la ingesta basal que se pierde sin agua).
+ */
+export type VistaCentralTema =
+  | { tipo: 'vasos' }
+  | { tipo: 'agua-sodio'; bebida: number[]; referenciaBebida: number };
+
+export interface TextosTema {
+  /** Línea bajo el título de la cabecera. */
+  subtitulo: string;
+  /** Qué es el simulador, para las preguntas de «Ampliar con IA» («un simulador docente… de…»). */
+  simuladorIA: string;
+  /** Lo que se mira para resolver un reto («la presión, los mecanismos y la analítica»). */
+  dondeMirar: string;
+  /** Título (oculto) de la tarjeta del indicador principal. */
+  tituloIndicador: string;
+  /** Rótulo de las salidas junto al indicador. */
+  tituloSalidas: string;
+  /** Las salidas en minúscula, para la ayuda del reto por enlace. */
+  salidasEnFrase: string;
+  /** Título del botón de sonido. */
+  sonido: string;
+  /** «Cómo empezar» sin caso ni causas. */
+  comoEmpezar: string;
+  /** Ficha de estudio exportable: indicador principal y preguntas de la hoja de trabajo (sin ellos, los de la hipertensión). */
+  fichaEstudio?: { titulo: string; valores: [nombre: string, id: string][]; salidas: string; preguntas: string[] };
 }

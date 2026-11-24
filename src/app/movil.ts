@@ -1,9 +1,7 @@
 import type { Estado } from '../motor/tipos';
-import { flecha } from '../motor/motor';
 import { h, s } from './dom';
-import { enPalabras } from './formato';
 import { crearHoja, MOVIL } from './hoja';
-import type { Vasos } from './vasos';
+import type { IndicadorPrincipal, VistaCentral } from './vista-central';
 
 /** Piezas de la página que la distribución de móvil recoloca (siempre las mismas, nunca copias). */
 export interface Piezas {
@@ -19,9 +17,14 @@ export interface Piezas {
   tarjetaNota: HTMLElement;
   notaTitulo: HTMLElement;
   notaCuerpo: HTMLElement;
-  vasos: Vasos;
+  /** Dibujo central del tema (los vasos en la hipertensión). */
+  vasos: VistaCentral;
   listaVaso: HTMLElement;
   dial: HTMLElement;
+  /** Indicador principal (dial de presión o de natremia), para su pastilla. */
+  indicador: IndicadorPrincipal;
+  /** Pestañas de mandos que tiene el tema (sin fármacos ni ejercicio, no salen). */
+  vistas: VistaPanel[];
 }
 
 /**
@@ -52,7 +55,7 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
     { id: 'ejercicio', nombre: 'Ejercicio', panel: p.panelCausas },
     { id: 'mecanismos', nombre: 'Mecanismos', panel: p.panelMecanismos },
     { id: 'analitica', nombre: 'Analítica', panel: p.panelAnalitica },
-  ];
+  ].filter((d) => !VISTAS_PANEL.includes(d.id) || p.vistas.includes(d.id as VistaPanel));
   const pestanas = definicion.map((d) => {
     const boton = h(
       'button',
@@ -117,7 +120,7 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
   function abrirLectura(): boolean {
     if (!MOVIL.matches) return false;
     p.vasos.textoLeer.hidden = false;
-    hoja.abrir('Cómo leer los vasos', p.vasos.textoLeer, p.listaVaso, p.vasos.notaVasos, p.vasos.botonCapas);
+    hoja.abrir(p.vasos.tituloLectura, ...[p.vasos.textoLeer, p.listaVaso, p.vasos.notaVasos, p.vasos.botonCapas].filter((x): x is HTMLElement => !!x));
     return true;
   }
 
@@ -129,10 +132,10 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
   const barraVasos = h(
     'button',
     { type: 'button', class: 'barra-vasos', 'aria-expanded': 'false', hidden: true },
-    h('span', {}, h('strong', {}, 'Vasos'), ' · ', resumenVasos),
+    h('span', {}, h('strong', {}, p.vasos.nombre), ' · ', resumenVasos),
     h('span', { class: 'barra-vasos-ver', 'aria-hidden': 'true' }, '▾ ver'),
   );
-  barraVasos.setAttribute('aria-label', 'Vasos plegados. Mostrar los vasos');
+  barraVasos.setAttribute('aria-label', `${p.vasos.nombre} plegados. Mostrar los ${p.vasos.nombre.toLowerCase()}`);
   let plegado = false;
   /** Scroll a partir del cual se vuelve a plegar tras desplegar a mano. */
   let umbralPlegar = 200;
@@ -174,18 +177,7 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
   new ResizeObserver(ajustarFijo).observe(cabeza);
 
   // --- Pastilla de presión ---
-  const pastillaPas = h('span', { class: 'pastilla-flecha' });
-  const pastillaPad = h('span', { class: 'pastilla-flecha' });
-  const pastilla = h(
-    'button',
-    { type: 'button', class: 'pastilla-presion', hidden: true },
-    h('span', { class: 'muestra pas' }),
-    'PAS ',
-    pastillaPas,
-    h('span', { class: 'muestra pad' }),
-    'PAD ',
-    pastillaPad,
-  );
+  const pastilla = h('button', { type: 'button', class: 'pastilla-presion', hidden: true }, ...p.indicador.pastilla.nodos);
   pastilla.addEventListener('click', () => {
     const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     p.dial.scrollIntoView({ block: 'center', behavior: suave ? 'smooth' : 'auto' });
@@ -206,9 +198,9 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
     p.listaVaso.remove();
     p.vasos.notaVasos.remove();
     // En el móvil «Rotular capas» va dentro de «Cómo leer los vasos»: arriba no cabe otro botón.
-    p.vasos.botonCapas.remove();
+    p.vasos.botonCapas?.remove();
     cabeza.replaceChildren(barraVasos, p.vasos.raiz, p.tarjetaPresion, lista);
-    pestanas.forEach((x, i) => x.contenedor.replaceChildren(i === 1 ? '' : x.panel));
+    pestanas.forEach((x) => x.contenedor.replaceChildren(x.id === 'farmacos' ? '' : x.panel));
     p.columnas.replaceWith(contenedor);
     elegir(activa);
   }
@@ -223,7 +215,7 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
     cuerpo.before(textoLeer);
     cuerpo.append(p.listaVaso);
     cuerpo.after(notaVasos);
-    p.vasos.botonLeer.after(p.vasos.botonCapas);
+    if (p.vasos.botonCapas) p.vasos.botonLeer.after(p.vasos.botonCapas);
     p.tarjetaNota.replaceChildren(p.notaTitulo, p.notaCuerpo);
     p.columnaIzquierda.replaceChildren(p.panelCausas, p.tarjetaNota);
     p.centro.replaceChildren(p.vasos.raiz, p.tarjetaPresion, p.panelAnalitica);
@@ -273,9 +265,7 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
       barraTitulo.textContent = `${aviso?.titulo ?? p.notaTitulo.textContent}:`;
       barraTexto.textContent = aviso?.texto ?? p.notaCuerpo.firstElementChild?.textContent ?? '';
       barra.setAttribute('aria-label', `${aviso ? `${aviso.titulo}: ${aviso.texto}. ` : ''}${p.notaTitulo.textContent}. Abrir la nota completa`);
-      pastillaPas.textContent = flecha(v.pas);
-      pastillaPad.textContent = flecha(v.pad);
-      pastilla.setAttribute('aria-label', `Presión: sistólica ${enPalabras(v.pas)}, diastólica ${enPalabras(v.pad)}. Volver al dial`);
+      pastilla.setAttribute('aria-label', p.indicador.pastilla.poner(v));
     },
   };
 }

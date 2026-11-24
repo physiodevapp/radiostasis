@@ -13,14 +13,15 @@ import { crearEnlazador } from './enlaces';
 import { direccionEnlace, escucharHub, type AvisoHub } from './hub';
 import { crearFicha } from './ficha';
 import { enPalabras, NOMBRE_ESCALA, textoDosis, textoMando, tono } from './formato';
-import { crearDial, crearVentana, type Indicador } from './indicadores';
+import { crearVentana, type Indicador } from './indicadores';
 import { crearMando, type Mando } from './mando';
 import { crearHoja, MOVIL } from './hoja';
 import { crearMovil, type VistaPanel } from './movil';
 import { crearSelectorCaso, type ChipCaso } from './selector-caso';
 import { consulta, guardarSonido, guardarValores, ponerTamano, ponerTema, sonidoGuardado, tamanoActual, temaActual, valoresGuardados, zoomPagina, type Tamano, type Tema } from './preferencias';
 import { crearSonido } from './sonido';
-import { crearVasos } from './vasos';
+import { crearIndicador, crearVistaCentral } from './vistas';
+import { temas } from '../temas/registro';
 import './estilos.css';
 
 // --- Tema del simulador (fase N2) ---
@@ -48,7 +49,13 @@ const {
   notaRetencion,
   propiedadesVaso,
   queMirar,
+  textos: textosTema,
 } = tema.vista;
+document.title = `Radiostasis · ${modelo.nombre}`;
+/** Pestañas de mandos del tema: sin fármacos ni ejercicio (natremia), solo «Causas». */
+const VISTAS: VistaPanel[] = (['causas', 'farmacos', 'ejercicio'] as VistaPanel[]).filter(
+  (v) => v === 'causas' || (v === 'farmacos' ? ordenFarmacos.length : ordenEjercicio.length) > 0,
+);
 /** Fragmento de la dirección sin el tema (sin «#»): el caso o el reto compartido. */
 const fragmento = () => leerTema(location.hash).resto;
 /** Quita el caso o el reto de la dirección; en un tema que no es el de por defecto, deja el tema. */
@@ -177,13 +184,14 @@ const entradaReto = h(
   'button',
   { type: 'button', class: 'selector-reto' },
   h('span', { class: 'selector-reto-titulo' }, 'Modo reto'),
-  h('span', { class: 'selector-reto-texto' }, `${retos.length} pacientes con las causas ocultas: dedúcelas con la presión, los mecanismos y la analítica`),
+  h('span', { class: 'selector-reto-texto' }, `${retos.length} pacientes con las causas ocultas: dedúcelas con ${textosTema.dondeMirar}`),
 );
 entradaReto.addEventListener('click', () => {
   selector.dialogo.close();
   entrarReto();
 });
-selector.dialogo.querySelector('.selector-resultados')?.before(entradaReto);
+// Sin retos (la natremia hasta la N7), sin entrada al modo reto.
+if (retos.length) selector.dialogo.querySelector('.selector-resultados')?.before(entradaReto);
 const botonesEscala = (['minutos', 'dias', 'estable'] as Escala[]).map((e) => {
   // En el móvil, «Estado estable» se abrevia a «Estable».
   const b = h(
@@ -217,7 +225,7 @@ const botonRestablecer = h(
 const sonido = crearSonido();
 const botonSonido = h(
   'button',
-  { type: 'button', class: 'boton boton-sonido', 'aria-pressed': 'false', title: 'Sonido: sintonía al girar los mandos y pulso al ritmo del corazón' },
+  { type: 'button', class: 'boton boton-sonido', 'aria-pressed': 'false', title: textosTema.sonido },
   s('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true' },
     s('path', { d: 'M2 6h3l4-3v10l-4-3H2z', class: 'icono-relleno' }),
     s('path', { d: 'M11 5.5c1.2 1.4 1.2 3.6 0 5M12.8 3.8c2.1 2.4 2.1 6 0 8.4', class: 'icono-trazo icono-ondas', fill: 'none', 'stroke-width': 1.4, 'stroke-linecap': 'round' }),
@@ -303,7 +311,18 @@ const panelAjustes = h(
   { id: 'panel-ajustes', class: 'panel-ajustes', role: 'dialog', 'aria-labelledby': 't-ajustes', hidden: true },
   h('div', { class: 'cabecera-ajustes' }, h('h2', { id: 't-ajustes' }, 'Ajustes'), cerrarAjustes),
 );
+/**
+ * Fase N5: tema de estudio (hipertensión, natremia…). Cambiarlo abre la página
+ * de nuevo con ese tema en la dirección (#tema=…; sin él, el tema por defecto).
+ */
+function irATema(id: string) {
+  if (id === tema.id) return;
+  const base = location.href.split('#')[0];
+  history.replaceState(null, '', id === TEMA_POR_DEFECTO.id ? base : `${base}#${conTema('', id, TEMA_POR_DEFECTO.id)}`);
+  location.reload();
+}
 const contenidoAjustes = [
+  grupoAjuste<string>('Simulador', temas.map((t) => [t.id, t.nombre] as [string, string]), () => tema.id, irATema),
   grupoAjuste<Tema>('Tema', [['retro', 'Retro'], ['clasico', 'Clásico']], temaActual, ponerTema),
   grupoAjuste<Tamano>('Tamaño', [['normal', 'Normal'], ['grande', 'Grande']], tamanoActual, ponerTamano),
   // Fase 6, punto 5: cifras orientativas, desactivadas por defecto.
@@ -314,7 +333,7 @@ const contenidoAjustes = [
   }),
   h('p', { class: 'nota-ajustes nota-valores' }, notaValores),
   h('p', { class: 'nota-ajustes' }, 'Estos ajustes y el del sonido se guardan en este dispositivo.'),
-];
+].filter((_, i) => Object.keys(valoresOrientativos).length > 0 || (i !== 3 && i !== 4));
 panelAjustes.append(...contenidoAjustes);
 // En el móvil, Ajustes es una hoja como las demás: asa, deslizar hacia abajo
 // para cerrar y «atrás» del sistema. El contenido se mueve a la hoja y vuelve
@@ -387,6 +406,8 @@ const textoBotonReto = h('span', { class: 'texto-boton' }, 'Modo reto');
 const iconoBotonReto = h('span', { class: 'icono-reto' }, ICONO_RETO());
 const botonReto = h('button', { type: 'button', class: 'boton boton-reto', 'aria-pressed': 'false', title: 'Modo reto: deduce las causas de un paciente' }, iconoBotonReto, textoBotonReto);
 botonReto.addEventListener('click', () => (reto ? salirReto() : entrarReto()));
+// Sin retos (la natremia hasta la N7), sin botón de modo reto.
+botonReto.hidden = retos.length === 0;
 /** «Reto 3 de 10» con un punto por reto (verde acierto, ámbar a medias, naranja fallo). */
 const chipReto = h('div', { class: 'chip-reto', role: 'status', hidden: true });
 
@@ -439,6 +460,7 @@ const compartir = crearCompartir({
   causasReto: () => causasActivas({ causas }).length,
   enHub: () => !!avisoHub,
   chips: chipsEnlace,
+  salidas: textosTema.salidasEnFrase,
   alExportar: (tipo, conFichas, pregunta) => void imprimirFicha(datosFicha(pregunta || compartido?.pregunta || ''), tipo, conFichas),
 });
 /** Lo que lleva la ficha de estudio: lo mismo que se ve en pantalla (punto 4). */
@@ -465,6 +487,8 @@ function datosFicha(pregunta: string): DatosFicha {
     valores: v,
     nombre: (id) => nombreAnalitica[id] ?? cortoLimpio(id),
     determinantes,
+    principal: textosTema.fichaEstudio,
+    preguntas: textosTema.fichaEstudio?.preguntas,
     analitica: panelAnalitica,
     grupos: gruposMecanismos.map((g) => ({ nombre: g.nombre, nodos: g.nodos })),
     queMirar: queMirarFicha,
@@ -494,7 +518,7 @@ const cabecera = h(
     'div',
     { class: 'titulo' },
     h('h1', {}, modelo.nombre),
-    h('p', { class: 'tenue' }, 'Simulador de causas de hipertensión · modelo cualitativo'),
+    h('p', { class: 'tenue' }, textosTema.subtitulo),
   ),
   h(
     'div',
@@ -517,12 +541,13 @@ const cabecera = h(
 const ia = iniciarAmpliarIA();
 const ficha = crearFicha(modeloActual, {
   fichas,
+  simuladorIA: textosTema.simuladorIA,
   nombreCorto,
   terminos,
   pieIA: (contexto, texto) => ia.pie(contexto, texto),
   valorOrientativo: (id, ctx) => (verValores ? textoOrientativo(id, ctx.valores) : null),
   alVerCapas: () => {
-    vasos.ponerCapas(true);
+    vasos.ponerCapas?.(true);
     vasos.raiz.scrollIntoView({ block: 'nearest' });
   },
 });
@@ -644,7 +669,6 @@ const rejillaEjercicio = h(
 
 // Pestañas «Causas | Fármacos | Ejercicio» dentro del panel de madera. En el
 // móvil son pestañas de la barra (src/app/movil.ts) y estas no se ven.
-const VISTAS: VistaPanel[] = ['causas', 'farmacos', 'ejercicio'];
 const NOMBRE_VISTA: Record<VistaPanel, string> = { causas: 'Causas', farmacos: 'Fármacos', ejercicio: 'Ejercicio' };
 let vistaPanel: VistaPanel = 'causas';
 const cuentaFarmacos = h('span', { class: 'cuenta-farmacos', hidden: true });
@@ -752,38 +776,40 @@ function ponerVistaPanel(v: VistaPanel, foco = false) {
   if (foco) (MOVIL.matches ? null : pestanasPanel.find((b) => b.dataset.vista === v))?.focus();
 }
 
-// --- Centro: vasos, dial y determinantes ---
-const vasos = crearVasos(
-  () => sonido.latido(),
-  () => movil.abrirLectura(),
-  capasVaso,
-  () => movil.cerrarHoja(),
-);
+// --- Centro: dibujo del tema (vasos), indicador principal (dial) y salidas ---
+const vasos = crearVistaCentral(tema.vista.central, {
+  modelo,
+  alLatir: () => sonido.latido(),
+  alLeer: () => movil.abrirLectura(),
+  capas: capasVaso,
+  alCapas: () => movil.cerrarHoja(),
+});
 const listaVaso = propiedadesVaso.map((p) => {
   const flechaVaso = h('span', { class: 'flecha' });
   const li = h('li', {}, h('span', {}, h('span', {}, p.propiedad), h('span', { class: 'tenue' }, ` · ${p.texto}`)), flechaVaso);
   return { ...p, li, flechaVaso };
 });
-const listaVasoUl = h('ul', { class: 'lista-vaso', 'aria-label': 'Qué muestran los vasos' }, ...listaVaso.map((p) => p.li));
+const listaVasoUl = h('ul', { class: 'lista-vaso', 'aria-label': vasos.etiquetaLista }, ...listaVaso.map((p) => p.li));
 vasos.cuerpo.append(listaVasoUl);
 
-const dial = crearDial((id) => abrirFicha(id));
+const dial = crearIndicador(tema.vista.indicador, (id) => abrirFicha(id));
 const ventanasSalida = new Map<string, Indicador>(
   determinantes.map((id) => [id, crearVentana(corto(id), 300, () => abrirFicha(id))]),
 );
 for (const [id, v] of ventanasSalida) v.raiz.setAttribute('data-ficha', id);
-/** Fase 6, punto 5: presión orientativa bajo el dial. */
+/** Fase 6, punto 5: presión orientativa bajo el dial (solo con el dial de presión). */
 const presionOrientativa = h('p', { class: 'presion-orientativa', hidden: true });
-dial.raiz.append(presionOrientativa);
+const conPresion = tema.vista.indicador === 'presion';
+if (conPresion) dial.raiz.append(presionOrientativa);
 const tarjetaPresion = h(
   'div',
   { class: 'tarjeta presion' },
-  h('h2', { class: 'oculto' }, 'Presión arterial'),
+  h('h2', { class: 'oculto' }, textosTema.tituloIndicador),
   dial.raiz,
   h(
     'div',
     { class: 'determinantes' },
-    h('h3', {}, 'Determinantes de la presión'),
+    h('h3', {}, textosTema.tituloSalidas),
     ...[...ventanasSalida.values()].map((v) => v.raiz),
   ),
 );
@@ -958,7 +984,7 @@ function anunciar() {
   clearTimeout(temporizadorAnuncio);
   temporizadorAnuncio = window.setTimeout(() => {
     const v = resultado.valores;
-    const texto = `${nombreTiempo()}. Sistólica ${enPalabras(v.pas)}, diastólica ${enPalabras(v.pad)}.`;
+    const texto = `${nombreTiempo()}. ${dial.anuncio(v)}`;
     if (texto !== ultimoAnuncio) anuncio.textContent = ultimoAnuncio = texto;
   }, 900);
 }
@@ -1037,6 +1063,7 @@ const movil = crearMovil(
     app, columnas, columnaIzquierda, centro, columnaDerecha,
     panelCausas, panelMecanismos, panelAnalitica: panelAnalitica_, tarjetaPresion,
     tarjetaNota, notaTitulo, notaCuerpo, vasos, listaVaso: listaVasoUl, dial: dial.raiz,
+    indicador: dial, vistas: VISTAS,
   },
   () => ajustarTablero(),
   (v) => ponerVistaPanel(v),
@@ -1393,7 +1420,7 @@ function pintarNotaReto(interacciones: Interaccion[]) {
         ...interacciones.map(bandaInteraccion),
         h('p', { class: 'reto-pie tenue' }, r.profesor && !Object.keys(r.claves).length
           ? 'Los mandos muestran ya las causas del paciente: puedes girarlos y comparar.'
-          : `Los valores marcados en violeta ${r.profesor ? 'son los que más se mueven' : 'en la presión, los mecanismos y la analítica son las claves'}. Los mandos muestran ya las causas del paciente: puedes girarlos y comparar.`),
+          : `Los valores marcados en violeta ${r.profesor ? 'son los que más se mueven' : `en ${textosTema.dondeMirar} son las claves`}. Los mandos muestran ya las causas del paciente: puedes girarlos y comparar.`),
       ].filter((x) => x !== null),
     );
     return;
@@ -1403,7 +1430,7 @@ function pintarNotaReto(interacciones: Interaccion[]) {
   notaCuerpo.replaceChildren(
     ...[
       h('p', { class: 'reto-enunciado' }, r.enunciado || SIN_ENUNCIADO),
-      h('p', { class: 'reto-pregunta' }, `¿Qué causa o causas explican lo que ves? Mira la presión, los mecanismos y la analítica, y elige ${r.profesor ? 'hasta tres' : 'una o dos'} en «Respuesta».`),
+      h('p', { class: 'reto-pregunta' }, `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : 'una o dos'} en «Respuesta».`),
       st.pistas ? h('ol', { class: 'reto-pistas', 'aria-label': 'Pistas' }, ...r.pistas.slice(0, st.pistas).map((p) => h('li', {}, ...enlazarNota(p, undefined, new Set())))) : null,
       h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(cortoLimpio))}.` : 'Todavía no has elegido ninguna causa.'),
       h('div', { class: 'reto-acciones' },
@@ -1499,7 +1526,7 @@ function pintarNotaTexto(caso: Caso | undefined) {
         {},
         algunaActiva
           ? 'Esta combinación no es uno de los casos del simulador. Mira qué mecanismos se mueven y compara las escalas de tiempo.'
-          : 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo para ver cómo evoluciona, o prueba un fármaco o una sesión de ejercicio.',
+          : textosTema.comoEmpezar,
       ),
     );
     return;
@@ -1516,7 +1543,7 @@ function pintarNotaTexto(caso: Caso | undefined) {
       : null,
     ].filter((x) => x !== null),
   );
-  notaCuerpo.dataset.iaCtx = `las claves del caso «${caso.nombre}» en un simulador docente y cualitativo de las causas de la hipertensión arterial`;
+  notaCuerpo.dataset.iaCtx = `las claves del caso «${caso.nombre}» en ${textosTema.simuladorIA}`;
   notaCuerpo.dataset.iaApartado = 'Qué mirar en este caso';
 }
 // Fuera de la ficha, los enlaces de «Qué mirar» abren la ficha desde cero.
@@ -1619,8 +1646,8 @@ function pintarValores(v: Record<string, number>) {
     c.boton.setAttribute('aria-description', `Orientativo: ${t.texto}. Normal: ${d.normal} ${d.unidad}`);
     c.boton.title = `Orientativo. Normal: ${d.normal} ${d.unidad}${d.aclaracion ? ` (${d.aclaracion})` : ''}`;
   }
-  presionOrientativa.hidden = !verValores;
-  if (verValores) {
+  presionOrientativa.hidden = !verValores || !conPresion;
+  if (verValores && conPresion) {
     const pas = valoresOrientativos.pas;
     const cifra = (id: 'pas' | 'pad') => traducir(v[id] ?? 0, valoresOrientativos[id], reglasAvisos.fueraDeRango.umbral).texto.replace(' mmHg', '');
     // Un solo «≈» si las dos lo llevan; si una está en el tope, cada una con su signo.
@@ -1651,8 +1678,8 @@ function actualizar() {
 
   for (const [id, ind] of ventanasMecanismo) ind.poner(v[id]);
   for (const [id, ind] of ventanasSalida) ind.poner(v[id]);
-  dial.poner(v.pas, v.pad, v.pam, resultado.base && { pas: resultado.base.pas, pad: resultado.base.pad });
-  vasos.poner(v);
+  dial.poner(v, resultado.base);
+  vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas() });
   for (const p of listaVaso) {
     p.flechaVaso.textContent = flecha(v[p.nodo]);
     p.flechaVaso.dataset.tono = tono(v[p.nodo]);

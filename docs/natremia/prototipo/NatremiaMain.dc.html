@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Natremia — pantalla horizontal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1C1916}
+a{color:#F2B544}a:hover{color:#F7CF7A}
+@keyframes caer{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(28px);opacity:0}}
+.caer{animation-name:caer;animation-timing-function:ease-in;animation-iteration-count:infinite}
+@keyframes desliza{0%{transform:translateX(-5px);opacity:0}30%{opacity:1}100%{transform:translateX(6px);opacity:0}}
+.desliza{animation-name:desliza;animation-duration:1.6s;animation-timing-function:ease-out;animation-iteration-count:infinite}
+
+@media (prefers-reduced-motion: reduce){.caer,.desliza{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 1320px; box-sizing: border-box; padding: 24px 32px 28px; background: #1C1916; color: #EDE6D6; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; display: flex; flex-direction: column; gap: 20px">
+  <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+    <defs>
+      <radialGradient id="laton" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#F6E3A6"></stop><stop offset="0.55" stop-color="#C9A24A"></stop><stop offset="1" stop-color="#7E5E22"></stop></radialGradient>
+      <radialGradient id="ventana" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#FFE7B0"></stop><stop offset="1" stop-color="#E0A63E"></stop></radialGradient>
+      <radialGradient id="baquelita" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#F7F1E3"></stop><stop offset="0.6" stop-color="#D9CFBB"></stop><stop offset="1" stop-color="#A99D85"></stop></radialGradient>
+    </defs>
+  </svg>
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: 0.02em">Natremia</h1>
+      <p style="margin: 0; font-size: 14px; color: #A89F91">Simulador del sodio en sangre · modelo cualitativo</p>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+      <button type="button" aria-haspopup="listbox" style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; background: #26221E; color: #EDE6D6; border: 1px solid #4A423A; border-radius: 10px; font: inherit; font-size: 15px; cursor: pointer">
+        <span style="color: #A89F91">Caso</span>
+        <span style="font-weight: 600">2 · SIADH</span>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5l4 4 4-4" fill="none" stroke="#EDE6D6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+      <div role="group" aria-label="Escala de tiempo" style="display: flex; padding: 4px; gap: 4px; background: #26221E; border: 1px solid #4A423A; border-radius: 12px">
+        <button type="button" aria-pressed="false" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #CFC6B6; font: inherit; font-size: 15px; cursor: pointer">Minutos</button>
+        <button type="button" aria-pressed="true" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: #EDE6D6; color: #1C1916; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Días</button>
+        <button type="button" aria-pressed="false" style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 8px; background: transparent; color: #CFC6B6; font: inherit; font-size: 15px; cursor: pointer">Estado estable</button>
+      </div>
+      <button type="button" style="min-height: 44px; padding: 0 16px; background: {{accent}}; color: #1C1916; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Modo reto</button>
+      <button type="button" style="min-height: 44px; padding: 0 16px; background: transparent; color: #EDE6D6; border: 1px solid #4A423A; border-radius: 10px; font: inherit; font-size: 15px; cursor: pointer">Restablecer</button>
+    </div>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+
+    <section aria-labelledby="t-causas" style="flex: 1 1 320px; max-width: 410px; box-sizing: border-box; padding: 20px 16px; border-radius: 18px; background: repeating-linear-gradient(92deg, #5A3420 0px, #6B3F26 7px, #4E2C1A 13px, #633923 21px); border: 6px solid #3A2114; box-shadow: inset 0 0 24px rgba(0,0,0,0.45); display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+        <h2 id="t-causas" style="margin: 0; padding: 4px 18px; border-radius: 4px; background: linear-gradient(180deg, #F3E7C6, #DCC99A); box-shadow: inset 0 0 0 1px #A88A48; color: #2B1E0A; font-size: 15px; font-weight: 600; letter-spacing: 0.14em">CAUSAS</h2>
+        <p style="margin: 0; font-size: 13px; color: #EDE6D6">Gira un mando para activar una causa</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 6px; justify-items: center">
+        <sc-for list="{{causas}}" as="c" hint-placeholder-count="11">
+          <button type="button" aria-label="{{c.aria}}" style="display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: 0; background: transparent; border: 0; font: inherit; cursor: grab">
+            <svg width="92" height="92" viewBox="0 0 120 120" aria-hidden="true" style="display: block"><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="2.5" transform="rotate(-135.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(-108.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(-81.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(-54.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(-27.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="2.5" transform="rotate(0.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(27.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(54.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(81.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="1.5" transform="rotate(108.0 60 60)"></line><line x1="60" y1="4" x2="60" y2="10" stroke="#EDE6D6" stroke-opacity="0.85" stroke-width="2.5" transform="rotate(135.0 60 60)"></line><circle cx="60" cy="60" r="46" fill="none" stroke="#2A1810" stroke-width="5" stroke-dasharray="216.8 1000" transform="rotate(135 60 60)"></circle><circle cx="60" cy="60" r="46" fill="none" stroke="{{c.arcColor}}" stroke-width="5" stroke-dasharray="{{c.arcDash}}" transform="rotate(135 60 60)"></circle><circle cx="60" cy="60" r="39.5" fill="#1F120A"></circle><circle cx="60" cy="60" r="38" fill="#7A5A22"></circle><circle cx="60" cy="60" r="36.5" fill="none" stroke="#E6C878" stroke-width="4" stroke-dasharray="2.2 1.8"></circle><circle cx="60" cy="60" r="33" fill="url(#laton)"></circle><circle cx="60" cy="60" r="9" fill="none" stroke="#5C4418" stroke-opacity="0.25" stroke-width="1"></circle><circle cx="60" cy="60" r="16" fill="none" stroke="#5C4418" stroke-opacity="0.25" stroke-width="1"></circle><circle cx="60" cy="60" r="23" fill="none" stroke="#5C4418" stroke-opacity="0.25" stroke-width="1"></circle><circle cx="60" cy="60" r="29" fill="none" stroke="#5C4418" stroke-opacity="0.25" stroke-width="1"></circle><line x1="60" y1="30" x2="60" y2="44" stroke="#2B1E0A" stroke-width="3" stroke-linecap="round" transform="rotate({{c.angle}} 60 60)"></line><text x="10" y="116" fill="#EDE6D6" font-size="11" font-family="IBM Plex Mono, monospace">{{c.lo}}</text><text x="110" y="116" text-anchor="end" fill="#EDE6D6" font-size="11" font-family="IBM Plex Mono, monospace">{{c.hi}}</text></svg>
+            <span style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 118px; box-sizing: border-box; padding: 4px 6px; border-radius: 4px; background: linear-gradient(180deg, #F3E7C6, #DCC99A); box-shadow: inset 0 0 0 1px #A88A48, 0 1px 2px rgba(0,0,0,0.5); color: #2B1E0A; text-align: center">
+              <span style="font-size: 12px; line-height: 1.15; font-weight: {{c.weight}}">{{c.name}}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5C4418">{{c.valText}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-vista" style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="box-sizing: border-box; padding: 20px; background: #26221E; border: 1px solid #3A342E; border-radius: 16px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px">
+          <h2 id="t-vista" style="margin: 0; font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em">Agua y sodio</h2>
+          <button type="button" aria-pressed="{{paused}}" onClick="{{togglePause}}" style="display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; background: transparent; color: #EDE6D6; border: 1px solid #4A423A; border-radius: 10px; font: inherit; font-size: 14px; cursor: pointer"><sc-if value="{{paused}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9l7-4.5z" fill="#EDE6D6"></path></svg></sc-if><sc-if value="{{running}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.5v9M10 2.5v9" stroke="#EDE6D6" stroke-width="2.2" stroke-linecap="round"></path></svg></sc-if><span>{{pauseLabel}}</span></button>
+        </div>
+        <figure style="margin: 0">
+          <svg viewBox="0 0 800 380" role="img" aria-label="{{v.aria}}" style="width: 100%; height: auto; display: block; border-radius: 10px">
+  <rect width="800" height="380" fill="#211A17"></rect>
+  <g display="{{v.txt}}" font-family="IBM Plex Sans Condensed, sans-serif">
+    <text x="20" y="26" fill="#CFC6B6" font-size="13" font-weight="600" letter-spacing="1.4">AGUA DEL CUERPO</text>
+    <text x="690" y="26" text-anchor="middle" fill="#CFC6B6" font-size="13" font-weight="600" letter-spacing="1.4">CÉLULA DEL CEREBRO</text>
+    <text x="424" y="34" text-anchor="end" fill="#EDE6D6" font-size="13">Bebida</text>
+    <text x="424" y="50" text-anchor="end" fill="#CFC6B6" font-size="12" font-family="IBM Plex Mono, monospace">{{v.sedTxt}}</text>
+  </g>
+  <path d="M430 22h24v8h-8v6h-8v-6h-8z" fill="#A89F91"></path>
+  <g display="{{v.bebidaSi}}" fill="#EDE6D6">
+    <path class="caer" d="M442 40q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tBebida}}s; animation-play-state: {{v.playState}}"></path>
+    <path class="caer" d="M442 40q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tBebida}}s; animation-delay: -{{v.tB1}}s; animation-play-state: {{v.playState}}"></path>
+    <path class="caer" d="M442 40q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tBebida}}s; animation-delay: -{{v.tB2}}s; animation-play-state: {{v.playState}}"></path>
+  </g>
+  <g display="{{v.sinAguaSi}}">
+    <path d="M442 40v24" stroke="#A89F91" stroke-width="2" stroke-dasharray="3 4"></path>
+    <text x="462" y="34" fill="#EDE6D6" font-size="13" font-weight="600" font-family="IBM Plex Sans Condensed, sans-serif">sin agua</text>
+  </g>
+
+  <rect x="20" y="70" width="230" height="180" rx="14" fill="#1A1613" stroke="#CFC6B6" stroke-width="1.5"></rect>
+  <rect x="23" y="{{v.lvC}}" width="224" height="{{v.hC}}" rx="11" fill="#4A3B30"></rect>
+  <rect x="25" y="75" width="220" height="170" rx="10" fill="none" stroke="#CFC6B6" stroke-width="1" opacity="0.35"></rect>
+  <path d="{{v.k}}" fill="#A89F91"></path>
+
+  <rect x="262" y="70" width="120" height="180" rx="6" fill="#1A1613" stroke="#4A423A" stroke-width="1.5"></rect>
+  <rect x="265" y="{{v.lvI}}" width="114" height="{{v.hI}}" rx="3" fill="#24323D"></rect>
+  <g display="{{v.edemaSi}}" opacity="{{v.edemaOp}}" transform="translate(0 {{v.lvI}})" stroke="#8FA9BD" stroke-width="1.4" fill="none">
+    <path d="M268 16q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"></path>
+    <path d="M268 38q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"></path>
+    <path d="M268 60q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"></path>
+    <path d="M268 82q7-5 14 0t14 0t14 0t14 0t14 0t14 0t14 0t14 0"></path>
+  </g>
+  <path d="{{v.na}}" fill="#EDE6D6"></path>
+
+  <rect x="394" y="70" width="96" height="180" rx="14" fill="#1A1613" stroke="#8E443C" stroke-width="5"></rect>
+  <rect x="397" y="{{v.lvP}}" width="90" height="{{v.hP}}" rx="10" fill="#6E1A1C"></rect>
+  <rect x="398.5" y="72.5" width="87" height="175" rx="12" fill="none" stroke="#E2A196" stroke-width="1.2" opacity="0.7"></rect>
+  <path d="{{v.naP}}" fill="#EDE6D6"></path>
+  <path d="{{v.glu}}" fill="none" stroke="#C9E08A" stroke-width="1.6"></path>
+
+  <g stroke="#EDE6D6" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.85">
+    <line x1="22" y1="142" x2="248" y2="142"></line>
+    <line x1="264" y1="142" x2="380" y2="142"></line>
+    <line x1="396" y1="142" x2="488" y2="142"></line>
+  </g>
+  <g display="{{v.edemaSi}}">
+    <rect x="292" y="50" width="60" height="18" rx="9" fill="#3A342E"></rect>
+    <text x="322" y="63" text-anchor="middle" fill="#EDE6D6" font-size="12" font-family="IBM Plex Sans Condensed, sans-serif">edema</text>
+  </g>
+
+  <g display="{{v.celSi}}" stroke="#EDE6D6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(256 120) rotate({{v.celRot}})"><path class="{{v.celAnim}}" d="M-4 -6L3 0L-4 6" style="animation-play-state: {{v.playState}}"></path></g>
+    <g transform="translate(256 165) rotate({{v.celRot}})"><path class="{{v.celAnim}}" d="M-4 -6L3 0L-4 6" style="animation-delay: -0.5s; animation-play-state: {{v.playState}}"></path></g>
+    <g transform="translate(256 210) rotate({{v.celRot}})"><path class="{{v.celAnim}}" d="M-4 -6L3 0L-4 6" style="animation-delay: -1s; animation-play-state: {{v.playState}}"></path></g>
+  </g>
+  <g display="{{v.fugaSi}}" stroke="#E2A196" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(388 200) rotate(180)"><path class="desliza" d="M-4 -6L3 0L-4 6" style="animation-play-state: {{v.playState}}"></path></g>
+    <g transform="translate(388 232) rotate(180)"><path class="desliza" d="M-4 -6L3 0L-4 6" style="animation-delay: -0.8s; animation-play-state: {{v.playState}}"></path></g>
+  </g>
+
+  <g display="{{v.txt}}" font-family="IBM Plex Sans Condensed, sans-serif" font-size="13" fill="#EDE6D6">
+    <text x="135" y="270" text-anchor="middle">Dentro de las células <tspan font-family="IBM Plex Mono, monospace">{{v.aIC}}</tspan></text>
+    <text x="322" y="270" text-anchor="middle">Intersticio <tspan font-family="IBM Plex Mono, monospace">{{v.aInt}}</tspan></text>
+    <text x="442" y="270" text-anchor="middle">Plasma</text>
+    <text x="442" y="285" text-anchor="middle" font-size="12" fill="#CFC6B6">circulante <tspan font-family="IBM Plex Mono, monospace">{{v.aVce}}</tspan></text>
+    <path d="M264 293v6h224v-6" fill="none" stroke="#A89F91" stroke-width="1.2"></path>
+    <text x="376" y="315" text-anchor="middle" font-size="12" fill="#CFC6B6">volumen extracelular <tspan font-family="IBM Plex Mono, monospace">{{v.aVec}}</tspan></text>
+  </g>
+
+  <g display="{{v.perSi}}">
+    <path d="M272 250v50" stroke="#4A423A" stroke-width="6" stroke-linecap="round"></path>
+    <g fill="#24323D" stroke="#8FA9BD" stroke-width="1">
+      <path class="caer" d="M272 302q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tPer}}s; animation-play-state: {{v.playState}}"></path>
+      <path class="caer" d="M272 302q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tPer}}s; animation-delay: -0.9s; animation-play-state: {{v.playState}}"></path>
+    </g>
+    <text display="{{v.txt}}" x="282" y="342" fill="#EDE6D6" font-size="12" font-family="IBM Plex Sans Condensed, sans-serif">pérdidas digestivas: agua y sodio</text>
+  </g>
+
+  <path d="M490 226C505 226 510 232 516 238" fill="none" stroke="#8E443C" stroke-width="4"></path>
+  <path d="M516 238c0-8 10-10 14-6c2 2 2 5 6 5c6 0 8 6 6 11c-2 6-10 8-16 6c-6-2-10-8-10-16z" fill="#8E443C"></path>
+  <g fill="{{v.orinaColor}}" stroke="#1C1916" stroke-width="0.6">
+    <path class="caer" d="M528 262q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tOrina}}s; animation-play-state: {{v.playState}}"></path>
+    <path class="caer" d="M528 262q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z" style="animation-duration: {{v.tOrina}}s; animation-delay: -{{v.tO1}}s; animation-play-state: {{v.playState}}"></path>
+  </g>
+  <g display="{{v.txt}}" font-family="IBM Plex Sans Condensed, sans-serif">
+    <text x="546" y="268" fill="#EDE6D6" font-size="13">Orina</text>
+    <text x="546" y="284" fill="#CFC6B6" font-size="11" font-family="IBM Plex Mono, monospace">{{v.diurTxt}}</text>
+    <text x="498" y="356" fill="#CFC6B6" font-size="10">diluida</text>
+    <text x="594" y="356" text-anchor="end" fill="#CFC6B6" font-size="10">concentrada</text>
+  </g>
+  <rect x="498" y="322" width="96" height="18" rx="4" fill="{{v.ventMarco}}"></rect>
+  <rect x="500" y="324" width="92" height="14" rx="3" fill="{{v.ventFondo}}"></rect>
+  <g stroke="{{v.ventTinta}}" stroke-width="1"><line x1="502" y1="325" x2="502" y2="329"></line><line x1="524" y1="325" x2="524" y2="329"></line><line x1="546" y1="325" x2="546" y2="331"></line><line x1="568" y1="325" x2="568" y2="329"></line><line x1="590" y1="325" x2="590" y2="329"></line></g>
+  <rect x="{{v.orinaX}}" y="323" width="2.5" height="16" fill="{{v.ventAguja}}"></rect>
+
+  <path d="M585 150A108 108 0 0 1 795 150L795 284L585 284Z" fill="#1F2A33"></path>
+  <path d="{{v.naB}}" fill="#EDE6D6" opacity="0.9"></path>
+  <path d="M585 150A108 108 0 0 1 795 150" fill="none" stroke="#CFC6B6" stroke-width="7" stroke-linecap="round"></path>
+  <text display="{{v.txt}}" x="690" y="58" text-anchor="middle" fill="#CFC6B6" font-size="12" font-family="IBM Plex Sans Condensed, sans-serif">cráneo</text>
+  <path d="{{v.brazos}}" stroke="#CFC6B6" stroke-width="12" stroke-linecap="round"></path>
+  <path d="{{v.brazos}}" stroke="#5A4A3C" stroke-width="9" stroke-linecap="round"></path>
+  <circle cx="690" cy="172" r="{{v.r}}" fill="#5A4A3C" stroke="#CFC6B6" stroke-width="2"></circle>
+  <ellipse cx="690" cy="172" rx="{{v.nucRx}}" ry="{{v.nucRy}}" fill="#3A2F28" stroke="#A89F91" stroke-width="1"></ellipse>
+  <path d="{{v.osmIn}}" fill="#F3E7C6" stroke="#2B1E0A" stroke-width="0.6"></path>
+  <circle cx="690" cy="172" r="56" fill="none" stroke="#EDE6D6" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.85"></circle>
+  <g display="{{v.osmOutSi}}">
+    <path d="{{v.osmOut}}" fill="none" stroke="#F3E7C6" stroke-width="1.3"></path>
+    <text display="{{v.txt}}" x="766" y="222" text-anchor="middle" fill="#CFC6B6" font-size="11" font-family="IBM Plex Sans Condensed, sans-serif">soltados</text>
+  </g>
+  <g display="{{v.cerSi}}" stroke="#EDE6D6" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="{{v.cerT0}}"><path class="desliza" d="M-4 -6L3 0L-4 6" style="animation-play-state: {{v.playState}}"></path></g>
+    <g transform="{{v.cerT1}}"><path class="desliza" d="M-4 -6L3 0L-4 6" style="animation-delay: -0.4s; animation-play-state: {{v.playState}}"></path></g>
+    <g transform="{{v.cerT2}}"><path class="desliza" d="M-4 -6L3 0L-4 6" style="animation-delay: -0.8s; animation-play-state: {{v.playState}}"></path></g>
+    <g transform="{{v.cerT3}}"><path class="desliza" d="M-4 -6L3 0L-4 6" style="animation-delay: -1.2s; animation-play-state: {{v.playState}}"></path></g>
+  </g>
+  <text display="{{v.txt}}" x="690" y="304" text-anchor="middle" fill="#EDE6D6" font-size="13" font-family="IBM Plex Sans Condensed, sans-serif">{{v.estadoCel}}</text>
+  <g display="{{v.adaptSi}}">
+    <rect x="596" y="314" width="188" height="22" rx="11" fill="#26221E" stroke="{{v.adaptBorde}}" stroke-dasharray="{{v.adaptDash}}"></rect>
+    <text x="690" y="329" text-anchor="middle" fill="#EDE6D6" font-size="12" font-family="IBM Plex Sans Condensed, sans-serif">{{v.adapt}}</text>
+  </g>
+
+  <g display="{{v.txt}}" font-family="IBM Plex Sans Condensed, sans-serif" font-size="12" fill="#CFC6B6">
+    <circle cx="24" cy="364" r="3" fill="#EDE6D6"></circle><text x="32" y="368">sodio</text>
+    <path d="M80 359.5l3.9 2.25v4.5L80 368.5l-3.9-2.25v-4.5z" fill="none" stroke="#C9E08A" stroke-width="1.5"></path><text x="90" y="368">glucosa</text>
+    <path d="M150 360l4 4-4 4-4-4z" fill="#F3E7C6"></path><text x="160" y="368">osmolitos</text>
+    <circle cx="226" cy="364" r="2.4" fill="#A89F91"></circle><text x="234" y="368">solutos de la célula</text>
+    <line x1="352" y1="364" x2="378" y2="364" stroke="#EDE6D6" stroke-width="1.5" stroke-dasharray="6 4"></line><text x="384" y="368">nivel o tamaño normal</text>
+  </g>
+</svg>
+        </figure>
+        <p style="margin: 0; font-size: 13px; line-height: 1.4; color: #A89F91">Cómo leerla: la densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo.</p>
+      </div>
+
+      <div style="box-sizing: border-box; padding: 20px; background: #26221E; border: 1px solid #3A342E; border-radius: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+          <svg width="230" height="230" viewBox="0 0 260 260" role="img" aria-label="{{dialAria}}" style="display: block">
+            <circle cx="130" cy="130" r="126" fill="url(#laton)"></circle>
+            <circle cx="130" cy="130" r="116" fill="url(#ventana)"></circle>
+            <path d="M89.6 55.4A84 84 0 0 1 170.4 55.4" fill="none" stroke="#3A2410" stroke-opacity="0.22" stroke-width="14"></path>
+            <g stroke="#3A2410">
+              <line x1="130" y1="22" x2="130" y2="36" stroke-width="2.5" transform="rotate(-135 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(-108 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(-81 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(-54 130 130)"></line><line x1="130" y1="22" x2="130" y2="36" stroke-width="2.5" transform="rotate(-20 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(0 130 130)"></line><line x1="130" y1="22" x2="130" y2="36" stroke-width="2.5" transform="rotate(20 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(54 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(81 130 130)"></line><line x1="130" y1="22" x2="130" y2="30" stroke-width="1.5" transform="rotate(108 130 130)"></line><line x1="130" y1="22" x2="130" y2="36" stroke-width="2.5" transform="rotate(135 130 130)"></line>
+            </g>
+            <text x="54" y="206" fill="#3A2410" font-size="13" font-family="IBM Plex Mono, monospace">HIPO</text>
+            <text x="130" y="72" text-anchor="middle" fill="#3A2410" font-size="13" font-family="IBM Plex Mono, monospace">NORMAL</text>
+            <text x="206" y="206" text-anchor="end" fill="#3A2410" font-size="13" font-family="IBM Plex Mono, monospace">HIPER</text>
+            <line x1="130" y1="130" x2="130" y2="30" stroke="#8A5A2E" stroke-width="3" stroke-linecap="round" transform="rotate({{osmAngle}} 130 130)"></line>
+            <circle cx="130" cy="34" r="5" fill="#8A5A2E" transform="rotate({{osmAngle}} 130 130)"></circle>
+            <line x1="130" y1="130" x2="130" y2="44" stroke="#1C1916" stroke-width="6" stroke-linecap="round" transform="rotate({{natAngle}} 130 130)"></line>
+            <circle cx="130" cy="130" r="12" fill="url(#laton)" stroke="#5C4418" stroke-width="2"></circle>
+            <text x="130" y="170" text-anchor="middle" fill="#2B1E0A" font-size="14" font-family="IBM Plex Mono, monospace">Agua {{aguaArrow}}</text>
+            <text x="130" y="188" text-anchor="middle" fill="#2B1E0A" font-size="14" font-family="IBM Plex Mono, monospace">Na {{naArrow}}</text>
+          </svg>
+          <div style="display: flex; gap: 14px; font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 5px; border-radius: 2px; background: #EDE6D6"></span>Natremia {{natArrow}}</span>
+            <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 3px; border-radius: 2px; background: #C58B4E"></span>Osmolaridad efectiva {{osmArrow}}</span>
+          </div>
+        </div>
+        <div style="flex: 1 1 240px; display: flex; flex-direction: column; gap: 14px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #CFC6B6">Balances y volúmenes</h3>
+          <sc-for list="{{salidas}}" as="s" hint-placeholder-count="4">
+            <svg viewBox="0 0 300 44" role="img" aria-label="{{s.name}}: {{s.arrow}}" style="width: 100%; height: auto; display: block"><rect width="300" height="44" rx="6" fill="#2B211B"></rect><rect x="3" y="3" width="294" height="38" rx="4" fill="url(#ventana)"></rect><line x1="12.0" y1="6" x2="12.0" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="39.6" y1="6" x2="39.6" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="67.2" y1="6" x2="67.2" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="94.8" y1="6" x2="94.8" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="122.4" y1="6" x2="122.4" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="150.0" y1="6" x2="150.0" y2="14" stroke="#3A2410" stroke-width="2"></line><line x1="177.6" y1="6" x2="177.6" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="205.2" y1="6" x2="205.2" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="232.8" y1="6" x2="232.8" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="260.4" y1="6" x2="260.4" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="288.0" y1="6" x2="288.0" y2="11" stroke="#3A2410" stroke-width="1.2"></line><text x="10" y="34" fill="#2B1E0A" font-size="13" font-weight="600" font-family="IBM Plex Sans Condensed, sans-serif">{{s.name}}</text><text x="290" y="34" text-anchor="end" fill="#2B1E0A" font-size="13" font-family="IBM Plex Mono, monospace">{{s.arrow}}</text><rect x="{{s.x}}" y="5" width="2.5" height="34" fill="#1C1916"></rect></svg>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-mec" style="flex: 1 1 340px; max-width: 420px; box-sizing: border-box; padding: 20px; background: #26221E; border: 1px solid #3A342E; border-radius: 16px; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <h2 id="t-mec" style="margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.14em">MECANISMOS</h2>
+        <p style="margin: 0; font-size: 13px; color: #A89F91">Se mueven solos · toca uno para ver por qué</p>
+      </div>
+      <sc-for list="{{grupos}}" as="g" hint-placeholder-count="4">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h3 style="margin: 0; font-size: 12px; font-weight: 600; color: #CFC6B6; text-transform: uppercase; letter-spacing: 0.06em">{{g.name}}</h3>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+            <sc-for list="{{g.items}}" as="m" hint-placeholder-count="5">
+              <button type="button" aria-label="{{m.aria}}" style="position: relative; display: block; padding: 0; background: transparent; border: 0; border-radius: 6px; cursor: pointer">
+                <svg viewBox="0 0 160 44" aria-hidden="true" style="width: 100%; height: auto; display: block"><rect width="160" height="44" rx="6" fill="#2B211B"></rect><rect x="3" y="3" width="154" height="38" rx="4" fill="url(#ventana)"></rect><line x1="12" y1="6" x2="12" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="29" y1="6" x2="29" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="46" y1="6" x2="46" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="63" y1="6" x2="63" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="80" y1="6" x2="80" y2="14" stroke="#3A2410" stroke-width="2"></line><line x1="97" y1="6" x2="97" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="114" y1="6" x2="114" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="131" y1="6" x2="131" y2="11" stroke="#3A2410" stroke-width="1.2"></line><line x1="148" y1="6" x2="148" y2="11" stroke="#3A2410" stroke-width="1.2"></line><text x="10" y="34" fill="#2B1E0A" font-size="11" font-weight="600" font-family="IBM Plex Sans Condensed, sans-serif">{{m.name}}</text><text x="150" y="34" text-anchor="end" fill="#2B1E0A" font-size="12" font-family="IBM Plex Mono, monospace">{{m.arrow}}</text><rect x="{{m.x}}" y="5" width="2.5" height="34" fill="#1C1916"></rect></svg>
+                <sc-if value="{{m.tope}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -9px; right: 6px; padding: 0 6px; background: #26221E; border: 1px dashed #F2B544; border-radius: 999px; font-size: 11px; line-height: 16px; color: #EDE6D6">tope de escala</span></sc-if>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: stretch">
+    <section aria-labelledby="t-lab" style="flex: 2 1 560px; box-sizing: border-box; padding: 20px; background: #EDE6D6; color: #1C1916; border-radius: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <h2 id="t-lab" style="margin: 0; font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em">Analítica</h2>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5C5348">Días · respecto a lo normal</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{analitica}}" as="a" hint-placeholder-count="8">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: #F7F1E3; border: 1px solid #D9CFBB; border-radius: 8px">
+            <span style="font-size: 14px">{{a.name}}</span>
+            <span style="min-width: 32px; padding: 2px 6px; border-radius: 6px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 14px; background: {{a.bg}}; color: {{a.fg}}">{{a.arrow}}</span>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+
+    <aside aria-labelledby="t-nota" style="flex: 1 1 320px; box-sizing: border-box; padding: 20px; background: #26221E; border: 1px solid {{accent}}; border-radius: 16px; display: flex; flex-direction: column; gap: 8px">
+      <h2 id="t-nota" style="margin: 0; font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: {{accent}}">Qué mirar en este caso</h2>
+      <p style="margin: 0; font-size: 15px; line-height: 1.4">El sodio está bajo, pero el sodio del cuerpo casi no ha cambiado: lo que sobra es agua. La ADH está al tope con la osmolaridad baja, cuando debería estar muy baja, y la orina sale concentrada.</p>
+      <p style="margin: 0; font-size: 14px; line-height: 1.4; color: #CFC6B6">Mira el astrocito: está hinchado contra el cráneo. Cambia a «Estado estable» para ver cómo suelta osmolitos y recupera su tamaño.</p>
+    </aside>
+  </div>
+
+  <p style="margin: 0; font-size: 12px; color: #A89F91">Modelo cualitativo con fines docentes. No es un simulador clínico.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"acento":{"editor":"color","default":"#F2B544","options":["#F2B544","#E8875B","#8FC7A6"]},"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { paused: false };
+  }
+  renderVals() {
+    const accent = this.props.acento ?? '#F2B544';
+    const BLUE = '#6FA8DC';
+    const MUTED = '#A89F91';
+    const paused = !!this.state.paused;
+    // ---- Vista de la natremia: valores del modelo (−1..+1) → propiedades del dibujo ----
+    const cl = (v, a, b) => Math.max(a === undefined ? -1 : a, Math.min(b === undefined ? 1 : b, v));
+    const flecha = (v) => v >= 0.5 ? '↑↑' : v >= 0.15 ? '↑' : v <= -0.5 ? '↓↓' : v <= -0.15 ? '↓' : '=';
+    const f1 = (n) => Math.round(n * 10) / 10;
+    const circ = (x, y, r) => `M${f1(x - r)} ${f1(y)}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
+    const hexa = (x, y, r) => {
+      let d = '';
+      for (let k = 0; k < 6; k++) { const a = Math.PI / 3 * k + Math.PI / 6; d += (k ? 'L' : 'M') + f1(x + r * Math.cos(a)) + ' ' + f1(y + r * Math.sin(a)); }
+      return d + 'Z';
+    };
+    const rombo = (x, y, r) => `M${f1(x)} ${f1(y - r)}l${r} ${r} ${-r} ${r} ${-r} ${-r}z`;
+    const azar = (i, s) => { const t = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return t - Math.floor(t); };
+    const rejilla = (x0, y0, w, h, paso, semilla) => {
+      const pts = [];
+      if (w <= 0 || h <= 0) return pts;
+      const nx = Math.max(1, Math.floor(w / paso)), ny = Math.max(1, Math.floor(h / paso));
+      const px = w / nx, py = h / ny;
+      let i = 0;
+      for (let a = 0; a < ny; a++) for (let b = 0; b < nx; b++) {
+        i++;
+        pts.push([x0 + px * (b + 0.5) + (azar(i, semilla) - 0.5) * px * 0.55, y0 + py * (a + 0.5) + (azar(i, semilla + 7) - 0.5) * py * 0.55]);
+      }
+      return pts;
+    };
+    const mezcla = (c1, c2, t) => {
+      const a = [1, 3, 5].map((k) => parseInt(c1.slice(k, k + 2), 16)), b = [1, 3, 5].map((k) => parseInt(c2.slice(k, k + 2), 16));
+      return '#' + a.map((x, k) => Math.round(x + (b[k] - x) * t).toString(16).padStart(2, '0')).join('');
+    };
+
+    // Depósitos: alto 180 (y 70–250), nivel normal al 60 % (y 142)
+    const nivel = (v) => f1(250 - 108 * (1 + 0.55 * cl(v)));
+
+    const vistaVals = (s, tema, pausa, compacto) => {
+      const clasico = tema === 'clasico';
+      const estable = s.fase === 'estable';
+      const vIC = cl(-s.osm);                                   // agua dentro de las células (derivada)
+      const edema = cl((s.vec - s.vce - 0.15) / 0.8, 0, 1);       // exceso de extracelular sobre el circulante
+      const vInt = cl(s.vec + 0.5 * edema);                      // intersticio
+      const lvC = nivel(vIC), lvI = nivel(vInt), lvP = nivel(s.vce);
+      const paso = 14 / Math.sqrt(1 + 0.8 * cl(s.nat));          // densidad del sodio = natremia
+
+      // Sodio en intersticio y plasma
+      let na = '';
+      rejilla(265, lvI + 3, 114, 244 - lvI, paso, 1).forEach(([x, y]) => { na += circ(x, y, 2.6); });
+      let naP = '';
+      rejilla(397, lvP + 3, 90, 244 - lvP, paso, 2).forEach(([x, y]) => { naP += circ(x, y, 2.6); });
+
+      // Solutos de la célula: número fijo (40) → se concentran si la célula pierde agua
+      const areaC = 224 * (247 - lvC);
+      let k = '';
+      rejilla(23, lvC + 3, 224, 244 - lvC, Math.sqrt(areaC / 40), 3).forEach(([x, y]) => { k += circ(x, y, 2.1); });
+
+      // Glucosa: hexágonos huecos en el extracelular
+      const g = cl(s.gluc || 0, 0, 1);
+      let glu = '';
+      const nG = Math.round(14 * g);
+      for (let i = 0; i < nG; i++) {
+        const enPlasma = i % 3 === 2;
+        const x = enPlasma ? 402 + azar(i, 11) * 80 : 270 + azar(i, 11) * 104;
+        const top = enPlasma ? lvP : lvI;
+        const y = top + 8 + azar(i, 13) * (236 - top);
+        glu += hexa(x, y, 4.5);
+      }
+
+      // Célula del cerebro
+      const cx = 690, cy = 172;
+      const r = f1(56 * (1 + 0.3 * cl(s.cer)));
+      const largo = r + 16 * (r / 56);
+      const brazos = [-158, -112, -62, -20, 28, 152].map((a) => {
+        const t = a * Math.PI / 180;
+        return `M${cx} ${cy}L${f1(cx + largo * Math.cos(t))} ${f1(cy + largo * Math.sin(t))}`;
+      }).join('');
+      // Sodio alrededor de la célula, dentro del cráneo
+      let naB = '';
+      rejilla(590, 72, 200, 212, paso, 4).forEach(([x, y]) => {
+        const dx = x - cx, dy = y - 176;
+        const dc = Math.hypot(x - cx, y - cy);
+        if (Math.hypot(dx, dy) < 104 && dc > r + 7 && y < 282) naB += circ(x, y, 2.4);
+      });
+      // Osmolitos: 12 dentro en lo normal; los que suelta quedan fuera, huecos
+      const o = cl(s.osmolitos);
+      const nIn = Math.max(0, Math.round(12 * (1 + o)));
+      const huecos = [];
+      for (let i = 0; i < 5; i++) huecos.push([0.5, i * 72 + 20]);
+      for (let i = 0; i < 7; i++) huecos.push([0.78, i * 51.4 + 45]);
+      for (let i = 0; i < 12; i++) huecos.push([0.64, i * 30 + 5]);
+      let osmIn = '';
+      for (let i = 0; i < Math.min(nIn, huecos.length); i++) {
+        const [f, a] = huecos[i]; const t = a * Math.PI / 180;
+        osmIn += rombo(cx + f * r * Math.cos(t), cy + f * r * Math.sin(t), 4);
+      }
+      let osmOut = '';
+      const nOut = Math.max(0, 12 - nIn);
+      for (let i = 0; i < nOut; i++) osmOut += rombo(748 + (i % 4) * 12, 236 + Math.floor(i / 4) * 13, 4);
+
+      const estadoCel = s.cer >= 0.15 ? 'hinchada' : s.cer <= -0.15 ? 'encogida' : 'volumen normal';
+      let adapt = '';
+      if (Math.abs(o) >= 0.15) adapt = o < 0 ? 'adaptada · ha soltado osmolitos' : 'adaptada · ha ganado osmolitos';
+      else if (!estable && Math.abs(s.cer) >= 0.15) adapt = 'aún sin adaptar';
+
+      // Movimientos de agua
+      const ingesta = (s.acceso ?? 1) * cl(0.5 + 0.5 * s.sed, 0, 1);
+      const tBebida = f1(3.2 / (0.3 + 1.4 * ingesta));
+      const tOrina = f1(cl(2.4 / (1 + 0.8 * s.diuresis), 0.9, 8));
+      const per = cl(s.perdidas || 0, 0, 1);
+      const tUrin = (s.osmU + 1) / 2;
+      const dirC = s.osm >= 0.15 ? 1 : s.osm <= -0.15 ? -1 : 0;    // 1: el agua sale de la célula
+      const dirB = s.cer >= 0.15 ? 1 : s.cer <= -0.15 ? -1 : 0;    // 1: el agua entra en la neurona/astrocito
+      const si = (b) => b ? 'inline' : 'none';
+      const playState = pausa ? 'paused' : 'running';
+
+      const cerT = [-90, -10, 80, 170].map((a) => {
+          const t = a * Math.PI / 180, d = r + 12;
+          return `translate(${f1(cx + d * Math.cos(t))} ${f1(cy + d * Math.sin(t))}) rotate(${dirB > 0 ? a + 180 : a})`;
+        });
+      const vText = (v) => flecha(v);
+      return {
+        playState,
+        txt: si(!compacto),
+        // depósitos
+        lvC, lvI, lvP,
+        hC: f1(247 - lvC), hI: f1(247 - lvI), hP: f1(247 - lvP),
+        na, naP, k, glu, naB,
+        edemaOp: f1(edema), edemaSi: si(edema > 0.05),
+        // cerebro
+        r, rN: 56, brazos, osmIn, osmOut, osmOutSi: si(nOut > 0),
+        nucRx: f1(r * 0.3), nucRy: f1(r * 0.22),
+        estadoCel: estadoCel + ' ' + flecha(s.cer), adapt, adaptSi: si(adapt !== ''),
+        adaptBorde: adapt.startsWith('adaptada') ? (clasico ? '#CFC6B6' : '#E6C878') : '#A89F91',
+        adaptDash: adapt.startsWith('adaptada') ? '0' : '3 3',
+        // agua que entra y sale
+        bebidaSi: si(ingesta >= 0.05), sinAguaSi: si(ingesta < 0.05), tBebida,
+        tB1: f1(tBebida / 3), tB2: f1(tBebida * 2 / 3),
+        sedTxt: 'sed ' + flecha(s.sed),
+        tOrina, tO1: f1(tOrina / 2),
+        diurTxt: 'diuresis ' + flecha(s.diuresis),
+        orinaColor: mezcla('#F5EFCF', '#C47F1E', tUrin),
+        orinaX: f1(500 + tUrin * 88),
+        perSi: si(per > 0.05), tPer: f1(1.8 / (0.4 + per)),
+        celSi: si(dirC !== 0), celRot: dirC > 0 ? 0 : 180,
+        fugaSi: si(edema > 0.05),
+        cerSi: si(dirB !== 0 && !estable),
+        cerT0: cerT[0], cerT1: cerT[1], cerT2: cerT[2], cerT3: cerT[3],
+        celAnim: estable ? 'quieto' : 'desliza',
+        // tema: solo cambia la ventana de lectura de la orina
+        ventFondo: clasico ? '#1C1916' : 'url(#ventana)',
+        ventMarco: clasico ? '#3A342E' : '#2B211B',
+        ventTinta: clasico ? '#CFC6B6' : '#3A2410',
+        ventAguja: clasico ? '#EDE6D6' : '#1C1916',
+        // rótulos
+        aIC: vText(vIC), aInt: vText(vInt), aVce: vText(s.vce), aVec: vText(s.vec),
+        aria: `Natremia ${flecha(s.nat)}. Células ${estadoCel === 'volumen normal' ? 'con volumen normal' : estadoCel}; extracelular ${flecha(s.vec)}; plasma ${flecha(s.vce)}${edema > 0.05 ? ', con edema' : ''}. Célula del cerebro ${estadoCel}${adapt ? ', ' + adapt : ''}. Orina ${tUrin > 0.6 ? 'concentrada' : tUrin < 0.4 ? 'diluida' : 'normal'}.`
+      };
+    };
+
+    const ESTADOS = [
+      { id: 'normal', titulo: 'Normal', fase: 'estable', agua: 0, sodio: 0, vec: 0, vce: 0, nat: 0, osm: 0, cer: 0, osmolitos: 0, adh: 0, sed: 0, diuresis: 0, osmU: 0, acceso: 1 },
+      { id: 'siadh-d', titulo: 'SIADH · días', fase: 'dias', agua: 0.38, sodio: -0.03, vec: 0.14, vce: 0.11, nat: -0.46, osm: -0.48, cer: 0.75, osmolitos: 0, adh: 1, sed: -0.43, diuresis: -0.78, osmU: 0.65, acceso: 1 },
+      { id: 'siadh-e', titulo: 'SIADH · estado estable', fase: 'estable', agua: 0.41, sodio: -0.17, vec: 0, vce: 0, nat: -0.58, osm: -0.57, cer: 0.24, osmolitos: -0.57, adh: 1, sed: -0.45, diuresis: -0.39, osmU: 0.30, acceso: 1 },
+      { id: 'di', titulo: 'Diabetes insípida sin agua · días', fase: 'dias', agua: -1, sodio: 0.12, vec: -0.33, vce: -0.25, nat: 0.87, osm: 0.75, cer: -0.59, osmolitos: 0, adh: -1, sed: 0.99, diuresis: 0.61, osmU: -0.65, acceso: 0 },
+      { id: 'vomitos', titulo: 'Vómitos o diarrea · estado estable', fase: 'estable', agua: -0.18, sodio: -0.71, vec: -0.73, vce: -0.51, nat: -0.46, osm: -0.47, cer: 0.17, osmolitos: -0.49, adh: 0.20, sed: 0.03, diuresis: -0.37, osmU: 0.22, acceso: 1, perdidas: 1 },
+      { id: 'ic', titulo: 'Insuficiencia cardíaca o cirrosis · estado estable', fase: 'estable', agua: 1, sodio: 1, vec: 0.93, vce: -0.46, nat: -0.21, osm: -0.23, cer: 0.06, osmolitos: -0.25, adh: 0.20, sed: 0.20, diuresis: -0.37, osmU: 0.23, acceso: 1 },
+      { id: 'hiperglu', titulo: 'Hiperglucemia · minutos', fase: 'minutos', agua: 0, sodio: 0, vec: 0, vce: 0, nat: -0.41, osm: 0.40, cer: -0.35, osmolitos: 0, adh: 0.36, sed: 0.84, diuresis: -0.49, osmU: 0.37, acceso: 1, gluc: 1 },
+      { id: 'falta', titulo: 'Falta de agua · días', fase: 'dias', agua: -0.92, sodio: 0.09, vec: -0.32, vce: -0.24, nat: 0.83, osm: 0.73, cer: -0.58, osmolitos: 0, adh: 0.66, sed: 0.98, diuresis: -0.72, osmU: 0.55, acceso: 0 },
+      { id: 'sal', titulo: 'Dieta alta en sal · estado estable', fase: 'estable', agua: 0.11, sodio: 0.23, vec: 0.31, vce: 0.24, nat: 0.09, osm: 0.10, cer: 0.02, osmolitos: 0.12, adh: 0.08, sed: 0.19, diuresis: 0.16, osmU: -0.14, acceso: 1 }
+    ];
+
+    const tone = (v) => v >= 0.15 ? accent : v <= -0.15 ? BLUE : MUTED;
+    const knob = (c) => {
+      const t = (c.v - c.min) / (c.max - c.min);
+      const angle = (-135 + t * 270).toFixed(1);
+      const H = 108.4, F = 216.8;
+      let arcDash = '0 1000', arcColor = accent;
+      if (c.min < 0 && c.max > 0) {
+        if (c.v > 0) arcDash = `0 ${H} ${(H * c.v).toFixed(1)} 1000`;
+        else if (c.v < 0) { arcDash = `0 ${(H * (1 + c.v)).toFixed(1)} ${(H * -c.v).toFixed(1)} 1000`; arcColor = BLUE; }
+      } else if (c.max <= 0) {
+        if (c.v < 0) { arcDash = `0 ${(F * t).toFixed(1)} ${(F * (1 - t)).toFixed(1)} 1000`; arcColor = BLUE; }
+      } else if (c.v > 0) {
+        arcDash = `${(F * t).toFixed(1)} 1000`;
+      }
+      const lo = c.min < 0 && c.max > 0 ? '−' : c.max <= 0 ? 'nulo' : '0';
+      const hi = c.min < 0 && c.max > 0 ? '+' : c.max <= 0 ? 'libre' : '1';
+      const on = c.v !== 0;
+      const valText = c.zeroText && !on ? c.zeroText : (on ? (c.v > 0 ? '+' + c.v : String(c.v)) : 'normal');
+      return { ...c, angle, arcDash, arcColor, lo, hi, valText, weight: on ? 600 : 500, aria: `${c.name}: ${valText}` };
+    };
+
+    const causas = [
+      { name: 'Acceso al agua', v: 0, min: -1, max: 0, zeroText: 'libre' },
+      { name: 'Polidipsia primaria', v: 0, min: 0, max: 1, zeroText: 'no' },
+      { name: 'Ingesta de sal', v: 0, min: -1, max: 1 },
+      { name: 'ADH autónoma', v: 1, min: -1, max: 1 },
+      { name: 'DI nefrogénica', v: 0, min: 0, max: 1, zeroText: 'no' },
+      { name: 'Pérdidas digestivas', v: 0, min: 0, max: 1, zeroText: 'no' },
+      { name: 'Insuf. cardíaca o cirrosis', v: 0, min: 0, max: 1, zeroText: 'no' },
+      { name: 'Insuf. suprarrenal', v: 0, min: 0, max: 1, zeroText: 'no' },
+      { name: 'Hiperglucemia', v: 0, min: 0, max: 1, zeroText: 'no' },
+      { name: 'Edad', v: 0, min: 0, max: 1, zeroText: 'joven' },
+      { name: 'Dieta pobre en solutos', v: 0, min: 0, max: 1, zeroText: 'no' }
+    ].map(knob);
+
+    const gauge = (name, v) => ({
+      name, v, arrow: flecha(v), x: (12 + (v + 1) / 2 * 136 - 1.25).toFixed(1),
+      tope: Math.abs(v) >= 1, aria: `${name}: ${flecha(v)}${Math.abs(v) >= 1 ? ', tope de escala' : ''}. Abrir ficha`
+    });
+    // Valores de SIADH en días. Los que no vienen en la tabla del encargo son de ejemplo (marcados *).
+    const grupos = [
+      { name: 'Osmorregulación · sensor: osmolaridad', items: [gauge('Osm. efectiva', -0.48), gauge('ADH', 1), gauge('Sed', -0.43), gauge('Reabs. agua', 0.9), gauge('Diuresis', -0.78)] },
+      { name: 'Volumen · sensor: volumen circulante', items: [gauge('Vol. circulante ef.', 0.11), gauge('Renina', -0.2), gauge('Angiotensina II', -0.18), gauge('Aldosterona', -0.15), gauge('Act. mineralocort.', -0.15), gauge('Simpático', -0.1)] },
+      { name: 'Riñón', items: [gauge('Perfusión renal', 0.1), gauge('TFG', 0.1), gauge('Reabs. Na', -0.15)] },
+      { name: 'Cerebro', items: [gauge('Osmolitos cerebrales', 0)] }
+    ];
+
+    const bar = (name, v) => ({ name, arrow: flecha(v), x: (12 + (v + 1) / 2 * 276 - 1.25).toFixed(1) });
+    const s = ESTADOS[1];
+    const salidas = [bar('Agua corporal total', s.agua), bar('Sodio corporal', s.sodio), bar('Volumen extracelular', s.vec), bar('Volumen de las células del cerebro', s.cer)];
+
+    const lab = (name, v) => ({ name, arrow: flecha(v), bg: v >= 0.15 ? '#F2D79A' : v <= -0.15 ? '#C9DDF0' : '#E4DCCB', fg: '#1C1916' });
+    const analitica = [
+      lab('Natremia', s.nat), lab('Osm. plasmática', s.osm), lab('Osm. urinaria', s.osmU), lab('Sodio urinario', 0.4),
+      lab('Potasio', 0), lab('Creatinina', -0.1), lab('Diuresis', s.diuresis), lab('Renina', -0.2)
+    ];
+
+    return {
+      accent,
+      paused, running: !paused,
+      pauseLabel: paused ? 'Reanudar' : 'Pausar',
+      togglePause: () => this.setState({ paused: !this.state.paused }),
+      causas, grupos, salidas, analitica,
+      v: vistaVals(s, 'retro', paused, false),
+      natAngle: (s.nat * 135).toFixed(1), osmAngle: (s.osm * 135).toFixed(1),
+      natArrow: flecha(s.nat), osmArrow: flecha(s.osm), aguaArrow: flecha(s.agua), naArrow: flecha(s.sodio),
+      dialAria: `Natremia ${flecha(s.nat)}, osmolaridad efectiva ${flecha(s.osm)}. Agua corporal ${flecha(s.agua)}, sodio corporal ${flecha(s.sodio)}`
+    };
+  }
+}
+</script>
+</body>
+</html>

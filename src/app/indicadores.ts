@@ -1,6 +1,7 @@
 import { flecha } from '../motor/motor';
 import { h, s } from './dom';
 import { enPalabras, tono } from './formato';
+import type { IndicadorPrincipal } from './vista-central';
 
 export interface Indicador {
   raiz: HTMLElement | SVGElement;
@@ -147,6 +148,120 @@ export function crearDial(alAbrir?: (id: 'pas' | 'pad' | 'pam') => void): {
       marcar(botonPas, saturado('pas'));
       marcar(botonPad, saturado('pad'));
       marcar(botonDial, saturado('pam'));
+    },
+  };
+}
+
+/** Tema de hipertensión: el dial de presión como indicador principal (fase N5). */
+export function crearIndicadorPresion(alAbrir?: (id: string) => void): IndicadorPrincipal {
+  const dial = crearDial(alAbrir);
+  const pastillaPas = h('span', { class: 'pastilla-flecha' });
+  const pastillaPad = h('span', { class: 'pastilla-flecha' });
+  return {
+    raiz: dial.raiz,
+    poner: (v, base) => dial.poner(v.pas, v.pad, v.pam, base && { pas: base.pas, pad: base.pad }),
+    marcarFuera: dial.marcarFuera,
+    anuncio: (v) => `Sistólica ${enPalabras(v.pas)}, diastólica ${enPalabras(v.pad)}.`,
+    pastilla: {
+      nodos: [h('span', { class: 'muestra pas' }), 'PAS ', pastillaPas, h('span', { class: 'muestra pad' }), 'PAD ', pastillaPad].map((x) => (typeof x === 'string' ? document.createTextNode(x) : x)),
+      poner(v) {
+        pastillaPas.textContent = flecha(v.pas);
+        pastillaPad.textContent = flecha(v.pad);
+        return `Presión: sistólica ${enPalabras(v.pas)}, diastólica ${enPalabras(v.pad)}. Volver al dial`;
+      },
+    },
+  };
+}
+
+/**
+ * Tema de natremia (fase N5, diseño de la N4): dial de 270° con zonas
+ * «Hipo · Normal · Hiper» (la normal, de −20° a +20°: |v| < 0,15), aguja gruesa
+ * de la natremia y aguja fina con bola de la osmolaridad efectiva (giro = valor
+ * × 135°). En el centro, el agua y el sodio corporal: la natremia sale de los dos.
+ */
+export function crearDialNatremia(alAbrir?: (id: string) => void): IndicadorPrincipal {
+  const C = 130;
+  const LIM = 20;
+  const angulos = [-135, -108, -81, -54, -LIM, 0, LIM, 54, 81, 108, 135];
+  const marcas = angulos.map((a) => {
+    const larga = a === -135 || a === 135 || Math.abs(a) === LIM;
+    return s('line', { x1: C, y1: 22, x2: C, y2: larga ? 36 : 30, class: 'dial-marca', 'stroke-width': larga ? 2.5 : 1.5, transform: `rotate(${a} ${C} ${C})` });
+  });
+  const R = 104;
+  const p = (g: number) => `${(C + R * Math.sin((g * Math.PI) / 180)).toFixed(2)} ${(C - R * Math.cos((g * Math.PI) / 180)).toFixed(2)}`;
+  const franjas = ([['baja', -135, -LIM], ['normal', -LIM, LIM], ['alta', LIM, 135]] as const).map(([zona, a0, a1]) =>
+    s('path', { d: `M${p(a0)} A${R} ${R} 0 0 1 ${p(a1)}`, class: `dial-franja dial-franja-${zona}`, fill: 'none', 'stroke-width': 10 }),
+  );
+  // Zona normal también en Retro: un arco tenue (el diseño la marca así).
+  const RN = 84;
+  const pn = (g: number) => `${(C + RN * Math.sin((g * Math.PI) / 180)).toFixed(2)} ${(C - RN * Math.cos((g * Math.PI) / 180)).toFixed(2)}`;
+  const zonaNormal = s('path', { d: `M${pn(-LIM)} A${RN} ${RN} 0 0 1 ${pn(LIM)}`, class: 'dial-zona-normal', fill: 'none', 'stroke-width': 14 });
+  const agujaOsm = s('g', { class: 'dial-aguja-osm' },
+    s('line', { x1: C, y1: C, x2: C, y2: 30, 'stroke-width': 3, 'stroke-linecap': 'round' }),
+    s('circle', { cx: C, cy: 34, r: 5 }),
+  );
+  const agujaNa = s('line', { x1: C, y1: C, x2: C, y2: 44, class: 'dial-aguja-na', 'stroke-width': 6, 'stroke-linecap': 'round' });
+  const textoAgua = s('text', { x: C, y: 168, 'text-anchor': 'middle', class: 'dial-pam' });
+  const textoSodio = s('text', { x: C, y: 187, 'text-anchor': 'middle', class: 'dial-pam' });
+  const dibujo = s(
+    'svg',
+    { viewBox: '0 0 260 260', 'aria-hidden': 'true', class: 'dial-svg' },
+    s('circle', { cx: C, cy: C, r: 126, class: 'dial-aro' }),
+    s('circle', { cx: C, cy: C, r: 116, class: 'dial-esfera' }),
+    zonaNormal,
+    ...franjas,
+    ...marcas,
+    s('text', { x: 54, y: 206, class: 'dial-zona' }, 'HIPO'),
+    s('text', { x: C, y: 72, 'text-anchor': 'middle', class: 'dial-zona' }, 'NORMAL'),
+    s('text', { x: 206, y: 206, 'text-anchor': 'end', class: 'dial-zona' }, 'HIPER'),
+    agujaOsm,
+    agujaNa,
+    s('circle', { cx: C, cy: C, r: 12, class: 'dial-eje' }),
+    textoAgua,
+    textoSodio,
+  );
+  const leyendaNa = h('span');
+  const leyendaOsm = h('span');
+  const botonDial = h('button', { type: 'button', class: 'dial-boton', 'data-ficha': 'natremia' }, dibujo);
+  const botonNa = h('button', { type: 'button', class: 'leyenda', 'data-ficha': 'natremia' }, h('span', { class: 'muestra na' }), 'Natremia ', leyendaNa);
+  const botonOsm = h('button', { type: 'button', class: 'leyenda', 'data-ficha': 'osmP' }, h('span', { class: 'muestra osm' }), 'Osmolaridad efectiva ', leyendaOsm);
+  botonDial.addEventListener('click', () => alAbrir?.('natremia'));
+  botonNa.addEventListener('click', () => alAbrir?.('natremia'));
+  botonOsm.addEventListener('click', () => alAbrir?.('osmP'));
+  const raiz = h('div', { class: 'dial dial-natremia' }, botonDial, h('div', { class: 'dial-leyenda' }, botonNa, botonOsm));
+  const giro = (v: number) => `rotate(${(Math.max(-1, Math.min(1, v)) * 135).toFixed(1)}deg)`;
+  const pastillaNa = h('span', { class: 'pastilla-flecha' });
+  const pastillaOsm = h('span', { class: 'pastilla-flecha' });
+  return {
+    raiz,
+    poner(v) {
+      const na = v.natremia ?? 0;
+      const osm = v.osmP ?? 0;
+      agujaNa.style.transform = giro(na);
+      agujaOsm.style.transform = giro(osm);
+      textoAgua.textContent = `Agua ${flecha(v.agua ?? 0)}`;
+      textoSodio.textContent = `Na ${flecha(v.sodio ?? 0)}`;
+      leyendaNa.textContent = flecha(na);
+      leyendaOsm.textContent = flecha(osm);
+      botonDial.setAttribute(
+        'aria-label',
+        `Natremia: ${enPalabras(na)}. Osmolaridad efectiva: ${enPalabras(osm)}. Agua corporal: ${enPalabras(v.agua ?? 0)}. Sodio corporal: ${enPalabras(v.sodio ?? 0)}. Abrir la ficha de la natremia`,
+      );
+      botonNa.setAttribute('aria-label', `Natremia: ${enPalabras(na)}. Abrir su ficha`);
+      botonOsm.setAttribute('aria-label', `Osmolaridad efectiva: ${enPalabras(osm)}. Abrir su ficha`);
+    },
+    marcarFuera(saturado, marcar) {
+      marcar(botonNa, saturado('natremia'));
+      marcar(botonOsm, saturado('osmP'));
+    },
+    anuncio: (v) => `Natremia ${enPalabras(v.natremia ?? 0)}, osmolaridad ${enPalabras(v.osmP ?? 0)}.`,
+    pastilla: {
+      nodos: [h('span', { class: 'muestra na' }), document.createTextNode('Na '), pastillaNa, h('span', { class: 'muestra osm' }), document.createTextNode('Osm '), pastillaOsm],
+      poner(v) {
+        pastillaNa.textContent = flecha(v.natremia ?? 0);
+        pastillaOsm.textContent = flecha(v.osmP ?? 0);
+        return `Natremia ${enPalabras(v.natremia ?? 0)}, osmolaridad ${enPalabras(v.osmP ?? 0)}. Volver al dial`;
+      },
     },
   };
 }

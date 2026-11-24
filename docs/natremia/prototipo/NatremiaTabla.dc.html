@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Natremia — tabla de la vista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1C1916}
+a{color:#F2B544}a:hover{color:#F7CF7A}
+@keyframes caer{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(28px);opacity:0}}
+.caer{animation-name:caer;animation-timing-function:ease-in;animation-iteration-count:infinite}
+@keyframes desliza{0%{transform:translateX(-5px);opacity:0}30%{opacity:1}100%{transform:translateX(6px);opacity:0}}
+.desliza{animation-name:desliza;animation-duration:1.6s;animation-timing-function:ease-out;animation-iteration-count:infinite}
+
+@media (prefers-reduced-motion: reduce){.caer,.desliza{animation:none}}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1560px; box-sizing: border-box; padding: 40px; background: #1C1916; color: #EDE6D6; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; display: flex; flex-direction: column; gap: 24px">
+  <header style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 600">Vista de la natremia: valor del modelo → propiedad visual</h1>
+    <p style="margin: 0; font-size: 16px; color: #CFC6B6">Valores de −1 a +1, con 0 = normal. Coordenadas en el viewBox de la vista (800 × 380). «recorte» limita al intervalo indicado (por defecto, de −1 a +1).</p>
+  </header>
+  <sc-for list="{{grupos}}" as="g" hint-placeholder-count="5">
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #CFC6B6">{{g.grupo}}</h2>
+      <div style="display: grid; grid-template-columns: 1.1fr 1.1fr 2.6fr 1.1fr; border: 1px solid #3A342E; border-radius: 12px; overflow: hidden; font-size: 14px; line-height: 1.4">
+        <span style="padding: 8px 12px; background: #26221E; color: #A89F91; font-weight: 600">Elemento</span>
+        <span style="padding: 8px 12px; background: #26221E; color: #A89F91; font-weight: 600">Valor del modelo</span>
+        <span style="padding: 8px 12px; background: #26221E; color: #A89F91; font-weight: 600">Fórmula</span>
+        <span style="padding: 8px 12px; background: #26221E; color: #A89F91; font-weight: 600">Animación</span>
+        <sc-for list="{{g.filas}}" as="f" hint-placeholder-count="5">
+          <span style="padding: 8px 12px; border-top: 1px solid #3A342E; font-weight: 600">{{f.el}}</span>
+          <span style="padding: 8px 12px; border-top: 1px solid #3A342E; color: #CFC6B6">{{f.val}}</span>
+          <span style="padding: 8px 12px; border-top: 1px solid #3A342E; font-family: 'IBM Plex Mono', monospace; font-size: 13px">{{f.f}}</span>
+          <span style="padding: 8px 12px; border-top: 1px solid #3A342E; color: #CFC6B6">{{f.an}}</span>
+        </sc-for>
+      </div>
+    </section>
+  </sc-for>
+  <section style="display: flex; flex-direction: column; gap: 6px; padding: 16px; background: #26221E; border: 1px solid #3A342E; border-radius: 12px; font-size: 15px; line-height: 1.45">
+    <h2 style="margin: 0; font-size: 15px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #CFC6B6">Reglas comunes</h2>
+    <p style="margin: 0">Todas las animaciones siguen el botón de pausa común y se detienen con «reducir movimiento».</p>
+    <p style="margin: 0">En los dos temas el dibujo es el mismo. Solo cambian la ventana de la escala de la orina y el borde del chip de adaptación.</p>
+    <p style="margin: 0">El nivel de las células se deriva de la osmolaridad efectiva, y la bebida, de la sed por el acceso al agua. Si el modelo tiene nodos propios para el agua intracelular o la ingesta de agua, conviene usarlos.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { grupos: [{"grupo": "Depósitos de agua (alto 180 px, de y = 70 a y = 250; lo normal al 60 %, y = 142)", "filas": [{"el": "Nivel de las células", "val": "Osmolaridad efectiva (derivado: vIC = −osm)", "f": "y = 250 − 108 · (1 + 0,55 · vIC)", "an": "—"}, {"el": "Nivel del intersticio", "val": "Volumen extracelular y edema", "f": "vInt = recorte(VEC + 0,5 · edema); y = 250 − 108 · (1 + 0,55 · vInt)", "an": "—"}, {"el": "Edema (ondas y chip «edema»)", "val": "Vol. extracelular − vol. circulante efectivo", "f": "edema = recorte((VEC − VCE − 0,15) / 0,8; 0 a 1); opacidad de las ondas = edema; chip si edema > 0,05", "an": "—"}, {"el": "Nivel del plasma", "val": "Volumen circulante efectivo", "f": "y = 250 − 108 · (1 + 0,55 · VCE)", "an": "—"}, {"el": "Fuga del vaso al intersticio", "val": "Edema", "f": "Visible si edema > 0,05", "an": "Chevrones, 1,6 s"}, {"el": "Línea discontinua (lo normal)", "val": "Ninguno (0)", "f": "y = 142 en los tres depósitos; círculo de r = 56 en el astrocito", "an": "—"}]}, {"grupo": "Partículas", "filas": [{"el": "Sodio (puntos crema)", "val": "Natremia", "f": "Paso de la rejilla = 14 / √(1 + 0,8 · natremia) px, con desorden del 55 % del paso. La densidad es proporcional a 1 + 0,8 · natremia", "an": "—"}, {"el": "Solutos de la célula (puntos grises)", "val": "Ninguno", "f": "40 puntos fijos repartidos en el líquido de la célula: se apiñan si se encoge y se separan si se hincha", "an": "—"}, {"el": "Glucosa (hexágonos huecos)", "val": "Rueda «Hiperglucemia» (0 a 1)", "f": "Número = redondeo(14 · g); uno de cada tres en el plasma", "an": "—"}, {"el": "Sodio alrededor del astrocito", "val": "Natremia", "f": "La misma rejilla, dentro del cráneo y fuera de la célula", "an": "—"}]}, {"grupo": "Agua que entra, sale y se mueve", "filas": [{"el": "Paso de agua célula ↔ extracelular", "val": "Osmolaridad efectiva y escala de tiempo", "f": "Visible si |osm| ≥ 0,15. Hacia fuera de la célula si osm > 0; hacia dentro si osm < 0", "an": "Chevrones, 1,6 s; quietos en «Estado estable»"}, {"el": "Bebida", "val": "Sed × acceso al agua", "f": "ingesta = acceso · recorte(0,5 + 0,5 · sed; 0 a 1). Con ingesta < 0,05, sin gotas y rótulo «sin agua»", "an": "Tres gotas desfasadas; periodo = 3,2 / (0,3 + 1,4 · ingesta) s"}, {"el": "Orina: ritmo de las gotas", "val": "Diuresis", "f": "periodo = recorte(2,4 / (1 + 0,8 · diuresis); 0,9 a 8) s", "an": "Dos gotas desfasadas medio periodo"}, {"el": "Orina: color y escala", "val": "Osmolaridad urinaria", "f": "t = (osmU + 1) / 2; color = mezcla de #F5EFCF (diluida) a #C47F1E (concentrada) según t; aguja en x = 500 + 88 · t", "an": "—"}, {"el": "Pérdidas digestivas", "val": "Rueda «Pérdidas digestivas»", "f": "Visible si p > 0,05; las gotas llevan agua y sodio", "an": "periodo = 1,8 / (0,4 + p) s"}]}, {"grupo": "Célula del cerebro", "filas": [{"el": "Radio del astrocito", "val": "Volumen de las células del cerebro", "f": "r = 56 · (1 + 0,3 · vol); brazos hasta r + 16 · r / 56", "an": "—"}, {"el": "Osmolitos dentro (rombos llenos)", "val": "Osmolitos cerebrales", "f": "n = redondeo(12 · (1 + o)), en huecos fijos a 0,5 r, 0,78 r y 0,64 r", "an": "—"}, {"el": "Osmolitos soltados (rombos huecos)", "val": "Osmolitos cerebrales", "f": "n = 12 − dentro, si o < 0; fuera de la célula, abajo a la derecha, con el rótulo «soltados»", "an": "—"}, {"el": "Agua que entra o sale del astrocito", "val": "Vol. células del cerebro y escala de tiempo", "f": "Visible si |vol| ≥ 0,15 y la escala no es «Estado estable»; hacia dentro si vol > 0", "an": "Chevrones, 1,6 s"}, {"el": "Chip de adaptación", "val": "Osmolitos y escala de tiempo", "f": "«adaptada · ha soltado osmolitos» (o «ha ganado») si |o| ≥ 0,15; «aún sin adaptar» (borde discontinuo) si no es estable y |vol| ≥ 0,15", "an": "—"}]}, {"grupo": "Indicador principal", "filas": [{"el": "Aguja de la natremia (gruesa)", "val": "Natremia", "f": "Giro = natremia · 135°; zona normal de −20° a +20° (|v| < 0,15)", "an": "Aguja, 0,45 s, ease-out"}, {"el": "Aguja de la osmolaridad (fina, con bola)", "val": "Osmolaridad efectiva", "f": "Giro = osm · 135°", "an": "Aguja, 0,45 s, ease-out"}, {"el": "Centro del dial", "val": "Agua corporal total y sodio corporal", "f": "«Agua ↑ · Na =» con Radiostasis.flecha(v)", "an": "—"}]}] };
+  }
+}
+</script>
+</body>
+</html>

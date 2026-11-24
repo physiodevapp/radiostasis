@@ -14,6 +14,18 @@ import { panelAnalitica } from './nodos';
 export const fuentes =
   'Basado en artículos científicos indexados en PubMed.';
 
+/** Textos de la interfaz propios del tema (fase N5: antes estaban en src/app). */
+export const textos = {
+  subtitulo: 'Simulador de causas de hipertensión · modelo cualitativo',
+  simuladorIA: 'un simulador docente y cualitativo de las causas de la hipertensión arterial',
+  dondeMirar: 'la presión, los mecanismos y la analítica',
+  tituloIndicador: 'Presión arterial',
+  tituloSalidas: 'Determinantes de la presión',
+  salidasEnFrase: 'determinantes de la presión',
+  sonido: 'Sonido: sintonía al girar los mandos y pulso al ritmo del corazón',
+  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo para ver cómo evoluciona, o prueba un fármaco o una sesión de ejercicio.',
+};
+
 /** Nombre corto en la placa del mando o dentro de la ventana. */
 export const nombreCorto: Record<string, string> = {
   edad: 'Edad',

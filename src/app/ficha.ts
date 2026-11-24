@@ -39,9 +39,11 @@ interface Opciones {
   fichas: Fichas;
   nombreCorto: Record<string, string>;
   /** «Ver las capas en el vaso»: activa los rótulos de las capas. */
-  alVerCapas: () => void;
+  alVerCapas?: () => void;
   /** Términos de los enlaces internos (datos del tema). */
   terminos: Record<string, string[]>;
+  /** Qué es el simulador, para «Ampliar con IA» (texto del tema). */
+  simuladorIA: string;
   /** Pie «Preguntar sobre esta ficha» de «Ampliar con IA» (null si no está disponible). */
   pieIA: (contexto: string, texto: string) => HTMLElement | null;
   /** Fase 6, punto 5: valor orientativo de un nodo («≈ 145 mmol/L · normal 135–145»), si están activados. */
@@ -49,8 +51,8 @@ interface Opciones {
 }
 
 /** Dónde está el fragmento, para la pregunta a la IA. */
-export const contextoIA = (nombre: string, caso?: Caso) =>
-  `la ficha «${nombre}» de un simulador docente y cualitativo de las causas de la hipertensión arterial${caso ? `, en el caso «${caso.nombre}»` : ''}`;
+export const contextoIA = (nombre: string, simulador: string, caso?: Caso) =>
+  `la ficha «${nombre}» de ${simulador}${caso ? `, en el caso «${caso.nombre}»` : ''}`;
 
 const TIPO: Record<Nodo['tipo'], string> = {
   farmaco: 'Fármaco · la dosis la pones tú',
@@ -451,7 +453,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
       : null;
     botonCapas?.addEventListener('click', () => {
       dialogo.close();
-      op.alVerCapas();
+      op.alVerCapas?.();
     });
 
     const orientativo = op.valorOrientativo?.(id, ctx);
@@ -477,10 +479,10 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
         f?.aviso
           ? h('p', { class: 'ficha-aviso', 'data-ia-apartado': 'Aviso' }, h('span', { class: 'ficha-aviso-icono', 'aria-hidden': 'true' }, '⚠'), h('span', {}, ...enlazar(f.aviso, id, new Set())))
           : null,
-        f ? op.pieIA(contextoIA(nodo.nombre, ctx.caso), [f.queEs, f.queHace, escrito ?? '', f.consulta ?? ''].filter(Boolean).join(' ')) : null,
+        f ? op.pieIA(contextoIA(nodo.nombre, op.simuladorIA, ctx.caso), [f.queEs, f.queHace, escrito ?? '', f.consulta ?? ''].filter(Boolean).join(' ')) : null,
       ].filter((x) => x !== null),
     );
-    cuerpo.dataset.iaCtx = contextoIA(nodo.nombre, ctx.caso);
+    cuerpo.dataset.iaCtx = contextoIA(nodo.nombre, op.simuladorIA, ctx.caso);
     dialogo.scrollTop = 0;
     if (dialogo.open) titulo.focus({ preventScroll: true });
   }

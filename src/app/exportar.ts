@@ -19,6 +19,10 @@ export interface DatosFicha {
   valores: Estado;
   nombre: (id: string) => string;
   determinantes: string[];
+  /** Indicador principal en la hoja: título, valores y rótulo de las salidas (fase N5: del tema). */
+  principal?: { titulo: string; valores: [nombre: string, id: string][]; salidas: string };
+  /** Preguntas de la hoja de trabajo, si el tema tiene las suyas. */
+  preguntas?: string[];
   analitica: string[];
   grupos: { nombre: string; nodos: string[] }[];
   /** «Qué mirar»: párrafos (el primero puede llevar un rótulo en negrita) y avisos. */
@@ -78,17 +82,19 @@ function pagina(d: DatosFicha, subtitulo: string, etiqueta: string | null, cuerp
   );
 }
 
+/** El de la hipertensión, si el tema no da otro. */
+const principal = (d: DatosFicha) => d.principal ?? { titulo: 'Presión', valores: [['Sistólica', 'pas'], ['Diastólica', 'pad']], salidas: 'Determinantes' };
+
 function tablas(d: DatosFicha, hueco: boolean) {
   const f = (id: string) => flecha(d.valores[id] ?? 0);
   return [
     h('div', { class: 'fe-dos' },
       h('div', { class: 'fe-caja' },
-        h('h2', {}, 'Presión'),
+        h('h2', {}, principal(d).titulo),
         h('div', { class: 'fe-presion' },
-          h('span', {}, 'Sistólica ', valor(f('pas'), hueco)),
-          h('span', {}, 'Diastólica ', valor(f('pad'), hueco)),
+          ...principal(d).valores.map(([nombre, id]) => h('span', {}, `${nombre} `, valor(f(id), hueco))),
         ),
-        h('div', { class: 'fe-grupo' }, 'Determinantes'),
+        h('div', { class: 'fe-grupo' }, principal(d).salidas),
         h('div', { class: 'fe-rejilla' }, ...d.determinantes.map((id) => celda(d.nombre(id), f(id), hueco))),
       ),
       h('div', { class: 'fe-caja' },
@@ -129,7 +135,7 @@ export async function componerFicha(d: DatosFicha, tipo: TipoFicha, conFichas: b
   } else {
     const preguntas = h('div', { class: 'fe-caja' },
       h('h2', {}, 'Preguntas'),
-      h('ol', { class: 'fe-preguntas' }, ...PREGUNTAS_TRABAJO.map((p) => h('li', {}, h('span', {}, p), h('span', { class: 'fe-linea' }), h('span', { class: 'fe-linea' })))),
+      h('ol', { class: 'fe-preguntas' }, ...(d.preguntas ?? PREGUNTAS_TRABAJO).map((p) => h('li', {}, h('span', {}, p), h('span', { class: 'fe-linea' }), h('span', { class: 'fe-linea' })))),
     );
     paginas.push(pagina(d, 'Completa las flechas: ↑↑ sube mucho · ↑ sube · = normal · ↓ baja · ↓↓ baja mucho', 'hoja de trabajo', [chips, pregunta, ...tablas(d, true), preguntas], pie(1)));
     paginas.push(pagina(d, 'Soluciones', 'hoja de trabajo', [chips, ...tablas(d, false), queMirar], pie(2)));
