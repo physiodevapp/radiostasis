@@ -1248,6 +1248,15 @@ p {
   }
 }
 }
+/* Natremia (fase N5): un solo dibujo con rótulos dentro; la lista va debajo para
+   que el dibujo tenga todo el ancho y sus rótulos se lean. */
+.vista-natremia .vasos-cuerpo {
+  display: flex;
+  align-items: stretch;
+}
+.vista-natremia .vasos-cuerpo .lista-vaso {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
 
 /* Analítica en una fila de 8 cuando hay ancho: nombre arriba, flecha abajo. */
 @container (min-width: 720px) {
@@ -1999,6 +2008,9 @@ p {
 .an-macula { fill: #c9b089; }
 .an-granular { fill: #c98a80; stroke: var(--acento); stroke-width: 1.5; }
 .an-guia { stroke: var(--tenue); stroke-width: 1; stroke-dasharray: 3 3; }
+/* Osmolitos (natremia, fase N5): el sodio de fuera y el agua que entra o sale. */
+.an-sodio { fill: var(--texto); opacity: 0.85; }
+.an-agua-flecha { fill: none; stroke: var(--texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .an-hematie { fill: var(--sangre); }
 .an-nacl { fill: #e8e2d0; }
 .an-renina { fill: var(--acento); }
@@ -4926,3 +4938,139 @@ button.analito .chip-fuera {
   white-space: pre-wrap;
   pointer-events: none;
 }
+
+/* ─────────── Natremia (fase N5): dial y vista de agua y sodio ─────────── */
+/* Diseño de la N4: docs/natremia/vista-n4.md y docs/natremia/prototipo/. */
+.dial-aguja-na,
+.dial-aguja-osm {
+  transform-origin: 130px 130px;
+  transition: transform 0.45s ease-out;
+}
+.dial-aguja-na {
+  stroke: #1c1916;
+}
+.dial-aguja-osm {
+  stroke: var(--pad);
+  fill: var(--pad);
+}
+.dial-zona-normal {
+  stroke: var(--cristal-tinta);
+  stroke-opacity: 0.22;
+}
+.muestra.na {
+  height: 5px;
+  background: var(--texto);
+}
+.muestra.osm {
+  height: 3px;
+  background: var(--pad-leyenda);
+}
+[data-tema='clasico'] .dial-zona-normal {
+  display: none;
+}
+[data-tema='clasico'] .dial-aguja-na {
+  stroke: var(--texto);
+}
+[data-tema='clasico'] .dial-aguja-osm {
+  stroke: var(--pad-leyenda);
+  fill: var(--pad-leyenda);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dial-aguja-na,
+  .dial-aguja-osm {
+    transition: none;
+  }
+}
+
+.figura-natremia {
+  margin: 0;
+  min-width: 0;
+}
+.vista-natremia-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  font-family: var(--letra);
+}
+.nv-fondo { fill: #211a17; }
+.nv-texto { fill: var(--texto); font-size: 13px; }
+.nv-texto-tenue { fill: var(--texto-2); }
+.nv-titulo { fill: var(--texto-2); font-weight: 600; letter-spacing: 1.4px; }
+.nv-pequeno { font-size: 12px; }
+.nv-once { font-size: 11px; }
+.nv-diminuto { font-size: 10px; }
+.nv-fuerte { font-weight: 600; }
+.nv-mono { font-family: var(--mono); }
+.nv-grifo { fill: var(--tenue); }
+.nv-bebida { fill: var(--texto); }
+.nv-sin-agua-linea { stroke: var(--tenue); stroke-width: 2; stroke-dasharray: 3 4; }
+.nv-deposito { fill: #1a1613; stroke: #4a423a; stroke-width: 1.5; }
+.nv-deposito-celula { stroke: var(--texto-2); }
+.nv-vaso { stroke: #8e443c; stroke-width: 5; }
+.nv-liquido-celula { fill: #4a3b30; }
+.nv-membrana { fill: none; stroke: var(--texto-2); stroke-width: 1; opacity: 0.35; }
+.nv-solutos { fill: var(--tenue); }
+.nv-liquido-intersticio { fill: #24323d; }
+.nv-edema { fill: none; stroke: #8fa9bd; stroke-width: 1.4; }
+.nv-sodio { fill: var(--texto); }
+.nv-sodio-cerebro { opacity: 0.9; }
+.nv-liquido-plasma { fill: #6e1a1c; }
+.nv-endotelio { fill: none; stroke: #e2a196; stroke-width: 1.2; opacity: 0.7; }
+.nv-glucosa { fill: none; stroke: #c9e08a; stroke-width: 1.6; }
+.nv-normal line,
+.nv-normal-linea,
+.nv-normal-circulo { fill: none; stroke: var(--texto); stroke-width: 1.5; stroke-dasharray: 6 4; opacity: 0.85; }
+.nv-chip-fondo { fill: var(--linea); }
+.nv-chip-texto { fill: var(--texto); font-size: 12px; }
+.nv-flechas { fill: none; stroke: var(--texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.nv-fuga { stroke: #e2a196; }
+.nv-llave { fill: none; stroke: var(--tenue); stroke-width: 1.2; }
+.nv-tubo { stroke: #4a423a; stroke-width: 6; stroke-linecap: round; }
+.nv-gota-perdidas { fill: #24323d; stroke: #8fa9bd; stroke-width: 1; }
+.nv-ureter { fill: none; stroke: #8e443c; stroke-width: 4; }
+.nv-rinon { fill: #8e443c; }
+.nv-gota-orina { stroke: #1c1916; stroke-width: 0.6; }
+.nv-ventana-marco { fill: var(--cristal-marco); }
+.nv-ventana-fondo { fill: url(#cristal); }
+.nv-ventana-marcas { stroke: var(--cristal-tinta); stroke-width: 1; }
+.nv-ventana-aguja { fill: #1c1916; }
+.nv-craneo-fondo { fill: #1f2a33; }
+.nv-craneo { fill: none; stroke: var(--texto-2); stroke-width: 7; stroke-linecap: round; }
+.nv-brazo-borde { stroke: var(--texto-2); stroke-width: 12; stroke-linecap: round; }
+.nv-brazo { stroke: #5a4a3c; stroke-width: 9; stroke-linecap: round; }
+.nv-astrocito { fill: #5a4a3c; stroke: var(--texto-2); stroke-width: 2; }
+.nv-nucleo { fill: #3a2f28; stroke: var(--tenue); stroke-width: 1; }
+.nv-osmolito { fill: #f3e7c6; stroke: #2b1e0a; stroke-width: 0.6; }
+.nv-osmolito-fuera { fill: none; stroke: #f3e7c6; stroke-width: 1.3; }
+.nv-chip-adaptacion { fill: var(--superficie); stroke: var(--tenue); stroke-dasharray: 3 3; }
+.nv-chip-adaptacion.adaptada { stroke: #e6c878; stroke-dasharray: none; }
+/* Clásico: solo cambian la ventana de la orina (esfera oscura) y el borde del chip. */
+[data-tema='clasico'] .nv-ventana-marco { fill: var(--linea); }
+[data-tema='clasico'] .nv-ventana-fondo { fill: #1c1916; }
+[data-tema='clasico'] .nv-ventana-marcas { stroke: var(--texto-2); }
+[data-tema='clasico'] .nv-ventana-aguja { fill: var(--texto); }
+[data-tema='clasico'] .nv-chip-adaptacion.adaptada { stroke: var(--texto-2); }
+
+/* Animaciones: gotas que caen y chevrones del agua. Pausa común y movimiento reducido. */
+@keyframes nv-caer {
+  0% { transform: translateY(0); opacity: 0; }
+  15% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(28px); opacity: 0; }
+}
+@keyframes nv-desliza {
+  0% { transform: translateX(-5px); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateX(6px); opacity: 0; }
+}
+.nv-caer { animation: nv-caer 2s ease-in infinite; }
+.nv-desliza { animation: nv-desliza 1.6s ease-out infinite; }
+.quieto .nv-anim { animation: none; }
+.vista-natremia.pausada .nv-anim { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .nv-anim { animation: none; }
+}
+/* Móvil: la vista en una franja, sin rótulos (se leen en «Cómo leer la vista»). */
+.en-movil .vista-natremia .nv-rotulos { display: none; }
+.en-movil .vista-natremia-svg { border-radius: 6px; }

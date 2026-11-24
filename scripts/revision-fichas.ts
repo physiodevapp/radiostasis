@@ -75,8 +75,26 @@ if (tema.id === 'hipertension') {
   l.push(
     `# Revisión de los textos del tema: ${tema.nombre}`,
     '',
-    `Documento generado con \`npm run revision-fichas -- ${tema.id}\` a partir de \`${datos.fichas}\`, \`${datos.vista}\` (capas) y \`src/app/animaciones.ts\` (pasos). No lo edites a mano: corrige los datos y vuelve a generarlo.`,
+    `Documento generado con \`npm run revision-fichas -- ${tema.id}\` a partir de \`${datos.fichas}\`, \`${datos.vista}\` («Qué mirar», textos de la vista y de la interfaz), \`${datos.casos}\` (notas) y \`src/app/animaciones.ts\` (pasos). No lo edites a mano: corrige los datos y vuelve a generarlo.`,
     '',
+    ...(tema.id === 'natremia'
+      ? [
+          '## Para la sesión de revisión (Fable 5.2)',
+          '',
+          '**Estado:** textos provisionales, redactados por Opus 5.5 el 24 nov 2026 (fase N5) a partir de `docs/natremia/propuesta-modelo.md` (notas de los casos y «Errores frecuentes y matices» N1–N8), de la revisión de la D9 y de lo que muestra el modelo calibrado. Sin revisar.',
+          '',
+          'Qué revisar:',
+          '',
+          '1. **Exactitud fisiológica** de «Qué es», «Qué hace», «En este caso», los avisos y «Qué mirar». «En este caso» y «Qué mirar» deben cuadrar con las flechas del modelo calibrado (tabla de casos de la propuesta y `npm run calibrar -- natremia`).',
+          '2. **Reglas de la revisión de la D9** (`docs/natremia/revision-d9-fable.md`, apartado 1): no decir que la sed responde antes o más que la ADH, ni que la angiotensina II da sed. Un test lo vigila con una expresión regular; conviene leerlo igualmente.',
+          '3. **Corrección 2 de la vista** (`docs/natremia/vista-n4.md`): que se entienda que las células del cuerpo del dibujo no se adaptan porque solo se modela la adaptación de la célula del cerebro (nota bajo la vista, «Qué mirar» del caso 1 y ficha del volumen de las células del cerebro).',
+          '4. **Tono y extensión**: español de España, frases cortas, para estudiantes de grado; sin cifras en mmol/L (el modelo no las da).',
+          '5. **Escalón de las pérdidas digestivas** (E13): la frase del aviso de su ficha.',
+          '',
+          'Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, propuesta, motivo) para que Edu las valide antes de aplicarlas.',
+          '',
+        ]
+      : []),
   );
 }
 
@@ -118,6 +136,23 @@ if (interacciones.length) l.push('');
 if (capasVaso.length) {
   l.push('## Rotular capas', '');
   capasVaso.forEach((c, i) => l.push(`${i + 1}. **${c.nombre}** (${c.vaso}): ${c.texto}`));
+  l.push('');
+}
+
+// Temas distintos de la hipertensión: «Qué mirar» y nota de cada caso, y textos de la vista y de la interfaz.
+if (tema.id !== 'hipertension') {
+  const t = tema.vista.textos;
+  l.push('## Qué mirar en cada caso', '');
+  for (const c of modelo.casos) {
+    l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '');
+    if (c.nota) l.push(`**La fisiología.** ${c.nota}`, '');
+  }
+  l.push('## Textos de la vista y de la interfaz', '');
+  l.push(`- **Subtítulo:** ${t.subtitulo}`, `- **Cómo empezar:** ${t.comoEmpezar}`);
+  if (t.comoLeer) l.push(`- **Cómo leer la vista:** ${t.comoLeer}`);
+  if (t.notaVista) l.push(`- **Nota bajo la vista:** **${t.notaVista.titular}** ${t.notaVista.texto}`);
+  l.push(`- **Lo que muestra la vista:** ${tema.vista.propiedadesVaso.map((p) => `${p.propiedad} (${p.texto})`).join(' · ')}`);
+  if (t.fichaEstudio) l.push(`- **Preguntas de la hoja de trabajo:**`, ...t.fichaEstudio.preguntas.map((p, i) => `  ${i + 1}. ${p}`));
   l.push('');
 }
 

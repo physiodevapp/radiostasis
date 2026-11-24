@@ -1,5 +1,5 @@
 import type { Modelo } from '../motor/tipos';
-import type { VistaCentralTema, VistaTema } from '../temas/tema';
+import type { TextosTema, VistaCentralTema, VistaTema } from '../temas/tema';
 import { crearDialNatremia, crearIndicadorPresion } from './indicadores';
 import { crearVistaNatremia } from './natremia/vista';
 import { crearVasos, type Capa } from './vasos';
@@ -17,6 +17,7 @@ export interface OpcionesVista {
   alLeer?: () => boolean;
   capas?: Capa[];
   alCapas?: () => void;
+  textos: TextosTema;
 }
 
 export function crearVistaCentral(central: VistaCentralTema, op: OpcionesVista): VistaCentral {
@@ -24,7 +25,13 @@ export function crearVistaCentral(central: VistaCentralTema, op: OpcionesVista):
     case 'vasos':
       return crearVasos(op.alLatir, op.alLeer, op.capas, op.alCapas);
     case 'agua-sodio':
-      return crearVistaNatremia({ modelo: op.modelo, bebida: central, alLeer: op.alLeer });
+      return crearVistaNatremia({
+        modelo: op.modelo,
+        bebida: central,
+        alLeer: op.alLeer,
+        comoLeer: op.textos.comoLeer ?? '',
+        nota: op.textos.notaVista ?? { titular: '', texto: '' },
+      });
   }
 }
 

@@ -25,7 +25,9 @@ describe('registro de temas', () => {
   it('sin tema, o con uno que no existe, la hipertensión', () => {
     expect(TEMA_POR_DEFECTO.id).toBe('hipertension');
     expect(temaPorId(null).id).toBe('hipertension');
-    expect(temaPorId('natremia').id).toBe('hipertension');
+    expect(temaPorId('no-existe').id).toBe('hipertension');
+    // Fase N5: la natremia está en el registro y la dirección la abre.
+    expect(temaPorId('natremia').id).toBe('natremia');
   });
 
   it('lo guardado en el dispositivo va por tema, y la hipertensión conserva sus claves', () => {

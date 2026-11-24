@@ -407,7 +407,75 @@ const placa: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { adh, aldosterona, regaliz, renina, placa };
+// ─────────────── Osmolitos cerebrales (natremia, fase N5) ───────────────
+
+const osmolitos: Definicion = {
+  titulo: 'En una célula del cerebro',
+  descripcion:
+    'Animación en tres pasos: con el sodio normal la célula del cerebro tiene su tamaño; al bajar el sodio fuera entra agua y se hincha; con los días suelta osmolitos, sale agua y recupera casi su tamaño.',
+  duracion: 12000,
+  pasos: [
+    { texto: 'Sodio normal fuera: la célula tiene su tamaño.', desde: 0, hasta: 0.3 },
+    { texto: 'Baja el sodio fuera: entra agua y la célula se hincha (minutos u horas).', desde: 0.3, hasta: 0.62 },
+    { texto: 'Suelta osmolitos, sale agua con ellos y recupera casi su tamaño (días).', desde: 0.62, hasta: 1 },
+  ],
+  nota: 'Esquema simplificado. Los osmolitos son, por ejemplo, la taurina y el mioinositol.',
+  dibujar(svg, p) {
+    const cx = 170;
+    const cy = 122;
+    svg.append(s('rect', { x: 0, y: 0, width: 400, height: 240, class: 'an-fondo' }));
+    // Sodio fuera: los puntos «de más» se apagan cuando baja la natremia.
+    const sodio: SVGElement[] = [];
+    for (let i = 0; i < 46; i++) {
+      const x = 16 + ((i * 53) % 368);
+      const y = 14 + ((i * 37) % 210);
+      if (Math.hypot(x - cx, y - cy) < 82) continue;
+      const c = s('circle', { cx: x, cy: y, r: 3, class: 'an-sodio' });
+      svg.append(c);
+      sodio.push(c);
+    }
+    sodio.forEach((c, i) => {
+      if (i % 2) p.opacidad(c, [[0, 1], [0.25, 1], [0.34, 0], [0.97, 0], [1, 1]]);
+    });
+    svg.append(s('circle', { cx, cy, r: 50, fill: 'none', class: 'an-guia', 'stroke-dasharray': '6 4' }));
+    // Célula: crece al entrar agua y vuelve casi a su tamaño al soltar osmolitos.
+    const celula = s('g', { style: 'transform-box: fill-box; transform-origin: center' },
+      s('circle', { cx, cy, r: 50, class: 'an-celula an-membrana' }),
+      s('ellipse', { cx, cy, rx: 15, ry: 11, class: 'an-nucleo' }),
+    );
+    svg.append(celula);
+    p.propiedad(celula, [
+      { offset: 0, transform: 'scale(1)' }, { offset: 0.3, transform: 'scale(1)' }, { offset: 0.45, transform: 'scale(1.26)' },
+      { offset: 0.64, transform: 'scale(1.26)' }, { offset: 0.86, transform: 'scale(1.04)' }, { offset: 1, transform: 'scale(1.04)' },
+    ]);
+    // Osmolitos: seis rombos; cuatro salen de la célula en el paso 3.
+    const huecos: [number, number][] = [[-22, -12], [18, -20], [24, 14], [-16, 20], [2, 28], [-30, 4]];
+    huecos.forEach(([dx, dy], i) => {
+      const r = s('path', { d: 'M0 -5l5 5-5 5-5-5z', class: 'an-hormona' });
+      svg.append(r);
+      const sale = i < 4;
+      p.ruta(r, sale
+        ? [[0, cx + dx, cy + dy], [0.64 + i * 0.03, cx + dx, cy + dy], [0.86, 300 + i * 18, 120 + (i % 2) * 22], [0.97, 300 + i * 18, 120 + (i % 2) * 22, 1], [1, cx + dx, cy + dy, 1]]
+        : [[0, cx + dx, cy + dy], [1, cx + dx, cy + dy]]);
+    });
+    // Agua: entra (paso 2) y sale (paso 3).
+    const flechaAgua = (x: number, y: number, giro: number) => s('path', { d: 'M-5 -7L4 0L-5 7', class: 'an-agua-flecha', transform: `translate(${x} ${y}) rotate(${giro})` });
+    const entra = s('g', {}, flechaAgua(cx - 78, cy, 0), flechaAgua(cx + 78, cy, 180), flechaAgua(cx, cy - 78, 90), flechaAgua(cx, cy + 78, -90));
+    const sale = s('g', {}, flechaAgua(cx - 76, cy, 180), flechaAgua(cx + 76, cy, 0), flechaAgua(cx, cy - 76, -90), flechaAgua(cx, cy + 76, 90));
+    svg.append(entra, sale);
+    p.opacidad(entra, [[0, 0], [0.3, 0], [0.33, 1], [0.58, 1], [0.61, 0]]);
+    p.opacidad(sale, [[0, 0], [0.66, 0], [0.69, 1], [0.86, 1], [0.89, 0]]);
+    svg.append(
+      texto(12, 232, 'Fuera de la célula: sodio', 'an-texto-tenue'),
+      texto(388, 232, 'las flechas son el agua', 'an-texto-tenue', 'end'),
+    );
+    const rotulo = texto(300, 96, 'osmolitos soltados', 'an-texto', 'start');
+    svg.append(rotulo);
+    p.opacidad(rotulo, [[0, 0], [0.84, 0], [0.88, 1], [0.97, 1], [1, 0]]);
+  },
+};
+
+export const animaciones: Record<string, Definicion> = { adh, aldosterona, regaliz, renina, placa, osmolitos };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {

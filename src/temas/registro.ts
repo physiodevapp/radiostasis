@@ -1,4 +1,5 @@
 import { temaHipertension } from './hipertension/tema';
+import { temaNatremia } from './natremia/tema';
 import type { Tema } from './tema';
 
 /**
@@ -6,7 +7,7 @@ import type { Tema } from './tema';
  * el tema con `#tema=<id>` (P8, aprobada por Edu). Sin `tema=`, o con un tema que no
  * existe, se abre el tema por defecto: la hipertensión, como siempre.
  */
-export const temas: readonly Tema[] = [temaHipertension];
+export const temas: readonly Tema[] = [temaHipertension, temaNatremia];
 
 export const TEMA_POR_DEFECTO = temaHipertension;
 

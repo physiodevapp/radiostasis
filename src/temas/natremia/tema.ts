@@ -1,0 +1,32 @@
+import type { Tema } from '../tema';
+import { natremia, panelAnalitica } from './index';
+import { fichas } from './fichas';
+import { terminos } from './terminos';
+import {
+  casosConRetencion, central, determinantes, evitaEnPista, fuentes, gruposClavesReto, gruposMecanismos,
+  nombreAnalitica, nombreCorto, notaRetencion, ordenCausas, propiedades, queMirar, textos,
+} from './vista';
+
+/**
+ * El tema de natremia en el registro de temas (fase N5): `#tema=natremia`.
+ * Sin fármacos, ejercicio, valores orientativos ni retos todavía (fases N6 y N7):
+ * la interfaz oculta lo que el tema no tiene.
+ */
+export const temaNatremia: Tema = {
+  id: 'natremia',
+  nombre: natremia.nombre,
+  modelo: natremia,
+  fichas,
+  vista: {
+    fuentes, nombreCorto, farmacosVista: {}, nombreAnalitica, gruposMecanismos, determinantes, evitaEnPista,
+    gruposClavesReto, propiedadesVaso: propiedades, queMirar, notaRetencion, casosConRetencion, capasVaso: [],
+    central,
+    indicador: 'natremia',
+    textos,
+  },
+  panelAnalitica,
+  valores: { orientativos: {}, nota: '' },
+  retos: [],
+  terminos,
+  mandos: { causas: ordenCausas, farmacos: [], sesion: [], entrenamiento: [] },
+};

@@ -44,6 +44,9 @@ const HUECOS: [number, number][] = [
 export interface OpcionesVistaNatremia {
   modelo: Modelo;
   bebida: ConfigBebida;
+  /** «Cómo leerla» y nota bajo el dibujo (textos del tema). */
+  comoLeer: string;
+  nota: { titular: string; texto: string };
   /** «Cómo leerla» en otro sitio (la hoja del móvil): si devuelve true, no se despliega aquí. */
   alLeer?: () => boolean;
 }
@@ -78,7 +81,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   const fVce = s('tspan', { class: 'nv-mono' });
   const fVec = s('tspan', { class: 'nv-mono' });
   const sedTexto = texto(424, 50, '', 'nv-texto nv-texto-tenue nv-mono', 'end');
-  const diuresisTexto = texto(546, 284, '', 'nv-texto nv-texto-tenue nv-mono nv-pequeno');
+  const diuresisTexto = texto(546, 284, '', 'nv-texto nv-texto-tenue nv-mono nv-once');
   const gotasBebida = s('g', { class: 'nv-bebida' }, ...[0, 1, 2].map(() => s('path', { d: GOTA(442, 40), class: 'nv-anim nv-caer' })));
   const sinAgua = s('g', { class: 'nv-sin-agua' },
     s('path', { d: 'M442 40v24', class: 'nv-sin-agua-linea' }),
@@ -207,7 +210,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   const textoLeer = h(
     'p',
     { id: 'como-leer-vista', class: 'tenue pequeno', hidden: true },
-    'La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.',
+    op.comoLeer,
   );
   const botonLeer = h(
     'button',
@@ -229,8 +232,8 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   const notaVasos = h(
     'p',
     { class: 'nota-vasos' },
-    h('strong', {}, 'Concentración no es cantidad. '),
-    'Las células del cuerpo se dibujan según la osmolaridad: el modelo solo calcula la adaptación de la célula del cerebro.',
+    h('strong', {}, `${op.nota.titular} `),
+    op.nota.texto,
   );
   const raiz = h(
     'div',

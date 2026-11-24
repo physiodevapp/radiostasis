@@ -1,0 +1,164 @@
+import { describe, expect, it } from 'vitest';
+import { simular } from '../src/motor/motor';
+import type { Escala, RelacionSuma } from '../src/motor/tipos';
+import { aporteBebida, calcularDibujo, ingesta, nivel } from '../src/app/natremia/calculo';
+import { natremia } from '../src/temas/natremia';
+import { temaNatremia } from '../src/temas/natremia/tema';
+
+/**
+ * Vista de la natremia (fase N5): la tabla «valor del modelo → propiedad
+ * visual» de docs/natremia/vista-n4.md, con sus dos correcciones.
+ */
+const vista = temaNatremia.vista;
+const central = vista.central;
+if (central.tipo !== 'agua-sodio') throw new Error('La natremia usa la vista de agua y sodio');
+const caso = (id: number) => natremia.casos.find((c) => c.id === id)!;
+const dibujo = (causas: Record<string, number>, escala: Escala) =>
+  calcularDibujo(natremia, central, simular(natremia, causas, escala).valores, causas, escala);
+
+describe('bebida (corrección 1): sale de los aportes del modelo al agua corporal', () => {
+  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201 y 67)', () => {
+    const entradas = natremia.relaciones.filter((r): r is RelacionSuma => r.tipo === 'suma' && r.destino === 'agua' && r.signo === '+').map((r) => r.n);
+    expect([...central.bebida].sort()).toEqual(entradas.sort());
+    expect(central.bebida).toEqual([13, 201, 67]);
+  });
+
+  it('el aporte es el que el motor mete en el agua: la sed modulada por el acceso, la polidipsia y la falta de acceso', () => {
+    const r = (n: number) => natremia.relaciones.find((x) => x.n === n) as RelacionSuma;
+    const v = simular(natremia, { polidipsia: 0.4, accesoAgua: -0.3, edad: 0.5 }, 'estable').valores;
+    const mod121 = natremia.relaciones.find((x) => x.n === 121)!;
+    const k121 = mod121.tipo === 'modula' ? (mod121.signo === '-' ? -1 : 1) * (mod121.intensidad ?? 1) : 0;
+    const esperado =
+      r(13).intensidad * v.sed * (1 + v.accesoAgua) + r(201).intensidad * v.polidipsia + r(67).intensidad * v.accesoAgua * (1 + k121 * v.edad);
+    expect(aporteBebida(natremia, v, central)).toBeCloseTo(esperado, 12);
+  });
+
+  it('normal: ingesta media; sin acceso al agua: «sin agua»; con polidipsia o sed alta: más de lo normal', () => {
+    expect(ingesta(natremia, simular(natremia, {}, 'estable').valores, central)).toBeCloseTo(0.5, 9);
+    expect(dibujo(caso(10).causas, 'dias').sinAgua).toBe(true);
+    expect(dibujo({ adhAutonoma: -1, accesoAgua: -1 }, 'dias').sinAgua).toBe(true);
+    expect(dibujo(caso(4).causas, 'estable').ingesta).toBeGreaterThan(0.6);
+    expect(dibujo(caso(2).causas, 'estable').ingesta).toBeGreaterThan(0.6);
+    // SIADH: la sed está frenada y se bebe menos.
+    expect(dibujo(caso(1).causas, 'estable').ingesta).toBeLessThan(0.5);
+  });
+});
+
+describe('lo que el dibujo tiene que distinguir (encargo de la N4)', () => {
+  it('SIADH frente a insuficiencia cardíaca: edema solo en la insuficiencia, con el plasma bajo su línea', () => {
+    const siadh = dibujo(caso(1).causas, 'estable');
+    const ic = dibujo(caso(7).causas, 'estable');
+    expect(siadh.edema).toBe(0);
+    expect(ic.edema).toBeGreaterThan(0.5);
+    expect(ic.lvP).toBeGreaterThan(nivel(0)); // y mayor: el líquido queda por debajo
+    expect(ic.lvI).toBeLessThan(nivel(0));
+  });
+
+  it('sin edema en la sal, los vómitos, el SIADH y la falta de agua', () => {
+    for (const [id, escala] of [[12, 'estable'], [6, 'estable'], [1, 'dias'], [10, 'dias']] as const) expect(dibujo(caso(id).causas, escala).edema, `caso ${id}`).toBe(0);
+  });
+
+  it('SIADH en días: célula del cerebro hinchada y sin adaptar; en estado estable, adaptada y con osmolitos soltados', () => {
+    const dias = dibujo(caso(1).causas, 'dias');
+    const estable = dibujo(caso(1).causas, 'estable');
+    expect(dias.estadoCerebro).toBe('hinchada');
+    expect(dias.adaptacion).toBe('aún sin adaptar');
+    expect(dias.aguaCerebro).toBe(1);
+    expect(estable.adaptacion).toBe('adaptada · ha soltado osmolitos');
+    expect(estable.osmolitosFuera).toBeGreaterThan(0);
+    expect(estable.radio).toBeLessThan(dias.radio);
+    expect(estable.aguaCerebro).toBe(0);
+  });
+
+  it('vómitos frente a falta de agua: en uno baja el extracelular; en el otro, sobre todo la célula', () => {
+    const vomitos = dibujo(caso(6).causas, 'estable');
+    const sinAgua = dibujo(caso(10).causas, 'dias');
+    expect(vomitos.lvI).toBeGreaterThan(sinAgua.lvI);
+    expect(sinAgua.lvC).toBeGreaterThan(vomitos.lvC);
+    expect(vomitos.perdidas).toBe(true);
+    expect(sinAgua.perdidas).toBe(false);
+    // El sodio se dispersa en los vómitos y se apiña sin agua.
+    expect(vomitos.paso).toBeGreaterThan(sinAgua.paso);
+  });
+
+  it('hiperglucemia en minutos: glucosa, sodio disperso y el agua sale de la célula', () => {
+    const d = dibujo(caso(9).causas, 'minutos');
+    expect(d.glucosa).toBe(14);
+    expect(d.paso).toBeGreaterThan(14);
+    expect(d.aguaCelula).toBe(1);
+    expect(d.estadoCerebro).toBe('encogida');
+  });
+});
+
+describe('la vista no se rompe con valores extremos', () => {
+  const ids = natremia.nodos.map((n) => n.id);
+  const extremos: Record<string, number>[] = [
+    Object.fromEntries(ids.map((id) => [id, 1])),
+    Object.fromEntries(ids.map((id) => [id, -1])),
+    Object.fromEntries(ids.map((id, i) => [id, i % 2 ? 1 : -1])),
+    Object.fromEntries(ids.map((id, i) => [id, i % 2 ? -1 : 1])),
+    Object.fromEntries(ids.map((id) => [id, 5])),
+    Object.fromEntries(ids.map((id) => [id, Number.NaN])),
+    {},
+  ];
+  it.each(extremos.map((v, i) => [i, v] as const))('combinación %i', (_i, v) => {
+    for (const escala of ['minutos', 'dias', 'estable'] as const) {
+      const d = calcularDibujo(natremia, central, v, v, escala);
+      for (const [k, x] of Object.entries(d)) if (typeof x === 'number') expect(Number.isFinite(x), `${k} = ${x}`).toBe(true);
+      for (const y of [d.lvC, d.lvI, d.lvP]) {
+        expect(y).toBeGreaterThanOrEqual(70);
+        expect(y).toBeLessThanOrEqual(250);
+      }
+      expect(d.radio).toBeGreaterThan(0);
+      expect(d.radio).toBeLessThanOrEqual(56 * 1.3);
+      expect(d.osmolitosDentro + d.osmolitosFuera).toBeGreaterThanOrEqual(12);
+      expect(d.osmolitosDentro).toBeLessThanOrEqual(24);
+      for (const p of [d.periodoBebida, d.periodoOrina, d.periodoPerdidas]) expect(p).toBeGreaterThan(0);
+      expect(d.colorOrina).toMatch(/^#[0-9a-f]{6}$/);
+      expect(d.ingesta).toBeGreaterThanOrEqual(0);
+      expect(d.ingesta).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
+describe('datos de vista y textos del tema de natremia', () => {
+  const nodos = new Map(natremia.nodos.map((n) => [n.id, n]));
+  const deTipo = (t: string) => natremia.nodos.filter((n) => n.tipo === t).map((n) => n.id).sort();
+
+  it('los 11 mandos son las causas y los grupos contienen los 15 mecanismos una vez', () => {
+    expect([...temaNatremia.mandos.causas].sort()).toEqual(deTipo('causa'));
+    expect(vista.gruposMecanismos.flatMap((g) => g.nodos).sort()).toEqual(deTipo('mecanismo'));
+  });
+
+  it('todos los ids de la vista existen y todos los nodos tienen ficha', () => {
+    for (const id of [...Object.keys(vista.nombreCorto), ...vista.determinantes, ...vista.propiedadesVaso.map((p) => p.nodo)]) expect(nodos.has(id), id).toBe(true);
+    expect(Object.keys(temaNatremia.fichas).sort()).toEqual([...nodos.keys()].sort());
+  });
+
+  it('cada caso tiene su «Qué mirar» y no sobra ninguno', () => {
+    expect(Object.keys(vista.queMirar).map(Number).sort((a, b) => a - b)).toEqual(natremia.casos.map((c) => c.id).sort((a, b) => a - b));
+  });
+
+  it('se dice que solo se modela la adaptación del cerebro (corrección 2)', () => {
+    expect(vista.queMirar[1]).toMatch(/solo calcula la adaptación de la célula del cerebro/);
+    expect(temaNatremia.fichas.volCerebro.aviso).toMatch(/Solo se modela la adaptación/);
+  });
+
+  const textos = [
+    ...Object.entries(temaNatremia.fichas).flatMap(([id, f]) => [f.queEs, f.queHace, f.aviso ?? '', ...Object.values(f.enCaso ?? {})].map((t) => [id, t] as const)),
+    ...Object.entries(vista.queMirar).map(([id, t]) => [`caso ${id}`, t] as const),
+  ];
+
+  it('sin cifras en mmol/L', () => {
+    for (const [id, t] of textos) expect(t, id).not.toMatch(/mmol|mOsm/i);
+  });
+
+  it('reglas de Fable: ni la sed antes o más que la ADH, ni la angiotensina II da sed', () => {
+    for (const [id, t] of textos) {
+      for (const frase of t.split(/[.:;]/)) {
+        expect(frase, id).not.toMatch(/sed.*(antes|más) que la ADH|ADH.*(después|menos) que la sed/i);
+        expect(frase, id).not.toMatch(/angiotensina II.*\bsed\b|\bsed\b.*angiotensina II/i);
+      }
+    }
+  });
+});

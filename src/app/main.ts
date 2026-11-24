@@ -684,6 +684,8 @@ const pestanasPanel = VISTAS.map((v) => {
   return b;
 });
 const listaPanel = h('div', { role: 'tablist', 'aria-label': 'Causas, fármacos o ejercicio', class: 'pestanas-panel' }, ...pestanasPanel);
+// Con solo «Causas» (natremia), sin pestañas.
+listaPanel.hidden = VISTAS.length === 1;
 listaPanel.addEventListener('keydown', (e) => {
   const i = VISTAS.indexOf(vistaPanel);
   const n = VISTAS.length;
@@ -783,6 +785,7 @@ const vasos = crearVistaCentral(tema.vista.central, {
   alLeer: () => movil.abrirLectura(),
   capas: capasVaso,
   alCapas: () => movil.cerrarHoja(),
+  textos: textosTema,
 });
 const listaVaso = propiedadesVaso.map((p) => {
   const flechaVaso = h('span', { class: 'flecha' });

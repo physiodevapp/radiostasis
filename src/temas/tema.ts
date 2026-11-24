@@ -103,6 +103,9 @@ export interface TextosTema {
   sonido: string;
   /** «Cómo empezar» sin caso ni causas. */
   comoEmpezar: string;
+  /** «Cómo leerla» y nota bajo el dibujo central, si el dibujo los toma del tema (natremia). */
+  comoLeer?: string;
+  notaVista?: { titular: string; texto: string };
   /** Ficha de estudio exportable: indicador principal y preguntas de la hoja de trabajo (sin ellos, los de la hipertensión). */
   fichaEstudio?: { titulo: string; valores: [nombre: string, id: string][]; salidas: string; preguntas: string[] };
 }

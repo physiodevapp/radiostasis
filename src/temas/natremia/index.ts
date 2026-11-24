@@ -16,8 +16,8 @@ import { frasesNatremia } from './frases';
  * propuesta (docs/natremia/propuesta-modelo.md, v0.2) y la calibración
  * (`calibracion.ts`, con su motivo).
  *
- * Todavía no tiene vista ni fichas (fases N4 y N5): no está en el registro de
- * la interfaz, solo en el de modelos (src/temas/registro.ts).
+ * Su vista, fichas y textos (fase N5) están en tema.ts, vista.ts, fichas.ts y
+ * terminos.ts; el tema está en el registro de la interfaz (src/temas/registro.ts).
  */
 
 /** Panel de analítica: los cuatro valores del diagnóstico (PMID 28174217) y los demás. */
