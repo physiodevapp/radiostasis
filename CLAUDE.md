@@ -51,6 +51,7 @@ Como en `physiodevapp/dualkinema` y `physiodevapp/orbicula`.
 | `docs/natremia/fuentes.md` | Fuentes de las 72 relaciones de la natremia. Se genera con `npm run fuentes -- natremia`; no se edita a mano |
 | `docs/natremia/revision-n3-fable.md` | Revisión de Fable 5.2 de la calibración de la N3: decisiones D1–D14, aprobadas y aplicadas el 24 nov 2026 |
 | `docs/natremia/revision-d9-fable.md` | Revisión de Fable 5.2 de la recalibración D9: decisiones E1–E13, aprobadas y aplicadas el 24 nov 2026; reglas de redacción para las fichas de la N5 |
+| `docs/natremia/encargo-n4-diseno.md` | Encargo para el modo diseño de claude.ai de la fase N4 (vista de la natremia): sistema visual, distribución, estados del modelo y entregables |
 | `docs/natremia/revision-n1-fable.md` | Revisión fisiológica de la N1 por Fable 5.2; su sección 7 (M1–M10) es la base del motor compartido (N2) |
 | `docs/prototipo/*.dc.html` | Prototipo del lienzo de diseño (4 pantallas). Referencia visual: el marcado y los estilos se pueden portar, pero el formato `.dc.html` no funciona fuera del lienzo |
 | `docs/fuentes.md` | Fuentes de cada relación (PMID, cómo se comprobó y la frase literal que la respalda) y bibliografía. Se genera con `npm run fuentes` desde la bibliografía común (`src/fisiologia/bibliografia.ts`) y las relaciones del tema; no se edita a mano |
