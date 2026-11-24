@@ -1,6 +1,127 @@
 # Calibración del tema de natremia (fase N3)
 
-23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). La recalibración D9 (y con ella la D14) queda para una sesión aparte.
+23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9».
+
+## Recalibración D9 (24 nov 2026)
+
+Edu aprobó el 24 nov 2026 todas las decisiones de la revisión de Fable 5.2. Esta es la D9: una recalibración con condiciones, después de aplicar D1–D8 y D10–D13. Resultado: **269 de 269 comprobaciones, sin ninguna celda pendiente.** La hipertensión no cambia (la instantánea pasa sin regenerar) y `npm run cotejar -- natremia` encuentra las 100 frases.
+
+### Las cuatro celdas pendientes
+
+| Caso | Escala | Valor | Tabla | Antes | Ahora |
+| --- | --- | --- | --- | --- | --- |
+| 6. Vómitos o diarrea | estable | Volumen circulante efectivo | ↓↓ | ↓ (−0,496) | ↓↓ (−0,507) |
+| 6. Vómitos o diarrea | estable | Aldosterona | ↑↑ | ↑ (0,488) | ↑↑ (0,56) |
+| 7. Insuficiencia cardíaca o cirrosis | estable | Sed | ↑ | = (0,08) | ↑ (0,20) |
+| 10. Falta de agua | días | Sodio urinario | = o ↑ | ↓ (−0,153) | = (−0,146) |
+
+La sed del caso 7 sale «↑», así que la tabla se queda en «↑» (no hace falta pasarla a «= o ↑», D8).
+
+### Las condiciones de la D9
+
+| Condición | Cómo queda |
+| --- | --- |
+| La 15 vuelve a 1 | Hecho: se quita el ajuste. Fija en la búsqueda |
+| La 216 no pasa de 1 | 1 (antes 1,06) |
+| La 64 por encima de 0 no pasa de 1 | 0,44 (antes 1,75). Ahora la falta de volumen da más sed (0,77) que la que quita el exceso (0,44), como en la fisiología |
+| D14: la sed del caso 12, «da sed, se bebe» | Sale «↑» (0,19) con diuresis 0,16: la nota no cambia. Test nuevo: «la sal da sed» |
+| Natremia y osmolaridad con la misma flecha sin glucosa | La 210 baja de 1,65 a 1,12 y su ganancia pasa a la 8 (0,65 → 0,94), la 235 (1,6 → 2,35), la 9 (1,75 → 3 por encima de 0; 0,7 → 0,86 por debajo) y la 227 (ver abajo). Test nuevo: todos los casos sin hiperglucemia, en las tres escalas y con sus ajustes («sin agua», «con edad 0»). Antes fallaban el caso 1 en días, el 6 y el 11 con edad 0 |
+| Margen de 0,03 en las celdas de una sola flecha | Lo cumplen todas menos tres (abajo). Antes eran 16 |
+| Horizonte de «días» 0,45 | Adoptado: con 0,45 la búsqueda da menos celdas sin margen que con 0,4 y la 67 y la 203 ya no llegan al máximo |
+| La 227 por encima de 0 | De 0,7 a 0,91. Por debajo, de 1,5 a 2,05. Respecto a la natremia (multiplicando por la 210), la asimetría es casi la de antes: 1,0 por encima y 2,3 por debajo (antes 1,2 y 2,5). Más cerca de 1 / 1,3 no salen las células «↑↑» de la hiponatremia recién instaurada (casos 1 y 5 en días) |
+| La 31 | Se queda casi anulada (0,1 → 0,07). Con un mínimo de 0,15 la búsqueda empeora el resto, sobre todo la dieta baja en sal (caso 13). La sed del caso 7 sale por el volumen (64 por debajo de 0, 0,77) y porque la osmolaridad ya no baja tanto (210) |
+| Umbral y peso de la 77 | Umbral de −0,4 a −0,2, el mismo que la 63 (el simpático no responde después que la ADH). Peso de 3 (máximo de la búsqueda) a 1,32, y la 23 de 2 a 1,65 |
+| D6 libres (235, 236 y 63) | 235: 1,6 → 2,35 (por la 210) · 236: vuelve a 1,1 · 63 por debajo de 0: 1,7 → 1,58 |
+
+### Celdas sin margen de 0,03
+
+| Caso | Escala | Valor | Tabla | Modelo | Por qué |
+| --- | --- | --- | --- | --- | --- |
+| 6. Vómitos o diarrea | estable | Volumen circulante efectivo | ↓↓ | −0,507 | Va atado a la natremia del mismo caso («↓», −0,46): perder más sodio baja más el volumen y también la natremia. Con la 202 y la 206 en 0,65 el volumen gana margen, pero la natremia pasa a «↓↓» |
+| 9. Hiperglucemia | estable | Osmolaridad | ↑↑ | 0,506 | La sed la regula: subir la 211 la deja igual y baja el agua perdida a «=» (con 1,0 el agua sale −0,146) |
+| 13. Control: dieta baja en sal | estable | Creatinina | = | 0,124 | A 0,026: la creatinina tiene que subir «↑» en los vómitos y en la falta de agua en días con la misma 45 |
+
+Dos celdas de varias flechas quedan además a menos de 0,03 del borde de su intervalo: el sodio urinario del caso 10 en días (−0,146, «= o ↑») y la osmolaridad urinaria del caso 12 (−0,142, «= o ↑»). Las dos cumplen la tabla, pero un cambio pequeño las puede romper.
+
+### Balance de agua, antes de buscar
+
+Se razonó antes de buscar, para no hacerlo a ciegas (apartado 1.1 de la revisión, «se orina lo que se bebe»):
+
+- **Sed del caso 7.** El agua corporal del caso 7 está en el tope (descompensado), así que el acumulador no está en equilibrio: la sed no tiene que igualar la diuresis y puede subir. Faltaba que la sed por volumen (64 por debajo de 0) ganara a la osmolaridad baja; con la 210 más baja, la osmolaridad del caso 7 pasa de −0,38 a −0,23 y basta con subir algo la 64 por debajo de 0.
+- **Sed del caso 12.** En estado estable la sed iguala la diuresis (13 frente a 19). La sal sube la osmolaridad, que sube la sed y también la ADH, que retiene agua. Para que la sed salga «↑» el agua tiene que subir hasta que el escape (75) suba la diuresis al nivel de la sed. Con la 64 por encima de 0 en 1,75 el volumen alto anulaba la sed; con 0,44 el cruce queda en sed 0,19 y diuresis 0,16.
+- **Volumen y aldosterona del caso 6.** Con la suprarrenal en sus pesos de partida (D7) el riñón retiene más sodio y el volumen vuelve hacia 0. Van atados a la natremia del mismo caso: más pérdida de sodio baja el volumen, pero también la natremia, que tiene que quedarse en «↓». No hay un peso que lo decida solo: comprobado después, con la 28 en 0,88 (la de antes) la natremia del caso 6 pasa a «↓↓».
+- **Sodio urinario del caso 10 en días.** Es la 225 (reabsorción de sodio, lo baja) contra la 230 (reabsorción de agua, lo sube). Comprobado después: lo deciden la 225 (0,9 → 0,86), la 230 (0,55 → 0,57) y la 214 (0,83 → 0,77); con cualquiera de las tres en su valor de antes vuelve a «↓».
+
+### Cómo se hizo
+
+`npm run calibrar -- natremia --metodo es --modula --desde-calibrado --natremia-osm --max-iteraciones 80000`, con `--congeladas` para la 202 y la 206 (convención isotónica), la 15 en 1 y la suprarrenal en sus pesos de partida (222, 223, 34 y 36), `--maximos` (216 y 64 por encima de 0 en 1; 210 en 1,12; 233 en 0,4 y 234 en 0,45), `--minimos` (210 en 1; 233 y 234 en 0,3), `--objetivos 12:estable:sed=↑` (D14) y un margen de 0,045. El punto de partida repartía la ganancia de la 210 (1,05) entre la 8, la 235, la 9, la 227 y la 228. Cuatro búsquedas en paralelo (horizonte 0,4 o 0,45 × umbral de la 77 −0,4 o −0,2), 3000 evaluaciones cada una; la mejor, horizonte 0,45 y umbral −0,2, se afinó con margen 0,065. Después se redondeó a dos decimales y se devolvió a su valor anterior cada peso que no hacía falta mover (cambio de 0,08 o menos que no empeoraba ningún fallo ni ningún margen).
+
+El calibrador tiene opciones nuevas para esto: `--maximos`, `--umbrales 77=-0.2`, `--horizonte`, `--objetivos` (flechas que se buscan en lugar de las de la tabla), `--natremia-osm` (cada diferencia de flecha entre natremia y osmolaridad sin glucosa cuenta como fallo, también en «días») y el aviso de las celdas sin margen. Con varias flechas contiguas («= o ↑») el margen solo se pide en los bordes de fuera.
+
+**Lo que hay que saber:** cambian 56 pesos, casi todos poco. La búsqueda mueve a la vez todo lo que está en el mismo bucle, y lo que de verdad cambia de sentido está en la tabla de condiciones de arriba. Con medio paso de integración, «días» cambia como mucho 0,06 (renina del caso 11). El escalón del final del mando de pérdidas digestivas sigue: de 0,9 a 1, la natremia pasa de −0,19 a −0,46 y el simpático de 0,20 a 0,38 (antes, de 0,09 a 0,45).
+
+### Lo que cambia (relación, antes, después, motivo)
+
+«Antes» es el valor tras las decisiones D1–D8 (commit c673bc5); «después», el de esta recalibración. Las relaciones con asterisco vienen de la hipertensión con otro origen o destino.
+
+| # | Relación | Peso | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- | --- |
+| 8 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) (+) | por encima de 0 | 0,65 | 0,94 | Osmolaridad alta → ADH: «↑» en la diabetes insípida nefrogénica con osmolaridad «= o ↑» (caso 3) y «↑↑» en la falta de agua (caso 10). Sube de 0,65 a 0,94 en la D9 porque la 210 baja: sin ella, la ADH respondía menos que la sed |
+| 9 | Osmolaridad plasmática efectiva (tonicidad) → Sed (+) | por encima de 0 | 1,75 | 3 | La sed sube «↑↑» en la diabetes insípida con la osmolaridad solo «= o ↑» (casos 2 y 3). Sube de 1,75 a 3 en la D9 porque la 210 baja; es una ganancia de bucle (D10), no una magnitud |
+| 9 | Osmolaridad plasmática efectiva (tonicidad) → Sed (+) | por debajo de 0 | 0,7 | 0,86 | La sed baja menos de lo que sube (tiene suelo): en el SIADH y en la dieta pobre en solutos la osmolaridad baja «↓↓» y la sed solo «↓» (casos 1 y 5) |
+| 11 | ADH (vasopresina) → Reabsorción de agua (+) | única | 1,5 | 1,26 | La ADH tiene que poder concentrar mucho la orina: diuresis «↓↓» en la falta de agua (casos 10 y 11), y la orina más diluida posible sin ADH (casos 2 y 4) |
+| 13 | Sed → Agua corporal total (+) | única | 1,5 | 1,31 | Balance de agua: lo que se bebe iguala lo que se orina. En un acumulador el peso solo cuenta frente a los demás (D10): la 13 frente a la 19 (1,51) decide cuánta sed hace falta para igualar la orina abundante de la diabetes insípida sin que suba la natremia (casos 2 y 3). Recalibración D9: con la 15 en 1 y la 210 en 1,12, 1,31 |
+| 15 | Acceso al agua ⊗ 13 | única | 0,74 | 1 (partida; se quita el ajuste) | Condición de la D9: con 1, «acceso nulo» no deja beber nada (con 0,74 se bebía una cuarta parte de la sed). Era la única relación heredada sin asterisco que cambiaba de peso |
+| 16 | Reabsorción de agua → Diuresis (−) | por encima de 0 | 1,27 | 1,25 | Diuresis «↓↓» en la falta de agua en estado estable (casos 10 y 11) |
+| 18 | Reabsorción de agua → Osmolaridad urinaria (+) | única | 0,9 | 0,92 | Osmolaridad urinaria «↑↑» en la falta de agua (caso 10) y solo «↑» en el mayor, que concentra peor (caso 11) |
+| 21 | Perfusión renal → Renina (−) | única | 0,33 | 0,21 | Con la perfusión renal muy sensible (76), la renina subía «↑↑» en la falta de agua en días (caso 10, renina «↑») |
+| 22 | Tasa de filtración glomerular (TFG) → Renina (−) | única | 0,12 | 0,09 | Ídem con la filtración: la renina dependía de más de la TFG |
+| 23 | Actividad simpática → Renina (+) | única | 2 | 1,65 | El simpático solo se activa con una pérdida de volumen apreciable (77) y entonces sube mucho la renina: renina y aldosterona «↑↑» en los vómitos (caso 6). Con la 77 recalibrada (D9) basta 1,65 |
+| 26 | Renina → Angiotensina II (+) | única | 0,98 | 1 | Vuelve a su valor de partida (1): en la recalibración D9 ya no hace falta |
+| 28 | Angiotensina II → Aldosterona (+) | por encima de 0 | 0,88 | 1 | Vuelve a su valor de partida (1): en la recalibración D9 ya no hace falta |
+| 28 | Angiotensina II → Aldosterona (+) | por debajo de 0 | 1,14 | 1,41 | Aldosterona «↓» con la sal (caso 12), con margen |
+| 29 | Angiotensina II → Reabsorción tubular de Na (+) | única | 0,58 | 0,49 | Ajuste fino de la reabsorción de sodio por la angiotensina II |
+| 30 | Angiotensina II → ADH (vasopresina) (+) | única | 0,05 | 0,08 | La angiotensina II apenas cuenta en la ADH: si no, la hiperglucemia y la falta de agua en «días» subían la ADH de más |
+| 31 | Angiotensina II → Sed (+) | única | 0,1 | 0,07 | Angiotensina II → sed casi anulada: con la angiotensina alta la sed subía de más en la dieta baja en sal (caso 13). Revisada en la D9: la búsqueda no la sube (con un mínimo de 0,15 empeora el resto) y la sed del caso 7 sale «↑» por el volumen (64) y por la osmolaridad, que ya no baja tanto (210) |
+| 37 | Actividad mineralocorticoide → Potasio plasmático (−) | única | 0,73 | 0,6 | Vuelve a su valor de partida (0,6): en la recalibración D9 ya no hace falta |
+| 42 | Tasa de filtración glomerular (TFG) → Diuresis (+) | única | 0,14 | 0,05 | Con la filtración baja la orina bajaba tanto que retenía agua y daba hiponatremia en la dieta baja en sal (caso 13) |
+| 43 | Reabsorción tubular de Na → Diuresis (−) | única | 0,11 | 0,05 | Ídem con la reabsorción de sodio: el agua que sigue al sodio retenido bajaba la natremia del caso 13 |
+| 45 | Tasa de filtración glomerular (TFG) → Creatinina plasmática (−) | única | 1,4 | 1,22 | La creatinina sube «↑» en cuanto la filtración pasa el umbral (casos 6 y 10) |
+| 63 | Volumen circulante efectivo → ADH (vasopresina) (−) | por debajo de 0 | 1,7 | 1,58 | Pasado el umbral (−0,2), la pérdida de volumen libera la ADH aunque la osmolaridad sea baja: ADH «↑» en los vómitos, la insuficiencia cardíaca y la suprarrenal (casos 6, 7 y 8). Con la 236, que quita el freno osmótico, basta 1,58 (antes 2,89 y, tras la D6, 1,7) |
+| 64 | Volumen circulante efectivo → Sed (−) | por encima de 0 | 1,75 | 0,44 | Con mucho volumen circulante la sed se frena, pero poco. Recalibración D9: la 64 por encima de 0 no pasa de 1 (antes 1,75, al revés de la fisiología); con 0,44 la sal da sed «↑» (caso 12: «da sed, se bebe», D14) |
+| 64 | Volumen circulante efectivo → Sed (−) | por debajo de 0 | 0,62 | 0,77 | Con poco volumen circulante hay sed: «↑» en la insuficiencia cardíaca (caso 7) sin que la dieta baja en sal pase de «=» (caso 13). Ahora la falta de volumen da más sed (0,77) que el exceso la frena (0,44) |
+| 66 | Tasa de filtración glomerular (TFG) → Potasio plasmático (−) | única | 0,6 | 0,69 | Ajuste fino de la recalibración D9 (la filtración baja sube el potasio y este, la aldosterona): con 0,6 el sodio urinario del caso 7 se queda sin margen («↓↓», a menos de 0,03 de la frontera) |
+| 67 | Acceso al agua → Agua corporal total (+) | única | 3 | 2,68 | La falta de agua tiene que vaciar el agua corporal en «días» (casos 10 y 11, agua «↓↓») antes de que el riñón recupere el sodio. Con el horizonte de «días» en 0,45 (D9) ya no hace falta llegar al máximo de la búsqueda (3) |
+| 69 | Volumen circulante efectivo → Renina (−) | única | 0,8 | 0,82 | El volumen circulante es el principal regulador de la renina (PMID 23096366): renina «↑» en la dieta baja en sal (caso 13) |
+| 74 | Angiotensina II → Tasa de filtración glomerular (TFG) (+) | única | 0,25 | 0,12 | Ajuste fino: la angiotensina II sostiene poco la filtración, que tiene que caer en la falta de volumen (creatinina «↑», casos 6 y 10) |
+| 75 | Agua corporal total → Reabsorción de agua (−) | única | 3 | 2,25 | Escape fuerte en el SIADH: la orina vuelve a «= o ↓» y el agua retenida queda en «↑», no «↑↑» (caso 1). Ganancia de un bucle (D10); con la D9 basta 2,25 y ya no está en el máximo de la búsqueda (3) |
+| 76 | Volumen circulante efectivo → Perfusión renal (+) | por debajo de 0 | 2 | 1,97 | Con poco volumen circulante baja la filtración: creatinina «↑» en los vómitos y en la falta de agua en días (casos 6 y 10) |
+| 77 | Volumen circulante efectivo → Actividad simpática (−) | por debajo de 0 | 3 | 1,32 | Activación simpática con poco volumen circulante (casos 6 y 8). Recalibración D9: umbral de −0,4 a −0,2, el mismo que la ADH no osmótica (63), porque el simpático no responde después que la ADH; con ese umbral basta 1,32 (antes 3, en el máximo de la búsqueda) |
+| 121 | Edad ⊗ 67 | única | 1 | 1,26 | Con la edad, la misma falta de agua deshidrata bastante más: la natremia del caso 11 es «↑↑» y con la edad en 0 solo «↑». Sube de 1 a 1,26 en la recalibración D9: con la 15 en 1 la falta de acceso ya no deja beber, y la creatinina del caso 11 en días tiene que subir «↑» con margen |
+| 201 | Polidipsia primaria → Agua corporal total (+) | única | 1,4 | 1,3 | La polidipsia tiene que dar diuresis «↑↑» (caso 4) y, con la dieta pobre en solutos, natremia «↓↓» (caso 5) |
+| 203 | Hiperglucemia → Diuresis (+) | única | 3 | 2,41 | Diuresis osmótica de la hiperglucemia: la orina tiene que poder más que la sed para que se pierda agua (caso 9, agua «↓»; PMID 108167, «overwhelming solute diuresis»). Con la 210 en 1,12 (D9) basta 2,41: ya no está en el máximo de la búsqueda (3) |
+| 204 | Ingesta de sal → Sodio corporal (+) | única | 0,37 | 0,35 | La sal tiene que mover el sodio menos de lo que lo hacen las pérdidas digestivas (204/205 ≈ 0,53, 206/205 ≈ 0,86): dieta baja en sal con natremia «=» (caso 13) y vómitos con volumen «↓↓» (caso 6) |
+| 208 | Agua corporal total → Natremia (−) | única | 1,25 | 1,21 | Ajuste fino: si sobran agua y sodio (caso 7) la natremia baja |
+| 210 | Natremia → Osmolaridad plasmática efectiva (tonicidad) (+) | única | 1,65 | 1,12 | Recalibración D9: sin glucosa, la natremia y la osmolaridad tienen que dar la misma flecha (un test lo vigila). Con 1,65 la osmolaridad amplificaba la natremia («sodio algo bajo, osmolaridad muy baja»). Entre 1,01 y 1,10 las dos fronteras casi coinciden; 1,12 es el máximo que se dejó a la búsqueda. La ganancia que se quita pasa a la 8, la 235, la 9 y la 227 |
+| 211 | Hiperglucemia → Osmolaridad plasmática efectiva (tonicidad) (+) | única | 1,5 | 0,88 | Osmolaridad «↑↑» en la hiperglucemia con natremia «= o ↓» (caso 9). Baja con la 210 (D9): la sed, ahora más sensible (9), ya sube con menos osmolaridad |
+| 212 | Sodio corporal → Volumen extracelular (+) | única | 1,2 | 1,17 | El sodio pesa más que el agua en el volumen extracelular: en la falta de agua en estado estable el sodio que recupera el riñón queda en «= o ↑» (casos 10 y 11) |
+| 213 | Agua corporal total → Volumen extracelular (+) | única | 0,5 | 0,48 | Ajuste fino: el volumen extracelular baja en la falta de agua en «días» (casos 10 y 11) |
+| 214 | Volumen extracelular → Volumen circulante efectivo (+) | única | 0,83 | 0,77 | Volumen circulante efectivo «↑» con la sal (caso 12) y «↓↓» en los vómitos (caso 6, que la D7 dejó a una centésima y la D9 resuelve) |
+| 216 | Insuficiencia cardíaca o cirrosis ⊗ 214 y 75 | única | 1,06 | 1 | El escape (75) y la 214 fallan del todo en la insuficiencia cardíaca y la cirrosis (PMID 2193561, «impairing normal escape»): con −0,7 la orina no bajaba (caso 7). Recalibración D9: en 1, el bloqueo es total con el mando al máximo; por encima de 1 no tiene sentido |
+| 217 | Pérdidas digestivas → ADH (vasopresina) (+) | única | 0,12 | 0,15 | Ajuste fino de la ADH por las náuseas (caso 6, ADH «↑» con margen) |
+| 224 | Volumen circulante efectivo → Reabsorción tubular de Na (−) | única | 0,87 | 0,86 | Natriuresis por volumen: sodio urinario «↑↑» con la sal (caso 12) y escape del sodio en el SIADH |
+| 225 | Reabsorción tubular de Na → Sodio urinario (−) | por encima de 0 | 0,9 | 0,86 | Sodio urinario «↓» en la dieta baja en sal (caso 13) y «↓↓» en los vómitos y la insuficiencia cardíaca (casos 6 y 7) |
+| 225 | Reabsorción tubular de Na → Sodio urinario (−) | por debajo de 0 | 1,19 | 1,47 | Sodio urinario «↑↑» con la sal (caso 12): sube más deprisa al excretar sodio que baja al retenerlo (una concentración tiene suelo en 0) |
+| 226 | Pérdidas digestivas → Potasio plasmático (−) | única | 0,26 | 0,3 | Vuelve a su valor de partida (0,3): en la recalibración D9 ya no hace falta |
+| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por encima de 0 | 0,7 | 0,91 | Las células del cerebro se encogen «↓↓» en la falta de agua en días (caso 10). Recalibración D9: de 0,7 a 0,91, más cerca de 1; con la 210 más baja la misma natremia mueve las células casi igual que antes |
+| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por debajo de 0 | 1,5 | 2,05 | Se hinchan «↑↑» en la hiponatremia recién instaurada (casos 1 y 5 en días). Sube de 1,5 a 2,05 porque la 210 baja: respecto a la natremia, la asimetría es casi la de antes (2,3 frente a 1,0 por encima de 0; antes 2,5 frente a 1,2) |
+| 228 | Osmolaridad plasmática efectiva (tonicidad) → Osmolitos cerebrales (+) | única | 1,3 | 1,14 | Los osmolitos devuelven el volumen de las células a «=» en la hiponatremia crónica (caso 4) |
+| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por encima de 0 | 0,85 | 1 | Vuelve a su valor de partida (1): en la recalibración D9 ya no hace falta |
+| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por debajo de 0 | 1 | 1,62 | Al perder osmolitos en la hiponatremia crónica, las células vuelven a su volumen (casos 1, 4 y 5); con la 227 por debajo de 0 en 2,05 hace falta más |
+| 230 | Reabsorción de agua → Sodio urinario (+) | única | 0,55 | 0,57 | Sodio urinario «↓» y no «↓↓» en la diabetes insípida (caso 2), y «↑» en el SIADH (caso 1) |
+| 231 | Hiperglucemia → Reabsorción tubular de Na (−) | única | 0,51 | 0,58 | Ajuste fino de la pérdida de sodio por la diuresis osmótica (caso 9) |
+| 232 | Reabsorción de agua → Diuresis (−) | por debajo de 0 | 0,82 | 0,9 | Orina máxima sin ADH: la sed la iguala en la diabetes insípida sin que la natremia suba de «= o ↑» (casos 2 y 3) |
+| 235 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) (+) | por debajo de 0 | 1,6 | 2,35 | Con la osmolaridad baja la ADH se suprime del todo: ADH «↓↓» y orina diluida en la polidipsia y la dieta pobre en solutos (casos 4 y 5). Es el peso que tenía la 8 por debajo de 0 antes de partirla (D6); sube de 1,6 a 2,35 en la D9 porque la 210 baja |
 
 ## Decisiones de la revisión aplicadas (24 nov 2026)
 
@@ -38,7 +159,7 @@ Búsqueda corta (unas 40 combinaciones) desde los valores del prototipo de la re
 | 233 (edad ⊗ 9) | — | 0,35 (nueva) | D4: en el centro del intervalo de Fable (0,3–0,4). El mayor con diabetes insípida y agua libre queda en natremia 0,39, sin tope |
 | 234 (hiperglucemia → sodio urinario) | — | 0,35 (nueva) | D5: dentro del intervalo de Fable (0,3–0,45) |
 
-### Celdas que quedan pendientes (para la recalibración D9)
+### Celdas que quedaban pendientes (resueltas en la recalibración D9)
 
 | Caso | Escala | Valor | Tabla | Modelo | Motivo |
 | --- | --- | --- | --- | --- | --- |
@@ -49,7 +170,7 @@ Búsqueda corta (unas 40 combinaciones) desde los valores del prototipo de la re
 
 Ningún retoque pequeño (23, 214, 225, 218, 236 y 63) las arregla sin romper otras.
 
-### Qué debe mirar la recalibración D9
+### Qué debía mirar la recalibración D9 (hecho, ver arriba)
 
 - Las 4 celdas de arriba, y las condiciones de D9: la 15 vuelve a 1 · la 216 no pasa de 1 · la 64 por encima de 0 no pasa de 1 (y D14: la sed del caso 12, «da sed, se bebe») · natremia y osmolaridad con la misma flecha cuando no hay glucosa (la 210) · margen de 0,03 en las fronteras · probar el horizonte 0,45 · la 227 por encima de 0, la 31, y el umbral y el peso de la 77.
 - Los valores de la D6 (236 en 1,1, 63 en 1,7, 235 en 1,6) salen de una búsqueda corta: conviene dejarlos libres.
@@ -82,10 +203,11 @@ La biblioteca común no cambia para la hipertensión: `tests/instantanea.test.ts
 | Qué | Antes | Después | Motivo |
 | --- | --- | --- | --- |
 | Paso de los acumuladores (`parametros.paso`) | 0,02 (el de la hipertensión) | 0,005 | El bucle del agua (natremia → osmolaridad → sed y ADH → agua) tiene mucha ganancia. Con el paso de la hipertensión los nodos rápidos van por detrás de los acumuladores y los casos 6, 8, 12 y 13 oscilaban sin llegar al estado estable. Con 0,005 convergen todos. En estado estable el resultado no depende del paso (con 0,0025 la diferencia es menor de 1e-6); en «días» sí algo, porque el número de pasos es horizonte / paso y los nodos rápidos se relajan una vez por paso: con 0,0025 cambia hasta 0,08 (un test lo vigila, D11). |
-| Horizonte de «días» (`parametros.horizonteDias`) | 1 | 0,4 | Regla del estado estable: en «días» la falta de agua (casos 10 y 11) tiene que haber vaciado el agua sin que el riñón haya recuperado todavía el sodio (sodio «=», volumen extracelular y circulante «↓»). Con 1, el sodio ya había subido. |
+| Horizonte de «días» (`parametros.horizonteDias`) | 1 | 0,45 (0,4 hasta la recalibración D9) | Regla del estado estable: en «días» la falta de agua (casos 10 y 11) tiene que haber vaciado el agua sin que el riñón haya recuperado todavía el sodio (sodio «=», volumen extracelular y circulante «↓»). Con 1, el sodio ya había subido. |
 | Umbral de la 63\* (volumen circulante efectivo → ADH) | sin umbral | −0,2 | La ADH no osmótica no es significativa hasta perder un 8 % del volumen (PMID 4750450, ya citado en la relación y en la propuesta). Sin umbral, la pequeña bajada de volumen de la dieta baja en sal liberaba ADH y daba hiponatremia (caso 13). |
-| La 216 (insuficiencia cardíaca o cirrosis ⊗ 214 y 75) | −0,7 | −1,06 (en la tabla de ajustes; desde −1 el bloqueo es total) | El escape (75) tiene que fallar del todo en la insuficiencia cardíaca y la cirrosis (frase de PMID 2193561, «impairing normal escape»): con −0,7 el agua retenida seguía bajando la reabsorción de agua y la orina no bajaba (caso 7). |
+| La 216 (insuficiencia cardíaca o cirrosis ⊗ 214 y 75) | −0,7 | −1 (en la tabla de ajustes; −1,06 hasta la D9, que la limita a 1) | El escape (75) tiene que fallar del todo en la insuficiencia cardíaca y la cirrosis (frase de PMID 2193561, «impairing normal escape»): con −0,7 el agua retenida seguía bajando la reabsorción de agua y la orina no bajaba (caso 7). |
 | Pesos de las relaciones que modulan | no se podían calibrar | se pueden ajustar con `aplicarAjustes` y `npm run calibrar -- natremia --modula` | La 221 (solutos), la 216 y la 121 deciden casos enteros. `src/motor/ajustes.ts` acepta ahora la intensidad de una relación `modula` (un bloqueo sigue sin poder ajustarse). |
+| Umbral de la 77\* (volumen circulante efectivo → simpático) | −0,4 (biblioteca) | −0,2 (24 nov 2026, D9) | El mismo que la ADH no osmótica (63): el simpático no responde a la falta de volumen después que la ADH (revisión de Fable, apartado 4.1). Con −0,4 la 77 necesitaba el máximo de la búsqueda (3) y daba un escalón al final del mando de pérdidas digestivas; con −0,2 basta 1,32. La biblioteca no cambia (la hipertensión sigue con −0,4) |
 | Convención isotónica | 202 = 206 | 202 = 206 (fijadas juntas en la calibración) | Se mantiene: perder un líquido igual al plasma no cambia la natremia. |
 | La 8 partida en la 8 y la 235 (24 nov 2026, D6) | 8 en los dos sentidos | 8 solo por encima de 0; 235 por debajo, modulada por la 236 | La falta de volumen baja el umbral osmótico de la ADH (PMID 4750450). Se expresa con datos, como la 16 y la 232, sin cambiar el motor. |
 
@@ -93,73 +215,68 @@ La biblioteca común no cambia para la hipertensión: `tests/instantanea.test.ts
 
 ## Ajustes de intensidad
 
-Las 218, 222, 223, 34 y 36 vuelven a su valor de partida (24 nov 2026, D7 y búsqueda corta): ya no tienen ajuste. Valor de partida: el de la propuesta v0.2 (en la biblioteca común o en los `cambios` del tema). Las relaciones con asterisco (\*) vienen de la hipertensión con otro origen o destino.
+Las 218, 222, 223, 34 y 36 vuelven a su valor de partida (24 nov 2026, D7 y búsqueda corta), y la 15, 26, 28, 37, 226 y 229 en la recalibración D9: ya no tienen ajuste. La tabla está al día tras la D9. Valor de partida: el de la propuesta v0.2 (en la biblioteca común o en los `cambios` del tema). Las relaciones con asterisco (\*) vienen de la hipertensión con otro origen o destino.
 
 | # | Relación | Peso | Antes | Después | Motivo |
 | --- | --- | --- | --- | --- | --- |
-| 13\* | Sed → Agua corporal total (+) | única | 1 | 1,5 | Balance de agua: con 13 y 19 iguales, lo que se bebe iguala lo que se orina; más fuerte para que la sed compense la orina abundante de la diabetes insípida sin que suba la natremia (casos 2 y 3) |
-| 15 | Acceso al agua ⊗ 13 | única | 1 (sin peso) | 0,74 | Sin acceso pleno al agua la sed se traduce algo menos en bebida: así la falta de agua del mayor (caso 11) sube la natremia más que con la edad en 0 |
-| 67\* | Acceso al agua → Agua corporal total (+) | única | 1 | 3 | La falta de agua tiene que vaciar el agua corporal en «días» (casos 10 y 11, agua «↓↓») antes de que el riñón recupere el sodio; en el límite de la búsqueda (3) |
-| 121\* | Edad ⊗ 67 | única | 0,5 | 1 | Con la edad, la misma falta de agua deshidrata bastante más: la natremia del caso 11 es «↑↑» y con la edad en 0 solo «↑». Baja de 1,14 a 1 al entrar la 233 (24 nov 2026) |
-| 201 | Polidipsia primaria → Agua corporal total (+) | única | 0,6 | 1,4 | La polidipsia tiene que dar diuresis «↑↑» (caso 4) y, con la dieta pobre en solutos, natremia «↓↓» (caso 5) |
+| 13\* | Sed → Agua corporal total (+) | única | 1 | 1,31 | Balance de agua: lo que se bebe iguala lo que se orina. En un acumulador el peso solo cuenta frente a los demás (D10): la 13 frente a la 19 (1,51) decide cuánta sed hace falta para igualar la orina abundante de la diabetes insípida sin que suba la natremia (casos 2 y 3). Recalibración D9: con la 15 en 1 y la 210 en 1,12, 1,31 |
+| 67\* | Acceso al agua → Agua corporal total (+) | única | 1 | 2,68 | La falta de agua tiene que vaciar el agua corporal en «días» (casos 10 y 11, agua «↓↓») antes de que el riñón recupere el sodio. Con el horizonte de «días» en 0,45 (D9) ya no hace falta llegar al máximo de la búsqueda (3) |
+| 121\* | Edad ⊗ 67 | única | 0,5 | 1,26 | Con la edad, la misma falta de agua deshidrata bastante más: la natremia del caso 11 es «↑↑» y con la edad en 0 solo «↑». Sube de 1 a 1,26 en la recalibración D9: con la 15 en 1 la falta de acceso ya no deja beber, y la creatinina del caso 11 en días tiene que subir «↑» con margen |
+| 201 | Polidipsia primaria → Agua corporal total (+) | única | 0,6 | 1,3 | La polidipsia tiene que dar diuresis «↑↑» (caso 4) y, con la dieta pobre en solutos, natremia «↓↓» (caso 5) |
 | 19\* | Diuresis → Agua corporal total (−) | única | 1 | 1,51 | Balance de agua: con 13 y 19 iguales, lo que se bebe iguala lo que se orina; más fuerte para que la sed compense la orina abundante de la diabetes insípida sin que suba la natremia (casos 2 y 3) |
-| 203 | Hiperglucemia → Diuresis (+) | única | 0,6 | 3 | Diuresis osmótica de la hiperglucemia: la orina tiene que poder más que la sed para que se pierda agua (caso 9, agua «↓»); en el límite de la búsqueda (3) |
-| 204 | Ingesta de sal → Sodio corporal (+) | única | 0,6 | 0,37 | La sal tiene que mover el sodio menos de lo que lo hacen las pérdidas digestivas (204/205 ≈ 0,53, 206/205 ≈ 0,86): dieta baja en sal con natremia «=» (caso 13) y vómitos con volumen «↓↓» (caso 6) |
+| 203 | Hiperglucemia → Diuresis (+) | única | 0,6 | 2,41 | Diuresis osmótica de la hiperglucemia: la orina tiene que poder más que la sed para que se pierda agua (caso 9, agua «↓»; PMID 108167, «overwhelming solute diuresis»). Con la 210 en 1,12 (D9) basta 2,41: ya no está en el máximo de la búsqueda (3) |
+| 204 | Ingesta de sal → Sodio corporal (+) | única | 0,6 | 0,35 | La sal tiene que mover el sodio menos de lo que lo hacen las pérdidas digestivas (204/205 ≈ 0,53, 206/205 ≈ 0,86): dieta baja en sal con natremia «=» (caso 13) y vómitos con volumen «↓↓» (caso 6) |
 | 205 | Reabsorción tubular de Na → Sodio corporal (+) | única | 1 | 0,7 | Velocidad con que el riñón recupera el sodio: lo bastante lenta para que en «días» la falta de agua no haya subido todavía el sodio (casos 10 y 11, sodio «=»), y lo bastante rápida para compensar las pérdidas digestivas (caso 6) |
-| 208 | Agua corporal total → Natremia (−) | única | 1,2 | 1,25 | Ajuste fino: si sobran agua y sodio (caso 7) la natremia baja |
+| 208 | Agua corporal total → Natremia (−) | única | 1,2 | 1,21 | Ajuste fino: si sobran agua y sodio (caso 7) la natremia baja |
 | 209 | Hiperglucemia → Natremia (−) | única | 0,45 | 0,43 | Ajuste fino de la dilución por la glucosa (caso 9 en minutos, natremia «↓») |
-| 210 | Natremia → Osmolaridad plasmática efectiva (tonicidad) (+) | única | 1 | 1,65 | Ganancia de la osmolaridad respecto a la natremia: osmolaridad «↓↓» en el SIADH y en la dieta pobre en solutos, y «= o ↑» en la diabetes insípida |
-| 211 | Hiperglucemia → Osmolaridad plasmática efectiva (tonicidad) (+) | única | 1 | 1,5 | Ajuste fino: osmolaridad «↑↑» en la hiperglucemia con natremia «= o ↓» (caso 9) |
-| 212 | Sodio corporal → Volumen extracelular (+) | única | 1 | 1,2 | El sodio pesa más que el agua en el volumen extracelular: en la falta de agua en estado estable el sodio que recupera el riñón queda en «= o ↑» (casos 10 y 11) |
-| 213 | Agua corporal total → Volumen extracelular (+) | única | 0,45 | 0,5 | Ajuste fino: el volumen extracelular baja en la falta de agua en «días» (casos 10 y 11) |
-| 214 | Volumen extracelular → Volumen circulante efectivo (+) | única | 1 | 0,83 | Ajuste fino: volumen circulante efectivo «↑» con la sal (caso 12) y «↓↓» en los vómitos (caso 6) |
+| 210 | Natremia → Osmolaridad plasmática efectiva (tonicidad) (+) | única | 1 | 1,12 | Recalibración D9: sin glucosa, la natremia y la osmolaridad tienen que dar la misma flecha (un test lo vigila). Con 1,65 la osmolaridad amplificaba la natremia («sodio algo bajo, osmolaridad muy baja»). Entre 1,01 y 1,10 las dos fronteras casi coinciden; 1,12 es el máximo que se dejó a la búsqueda. La ganancia que se quita pasa a la 8, la 235, la 9 y la 227 |
+| 211 | Hiperglucemia → Osmolaridad plasmática efectiva (tonicidad) (+) | única | 1 | 0,88 | Osmolaridad «↑↑» en la hiperglucemia con natremia «= o ↓» (caso 9). Baja con la 210 (D9): la sed, ahora más sensible (9), ya sube con menos osmolaridad |
+| 212 | Sodio corporal → Volumen extracelular (+) | única | 1 | 1,17 | El sodio pesa más que el agua en el volumen extracelular: en la falta de agua en estado estable el sodio que recupera el riñón queda en «= o ↑» (casos 10 y 11) |
+| 213 | Agua corporal total → Volumen extracelular (+) | única | 0,45 | 0,48 | Ajuste fino: el volumen extracelular baja en la falta de agua en «días» (casos 10 y 11) |
+| 214 | Volumen extracelular → Volumen circulante efectivo (+) | única | 1 | 0,77 | Volumen circulante efectivo «↑» con la sal (caso 12) y «↓↓» en los vómitos (caso 6, que la D7 dejó a una centésima y la D9 resuelve) |
 | 215 | Insuficiencia cardíaca o cirrosis → Volumen circulante efectivo (−) | única | 1 | 0,5 | Con el escape bloqueado del todo (216), las arterias quedaban demasiado vacías en la insuficiencia cardíaca: volumen circulante efectivo «↓» y no «↓↓» (caso 7) |
-| 216 | Insuficiencia cardíaca o cirrosis ⊗ 214 y 75 | única | 0,7 | 1,06 | El escape (75) falla del todo en la insuficiencia cardíaca y la cirrosis (PMID 2193561, «impairing normal escape»): con −0,7 la orina no bajaba (caso 7) |
-| 8 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) (+) | por encima de 0 | 1 | 0,65 | La ADH sube «↑» en la diabetes insípida nefrogénica con osmolaridad «= o ↑» (caso 3) y «↑↑» en la falta de agua (caso 10) |
-| 235 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) (+) | por debajo de 0 | 1 | 1,6 | Con la osmolaridad baja la ADH se suprime del todo: ADH «↓↓» y orina diluida en la polidipsia y la dieta pobre en solutos (casos 4 y 5). Hasta el 24 nov 2026 era la 8 por debajo de 0 (D6) |
-| 236 | Volumen circulante efectivo ⊗ 235 | única | 1 | 1,1 | Con poco volumen circulante la osmolaridad baja frena menos la ADH: ADH «↑» en los vómitos (caso 6) sin tocar la dieta baja en sal (caso 13) |
-| 9 | Osmolaridad plasmática efectiva (tonicidad) → Sed (+) | por encima de 0 | 1 | 1,75 | La sed sube «↑↑» en la diabetes insípida con la osmolaridad solo «= o ↑» (casos 2 y 3) |
-| 9 | Osmolaridad plasmática efectiva (tonicidad) → Sed (+) | por debajo de 0 | 1 (la misma) | 0,7 | La sed baja menos de lo que sube: en el SIADH y en la dieta pobre en solutos la osmolaridad baja «↓↓» y la sed solo «↓» (casos 1 y 5) |
-| 63\* | Volumen circulante efectivo → ADH (vasopresina) (−) | por debajo de 0 | 1 | 1,7 | Pasado el umbral (−0,2), la pérdida de volumen libera la ADH aunque la osmolaridad sea baja: ADH «↑» en los vómitos, la insuficiencia cardíaca y la suprarrenal (casos 6, 7 y 8). Con la 236 basta 1,7 (antes 2,89) |
-| 64\* | Volumen circulante efectivo → Sed (−) | por encima de 0 | 0,6 | 1,75 | Con mucho volumen circulante la sed se frena: sed «= o ↑» con la sal (caso 12) |
-| 64\* | Volumen circulante efectivo → Sed (−) | por debajo de 0 | 0,6 (la misma) | 0,62 | Con poco volumen circulante hay sed, pero poca: sed «=» en la dieta baja en sal (caso 13) y «↑» en la insuficiencia cardíaca (caso 7) |
-| 30 | Angiotensina II → ADH (vasopresina) (+) | única | 0,3 | 0,05 | La angiotensina II apenas cuenta en la ADH: si no, la hiperglucemia y la falta de agua en «días» subían la ADH de más |
-| 31 | Angiotensina II → Sed (+) | única | 0,3 | 0,1 | Ídem en la sed: con la angiotensina alta la sed subía de más en la dieta baja en sal (caso 13) |
-| 217 | Pérdidas digestivas → ADH (vasopresina) (+) | única | 0,3 | 0,12 | Ajuste fino de la ADH por las náuseas (caso 6) |
-| 11 | ADH (vasopresina) → Reabsorción de agua (+) | única | 1 | 1,5 | La ADH tiene que poder concentrar mucho la orina: diuresis «↓↓» en la falta de agua (casos 10 y 11), y la orina más diluida posible sin ADH (casos 2 y 4) |
-| 75\* | Agua corporal total → Reabsorción de agua (−) | única | 0,6 | 3 | Escape fuerte en el SIADH: la orina vuelve a «= o ↓» y el agua retenida queda en «↑», no «↑↑» (caso 1); en el límite de la búsqueda (3) |
-| 16 | Reabsorción de agua → Diuresis (−) | por encima de 0 | 1 | 1,27 | Diuresis «↓↓» en la falta de agua en estado estable (casos 10 y 11) |
-| 232 | Reabsorción de agua → Diuresis (−) | por debajo de 0 | 1 | 0,82 | Orina máxima sin ADH: la sed la iguala en la diabetes insípida sin que la natremia suba de «= o ↑» (casos 2 y 3) |
-| 18 | Reabsorción de agua → Osmolaridad urinaria (+) | única | 1 | 0,9 | Osmolaridad urinaria «↑↑» en la falta de agua (caso 10) y solo «↑» en el mayor, que concentra peor (caso 11) |
+| 216 | Insuficiencia cardíaca o cirrosis ⊗ 214 y 75 | única | 0,7 | 1 | El escape (75) y la 214 fallan del todo en la insuficiencia cardíaca y la cirrosis (PMID 2193561, «impairing normal escape»): con −0,7 la orina no bajaba (caso 7). Recalibración D9: en 1, el bloqueo es total con el mando al máximo; por encima de 1 no tiene sentido |
+| 8 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) (+) | por encima de 0 | 1 | 0,94 | Osmolaridad alta → ADH: «↑» en la diabetes insípida nefrogénica con osmolaridad «= o ↑» (caso 3) y «↑↑» en la falta de agua (caso 10). Sube de 0,65 a 0,94 en la D9 porque la 210 baja: sin ella, la ADH respondía menos que la sed |
+| 235 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) (+) | por debajo de 0 | 1 | 2,35 | Con la osmolaridad baja la ADH se suprime del todo: ADH «↓↓» y orina diluida en la polidipsia y la dieta pobre en solutos (casos 4 y 5). Es el peso que tenía la 8 por debajo de 0 antes de partirla (D6); sube de 1,6 a 2,35 en la D9 porque la 210 baja |
+| 236 | Volumen circulante efectivo ⊗ 235 | única | 1 | 1,1 | Con poco volumen circulante la osmolaridad baja frena menos la ADH, que sube «↑» en los vómitos (caso 6) sin tocar la dieta baja en sal (caso 13). Se dejó libre en la D9 y vuelve a 1,1 |
+| 9 | Osmolaridad plasmática efectiva (tonicidad) → Sed (+) | por encima de 0 | 1 | 3 | La sed sube «↑↑» en la diabetes insípida con la osmolaridad solo «= o ↑» (casos 2 y 3). Sube de 1,75 a 3 en la D9 porque la 210 baja; es una ganancia de bucle (D10), no una magnitud |
+| 9 | Osmolaridad plasmática efectiva (tonicidad) → Sed (+) | por debajo de 0 | 1 (la misma) | 0,86 | La sed baja menos de lo que sube (tiene suelo): en el SIADH y en la dieta pobre en solutos la osmolaridad baja «↓↓» y la sed solo «↓» (casos 1 y 5) |
+| 63\* | Volumen circulante efectivo → ADH (vasopresina) (−) | por debajo de 0 | 1 | 1,58 | Pasado el umbral (−0,2), la pérdida de volumen libera la ADH aunque la osmolaridad sea baja: ADH «↑» en los vómitos, la insuficiencia cardíaca y la suprarrenal (casos 6, 7 y 8). Con la 236, que quita el freno osmótico, basta 1,58 (antes 2,89 y, tras la D6, 1,7) |
+| 64\* | Volumen circulante efectivo → Sed (−) | por encima de 0 | 0,6 | 0,44 | Con mucho volumen circulante la sed se frena, pero poco. Recalibración D9: la 64 por encima de 0 no pasa de 1 (antes 1,75, al revés de la fisiología); con 0,44 la sal da sed «↑» (caso 12: «da sed, se bebe», D14) |
+| 64\* | Volumen circulante efectivo → Sed (−) | por debajo de 0 | 0,6 (la misma) | 0,77 | Con poco volumen circulante hay sed: «↑» en la insuficiencia cardíaca (caso 7) sin que la dieta baja en sal pase de «=» (caso 13). Ahora la falta de volumen da más sed (0,77) que el exceso la frena (0,44) |
+| 30 | Angiotensina II → ADH (vasopresina) (+) | única | 0,3 | 0,08 | La angiotensina II apenas cuenta en la ADH: si no, la hiperglucemia y la falta de agua en «días» subían la ADH de más |
+| 31 | Angiotensina II → Sed (+) | única | 0,3 | 0,07 | Angiotensina II → sed casi anulada: con la angiotensina alta la sed subía de más en la dieta baja en sal (caso 13). Revisada en la D9: la búsqueda no la sube (con un mínimo de 0,15 empeora el resto) y la sed del caso 7 sale «↑» por el volumen (64) y por la osmolaridad, que ya no baja tanto (210) |
+| 217 | Pérdidas digestivas → ADH (vasopresina) (+) | única | 0,3 | 0,15 | Ajuste fino de la ADH por las náuseas (caso 6, ADH «↑» con margen) |
+| 11 | ADH (vasopresina) → Reabsorción de agua (+) | única | 1 | 1,26 | La ADH tiene que poder concentrar mucho la orina: diuresis «↓↓» en la falta de agua (casos 10 y 11), y la orina más diluida posible sin ADH (casos 2 y 4) |
+| 75\* | Agua corporal total → Reabsorción de agua (−) | única | 0,6 | 2,25 | Escape fuerte en el SIADH: la orina vuelve a «= o ↓» y el agua retenida queda en «↑», no «↑↑» (caso 1). Ganancia de un bucle (D10); con la D9 basta 2,25 y ya no está en el máximo de la búsqueda (3) |
+| 16 | Reabsorción de agua → Diuresis (−) | por encima de 0 | 1 | 1,25 | Diuresis «↓↓» en la falta de agua en estado estable (casos 10 y 11) |
+| 232 | Reabsorción de agua → Diuresis (−) | por debajo de 0 | 1 | 0,9 | Orina máxima sin ADH: la sed la iguala en la diabetes insípida sin que la natremia suba de «= o ↑» (casos 2 y 3) |
+| 18 | Reabsorción de agua → Osmolaridad urinaria (+) | única | 1 | 0,92 | Osmolaridad urinaria «↑↑» en la falta de agua (caso 10) y solo «↑» en el mayor, que concentra peor (caso 11) |
 | 221 | Dieta pobre en solutos ⊗ 232 | única | 0,6 | 0,86 | Sin solutos el riñón no puede diluir: natremia «↓↓» en el caso 5 con la misma bebida que apenas la baja en el 4 |
-| 21 | Perfusión renal → Renina (−) | única | 1 | 0,33 | Con la perfusión renal muy sensible (76), la renina subía «↑↑» en la falta de agua en días (caso 10, renina «↑») |
-| 22 | Tasa de filtración glomerular (TFG) → Renina (−) | única | 0,6 | 0,12 | Ídem con la filtración: la renina dependía de más de la TFG |
-| 69\* | Volumen circulante efectivo → Renina (−) | única | 0,6 | 0,8 | El volumen circulante es el principal regulador de la renina (PMID 23096366): renina «↑» en la dieta baja en sal (caso 13) |
-| 23 | Actividad simpática → Renina (+) | única | 1 | 2 | El simpático solo se activa con mucha pérdida de volumen (77, umbral −0,4) y entonces sube mucho la renina: renina y aldosterona «↑↑» en los vómitos (caso 6). Con 3 la renina llegaba al tope |
-| 77\* | Volumen circulante efectivo → Actividad simpática (−) | por debajo de 0 | 0,6 | 3 | Ídem: activación simpática fuerte pasada la pérdida moderada de volumen (casos 6 y 8); en el límite de la búsqueda (3) |
-| 26 | Renina → Angiotensina II (+) | única | 1 | 0,98 | Ajuste fino de la cascada renina → angiotensina II |
-| 28 | Angiotensina II → Aldosterona (+) | por encima de 0 | 1 | 0,88 | Ajuste fino: aldosterona «↑» y no «↑↑» en la hiperglucemia (caso 9) |
-| 28 | Angiotensina II → Aldosterona (+) | por debajo de 0 | 0,6 | 1,14 | Aldosterona «↓» con la sal (caso 12) |
+| 21 | Perfusión renal → Renina (−) | única | 1 | 0,21 | Con la perfusión renal muy sensible (76), la renina subía «↑↑» en la falta de agua en días (caso 10, renina «↑») |
+| 22 | Tasa de filtración glomerular (TFG) → Renina (−) | única | 0,6 | 0,09 | Ídem con la filtración: la renina dependía de más de la TFG |
+| 69\* | Volumen circulante efectivo → Renina (−) | única | 0,6 | 0,82 | El volumen circulante es el principal regulador de la renina (PMID 23096366): renina «↑» en la dieta baja en sal (caso 13) |
+| 23 | Actividad simpática → Renina (+) | única | 1 | 1,65 | El simpático solo se activa con una pérdida de volumen apreciable (77) y entonces sube mucho la renina: renina y aldosterona «↑↑» en los vómitos (caso 6). Con la 77 recalibrada (D9) basta 1,65 |
+| 77\* | Volumen circulante efectivo → Actividad simpática (−) | por debajo de 0 | 0,6 | 1,32 | Activación simpática con poco volumen circulante (casos 6 y 8). Recalibración D9: umbral de −0,4 a −0,2, el mismo que la ADH no osmótica (63), porque el simpático no responde después que la ADH; con ese umbral basta 1,32 (antes 3, en el máximo de la búsqueda) |
+| 28 | Angiotensina II → Aldosterona (+) | por debajo de 0 | 0,6 | 1,41 | Aldosterona «↓» con la sal (caso 12), con margen |
 | 73 | Potasio plasmático → Aldosterona (+) | única | 0,6 | 0,31 | El potasio apenas mueve la aldosterona: si no, el potasio bajo de los vómitos frenaba la aldosterona (caso 6, «↑↑») |
-| 74 | Angiotensina II → Tasa de filtración glomerular (TFG) (+) | única | 0,3 | 0,25 | Ajuste fino: la angiotensina II sostiene poco la filtración, que tiene que caer en la falta de volumen (creatinina «↑», casos 6 y 10) |
-| 29 | Angiotensina II → Reabsorción tubular de Na (+) | única | 0,6 | 0,58 | Ajuste fino de la reabsorción de sodio por la angiotensina II |
-| 37 | Actividad mineralocorticoide → Potasio plasmático (−) | única | 0,6 | 0,73 | Potasio «↓» en los vómitos con la aldosterona alta (caso 6) |
-| 224 | Volumen circulante efectivo → Reabsorción tubular de Na (−) | única | 0,6 | 0,87 | Natriuresis por volumen: sodio urinario «↑↑» con la sal (caso 12) y escape del sodio en el SIADH |
-| 231 | Hiperglucemia → Reabsorción tubular de Na (−) | única | 0,6 | 0,51 | Ajuste fino de la pérdida de sodio por la diuresis osmótica (caso 9) |
-| 76\* | Volumen circulante efectivo → Perfusión renal (+) | por debajo de 0 | 0,6 | 2 | Con poco volumen circulante baja la filtración: creatinina «↑» en los vómitos y en la falta de agua en días (casos 6 y 10) |
+| 74 | Angiotensina II → Tasa de filtración glomerular (TFG) (+) | única | 0,3 | 0,12 | Ajuste fino: la angiotensina II sostiene poco la filtración, que tiene que caer en la falta de volumen (creatinina «↑», casos 6 y 10) |
+| 29 | Angiotensina II → Reabsorción tubular de Na (+) | única | 0,6 | 0,49 | Ajuste fino de la reabsorción de sodio por la angiotensina II |
+| 224 | Volumen circulante efectivo → Reabsorción tubular de Na (−) | única | 0,6 | 0,86 | Natriuresis por volumen: sodio urinario «↑↑» con la sal (caso 12) y escape del sodio en el SIADH |
+| 231 | Hiperglucemia → Reabsorción tubular de Na (−) | única | 0,6 | 0,58 | Ajuste fino de la pérdida de sodio por la diuresis osmótica (caso 9) |
+| 76\* | Volumen circulante efectivo → Perfusión renal (+) | por debajo de 0 | 0,6 | 1,97 | Con poco volumen circulante baja la filtración: creatinina «↑» en los vómitos y en la falta de agua en días (casos 6 y 10) |
 | 40 | Perfusión renal → Tasa de filtración glomerular (TFG) (+) | única | 1 | 1,26 | Ídem: la filtración sigue a la perfusión renal |
-| 42 | Tasa de filtración glomerular (TFG) → Diuresis (+) | única | 0,6 | 0,14 | Con la filtración baja la orina bajaba tanto que retenía agua y daba hiponatremia en la dieta baja en sal (caso 13) |
-| 43 | Reabsorción tubular de Na → Diuresis (−) | única | 0,6 | 0,11 | Ídem con la reabsorción de sodio: el agua que sigue al sodio retenido bajaba la natremia del caso 13 |
-| 45 | Tasa de filtración glomerular (TFG) → Creatinina plasmática (−) | única | 1 | 1,4 | La creatinina sube «↑» en cuanto la filtración pasa el umbral (casos 6 y 10) |
-| 225 | Reabsorción tubular de Na → Sodio urinario (−) | por encima de 0 | 1 | 0,9 | Sodio urinario «↓» en la dieta baja en sal (caso 13) y «↓↓» en los vómitos y la insuficiencia cardíaca (casos 6 y 7) |
-| 225 | Reabsorción tubular de Na → Sodio urinario (−) | por debajo de 0 | 1 (la misma) | 1,19 | Sodio urinario «↑↑» con la sal (caso 12): sube más deprisa al excretar sodio que baja al retenerlo |
-| 230 | Reabsorción de agua → Sodio urinario (+) | única | 0,6 | 0,55 | Sodio urinario «↓» y no «↓↓» en la diabetes insípida (caso 2), y «↑» en el SIADH (caso 1) |
-| 226 | Pérdidas digestivas → Potasio plasmático (−) | única | 0,3 | 0,26 | Ajuste fino del potasio de la diarrea |
-| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por encima de 0 | 1 | 0,7 | Las células del cerebro se encogen «↓↓» en la falta de agua en días (caso 10) y solo «↓» en el mayor (caso 11) |
-| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por debajo de 0 | 1 (la misma) | 1,5 | Se hinchan «↑↑» en la hiponatremia recién instaurada (casos 1 y 5 en días) |
-| 228 | Osmolaridad plasmática efectiva (tonicidad) → Osmolitos cerebrales (+) | única | 1 | 1,3 | Los osmolitos devuelven el volumen de las células a «=» en la hiponatremia crónica (caso 4) |
-| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por encima de 0 | 1 | 0,85 | Ídem al ganar osmolitos en la hiperosmolaridad mantenida (caso 9, «= o ↓») |
-| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por debajo de 0 | 1 (la misma) | 1 | Se queda en 1: al perder osmolitos en la hiponatremia crónica, las células vuelven a su volumen (casos 1, 4 y 5) |
+| 42 | Tasa de filtración glomerular (TFG) → Diuresis (+) | única | 0,6 | 0,05 | Con la filtración baja la orina bajaba tanto que retenía agua y daba hiponatremia en la dieta baja en sal (caso 13) |
+| 43 | Reabsorción tubular de Na → Diuresis (−) | única | 0,6 | 0,05 | Ídem con la reabsorción de sodio: el agua que sigue al sodio retenido bajaba la natremia del caso 13 |
+| 45 | Tasa de filtración glomerular (TFG) → Creatinina plasmática (−) | única | 1 | 1,22 | La creatinina sube «↑» en cuanto la filtración pasa el umbral (casos 6 y 10) |
+| 66 | Tasa de filtración glomerular (TFG) → Potasio plasmático (−) | única | 0,6 | 0,69 | Ajuste fino de la recalibración D9 (la filtración baja sube el potasio y este, la aldosterona): con 0,6 el sodio urinario del caso 7 se queda sin margen («↓↓», a menos de 0,03 de la frontera) |
+| 225 | Reabsorción tubular de Na → Sodio urinario (−) | por encima de 0 | 1 | 0,86 | Sodio urinario «↓» en la dieta baja en sal (caso 13) y «↓↓» en los vómitos y la insuficiencia cardíaca (casos 6 y 7) |
+| 225 | Reabsorción tubular de Na → Sodio urinario (−) | por debajo de 0 | 1 (la misma) | 1,47 | Sodio urinario «↑↑» con la sal (caso 12): sube más deprisa al excretar sodio que baja al retenerlo (una concentración tiene suelo en 0) |
+| 230 | Reabsorción de agua → Sodio urinario (+) | única | 0,6 | 0,57 | Sodio urinario «↓» y no «↓↓» en la diabetes insípida (caso 2), y «↑» en el SIADH (caso 1) |
+| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por encima de 0 | 1 | 0,91 | Las células del cerebro se encogen «↓↓» en la falta de agua en días (caso 10). Recalibración D9: de 0,7 a 0,91, más cerca de 1; con la 210 más baja la misma natremia mueve las células casi igual que antes |
+| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por debajo de 0 | 1 (la misma) | 2,05 | Se hinchan «↑↑» en la hiponatremia recién instaurada (casos 1 y 5 en días). Sube de 1,5 a 2,05 porque la 210 baja: respecto a la natremia, la asimetría es casi la de antes (2,3 frente a 1,0 por encima de 0; antes 2,5 frente a 1,2) |
+| 228 | Osmolaridad plasmática efectiva (tonicidad) → Osmolitos cerebrales (+) | única | 1 | 1,14 | Los osmolitos devuelven el volumen de las células a «=» en la hiponatremia crónica (caso 4) |
+| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por debajo de 0 | 1 (la misma) | 1,62 | Al perder osmolitos en la hiponatremia crónica, las células vuelven a su volumen (casos 1, 4 y 5); con la 227 por debajo de 0 en 2,05 hace falta más |
 
 ## Celdas pendientes de decisión de Edu (23 nov 2026; resueltas el 24 nov, salvo las 4 de arriba)
 

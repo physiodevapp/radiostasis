@@ -18,15 +18,6 @@ const HORMONAS = ['adh', 'sed', 'renina', 'aldo', 'osmU', 'sodioU', 'diuresis', 
 const SIN_AGUA = { accesoAgua: -1 };
 const TOPE_SIN_AGUA = { agua: 'Sin agua (o con muy poca) el agua corporal sigue bajando: el tope es parte de la lección' };
 
-/**
- * Celdas que quedan para la recalibración D9 (docs/natremia/revision-n3-fable.md,
- * apartado 5). Las demás pendientes de la N3 se resolvieron el 24 nov 2026 con
- * las decisiones D1–D8 de Edu: cambios de la tabla y las relaciones 233–236.
- */
-const RECALIBRACION_SED_IC = 'Para la recalibración D9: la sed por volumen se anula con la osmolaridad baja y la 31 quedó en 0,1. Objetivo «↑»; si no sale, «= o ↑» (D8)';
-const RECALIBRACION_SUPRARRENAL = 'Para la recalibración D9: la 34 y la 36 vuelven a 1 (D7) y el riñón retiene algo más de sodio; se queda a una centésima de la frontera';
-const RECALIBRACION_SODIO_U = 'Para la recalibración D9: la 34 y la 36 vuelven a 1 (D7) y la 63 baja a 1,7 (D6); el sodio urinario se queda a una centésima de «=»';
-
 function fila(volumen: Esperado[], hormonas: Esperado[]): Record<string, Esperado> {
   const v: Record<string, Esperado> = {};
   VOLUMEN.forEach((id, i) => (v[id] = volumen[i]));
@@ -81,7 +72,6 @@ export const casos: Caso[] = [
     esperado: [
       {
         ...estable(fila([['=', '↓'], ['↓', '↓↓'], '↓↓', '↓↓', '↓', ['↓', '↓↓'], ['=', '↑']], ['↑', ['=', '↑'], '↑↑', '↑↑', '↑', '↓↓', '↓', '↓', '↑'])),
-        pendientes: { vce: RECALIBRACION_SUPRARRENAL, aldo: RECALIBRACION_SUPRARRENAL },
       },
       { escala: 'dias', ajustes: SIN_AGUA, condicion: 'sin agua', valores: { natremia: ['↑', '↑↑'], osmP: ['↑', '↑↑'] } },
     ],
@@ -91,7 +81,7 @@ export const casos: Caso[] = [
   {
     id: 7, nombre: 'Insuficiencia cardíaca o cirrosis', causas: { icCirrosis: 1 },
     esperado: [
-      { ...estable(fila(['↑↑', '↑↑', '↑↑', '↓', '↓', '↓', '='], ['↑', '↑', '↑↑', '↑↑', '↑', '↓↓', '↓', ['=', '↓'], ['=', '↑']])), pendientes: { sed: RECALIBRACION_SED_IC } },
+      estable(fila(['↑↑', '↑↑', '↑↑', '↓', '↓', '↓', '='], ['↑', '↑', '↑↑', '↑↑', '↑', '↓↓', '↓', ['=', '↓'], ['=', '↑']])),
     ],
     nota: 'Hay sodio y agua de sobra, pero no llenan las arterias: el riñón «cree» que falta volumen y retiene más agua que sodio. Por eso hay edemas y, a la vez, sodio bajo.',
     topes: {
@@ -120,7 +110,7 @@ export const casos: Caso[] = [
     id: 10, nombre: 'Falta de agua', causas: { accesoAgua: -1 },
     esperado: [
       estable(fila(['↓↓', ['=', '↑'], ['=', '↓'], ['=', '↓'], '↑↑', '↑↑', ['=', '↓']], ['↑↑', '↑↑', ['=', '↑'], ['=', '↑'], '↑↑', ['=', '↑'], '↓↓', '=', ['=', '↑']])),
-      { escala: 'dias', valores: fila(['↓↓', '=', '↓', '↓', '↑↑', '↑↑', '↓↓'], ['↑↑', '↑↑', '↑', '↑', '↑↑', ['=', '↑'], '↓↓', '=', '↑']), pendientes: { sodioU: RECALIBRACION_SODIO_U } },
+      { escala: 'dias', valores: fila(['↓↓', '=', '↓', '↓', '↑↑', '↑↑', '↓↓'], ['↑↑', '↑↑', '↑', '↑', '↑↑', ['=', '↑'], '↓↓', '=', '↑']) },
     ],
     nota: 'Falta agua, no sodio: la natremia sube y el agua sale de las células. El volumen extracelular baja poco, porque solo un tercio del agua perdida era suya.',
     topes: TOPE_SIN_AGUA,

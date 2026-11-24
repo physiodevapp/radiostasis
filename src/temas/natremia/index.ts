@@ -90,7 +90,7 @@ const importadas: (number | ImportacionRelacion)[] = [
   21, 22,
   { n: 69, reasignar: { volemia: 'vce' }, explicacion: 'El volumen circulante efectivo es el principal regulador de la renina' },
   23,
-  { n: 77, reasignar: { volemia: 'vce' }, explicacion: 'Reflejo de volumen bajo: cuando el volumen circulante efectivo cae de forma moderada o mayor, se activa el simpático' },
+  { n: 77, reasignar: { volemia: 'vce' }, explicacion: 'Reflejo de volumen bajo: cuando el volumen circulante efectivo cae de forma moderada o mayor, se activa el simpático', cambios: { umbral: -0.2 } },
   26, 28, 73, 74, 222, 223, 34, 29, 36,
   { n: 37, cambios: { umbral: 0.2 } },
   81, 224, 231,
@@ -112,7 +112,7 @@ export const relacionesSinCalibrar = filtrarReferencias(importarRelaciones(bibli
 export const parametros: ParametrosMotor = {
   amortiguacion: 0.3,
   paso: 0.005,
-  horizonteDias: 0.4,
+  horizonteDias: 0.45,
   tolerancia: 1e-6,
   maxIteraciones: 200000,
 };

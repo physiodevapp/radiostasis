@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { relacionDe } from '../src/fisiologia';
 import { comprobarExpectativa } from '../src/motor/evaluar';
-import { simular } from '../src/motor/motor';
+import { flecha, simular } from '../src/motor/motor';
 import type { RelacionModula, RelacionSuma } from '../src/motor/tipos';
 import { natremia, natremiaSinCalibrar, relacionesSinCalibrar } from '../src/temas/natremia';
 import { ajustes } from '../src/temas/natremia/calibracion';
@@ -74,7 +74,7 @@ describe('modelo de natremia: datos', () => {
   it('«días» apenas cambia con medio paso de integración, y el estado estable no cambia', () => {
     // En «días» el número de pasos es horizonte / paso y los nodos rápidos se
     // relajan una vez por paso: el resultado depende algo del paso (D11 de la
-    // revisión de la N3). Con 0,005 frente a 0,0025 la diferencia máxima es 0,08.
+    // revisión de la N3). Con 0,005 frente a 0,0025 la diferencia máxima es 0,06 (renina del caso 11).
     const p = natremia.parametros;
     const medio = { ...natremia, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
     for (const c of natremia.casos)
@@ -85,6 +85,23 @@ describe('modelo de natremia: datos', () => {
         const tolerancia = e.escala === 'estable' ? 1e-4 : 0.1;
         for (const id of Object.keys(a)) expect(Math.abs(a[id] - b[id]), `caso ${c.id} ${e.escala} ${id}`).toBeLessThan(tolerancia);
       }
+  });
+
+  it('sin glucosa, la natremia y la osmolaridad tienen la misma flecha (D9 de la revisión de la N3)', () => {
+    // Sin glucosa la osmolaridad efectiva solo sigue a la natremia (210): un
+    // alumno no debe ver «sodio algo bajo» y «osmolaridad muy baja» a la vez.
+    for (const c of natremia.casos) {
+      const variantes = [
+        ...(['minutos', 'dias', 'estable'] as const).map((escala) => ({ escala, ajustes: {} as Record<string, number>, titulo: escala as string })),
+        ...c.esperado.filter((e) => e.ajustes).map((e) => ({ escala: e.escala, ajustes: e.ajustes!, titulo: `${e.escala}, ${e.condicion}` })),
+      ];
+      for (const { escala, ajustes: a, titulo } of variantes) {
+        const causas = { ...c.causas, ...a };
+        if ((causas.hiperglucemia ?? 0) !== 0) continue;
+        const v = simular(natremia, causas, escala).valores;
+        expect(flecha(v.osmP), `caso ${c.id} ${titulo}: natremia ${v.natremia.toFixed(2)}, osmolaridad ${v.osmP.toFixed(2)}`).toBe(flecha(v.natremia));
+      }
+    }
   });
 
   it('sin causas, todo queda en 0', () => {
@@ -134,6 +151,10 @@ describe('comparaciones de la tabla', () => {
       // Y no porque esté menos deshidratado: su osmolaridad es igual o más alta.
       expect(mayor.osmP, e).toBeGreaterThanOrEqual(joven.osmP - 1e-3);
     }
+  });
+
+  it('caso 12: la sal da sed, como dice su nota («da sed, se bebe»; D14 de la revisión de la N3)', () => {
+    expect(simularCaso(12, 'estable').sed).toBeGreaterThan(0.15);
   });
 
   it('diabetes insípida central y nefrogénica: todo igual salvo la ADH (casos 2 y 3)', () => {

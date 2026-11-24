@@ -222,7 +222,7 @@ Escalas de tiempo, intensidades y umbrales como en la hipertensión: débil 0,3 
 | 22 | TFG → Renina | − | Moderada | Minutos | 20360309 | Mácula densa |
 | 69\* | Volumen circulante efectivo → Renina | − | Moderada | Días | 24944035, 20360309, 23096366 | El volumen es el principal regulador de la renina |
 | 23 | Simpático → Renina | + | Fuerte | Minutos | 20360309 | β1 yuxtaglomerulares |
-| 77\* | Volumen circulante efectivo → Simpático | − | Moderada, por debajo de −0,4 | Días | (los de la 77) | Reflejo de volumen bajo |
+| 77\* | Volumen circulante efectivo → Simpático | − | Moderada, por debajo de −0,2 (−0,4 hasta la recalibración D9 de la N3, 24 nov 2026) | Días | (los de la 77) | Reflejo de volumen bajo |
 | 26 | Renina → Angiotensina II | + | Fuerte | Minutos | 17970613 | Cascada |
 | 28 | Angiotensina II → Aldosterona | + | Fuerte (moderada por debajo de 0) | Días | 10619573, 17970613 | Corteza suprarrenal |
 | 73 | Potasio → Aldosterona | + | Moderada | Días | 1167307, 15044681 | El K alto estimula la aldosterona |
