@@ -42,6 +42,40 @@ const MINIMOS = new Map(
   }),
 );
 
+/** Máximos por peso, como los mínimos: «216:intensidad=1,64:intensidad=1». */
+const MAXIMOS = new Map(
+  arg('--maximos', '').split(',').filter(Boolean).map((x) => {
+    const [k, v] = x.split('=');
+    return [k, Number(v)] as [string, number];
+  }),
+);
+/** Umbrales que se prueban en lugar de los del tema: «77=-0.2». */
+const UMBRALES = new Map(
+  arg('--umbrales', '').split(',').filter(Boolean).map((x) => {
+    const [n, v] = x.split('=');
+    return [Number(n), Number(v)] as [number, number];
+  }),
+);
+/** Horizonte de «días» que se prueba en lugar del del tema. */
+const HORIZONTE = arg('--horizonte', '');
+/**
+ * Fase N3 (recalibración D9): flechas que se buscan en lugar de las de la tabla,
+ * «12:estable:sed=↑,7:estable:sed=↑» (caso, escala de la primera expectativa
+ * sin condición, nodo y flechas separadas por «/»).
+ */
+const OBJETIVOS = arg('--objetivos', '').split(',').filter(Boolean).map((x) => {
+  const [clave, flechas] = x.split('=');
+  const [caso, escala, nodo] = clave.split(':');
+  return { caso: Number(caso), escala, nodo, flechas: flechas.split('/') as Flecha[] };
+});
+/**
+ * Fase N3 (D9): natremia y osmolaridad con la misma flecha cuando no hay
+ * glucosa. Con `--natremia-osm`, cada diferencia cuenta como un fallo (en las
+ * expectativas de la tabla y en «días» y estado estable de cada caso).
+ */
+const NATREMIA_OSM = process.argv.includes('--natremia-osm');
+const sinGlucosa = (causas: Record<string, number>) => (causas.hiperglucemia ?? 0) === 0;
+
 const REJILLA = [0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.25, 1.5, 2.0];
 
 const INTERVALO: Record<Flecha, [number, number]> = {
@@ -52,16 +86,34 @@ const INTERVALO: Record<Flecha, [number, number]> = {
   '↑↑': [0.5, Infinity],
 };
 
+/**
+ * Distancia al intervalo de las flechas permitidas, con margen. Las flechas
+ * contiguas («= o ↑») forman un solo intervalo y el margen solo se pide en sus
+ * bordes de fuera: no hay que alejarse de la frontera entre dos flechas válidas.
+ */
 function distancia(v: number, permitidas: Flecha[]): number {
-  let mejor = Infinity;
-  for (const f of permitidas) {
+  const orden: Flecha[] = ['↓↓', '↓', '=', '↑', '↑↑'];
+  const tramos: [number, number][] = [];
+  for (const f of orden.filter((x) => permitidas.includes(x))) {
     const [a, b] = INTERVALO[f];
+    const ultimo = tramos[tramos.length - 1];
+    if (ultimo && ultimo[1] === a) ultimo[1] = b;
+    else tramos.push([a, b]);
+  }
+  let mejor = Infinity;
+  for (const [a, b] of tramos) {
     const lo = a === -Infinity ? a : a + MARGEN;
     const hi = b === Infinity ? b : b - MARGEN;
     const d = v < lo ? lo - v : v > hi ? v - hi : 0;
     mejor = Math.min(mejor, d);
   }
   return mejor;
+}
+
+/** Flechas que se buscan para una celda: las de la tabla o las de `--objetivos`. */
+function objetivo(caso: number, e: { escala: string; condicion?: string }, nodo: string, esp: Flecha | Flecha[]): Flecha[] {
+  const o = OBJETIVOS.find((x) => x.caso === caso && x.escala === e.escala && !e.condicion && x.nodo === nodo);
+  return o ? o.flechas : Array.isArray(esp) ? esp : [esp];
 }
 
 type Clave = `${number}:${'intensidad' | 'intensidadNegativa'}`;
@@ -111,10 +163,12 @@ function construir(p: Map<Clave, number>): Modelo {
     if (ineg !== undefined) c.intensidadNegativa = ineg;
     // Sin peso en la búsqueda, el de partida (`c` ya lo lleva).
     const fija = inicial.relaciones.find((x) => x.n === r.n) as RelacionSuma;
-    if (FIJAS.includes(r.n)) return fija;
+    if (FIJAS.includes(r.n)) return UMBRALES.has(r.n) ? { ...fija, umbral: UMBRALES.get(r.n) } : fija;
+    if (UMBRALES.has(r.n)) c.umbral = UMBRALES.get(r.n);
     return c;
   });
-  return { ...base, relaciones, parametros: { ...base.parametros, maxIteraciones: MAX_ITERACIONES } };
+  const parametros = { ...base.parametros, maxIteraciones: MAX_ITERACIONES, ...(HORIZONTE ? { horizonteDias: Number(HORIZONTE) } : {}) };
+  return { ...base, relaciones, parametros };
 }
 
 function evaluarPerdida(m: Modelo): { error: number; fallos: number } {
@@ -129,11 +183,22 @@ function evaluarPerdida(m: Modelo): { error: number; fallos: number } {
         continue;
       }
       for (const [nodo, esp] of Object.entries(e.valores)) {
-        if (e.pendientes?.[nodo]) continue;
-        const permitidas = Array.isArray(esp) ? esp : [esp];
+        if (e.pendientes?.[nodo] && !OBJETIVOS.some((o) => o.caso === caso.id && o.nodo === nodo)) continue;
+        const permitidas = objetivo(caso.id, e, nodo, esp);
         error += distancia(valores[nodo], permitidas);
         if (!permitidas.includes(flecha(valores[nodo]))) fallos++;
       }
+      if (NATREMIA_OSM && sinGlucosa({ ...caso.causas, ...e.ajustes })) {
+        const d = distancia(valores.osmP, [flecha(valores.natremia)]);
+        error += d;
+        if (flecha(valores.osmP) !== flecha(valores.natremia)) fallos++;
+      }
+    }
+    // Y en «días» de los casos que no lo tienen en la tabla.
+    if (NATREMIA_OSM && sinGlucosa(caso.causas) && !caso.esperado.some((e) => e.escala === 'dias' && !e.ajustes)) {
+      const { valores } = simular(m, caso.causas, 'dias');
+      error += distancia(valores.osmP, [flecha(valores.natremia)]);
+      if (flecha(valores.osmP) !== flecha(valores.natremia)) fallos++;
     }
   }
   return { error, fallos };
@@ -169,7 +234,7 @@ if (METODO === 'es') {
     const cuantos = 1 + Math.floor(azar() * 4);
     for (let i = 0; i < cuantos; i++) {
       const k = claves[Math.floor(azar() * claves.length)];
-      prueba.set(k, Math.min(3, Math.max(MINIMOS.get(k) ?? 0.03, prueba.get(k)! * Math.exp(sigma * normal()))));
+      prueba.set(k, Math.min(MAXIMOS.get(k) ?? 3, Math.max(MINIMOS.get(k) ?? 0.03, prueba.get(k)! * Math.exp(sigma * normal()))));
     }
     const t = total(prueba);
     if (t.coste < actual.coste) {
@@ -191,7 +256,7 @@ for (let pasada = 1; pasada <= (METODO === 'es' ? 0 : PASADAS); pasada++) {
     const original = pesos.get(k)!;
     let mejorV = original;
     for (const v of REJILLA) {
-      if (v === original) continue;
+      if (v === original || v > (MAXIMOS.get(k) ?? Infinity) || v < (MINIMOS.get(k) ?? 0)) continue;
       pesos.set(k, v);
       const t = total(pesos);
       if (t.coste < actual.coste - 1e-9) {
@@ -218,9 +283,15 @@ for (const caso of final.casos)
     const { valores } = simular(final, { ...caso.causas, ...e.ajustes }, e.escala);
     for (const [nodo, esp] of Object.entries(e.valores)) {
       if (e.pendientes?.[nodo]) continue;
-      const permitidas = Array.isArray(esp) ? esp : [esp];
-      if (!permitidas.includes(flecha(valores[nodo])))
-        console.log(`  FALLO caso ${caso.id} ${e.escala}${e.condicion ? ' ' + e.condicion : ''} ${nodo}: ${valores[nodo].toFixed(2)} (esperado ${permitidas.join('/')})`);
+      const permitidas = objetivo(caso.id, e, nodo, esp);
+      const v = valores[nodo];
+      const etiqueta = `caso ${caso.id} ${e.escala}${e.condicion ? ' ' + e.condicion : ''} ${nodo}`;
+      if (!permitidas.includes(flecha(v))) console.log(`  FALLO ${etiqueta}: ${v.toFixed(2)} (esperado ${permitidas.join('/')})`);
+      // Fase N3 (D9): celdas de una sola flecha a menos de 0,03 de una frontera.
+      else if (permitidas.length === 1 && Math.min(Math.abs(Math.abs(v) - 0.15), Math.abs(Math.abs(v) - 0.5)) < 0.03)
+        console.log(`  SIN MARGEN ${etiqueta}: ${v.toFixed(3)} (${permitidas[0]})`);
     }
+    if (NATREMIA_OSM && sinGlucosa({ ...caso.causas, ...e.ajustes }) && flecha(valores.natremia) !== flecha(valores.osmP))
+      console.log(`  NATREMIA ≠ OSMOLARIDAD caso ${caso.id} ${e.escala}${e.condicion ? ' ' + e.condicion : ''}: ${valores.natremia.toFixed(2)} / ${valores.osmP.toFixed(2)}`);
   }
 console.log('\nJSON:', JSON.stringify([...pesos].filter(([k, v]) => v !== pesosDoc.get(k))));
