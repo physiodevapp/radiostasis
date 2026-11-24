@@ -10,7 +10,8 @@ import { frasesNatremia } from './frases';
  * Tema de natremia (fase N3): el modelo como datos. Todo sale de la biblioteca
  * común (src/fisiologia/): 36 relaciones que ya usaba la hipertensión (10 con
  * asterisco, porque la volemia se divide en agua corporal, sodio corporal,
- * volumen extracelular y volumen circulante efectivo) y 32 nuevas (201–232).
+ * volumen extracelular y volumen circulante efectivo) y 36 nuevas (201–236; las
+ * 233–236, de la revisión de la N3).
  * Encima, lo del tema: intensidades, umbrales y escalas de partida de la
  * propuesta (docs/natremia/propuesta-modelo.md, v0.2) y la calibración
  * (`calibracion.ts`, con su motivo).
@@ -54,7 +55,7 @@ export const nodos = importarNodos(biblioteca, [
 const NO_OSMOTICA = 'ADH no osmótica: una pérdida importante de volumen circulante efectivo la libera aunque la osmolaridad sea baja; con volumen alto el efecto es pequeño';
 
 /**
- * Las 68 relaciones, en el orden de la propuesta. Las reutilizadas con
+ * Las 72 relaciones, en el orden de la propuesta. Las reutilizadas con
  * asterisco llevan `reasignar` y la explicación del tema; su frase está en
  * `frases.ts`. Los `cambios` son intensidades, umbrales y escalas de partida
  * de la propuesta, distintos de los de la biblioteca.
@@ -73,8 +74,11 @@ const importadas: (number | ImportacionRelacion)[] = [
   204, 205, 206,
   // Concentración y volúmenes
   207, 208, 209, 210, 211, 212, 213, 214, 215, 216,
-  // ADH y sed
-  8, 9, 10,
+  // ADH y sed. La 8 solo actúa por encima de 0; por debajo, la 235 (la «8b»),
+  // que el volumen circulante efectivo modula (236): la regla N4 como datos.
+  { n: 8, cambios: { intensidadNegativa: 0 } },
+  235, 236,
+  9, 233, 10,
   // Umbral −0,2: la ADH no osmótica no es significativa hasta perder un 8 % del volumen (PMID 4750450).
   { n: 63, reasignar: { volemia: 'vce' }, explicacion: NO_OSMOTICA, cambios: { intensidad: 0.3, intensidadNegativa: 1, umbral: -0.2 } },
   { n: 64, reasignar: { volemia: 'vce' }, explicacion: 'Con poco volumen circulante efectivo hay sed' },
@@ -91,7 +95,7 @@ const importadas: (number | ImportacionRelacion)[] = [
   { n: 37, cambios: { umbral: 0.2 } },
   81, 224, 231,
   { n: 76, reasignar: { volemia: 'vce' }, explicacion: 'Con poco volumen circulante efectivo, la vasoconstricción renal reduce el flujo al riñón (azotemia prerrenal)' },
-  40, 42, 43, 45, 66, 225, 230, 226,
+  40, 42, 43, 45, 66, 225, 230, 234, 226,
   // Cerebro
   227, 228, 229,
 ];

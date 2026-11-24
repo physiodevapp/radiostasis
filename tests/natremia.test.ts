@@ -23,11 +23,11 @@ describe('modelo de natremia: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([11, 15, 4, 5]);
   });
 
-  it('tiene 68 relaciones: 36 de la hipertensión (10 con asterisco) y 32 nuevas, desde la 201', () => {
+  it('tiene 72 relaciones: 36 de la hipertensión (10 con asterisco) y 36 nuevas, desde la 201 (las 233–236, de la revisión de la N3)', () => {
     const ns = natremia.relaciones.map((r) => r.n);
-    expect(new Set(ns).size).toBe(68);
+    expect(new Set(ns).size).toBe(72);
     expect(ns.filter((n) => n < 200)).toHaveLength(36);
-    expect(ns.filter((n) => n > 200)).toHaveLength(32);
+    expect(ns.filter((n) => n > 200)).toHaveLength(36);
     expect(natremia.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([13, 19, 63, 64, 67, 69, 75, 76, 77, 121]);
   });
 
@@ -55,6 +55,10 @@ describe('modelo de natremia: datos', () => {
     expect(r(13).intensidad).toBe(1);
     expect([r(63).intensidad, r(63).intensidadNegativa]).toEqual([0.3, 1]);
     expect([r(16).intensidad, r(16).intensidadNegativa]).toEqual([1, 0]);
+    // D6: la 8 solo por encima de 0; por debajo, la 235 («8b»), que modula la 236.
+    expect([r(8).intensidad, r(8).intensidadNegativa]).toEqual([1, 0]);
+    expect([r(235).intensidad, r(235).intensidadNegativa]).toEqual([0, 1]);
+    expect((relacionDe(8) as RelacionSuma).intensidadNegativa).toBeUndefined();
     expect(r(37).umbral).toBe(0.2);
     // La biblioteca no cambia para la hipertensión.
     expect((relacionDe(16) as RelacionSuma).intensidadNegativa).toBeUndefined();
@@ -65,6 +69,22 @@ describe('modelo de natremia: datos', () => {
     for (const c of natremia.casos)
       for (const e of ['minutos', 'dias', 'estable'] as const)
         expect(simular(natremia, c.causas, e).convergido, `caso ${c.id} ${e}`).toBe(true);
+  });
+
+  it('«días» apenas cambia con medio paso de integración, y el estado estable no cambia', () => {
+    // En «días» el número de pasos es horizonte / paso y los nodos rápidos se
+    // relajan una vez por paso: el resultado depende algo del paso (D11 de la
+    // revisión de la N3). Con 0,005 frente a 0,0025 la diferencia máxima es 0,08.
+    const p = natremia.parametros;
+    const medio = { ...natremia, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
+    for (const c of natremia.casos)
+      for (const e of c.esperado) {
+        const causas = { ...c.causas, ...e.ajustes };
+        const a = simular(natremia, causas, e.escala).valores;
+        const b = simular(medio, causas, e.escala).valores;
+        const tolerancia = e.escala === 'estable' ? 1e-4 : 0.1;
+        for (const id of Object.keys(a)) expect(Math.abs(a[id] - b[id]), `caso ${c.id} ${e.escala} ${id}`).toBeLessThan(tolerancia);
+      }
   });
 
   it('sin causas, todo queda en 0', () => {
@@ -104,6 +124,16 @@ describe('comparaciones de la tabla', () => {
 
   it('caso 11: con la misma falta de agua, la natremia sube más en el mayor', () => {
     expect(simularCaso(11, 'estable').natremia).toBeGreaterThan(simularCaso(11, 'estable', { edad: 0 }).natremia);
+  });
+
+  it('con la misma falta de agua, el mayor tiene menos sed que el joven (233, PMID 1858944)', () => {
+    for (const e of ['dias', 'estable'] as const) {
+      const mayor = simular(natremia, { accesoAgua: -1, edad: 1 }, e).valores;
+      const joven = simular(natremia, { accesoAgua: -1 }, e).valores;
+      expect(mayor.sed, e).toBeLessThan(joven.sed);
+      // Y no porque esté menos deshidratado: su osmolaridad es igual o más alta.
+      expect(mayor.osmP, e).toBeGreaterThanOrEqual(joven.osmP - 1e-3);
+    }
   });
 
   it('diabetes insípida central y nefrogénica: todo igual salvo la ADH (casos 2 y 3)', () => {

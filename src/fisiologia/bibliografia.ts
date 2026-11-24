@@ -140,6 +140,7 @@ export const articulos: Record<string, Articulo> = {
   '15557392': { cita: 'He FJ, Markandu ND, Sagnella GA, de Wardener HE, MacGregor GA. Plasma sodium: ignored and underestimated. Hypertension. 2005;45(1):98-102.', comprobado: 'resumen' },
   '18509340': { cita: 'Bourque CW. Central mechanisms of osmosensation and systemic osmoregulation. Nat Rev Neurosci. 2008;9(7):519-31.', comprobado: 'resumen' },
   '4750450': { cita: 'Dunn FL, Brennan TJ, Nelson AE, Robertson GL. The role of blood osmolality and volume in regulating vasopressin secretion in the rat. J Clin Invest. 1973;52(12):3212-9.', comprobado: 'resumen' },
+  '1858944': { cita: 'Phillips PA, Bretherton M, Johnston CI, Gray L. Reduced osmotic thirst in healthy elderly men. Am J Physiol. 1991;261(1 Pt 2):R166-71.', comprobado: 'resumen' },
   '17507705': { cita: 'Ellison DH, Berl T. Clinical practice. The syndrome of inappropriate antidiuresis. N Engl J Med. 2007;356(20):2064-72.', comprobado: 'resumen' },
   '31395885': { cita: 'Christ-Crain M, Bichet DG, Fenske WK, et al. Diabetes insipidus. Nat Rev Dis Primers. 2019;5(1):54.', comprobado: 'resumen' },
   '11773613': { cita: 'Nielsen S, Frøkiaer J, Marples D, Kwon TH, Agre P, Knepper MA. Aquaporins in the kidney: from molecules to medicine. Physiol Rev. 2002;82(1):205-44.', comprobado: 'resumen' },
@@ -169,7 +170,7 @@ export const articulos: Record<string, Articulo> = {
   '10581327': { cita: 'Brodde OE, Michel MC. Adrenergic and muscarinic receptors in the human heart. Pharmacol Rev. 1999;51(4):651-90.', comprobado: 'resumen' },
   '11356987': { cita: 'Guimarães S, Moura D. Vascular adrenoceptors: an update. Pharmacol Rev. 2001;53(2):319-56.', comprobado: 'resumen' },
   '18771592': { cita: 'Vincent JL. Understanding cardiac output. Crit Care. 2008;12(4):174.', comprobado: 'texto completo' },
-  // Fase N3 (natremia): artículos de las relaciones 201–232, comprobados en PubMed (E-utilities) el 23 nov 2026.
+  // Fase N3 (natremia): artículos de las relaciones 201–236 (1858944: 24 nov 2026), comprobados en PubMed (E-utilities) el 23 nov 2026.
   '29120013': { cita: 'Sailer C, Winzeler B, Christ-Crain M. Primary polydipsia in the medical and psychiatric patient: characteristics, complications and therapy. Swiss Med Wkly. 2017;147:w14514.', comprobado: 'resumen' },
   '2701836': { cita: 'Guandalini S. Overview of childhood acute diarrhoea in Europe: implications for oral rehydration therapy. Acta Paediatr Scand Suppl. 1989;364:5-12.', comprobado: 'resumen' },
   '9382413': { cita: 'Mange K, Matsuura D, Cizman B, Soto H, Ziyadeh FN, Goldfarb S, et al. Language guiding therapy: the case of dehydration versus volume depletion. Ann Intern Med. 1997;127(9):848-53.', comprobado: 'resumen' },
@@ -330,7 +331,7 @@ export const frases: Record<number, Frase[]> = {
   117: [{ pmid: '23035134', frase: 'Physical activity is significantly, independently, and inversely related to salt sensitivity of BP and may be particularly effective in lowering BP among salt-sensitive individuals.' }],
   119: [{ pmid: '2652313', frase: 'one-clip two-kidney Goldblatt hypertension, the ischemic kidney secretes renin, which leads to increased ANG II formation and hence elevation of blood pressure (BP).' }],
   120: [{ pmid: '2652313', frase: 'As BP rises, sodium excretion by the intact contralateral kidney increases (pressure natriuresis); therefore, there is no sodium retention.' }],
-  // Fase N3 (natremia): relaciones 201–232. Frases de los resúmenes, cotejadas con `npm run cotejar -- natremia`.
+  // Fase N3 (natremia): relaciones 201–236 (233–236, revisión de la N3, 24 nov 2026). Frases de los resúmenes, cotejadas con `npm run cotejar -- natremia`.
   201: [{ pmid: '29120013', frase: 'Primary polydipsia (PP) has been defined as excessive intake of fluids.' }, { pmid: '29120013', frase: 'The major risk of excessive drinking is the development of hyponatraemia and the ensuing complications.' }],
   202: [{ pmid: '2701836', frase: 'Although water loss may be high, the mean sodium loss is close to 40 mmol/l of stool in rotaviral diarrhoea, and to 60 mmol/l in diarrhoeas due to invasive pathogens such as campylobacter and salmonella.' }, { pmid: '9382413', frase: 'volume depletion describes the net loss of total body sodium and a reduction in intravascular volume' }],
   203: [{ pmid: '32984372', frase: 'In hyperglycemia, hypertonicity results from solute (glucose) gain and loss of water in excess of sodium plus potassium through osmotic diuresis.' }],
@@ -363,4 +364,9 @@ export const frases: Record<number, Frase[]> = {
   230: [{ pmid: '41087199', frase: 'The most common cause of hyponatremia is the syndrome of inappropriate diuresis, characterised by inappropriate arginine vasopressin activity resulting a high urine osmolality and high urine sodium concentration.' }],
   231: [{ pmid: '32984372', frase: 'In hyperglycemia, hypertonicity results from solute (glucose) gain and loss of water in excess of sodium plus potassium through osmotic diuresis.' }],
   232: [{ pmid: '31395885', frase: 'Diabetes insipidus (DI) is a disorder characterized by excretion of large amounts of hypotonic urine.' }, { pmid: '11773613', frase: 'Lack of functional AQP2 is seen in primary forms of diabetes insipidus' }],
+  233: [{ pmid: '1858944', frase: 'This reduced thirst in the old group seemed to be mainly due to a lower thirst sensitivity (P less than 0.05) to hypertonicity, although there was also a tendency toward an increased thirst threshold.' }],
+  // Supuesto validado por Edu (24 nov 2026, D5): respaldo indirecto, la orina de la diuresis osmótica lleva menos sodio y potasio que el plasma.
+  234: [{ pmid: '38610721', frase: 'osmotic diuresis with sums of the urinary sodium plus potassium concentration lower than the baseline euglycemic' }],
+  235: [{ pmid: '4750450', frase: 'We conclude that AVP secretion is regulated principally by blood osmolality but that the responsiveness of this mechanism may be significantly altered by modest changes in blood volume.' }],
+  236: [{ pmid: '4750450', frase: 'At these levels of hypovolemia, the osmoregulatory system continued to function but showed a lower threshold and increase sensitivity to osmotic stimulation.' }],
 };

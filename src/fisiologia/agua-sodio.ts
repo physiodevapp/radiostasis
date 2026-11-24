@@ -11,6 +11,12 @@ import { INTENSIDAD, type Nodo, type Relacion, type RelacionSuma } from '../moto
  * La 232 es la «16b» de la propuesta: la misma vía que la 16 (Reabsorción de
  * agua → Diuresis), pero solo por debajo de 0 (diluir la orina), para que la
  * dieta pobre en solutos (221) limite la dilución sin tocar la concentración.
+ *
+ * Las 233–236 entran con la revisión de la N3 (docs/natremia/revision-n3-fable.md,
+ * D4–D6, aprobadas por Edu el 24 nov 2026). La 235 es la «8b»: la misma vía
+ * que la 8 (Osmolaridad → ADH), pero solo por debajo de 0 (frenar la ADH), para
+ * que el volumen circulante efectivo (236) desplace el umbral osmótico sin
+ * tocar el motor. La 234 es un supuesto validado por Edu, como la 230.
  */
 
 const { debil: D, moderada: M, fuerte: F } = INTENSIDAD;
@@ -29,7 +35,7 @@ const causas: Nodo[] = [
   causa('icCirrosis', 'C7', 'Insuficiencia cardíaca o cirrosis', 'comun', 'Gasto cardíaco bajo (insuficiencia cardíaca) o vasodilatación arterial (cirrosis): las arterias quedan poco llenas aunque sobre líquido.'),
   causa('suprarrenal', 'C8', 'Insuficiencia suprarrenal primaria', 'rara', 'La corteza suprarrenal destruida apenas fabrica aldosterona ni cortisol (enfermedad de Addison).'),
   causa('hiperglucemia', 'C9', 'Hiperglucemia', 'comun', 'Glucosa alta en sangre (diabetes descompensada).'),
-  causa('dietaSolutos', 'C11', 'Dieta pobre en solutos', 'poco_frecuente', 'Muy pocas proteínas y sal: «té con tostadas» o mucha cerveza con poca comida.'),
+  causa('dietaSolutos', 'C11', 'Dieta pobre en solutos', 'poco_frecuente', 'Muy pocas proteínas: «té con tostadas» o mucha cerveza con poca comida.'),
 ];
 
 const mecanismo = (id: string, codigo: string, nombre: string, explicacion: string): Nodo => ({
@@ -69,7 +75,7 @@ function s(
   return { n, tipo: 'suma', origen, destino, signo, intensidad, tiempo, fuente: 'PubMed', pmid, explicacion, ...extra };
 }
 
-/** Relaciones 201–232 (32 nuevas). */
+/** Relaciones 201–236 (36 nuevas). */
 export const relacionesAguaSodio: Relacion[] = [
   // Balance de agua
   s(201, 'polidipsia', 'agua', '+', M, 'dias', ['29120013'], 'Se bebe por encima de la sed; un riñón sano elimina casi todo el exceso'),
@@ -105,6 +111,12 @@ export const relacionesAguaSodio: Relacion[] = [
     explicacion: 'El riñón no elimina agua pura: sin solutos que excretar, no puede eliminar mucha agua aunque la ADH esté suprimida' },
   s(232, 'reabAgua', 'diuresis', '-', 0, 'minutos', ['11773613', '31395885'], 'Con la ADH suprimida, la orina sale abundante y diluida (la 16b de la propuesta: la 16 solo por debajo de 0)',
     { intensidadNegativa: F }),
+  { n: 233, tipo: 'modula', origen: 'edad', destino: 'sed', relaciones: [9], signo: '-', intensidad: 0.35, fuente: 'PubMed', pmid: ['1858944'],
+    explicacion: 'Con los años se nota menos la sed: la misma osmolaridad alta da menos sed' },
+  s(235, 'osmP', 'adh', '+', 0, 'minutos', ['4750450'], 'Con la osmolaridad baja la ADH se frena (la 8b: la 8 solo por debajo de 0)',
+    { intensidadNegativa: F }),
+  { n: 236, tipo: 'modula', origen: 'vce', destino: 'adh', relaciones: [235], signo: '+', intensidad: F, fuente: 'PubMed', pmid: ['4750450'],
+    explicacion: 'Con poco volumen circulante efectivo, la osmolaridad baja frena menos la ADH: el umbral osmótico baja' },
 
   // Riñón, sodio y sistema renina-angiotensina-aldosterona
   s(222, 'suprarrenal', 'aldo', '-', F, 'minutos', ['25617169'], 'La corteza destruida apenas fabrica aldosterona'),
@@ -114,6 +126,8 @@ export const relacionesAguaSodio: Relacion[] = [
   s(231, 'hiperglucemia', 'reabNa', '-', M, 'dias', ['32984372'], 'La glucosa que no se reabsorbe retiene agua y sodio en el túbulo: la diuresis osmótica pierde sodio, aunque menos que agua'),
   s(225, 'reabNa', 'sodioU', '-', F, 'minutos', ['3674097', '41087199'], 'Sodio urinario bajo cuando el riñón retiene sodio (falta de volumen, edemas)'),
   s(230, 'reabAgua', 'sodioU', '+', M, 'minutos', ['41087199'], 'El sodio urinario es una concentración: la orina concentrada concentra su sodio y la diluida lo diluye (supuesto validado por Edu)'),
+  s(234, 'hiperglucemia', 'sodioU', '-', 0.35, 'dias', ['38610721'], 'La orina abundante de la diuresis osmótica lleva menos sodio por litro: el mismo sodio sale en más agua (supuesto validado por Edu)',
+    { umbral: 0.25 }),
   s(226, 'perdidasDigestivas', 'potasio', '-', D, 'dias', ['21278718'], 'La diarrea pierde potasio; con vómitos se pierde por el riñón, por la aldosterona alta'),
 
   // Cerebro

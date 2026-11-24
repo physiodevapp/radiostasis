@@ -2,7 +2,7 @@
 
 Documento generado con `npm run fuentes -- natremia` a partir de la bibliografía común (`src/fisiologia/bibliografia.ts`) y de las relaciones del tema. No lo edites a mano: corrige los datos y vuelve a generarlo.
 
-Solo PubMed. Cada una de las 68 relaciones del tema cita en `pmid` uno o varios artículos que la respaldan. De 77 artículos, 9 se leyeron enteros en PubMed Central; de los demás se comprobó el resumen. En 68 relaciones se copia además la frase literal que las respalda. Las relaciones con asterisco (\*) vienen de la biblioteca común con otro origen o destino: conservan su número y sus PMID, y su explicación y su frase son las de este tema.
+Solo PubMed. Cada una de las 72 relaciones del tema cita en `pmid` uno o varios artículos que la respaldan. De 78 artículos, 9 se leyeron enteros en PubMed Central; de los demás se comprobó el resumen. En 72 relaciones se copia además la frase literal que las respalda. Las relaciones con asterisco (\*) vienen de la biblioteca común con otro origen o destino: conservan su número y sus PMID, y su explicación y su frase son las de este tema.
 
 ## Artículos
 
@@ -52,6 +52,7 @@ Solo PubMed. Cada una de las 68 relaciones del tema cita en `pmid` uno o varios 
 - Pasala S, Carmody JB. How to use… serum creatinine, cystatin C and GFR. Arch Dis Child Educ Pract Ed. 2017;102(1):37-43. PMID [27647862](https://pubmed.ncbi.nlm.nih.gov/27647862/). *Comprobado: resumen.*
 - Perrone RD, Madias NE, Levey AS. Serum creatinine as an index of renal function: new insights into old concepts. Clin Chem. 1992;38(10):1933-53. PMID [1394976](https://pubmed.ncbi.nlm.nih.gov/1394976/). *Comprobado: resumen.*
 - Peti-Peterdi J, Harris RC. Macula densa sensing and signaling mechanisms of renin release. J Am Soc Nephrol. 2010;21(7):1093-6. PMID [20360309](https://pubmed.ncbi.nlm.nih.gov/20360309/). *Comprobado: texto completo.*
+- Phillips PA, Bretherton M, Johnston CI, Gray L. Reduced osmotic thirst in healthy elderly men. Am J Physiol. 1991;261(1 Pt 2):R166-71. PMID [1858944](https://pubmed.ncbi.nlm.nih.gov/1858944/). *Comprobado: resumen.*
 - Phillips PA, Rolls BJ, Ledingham JG, et al. Reduced thirst after water deprivation in healthy elderly men. N Engl J Med. 1984;311(12):753-9. PMID [6472364](https://pubmed.ncbi.nlm.nih.gov/6472364/). *Comprobado: resumen.*
 - Popkin BM, D’Anci KE, Rosenberg IH. Water, hydration, and health. Nutr Rev. 2010;68(8):439-58. PMID [20646222](https://pubmed.ncbi.nlm.nih.gov/20646222/). *Comprobado: resumen.*
 - Portales-Castillo I, Sterns RH. Allostasis and the Clinical Manifestations of Mild to Moderate Chronic Hyponatremia: No Good Adaptation Goes Unpunished. Am J Kidney Dis. 2019;73(3):391-399. PMID [30554800](https://pubmed.ncbi.nlm.nih.gov/30554800/). *Comprobado: resumen.*
@@ -156,6 +157,10 @@ Solo PubMed. Cada una de las 68 relaciones del tema cita en `pmid` uno o varios 
 | 230 | Reabsorción de agua → Sodio urinario | [41087199](https://pubmed.ncbi.nlm.nih.gov/41087199/) | El sodio urinario es una concentración: la orina concentrada concentra su sodio y la diluida lo diluye (supuesto validado por Edu) |
 | 231 | Hiperglucemia → Reabsorción tubular de Na | [32984372](https://pubmed.ncbi.nlm.nih.gov/32984372/) | La glucosa que no se reabsorbe retiene agua y sodio en el túbulo: la diuresis osmótica pierde sodio, aunque menos que agua |
 | 232 | Reabsorción de agua → Diuresis | [11773613](https://pubmed.ncbi.nlm.nih.gov/11773613/), [31395885](https://pubmed.ncbi.nlm.nih.gov/31395885/) | Con la ADH suprimida, la orina sale abundante y diluida (la 16b de la propuesta: la 16 solo por debajo de 0) |
+| 233 | Edad → relaciones 9 | [1858944](https://pubmed.ncbi.nlm.nih.gov/1858944/) | Con los años se nota menos la sed: la misma osmolaridad alta da menos sed |
+| 234 | Hiperglucemia → Sodio urinario | [38610721](https://pubmed.ncbi.nlm.nih.gov/38610721/) | La orina abundante de la diuresis osmótica lleva menos sodio por litro: el mismo sodio sale en más agua (supuesto validado por Edu) |
+| 235 | Osmolaridad plasmática efectiva (tonicidad) → ADH (vasopresina) | [4750450](https://pubmed.ncbi.nlm.nih.gov/4750450/) | Con la osmolaridad baja la ADH se frena (la 8b: la 8 solo por debajo de 0) |
+| 236 | Volumen circulante efectivo → relaciones 235 | [4750450](https://pubmed.ncbi.nlm.nih.gov/4750450/) | Con poco volumen circulante efectivo, la osmolaridad baja frena menos la ADH: el umbral osmótico baja |
 
 ## Frases que respaldan cada relación
 
@@ -255,3 +260,7 @@ Solo PubMed. Cada una de las 68 relaciones del tema cita en `pmid` uno o varios 
 - **Relación 231** (PMID [32984372](https://pubmed.ncbi.nlm.nih.gov/32984372/)): «In hyperglycemia, hypertonicity results from solute (glucose) gain and loss of water in excess of sodium plus potassium through osmotic diuresis.»
 - **Relación 232** (PMID [31395885](https://pubmed.ncbi.nlm.nih.gov/31395885/)): «Diabetes insipidus (DI) is a disorder characterized by excretion of large amounts of hypotonic urine.»
 - **Relación 232** (PMID [11773613](https://pubmed.ncbi.nlm.nih.gov/11773613/)): «Lack of functional AQP2 is seen in primary forms of diabetes insipidus»
+- **Relación 233** (PMID [1858944](https://pubmed.ncbi.nlm.nih.gov/1858944/)): «This reduced thirst in the old group seemed to be mainly due to a lower thirst sensitivity (P less than 0.05) to hypertonicity, although there was also a tendency toward an increased thirst threshold.»
+- **Relación 234** (PMID [38610721](https://pubmed.ncbi.nlm.nih.gov/38610721/)): «osmotic diuresis with sums of the urinary sodium plus potassium concentration lower than the baseline euglycemic»
+- **Relación 235** (PMID [4750450](https://pubmed.ncbi.nlm.nih.gov/4750450/)): «We conclude that AVP secretion is regulated principally by blood osmolality but that the responsiveness of this mechanism may be significantly altered by modest changes in blood volume.»
+- **Relación 236** (PMID [4750450](https://pubmed.ncbi.nlm.nih.gov/4750450/)): «At these levels of hypovolemia, the osmoregulatory system continued to function but showed a lower threshold and increase sensitivity to osmotic stimulation.»

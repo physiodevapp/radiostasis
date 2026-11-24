@@ -11,7 +11,7 @@ import { relacionesEdad, relacionesLateralidad, relacionesPropuestas, relaciones
  * pueden compartir los temas, cada uno una sola vez, con su número, sus PMID y
  * su frase (`bibliografia.ts`). Cada tema importa lo que usa con `importar.ts`.
  * Sale de la hipertensión, el primer tema, y de la natremia (fase N3:
- * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–232).
+ * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–236).
  */
 export const biblioteca: Biblioteca = {
   nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio],

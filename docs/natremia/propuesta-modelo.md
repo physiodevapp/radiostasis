@@ -2,6 +2,8 @@
 
 20 nov 2026 · v0.1: propuesta de Opus 5.5 · 21 nov 2026 · **v0.2**: integra la revisión de Fable 5.2 (`docs/natremia/revision-n1-fable.md`) con las 14 decisiones aprobadas por Edu. **No hay código**: este documento es la entrada de las fases N2 y N3.
 
+> **24 nov 2026 · revisión de la N3** (`docs/natremia/revision-n3-fable.md`, decisiones D1–D14 aprobadas por Edu). Entran 4 relaciones (233–236, ver sus tablas), la 234 como supuesto, y la idea «se orina lo que se bebe». Las flechas de la tabla de casos que cambiaron con D1–D8 están en `src/temas/natremia/casos.ts` y en `docs/natremia/calibracion.md`; la tabla de abajo es la de la v0.2.
+
 ## Resumen
 
 El segundo tema del motor enseña **por qué baja o sube el sodio en sangre**. La idea central, que el tema de hipertensión no podía enseñar, es que **la natremia es una concentración**: depende del agua corporal tanto como del sodio, y el volumen extracelular (los edemas, la falta de volumen) va por otro lado. Por eso el modelo separa dos balances, el del **agua** y el del **sodio**, y la natremia sale de los dos.
@@ -70,6 +72,8 @@ Esto respalda la distinción clásica entre **deshidratación** (falta de agua, 
 **Convención isotónica.** Agua y sodio corporal se miden en unidades isotónicas: perder (o ganar) un líquido igual al plasma mueve lo mismo los dos acumuladores y no cambia la natremia. Solo lo que se pierde o se gana con más agua que sodio (o al revés) mueve la natremia. Así, la diarrea, que lleva menos sodio que el plasma (40–60 mmol/L, PMID 2701836), no baja la natremia por sí sola: la baja el agua que se bebe y que la ADH retiene.
 
 **Regla del estado estable.** El acumulador de sodio solo se detiene cuando lo que se reabsorbe iguala lo que entra y lo que se pierde. Por eso, en estado estable, **el volumen circulante efectivo solo queda fuera de lo normal si hay un flujo de sodio mantenido (sal, pérdidas) o un defecto que impide corregirlo (insuficiencia suprarrenal, insuficiencia cardíaca o cirrosis)**. Es la misma idea que el D3 de la hipertensión («en estado estable se excreta lo que se ingiere»). Consecuencia: en la falta de agua (casos 10 y 11) las flechas firmes de volumen, renina, aldosterona y creatinina se comprueban en «días», que es lo que representan: nadie vive en estado estable sin agua.
+
+**Se orina lo que se bebe** (revisión de la N3, D12). Con el agua pasa lo mismo que con el sodio: el agua corporal solo se detiene cuando lo que entra iguala lo que sale. En estado estable, la sed y la diuresis van juntas, salvo que haya otra entrada o salida de agua (polidipsia, pérdidas digestivas, falta de acceso). Y como la concentración de la orina sale de la misma reabsorción de agua que decide la diuresis, **en estado estable la orina solo se concentra si se bebe menos**. Por eso no caben a la vez sed «↑», diuresis «↓» y orina concentrada. Por eso, también, en la hiponatremia una orina o un sodio urinario «=» pueden ser **inadecuadamente normales**: con la osmolaridad baja deberían estar bajos. Las flechas comparan con una persona sana, no con lo que tocaría.
 
 **Topes.** Una rueda de causa a tope no debe meter en un acumulador más flujo del que el cuerpo puede compensar, salvo donde el tope es lo que se quiere enseñar (sin agua; insuficiencia cardíaca o cirrosis, ver caso 7). El aviso «tope de escala» se acepta solo en esos casos.
 
@@ -191,6 +195,9 @@ Escalas de tiempo, intensidades y umbrales como en la hipertensión: débil 0,3 
 | --- | --- | --- | --- | --- | --- | --- |
 | 8 | Osmolaridad → ADH | + | Fuerte | Minutos | 18509340, 4750450 | Osmorreceptores → hipotálamo |
 | 9 | Osmolaridad → Sed | + | Fuerte | Minutos | 14739394 | Los mismos osmorreceptores activan la sed |
+| 235 | Osmolaridad → ADH (frenar) | + | Fuerte, solo por debajo de 0 | Minutos | 4750450 | La «8b» (revisión de la N3, D6). En la natremia la 8 solo actúa por encima de 0 y la 235 por debajo: así el volumen puede modular solo el freno |
+| 236 | Volumen circulante efectivo ⊗ 235 | modula (+) | — | — | 4750450 | Con poco volumen, la osmolaridad baja frena menos la ADH: el umbral osmótico baja («a lower threshold»). Es la regla N4 como datos, sin tocar el motor |
+| 233 | Edad ⊗ 9 | modula (−0,35) | — | — | 1858944 | Con los años se nota menos la sed (revisión de la N3, D4) |
 | 10 | ADH autónoma → ADH | fija | — | — | 17507705, 31395885, 36974717, 38693275 | SIADH o diabetes insípida central |
 | 63\* | Volumen circulante efectivo → ADH | − | Débil (fuerte por debajo de 0) | Minutos | 4750450, 18671303, 20309584 | ADH no osmótica: una pérdida de volumen importante la libera aunque la osmolaridad sea baja; con volumen alto el efecto es pequeño |
 | 64\* | Volumen circulante efectivo → Sed | − | Moderada | Minutos | 14739394 | Con poco volumen hay sed |
@@ -237,6 +244,7 @@ Escalas de tiempo, intensidades y umbrales como en la hipertensión: débil 0,3 
 | 66 | TFG → Potasio | − | Moderada (umbral −0,3) | Estable | 19546417 | Se excreta menos K |
 | 225 | Reabsorción de Na → Sodio urinario | − | Fuerte | Minutos | 3674097, 41087199 | Sodio urinario bajo cuando el riñón retiene (hipovolemia, edemas) |
 | 230 | Reabsorción de agua → Sodio urinario | + | Moderada | Minutos | 41087199 · **supuesto** | El sodio urinario es una concentración: la orina concentrada concentra su sodio y la diluida lo diluye. Por eso está alto en el SIADH y bajo en la diabetes insípida aunque se excrete el sodio que se come |
+| 234 | Hiperglucemia → Sodio urinario | − | 0,35 (umbral 0,25) | Días | 38610721 · **supuesto** | La orina abundante de la diuresis osmótica lleva menos sodio por litro (revisión de la N3, D5) |
 | 226 | Pérdidas digestivas → Potasio | − | Débil | Días | 21278718 | La diarrea pierde potasio; con vómitos, el potasio se pierde por el riñón (ya lo hacen la 37 y la aldosterona alta) |
 
 ### Cerebro
@@ -256,11 +264,12 @@ Escalas de tiempo, intensidades y umbrales como en la hipertensión: débil 0,3 
 | 7, 14, 17, 20, 44, 68 | Empujan directamente la osmolaridad o la natremia | Aquí salen de los balances de agua y sodio (207–211). Es el cambio de estructura del tema |
 | 1–6, 12, 24, 25, 27, 32, 33, 35, 38, 39, 41, 46–62, 65, 70–72, 78, 79 | Vasos, corazón, presión, simpático central y causas propias de la hipertensión | No mueven el sodio. Siguen en su tema |
 
-## Supuestos (validados por Edu el 21 nov 2026)
+## Supuestos (validados por Edu el 21 y el 24 nov 2026)
 
 | # | Supuesto | Por qué | Qué se hará |
 | --- | --- | --- | --- |
 | 230 | Reabsorción de agua → Sodio urinario (+) | Es aritmética de una concentración, pero no hay todavía una frase de resumen que lo diga literalmente. 41087199 lo respalda de forma indirecta (en el SIADH, osmolaridad y sodio urinarios altos a la vez) | En N3, leer entero 21852582 (PMC3171932, sodio urinario y flujo de orina). Si aparece la frase, deja de ser supuesto |
+| 234 | Hiperglucemia → Sodio urinario (−) (24 nov 2026, D5) | El sodio urinario es una concentración: la glucosa que no se reabsorbe arrastra agua, y el mismo sodio sale en más orina. La 230 no lo cubre, porque aquí la orina abundante no viene de una reabsorción de agua baja. No hay frase literal directa; 38610721 lo respalda de forma indirecta (la orina de la diuresis osmótica lleva menos sodio y potasio que el plasma) | Si aparece una frase que lo diga, deja de ser supuesto |
 
 ## Frases de los artículos nuevos
 
