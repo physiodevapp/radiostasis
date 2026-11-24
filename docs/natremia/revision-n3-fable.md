@@ -14,7 +14,7 @@
 - **Las dos relaciones nuevas son correctas.** Para edad ⊗ 9 hay una frase literal mejor que la que se cita (PMID 1858944). Para hiperglucemia → sodio urinario no hay frase literal directa: tendría que entrar como supuesto, igual que la 230 (apartado 2).
 - **De los 67 ajustes, los cuatro que llegaron al máximo son aceptables**: son ganancias de un bucle, no magnitudes fisiológicas. Los dudosos son otros: la 15 (se puede dejar en 1 sin romper nada), la 64 por encima de 0, la 210, la 216 por encima de 1 y los cuatro de la suprarrenal (apartado 4).
 - **El modelo queda muy justo.** Muchas celdas pasan por una centésima. Con medio paso de integración se rompe una. Conviene exigir margen en la próxima calibración.
-- **Propongo 14 decisiones** (apartado 5). Si se aceptan, quedan resueltas 17 de las 22 celdas con cambios de tabla o relaciones nuevas, y 5 pasan a una calibración corta.
+- **Propongo 14 decisiones** (apartado 5). Si se aceptan, quedan resueltas 19 de las 22 celdas con cambios de tabla o relaciones nuevas, y 3 pasan a una calibración corta (ADH del caso 6, renina del caso 8 y sed del caso 7).
 
 ## Cómo lo he comprobado
 
@@ -196,7 +196,7 @@ Responde con una lista (por ejemplo: «D1 sí, D2 sí, D3 0,4, D4 no…»).
 | D13 | **Dieta pobre en solutos:** la explicación de la rueda dice «muy pocas proteínas y sal», pero la rueda no baja la sal. Quitar «y sal» del texto, o montar el caso 5 con la sal algo baja | **Quitar «y sal»** (lo otro cambia más celdas) | — |
 | D14 | **Nota del caso 12** («da sed, se bebe»): hoy el modelo da sed «=». Se arregla con la 64 de D9; si no, cambiar la nota | **Arreglar con D9** | — |
 
-**Balance si se acepta todo:** 19 celdas resueltas con D1–D5 y D8 (17 por tabla, 2 por relación nueva, contando el caso 9), 1 con D6 y 2 (renina del caso 8 y sed del caso 7) tras la recalibración de D9.
+**Balance si se acepta todo:** 19 celdas resueltas con D1–D5 y D8 (16 solo con la tabla; 3 con relación nueva: la sed del caso 11, dos veces, y el sodio urinario del caso 9). Las otras 3 pasan a la recalibración de D9: la ADH del caso 6 (D6), la renina del caso 8 (D7) y la sed del caso 7 (D8).
 
 **Sesiones y modelos.** D1–D8 son cambios de datos y de tabla: una sesión con Opus 5.5. La recalibración (D9) conviene en otra sesión aparte, también con Opus 5.5, porque cambia lo que hay que equilibrar. Las frases nuevas (PMID 1858944 y la del 4750450 para la 8b) se cotejan con `npm run cotejar -- natremia`. Los textos de las notas («inadecuadamente normal», «se orina lo que se bebe») los puedo revisar yo en la revisión de fichas de la N5.
 
