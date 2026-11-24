@@ -72,7 +72,7 @@ export const nombreCorto: Record<string, string> = {
   perfRenal: 'Perfusión renal',
   tfg: 'TFG',
   reabNa: 'Reabs. Na',
-  osmolitos: 'Osmolitos cerebrales',
+  osmolitos: 'Osmolitos',
 
   agua: 'Agua corporal total',
   sodio: 'Sodio corporal',

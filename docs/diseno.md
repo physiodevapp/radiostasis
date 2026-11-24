@@ -232,6 +232,22 @@ Cada vista representa un tipo de vaso distinto, para no enseñar que la placa su
 
 Botón de pausa común a todas las animaciones y `prefers-reduced-motion` las detiene.
 
+## Vista de la natremia (fase N5, 24 nov 2026)
+
+Diseño de la N4 (`docs/natremia/vista-n4.md`, copia del lienzo en `docs/natremia/prototipo/`). La distribución y los componentes son los de la hipertensión; cambian el dibujo central, el indicador y los grupos.
+
+- **Cabecera:** título «Natremia» y subtítulo propio. Sin «Modo reto» ni pestañas de fármacos y ejercicio hasta la N6 y la N7 (la interfaz oculta lo que el tema no tiene).
+- **Agua y sodio** (en lugar de «Vasos»): a la izquierda, el agua del cuerpo en tres depósitos (dentro de las células, intersticio y plasma; los dos últimos son el volumen extracelular), con el sodio como puntos cuya densidad es la natremia y la línea discontinua de lo normal; a la derecha, un astrocito dentro del cráneo que se hincha o se encoge y suelta o gana osmolitos. Bebida, orina (gotas, color y escala de concentración) y pérdidas digestivas. Fórmulas en la tabla de `vista-n4.md`, programadas en `src/app/natremia/calculo.ts` (sin DOM, con tests) y dibujadas en `src/app/natremia/vista.ts`.
+- **Correcciones al diseño:** la bebida sale de los aportes del modelo al agua corporal (relaciones 13, 201 y 67 con `aporteRelacion` y la misma modulación que el motor), normalizados con la intensidad de la 67: sin acceso al agua queda en 0 («sin agua»). La nota bajo la vista, «Qué mirar» del SIADH y la ficha del volumen de las células del cerebro dicen que solo se modela la adaptación del cerebro.
+- **Animaciones** de CSS (gotas y chevrones del agua), con el botón de pausa de la tarjeta y detenidas con `prefers-reduced-motion`. En estado estable el paso de agua de la célula queda quieto.
+- **Temas:** el dibujo es el mismo en Retro y Clásico; solo cambian la ventana de la escala de la orina y el borde del chip de adaptación.
+- **Móvil:** la vista en una franja sin rótulos (se leen en la hoja «Cómo leer la vista»), el dial pequeño con las cuatro salidas y las pestañas Causas · Mecanismos · Analítica.
+- **Dial de natremia:** esfera de 270° con zonas «Hipo · Normal · Hiper» (la normal de −20° a +20°), aguja gruesa de la natremia y fina con bola de la osmolaridad efectiva (giro = valor × 135°); en el centro, el agua y el sodio corporal con su flecha. La leyenda abre la ficha de cada una. La pastilla del móvil dice «Na · Osm».
+- **Salidas** («Balances y volúmenes»): agua corporal total, sodio corporal, volumen extracelular y volumen de las células del cerebro.
+- **Mecanismos** en cuatro grupos por sensor: osmorregulación (osmolaridad, ADH, sed, reabsorción de agua, diuresis), volumen (volumen circulante efectivo, renina, angiotensina II, aldosterona, actividad mineralocorticoide, simpático), riñón (perfusión, TFG, reabsorción de sodio) y cerebro (osmolitos).
+- **Analítica:** natremia, osmolaridad plasmática, osmolaridad urinaria, sodio urinario, potasio, creatinina, diuresis y renina.
+- **Cambiar de tema:** en Ajustes, grupo «Simulador» (Tensión arterial · Natremia), con botones de 44 px como los demás ajustes; abre la página con `#tema=natremia` (o sin `tema=`, la hipertensión).
+
 ## Accesibilidad
 
 Botones y controles reales (nada de `div` clicables), `aria-label` en iconos, objetivos táctiles de 44 px como mínimo, contraste de texto 4,5:1. Nunca se distingue subir y bajar solo por color: siempre van también la flecha y la posición.
