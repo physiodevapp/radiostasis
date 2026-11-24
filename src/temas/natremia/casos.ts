@@ -71,7 +71,7 @@ export const casos: Caso[] = [
     id: 6, nombre: 'Vómitos o diarrea', causas: { perdidasDigestivas: 1 },
     esperado: [
       {
-        ...estable(fila([['=', '↓'], ['↓', '↓↓'], '↓↓', '↓↓', '↓', ['↓', '↓↓'], ['=', '↑']], ['↑', ['=', '↑'], '↑↑', '↑↑', '↑', '↓↓', '↓', '↓', '↑'])),
+        ...estable(fila([['=', '↓'], ['↓', '↓↓'], '↓↓', ['↓', '↓↓'], '↓', ['↓', '↓↓'], ['=', '↑']], ['↑', ['=', '↑'], '↑↑', '↑↑', '↑', '↓↓', '↓', '↓', '↑'])),
       },
       { escala: 'dias', ajustes: SIN_AGUA, condicion: 'sin agua', valores: { natremia: ['↑', '↑↑'], osmP: ['↑', '↑↑'] } },
     ],
@@ -101,7 +101,7 @@ export const casos: Caso[] = [
   {
     id: 9, nombre: 'Hiperglucemia', causas: { hiperglucemia: 1 },
     esperado: [
-      estable(fila(['↓', ['=', '↓'], '↓', '↓', ['=', '↓'], '↑↑', ['=', '↓']], ['↑', '↑↑', '↑', '↑', ['=', '↑'], '=', '↑↑', '=', ['=', '↑']])),
+      estable(fila(['↓', ['=', '↓'], '↓', '↓', ['=', '↓'], '↑↑', ['=', '↓']], [['↑', '↑↑'], '↑↑', '↑', '↑', ['=', '↑'], '=', '↑↑', '=', ['=', '↑']])),
       { escala: 'minutos', valores: { natremia: '↓', volCerebro: ['↓', '↓↓'] } },
     ],
     nota: 'La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida. Si la osmolaridad fuera normal, el sodio bajo sería un artefacto del laboratorio (pseudohiponatremia). Sin insulina, el potasio sale de las células: en sangre puede estar normal o alto aunque falte en el cuerpo.',
@@ -110,7 +110,8 @@ export const casos: Caso[] = [
     id: 10, nombre: 'Falta de agua', causas: { accesoAgua: -1 },
     esperado: [
       estable(fila(['↓↓', ['=', '↑'], ['=', '↓'], ['=', '↓'], '↑↑', '↑↑', ['=', '↓']], ['↑↑', '↑↑', ['=', '↑'], ['=', '↑'], '↑↑', ['=', '↑'], '↓↓', '=', ['=', '↑']])),
-      { escala: 'dias', valores: fila(['↓↓', '=', '↓', '↓', '↑↑', '↑↑', '↓↓'], ['↑↑', '↑↑', '↑', '↑', '↑↑', ['=', '↑'], '↓↓', '=', '↑']) },
+      // E11 (revisión de la D9, 24 nov 2026): en días el riñón ya retiene sodio, como en el caso 11.
+      { escala: 'dias', valores: fila(['↓↓', '=', '↓', '↓', '↑↑', '↑↑', '↓↓'], ['↑↑', '↑↑', '↑', '↑', '↑↑', ['↓', '='], '↓↓', '=', '↑']) },
     ],
     nota: 'Falta agua, no sodio: la natremia sube y el agua sale de las células. El volumen extracelular baja poco, porque solo un tercio del agua perdida era suya.',
     topes: TOPE_SIN_AGUA,

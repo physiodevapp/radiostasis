@@ -1,6 +1,26 @@
 # Calibración del tema de natremia (fase N3)
 
-23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9».
+23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver la primera sección.
+
+## Revisión de Fable de la D9, aplicada (24 nov 2026)
+
+`docs/natremia/revision-d9-fable.md`. Edu aprobó las 13 decisiones (E1–E13) con la recomendación de Fable.
+
+- **E1–E7:** se aceptan la 9 en 3, la 235 en 2,35, la 64 por encima de 0 en 0,44, la 210 en 1,12, el umbral −0,2 de la 77 (solo en la natremia), la 31 en 0,07 y el horizonte de «días» en 0,45. Todos tienen una ventana: moverlos hacia cualquiera de los dos lados rompe alguna celda.
+- **E8–E11, cambios pequeños para dar margen:**
+
+| Qué | Antes | Después | Motivo |
+| --- | --- | --- | --- |
+| Caso 6, volumen circulante efectivo (tabla) | ↓↓ | ↓ o ↓↓ | La lección (falta de volumen que libera la ADH) la da el volumen extracelular, que tiene margen. El valor (−0,51) estaba en la frontera |
+| Caso 9, ADH (tabla) | ↑ | ↑ o ↑↑ | En la diabetes descompensada la ADH está «markedly elevated» (PMID 108167). Libera a la osmolaridad, que estaba en 0,506 |
+| 203 hiperglucemia → diuresis | 2,41 | 2,48 | Margen para la osmolaridad «↑↑» del caso 9 (0,54) |
+| 45 TFG → creatinina | 1,22 | 1,1 | El control de la sal baja (caso 13) queda en «=» con margen; la falta de agua en días sigue dando «↑» con margen |
+| Caso 10 en días, sodio urinario (tabla) | = o ↑ | ↓ o = | En días el riñón ya retiene sodio (renina, aldosterona y creatinina «↑»), como en el caso 11 en días |
+
+- **Resultado:** 269 de 269 comprobaciones. Solo queda una celda sin margen de 0,03: la osmolaridad urinaria del caso 12 (−0,142, «= o ↑»). Es de estructura (E12): se deja y se anota en «Límites conocidos» de la propuesta.
+- **E13:** el escalón del mando de pérdidas digestivas se acepta. Es la saturación del riñón: cuando ya no puede retener más sodio, cada pérdida de más se nota entera. En flechas no se ve como un salto. Irá una frase en la nota o en la ficha del caso 6 (N5).
+- **Para la N4:** en el control de la sal baja (caso 13) la TFG sale «↓» (−0,40) con muy poca falta de volumen; cuando la vista enseñe los mecanismos, conviene mirarlo.
+- **Para las fichas (N5):** no escribir que la sed responde antes o más que la ADH (en personas sanas suben a la vez, PMID 3791867), ni que la angiotensina II da sed (da poca en humanos, PMID 2485268). La sed del caso 7 es por falta de volumen circulante.
 
 ## Recalibración D9 (24 nov 2026)
 
