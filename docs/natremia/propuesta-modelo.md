@@ -445,7 +445,7 @@ El motor ya es genérico: `simular` no conoce ningún id y admite varios acumula
 | N1 · Modelo (este documento) | Hecho: propuesta, revisión de Fable 5.2 y decisiones de Edu | — |
 | N2 · Motor compartido | Hecho (21 nov 2026, ver `docs/plan.md`): biblioteca común, registro de temas, scripts por tema; la hipertensión idéntica en valores numéricos | — |
 | N3 · Modelo como datos | Hecho (23 nov 2026, ver `docs/natremia/calibracion.md`): nodos, relaciones, 14 casos como tests, cotejo de frases con el script y calibración con tabla de ajustes. Quedan 22 celdas pendientes de decisión de Edu | — |
-| N4 · Diseño de la vista | Compartimentos y célula del cerebro, en el modo diseño de claude.ai, como el prototipo de la fase 2 | claude.ai (modo diseño) |
+| N4 · Diseño de la vista | Hecho (24 nov 2026): lienzo en el modo diseño de claude.ai con el sistema de diseño «Radiostasis»; ver `docs/natremia/vista-n4.md` | — |
 | N5 · Pantalla y fichas | Selector de tema, vista, fichas y avisos; textos revisados por Fable 5.2 | Opus 5.5; Fable 5.2 para los textos |
 | N6 · Tratamientos | Ver «Alcance» | Opus 5.5 |
 | N7 · Ejercicio y uso docente | Hiponatremia del ejercicio, pérdidas por sudor, retos, valores orientativos | Opus 5.5; búsqueda de valores en una sesión aparte |
