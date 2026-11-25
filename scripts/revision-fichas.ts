@@ -15,7 +15,12 @@ const { modelo, fichas } = tema;
 const { capasVaso, queMirar } = tema.vista;
 
 const casos = new Map(modelo.casos.map((c) => [c.id, c.nombre]));
-const TIPOS = { causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica', farmaco: 'Fármacos (fase 4)', ejercicio: 'Ejercicio (fase 5)' } as const;
+const TIPOS = {
+  causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica',
+  // Fase N6c: la natremia llama «Tratamientos» a sus fármacos.
+  farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase N6c)`,
+  ejercicio: 'Ejercicio (fase 5)',
+} as const;
 
 const l: string[] = [];
 if (tema.id === 'hipertension') {
@@ -93,12 +98,23 @@ if (tema.id === 'hipertension') {
           '',
           'Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, propuesta, motivo) para que Edu las valide antes de aplicarlas.',
           '',
+          '### Fase N6c: tratamientos (sin revisar)',
+          '',
+          '**Estado:** textos provisionales, redactados por Opus 5.5 el 25 nov 2026: las 8 fichas de la sección «Tratamientos» (6 nuevas y la tiazida y el asa con texto propio del tema), el «Qué mirar» de los casos 15 a 36, los textos de la escala «Horas» y de la partida, y el aviso de corrección rápida con sus dos niveles. Sin revisar. Qué revisar además de lo anterior:',
+          '',
+          '1. **Notas de la revisión de «Horas»** (`docs/natremia/revision-horas-fable.md`, H9 y H10): dosis plena del hipertónico deliberadamente excesiva; caso 20, la sobrecorrección llega después; caso 21, natremia más baja que la partida y desmopresina con hipertónico; caso 19, sin apoyarse en el volumen; «el riesgo es menor» en el nivel de precaución; los diuréticos empiezan ahora en «Horas».',
+          '2. **Fuentes de los textos** que no son relaciones: `fuentesDeTextos` y `Caso.fuentes` (`docs/natremia/fuentes.md`). Nuevas en la N6c: 12861122, 41589540 (H11), 34235046 (F4) y 40272897 (desmopresina junto al hipertónico desde el principio; no estaba en la revisión: confírmala).',
+          '3. **Cifras:** el aviso dice «unos 10 mmol/L» (R13) y «algunas, a 8» (41589540); el resto de textos, sin mmol/L.',
+          '4. **Lenguaje de la escala:** «Horas», «partida aguda (menos de 48 h)» y «crónica», y la nota «los tratamientos empiezan ahora; sin tratamiento no cambia nada» (en la aguda, «la enfermedad sigue su curso»).',
+          '',
         ]
       : []),
   );
 }
 
 for (const [tipo, titulo] of Object.entries(TIPOS)) {
+  // Fuera de la hipertensión, sin las secciones vacías (la natremia no tiene ejercicio).
+  if (tema.id !== 'hipertension' && !modelo.nodos.some((x) => x.tipo === tipo)) continue;
   l.push(`## ${titulo}`, '');
   for (const n of modelo.nodos.filter((x) => x.tipo === tipo)) {
     const f = fichas[n.id];
@@ -118,7 +134,8 @@ for (const [tipo, titulo] of Object.entries(TIPOS)) {
   }
 }
 
-const conFarmacos = modelo.casos.filter((x) => x.farmacos && !x.ejercicio);
+// Fuera de la hipertensión, los casos de tratamiento van en «Qué mirar en cada caso».
+const conFarmacos = tema.id === 'hipertension' ? modelo.casos.filter((x) => x.farmacos && !x.ejercicio) : [];
 if (conFarmacos.length) l.push('## Casos con fármacos (fase 4)', '');
 for (const c of conFarmacos) {
   l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '', `**El fármaco.** ${c.nota ?? '—'}`, '');
@@ -145,7 +162,7 @@ if (tema.id !== 'hipertension') {
   l.push('## Qué mirar en cada caso', '');
   for (const c of modelo.casos) {
     l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '');
-    if (c.nota) l.push(`**La fisiología.** ${c.nota}`, '');
+    if (c.nota) l.push(`**${c.farmacos ? t.farmacos?.rotuloNota ?? 'El fármaco.' : 'La fisiología.'}** ${c.nota}`, '');
   }
   l.push('## Textos de la vista y de la interfaz', '');
   l.push(`- **Subtítulo:** ${t.subtitulo}`, `- **Cómo empezar:** ${t.comoEmpezar}`);
@@ -153,7 +170,21 @@ if (tema.id !== 'hipertension') {
   if (t.notaVista) l.push(`- **Nota bajo la vista:** **${t.notaVista.titular}** ${t.notaVista.texto}`);
   l.push(`- **Lo que muestra la vista:** ${tema.vista.propiedadesVaso.map((p) => `${p.propiedad} (${p.texto})`).join(' · ')}`);
   if (t.fichaEstudio) l.push(`- **Preguntas de la hoja de trabajo:**`, ...t.fichaEstudio.preguntas.map((p, i) => `  ${i + 1}. ${p}`));
+  if (t.horas) {
+    l.push(
+      `- **Escala «Horas», nota con partida crónica:** ${t.horas.nota.cronica}`,
+      `- **Escala «Horas», nota con partida aguda:** ${t.horas.nota.aguda}`,
+      `- **Interruptor de la partida:** ${t.horas.partida.titulo}: ${t.horas.partida.aguda} · ${t.horas.partida.cronica}. Ayuda: ${t.horas.partida.ayuda}`,
+      `- **Sueros fuera de «Horas»:** pastilla «${t.horas.soloHoras}»; nota del panel: ${t.horas.soloHorasFuera}`,
+    );
+  }
   l.push('');
+  const cr = modelo.avisos?.correccionRapida;
+  if (cr) {
+    l.push('## Aviso de corrección rápida (fase N6c)', '');
+    for (const n of cr.niveles) l.push(`- **${n.titulo}** (${n.nivel}; natremia de partida ${n.natremiaPartida.join(' o ')}): ${n.texto}`);
+    l.push('');
+  }
 }
 
 // Las animaciones que usan las fichas del tema (en la hipertensión, todas).

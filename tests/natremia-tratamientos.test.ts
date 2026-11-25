@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { AGUA_HIPERTONICO } from '../src/fisiologia/tratamientos';
 import { avisoCorreccionRapida } from '../src/motor/avisos';
-import { flecha, relacionActiva, simular, tieneHoras } from '../src/motor/motor';
-import type { Escala, Partida, RelacionSuma } from '../src/motor/tipos';
+import { flecha, relacionActiva, simular, tieneHoras, tratamientos } from '../src/motor/motor';
+import { filtrarReferencias } from '../src/fisiologia/importar';
+import type { Escala, Modelo, Partida, RelacionSuma } from '../src/motor/tipos';
 import { hipertension } from '../src/temas/hipertension';
-import { natremia, natremiaInterfaz } from '../src/temas/natremia';
+import { natremia } from '../src/temas/natremia';
+import { temaNatremia } from '../src/temas/natremia/tema';
 import { casos } from '../src/temas/natremia/casos';
 import { casosTratamiento } from '../src/temas/natremia/casos-tratamiento';
 
@@ -88,7 +90,7 @@ describe('tratamientos: datos (R5–R11)', () => {
   });
 
   it('H7: el asa no empeora la polidipsia ni el SIADH (PMID 40328519 y 23905047)', () => {
-    for (const causas of [{ polidipsia: 0.5 }, { adhAutonoma: 1 }]) {
+    for (const causas of [{ polidipsia: 0.5 }, { adhAutonoma: 1 }] as Record<string, number>[]) {
       const sin = sim(causas, 'estable').valores.natremia;
       const con = sim({ ...causas, diureticoAsa: 1 }, 'estable').valores.natremia;
       expect(con, JSON.stringify(causas)).toBeGreaterThan(sin - 0.05);
@@ -101,22 +103,36 @@ describe('tratamientos: datos (R5–R11)', () => {
   });
 });
 
+/**
+ * El modelo sin los tratamientos (nodos `farmaco`, sus relaciones y las que solo
+ * modulaban o bloqueaban relaciones de ellos): lo que usaba la interfaz hasta la N6c.
+ */
+function sinTratamientos(m: Modelo): Modelo {
+  const t = tratamientos(m);
+  const quitadas = new Set(m.relaciones.filter((r) => t.has(r.origen)).map((r) => r.n));
+  const relaciones = m.relaciones.filter(
+    (r) => !quitadas.has(r.n) && !((r.tipo === 'modula' || r.tipo === 'bloquea') && r.relaciones.every((n) => quitadas.has(n))),
+  );
+  return { ...m, nodos: m.nodos.filter((n) => !t.has(n.id)), relaciones: filtrarReferencias(relaciones), casos: m.casos.filter((c) => !c.farmacos) };
+}
+
 describe('sin tratamientos nada cambia', () => {
-  it('los 14 casos dan exactamente lo mismo con el modelo completo y con el de la interfaz', () => {
+  it('los 14 casos dan exactamente lo mismo con el modelo completo y con el modelo sin tratamientos', () => {
+    const sin = sinTratamientos(natremia);
     for (const c of casos)
       for (const e of ['minutos', 'dias', 'estable'] as const) {
         const a = simular(natremia, c.causas, e).valores;
-        const b = simular(natremiaInterfaz, c.causas, e).valores;
+        const b = simular(sin, c.causas, e).valores;
         for (const id of Object.keys(b)) expect(a[id], `caso ${c.id} ${e} ${id}`).toBe(b[id]);
       }
   });
 
-  it('la interfaz no tiene tratamientos, ni «horas», ni su aviso, ni los casos 15–36 (hasta la N6c)', () => {
-    expect(natremiaInterfaz.nodos.some((n) => n.tipo === 'farmaco')).toBe(false);
-    expect(natremiaInterfaz.relaciones.some((r) => r.n >= 237 || [82, 83, 84, 85].includes(r.n))).toBe(false);
-    expect(tieneHoras(natremiaInterfaz)).toBe(false);
-    expect(natremiaInterfaz.avisos?.correccionRapida).toBeUndefined();
-    expect(natremiaInterfaz.casos.map((c) => c.id)).toEqual(casos.map((c) => c.id));
+  it('N6c: la interfaz usa el modelo completo, con «horas», su aviso y los casos 15–36', () => {
+    expect(temaNatremia.modelo).toBe(natremia);
+    expect(tieneHoras(temaNatremia.modelo)).toBe(true);
+    expect(temaNatremia.modelo.avisos?.correccionRapida).toBeDefined();
+    expect(temaNatremia.mandos.farmacos.sort()).toEqual([...TRATAMIENTOS].sort());
+    expect(temaNatremia.modelo.casos.filter((c) => c.farmacos).map((c) => c.id)).toEqual(casosTratamiento.map((c) => c.id));
   });
 
   it('la hipertensión no tiene «horas» y no la puede simular', () => {

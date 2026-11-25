@@ -3,7 +3,7 @@ import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
 import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
 // Fase N6b: la interfaz usa el modelo sin tratamientos hasta la N6c.
-import { natremiaInterfaz as natremia } from '../src/temas/natremia';
+import { natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 
 /**
@@ -18,8 +18,9 @@ const dibujo = (causas: Record<string, number>, escala: Escala) =>
   calcularDibujo(natremia, central, simular(natremia, causas, escala).valores, causas, escala);
 
 describe('bebida (corrección 1): sale de los aportes del modelo al agua corporal', () => {
-  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201 y 67)', () => {
-    const entradas = natremia.relaciones.filter((r): r is RelacionSuma => r.tipo === 'suma' && r.destino === 'agua' && r.signo === '+').map((r) => r.n);
+  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201 y 67), sin los sueros (por vena, N6c)', () => {
+    const tratamiento = new Set(natremia.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
+    const entradas = natremia.relaciones.filter((r): r is RelacionSuma => r.tipo === 'suma' && r.destino === 'agua' && r.signo === '+' && !tratamiento.has(r.origen)).map((r) => r.n);
     expect([...central.bebida].sort()).toEqual(entradas.sort());
     expect(central.bebida).toEqual([13, 201, 67]);
   });

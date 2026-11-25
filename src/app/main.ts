@@ -1,7 +1,7 @@
-import { combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
-import { aplicarVariantes, flecha, simular, varianteDe, type Resultado } from '../motor/motor';
+import { avisoCorreccionRapida, combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
+import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, valoresPista } from '../motor/reto';
-import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Reto } from '../motor/tipos';
+import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { traducir } from '../motor/valores';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
@@ -52,6 +52,11 @@ const {
   textos: textosTema,
 } = tema.vista;
 document.title = `Radiostasis · ${modelo.nombre}`;
+/** Fase N6c: cómo llama el tema a sus fármacos (la natremia, «Tratamientos»). */
+const textosFarmacos = textosTema.farmacos ?? { pestana: 'Fármacos', grupoCasos: 'Con fármacos', rotuloNota: 'El fármaco.', tipo: 'Fármaco', quitar: 'Quitar tratamiento' };
+/** Fase N6c: escala «Horas», solo en los temas que la tienen (la natremia). */
+const conHoras = tieneHoras(modelo) && !!textosTema.horas;
+const ESCALAS_TEMA: Escala[] = conHoras ? ['minutos', 'horas', 'dias', 'estable'] : ['minutos', 'dias', 'estable'];
 /** Pestañas de mandos del tema: sin fármacos ni ejercicio (natremia), solo «Causas». */
 const VISTAS: VistaPanel[] = (['causas', 'farmacos', 'ejercicio'] as VistaPanel[]).filter(
   (v) => v === 'causas' || (v === 'farmacos' ? ordenFarmacos.length : ordenEjercicio.length) > 0,
@@ -113,17 +118,22 @@ const hayEntradas = () => Object.values(causas).some((v) => v !== 0) || hayFarma
 const enSesion = () => momento !== 'antes';
 const NOMBRE_MOMENTO: Record<Momento, string> = { antes: 'Antes', durante: 'Durante', despues: 'Al terminar' };
 /** «Durante la sesión», «Al terminar la sesión» o el nombre de la escala. */
-const nombreTiempo = () => (enSesion() ? `${momento === 'durante' ? 'Durante' : 'Al terminar'} la sesión` : NOMBRE_ESCALA[escala]);
+const nombreTiempo = () =>
+  enSesion() ? `${momento === 'durante' ? 'Durante' : 'Al terminar'} la sesión`
+  : escala === 'horas' ? `${NOMBRE_ESCALA.horas} · partida ${partida === 'aguda' ? 'aguda' : 'crónica'}`
+  : NOMBRE_ESCALA[escala];
 let escala: Escala = 'estable';
+/** Fase N6c: de dónde parte «Horas» (por defecto, la hiponatremia crónica). */
+let partida: Partida = 'cronica';
 let resultado: Resultado = simular(modelo, {}, escala);
 
 const cache = new Map<string, Resultado>();
 function calcular(): Resultado {
   const activas = Object.fromEntries(Object.entries(entradas()).filter(([, v]) => v !== 0));
-  const clave = `${escala}|${momento}|${JSON.stringify(activas)}|${JSON.stringify(variantes)}`;
+  const clave = `${escala}|${escala === 'horas' ? partida : ''}|${momento}|${JSON.stringify(activas)}|${JSON.stringify(variantes)}`;
   let r = cache.get(clave);
   if (!r) {
-    r = simular(modelo, activas, escala, { momento, variantes });
+    r = simular(modelo, activas, escala, escala === 'horas' ? { momento, variantes, partida } : { momento, variantes });
     if (cache.size > 300) cache.clear();
     cache.set(clave, r);
   }
@@ -132,13 +142,16 @@ function calcular(): Resultado {
 
 /** Caso cuyas causas y fármacos coinciden exactamente con los mandos, si lo hay. */
 function casoActual(): Caso | undefined {
-  return modelo.casos.find((c) =>
+  const iguales = modelo.casos.filter((c) =>
     ordenCausas.every((id) => Math.abs((c.causas[id] ?? 0) - causas[id]) < 1e-9) &&
     ordenFarmacos.every((id) => Math.abs((c.farmacos?.[id] ?? 0) - farmacos[id]) < 1e-9) &&
     ordenEjercicio.every((id) => Math.abs((c.ejercicio?.[id] ?? 0) - ejercicio[id]) < 1e-9) &&
     // La variante solo cuenta si la causa está girada (con la estenosis a 0 da igual).
     causasConVariantes.every((n) => causas[n.id] === 0 || varianteDe(modelo, n.id, c.variantes) === variantes[n.id]),
   );
+  // Fase N6c: dos casos con los mismos mandos se distinguen por la escala y la partida
+  // (16 y 18: el mismo SIADH con hipertónico, crónico o agudo). Si ninguno encaja, el primero.
+  return iguales.find((c) => c.esperado.some((e) => e.escala === escala && (escala !== 'horas' || (e.partida ?? 'cronica') === partida))) ?? iguales[0];
 }
 
 // --- Cabecera ---
@@ -160,7 +173,7 @@ const selector = crearSelectorCaso({
   casos: modelo.casos,
   grupos: [
     { titulo: 'Casos básicos', incluye: (c) => !c.farmacos && !c.ejercicio && !c.variantes },
-    { titulo: 'Con fármacos', incluye: (c) => !!c.farmacos && !c.ejercicio && !c.variantes },
+    { titulo: textosFarmacos.grupoCasos, incluye: (c) => !!c.farmacos && !c.ejercicio && !c.variantes },
     { titulo: 'Con ejercicio', incluye: (c) => !!c.ejercicio },
     { titulo: 'Estenosis unilateral', incluye: (c) => !!c.variantes },
   ],
@@ -192,7 +205,7 @@ entradaReto.addEventListener('click', () => {
 });
 // Sin retos (la natremia hasta la N7), sin entrada al modo reto.
 if (retos.length) selector.dialogo.querySelector('.selector-resultados')?.before(entradaReto);
-const botonesEscala = (['minutos', 'dias', 'estable'] as Escala[]).map((e) => {
+const botonesEscala = ESCALAS_TEMA.map((e) => {
   // En el móvil, «Estado estable» se abrevia a «Estable».
   const b = h(
     'button',
@@ -210,6 +223,28 @@ const botonesEscala = (['minutos', 'dias', 'estable'] as Escala[]).map((e) => {
 });
 const interruptorEscala = h('div', { role: 'group', 'aria-label': 'Escala de tiempo', class: 'interruptor interruptor-escala' }, ...botonesEscala);
 const notaEscalaSesion = h('span', { class: 'nota-escala-sesion', hidden: true }, 'La sesión parte del estado estable');
+// Fase N6c: en «Horas», de dónde parte el paciente (aguda o crónica) y la nota «los tratamientos empiezan ahora».
+const idPartida = 'titulo-partida';
+const botonesPartida = (['aguda', 'cronica'] as Partida[]).map((p) => {
+  const b = h('button', { type: 'button', 'data-partida': p, 'aria-pressed': 'false', title: textosTema.horas?.partida.ayuda ?? '' },
+    p === 'aguda' ? textosTema.horas?.partida.aguda ?? '' : textosTema.horas?.partida.cronica ?? '');
+  b.addEventListener('click', () => {
+    partida = p;
+    actualizar();
+  });
+  return b;
+});
+const interruptorPartida = h('div', { class: 'grupo-partida', hidden: true },
+  h('span', { class: 'rotulo-partida', id: idPartida }, textosTema.horas?.partida.titulo ?? ''),
+  h('div', { role: 'group', 'aria-labelledby': idPartida, class: 'interruptor interruptor-partida' }, ...botonesPartida),
+);
+const notaHoras = h('span', { class: 'nota-escala-sesion nota-horas', hidden: true });
+function pintarPartida() {
+  const enHoras = conHoras && escala === 'horas' && !enSesion();
+  interruptorPartida.hidden = notaHoras.hidden = !enHoras;
+  for (const b of botonesPartida) b.setAttribute('aria-pressed', String(b.dataset.partida === partida));
+  if (textosTema.horas) notaHoras.textContent = textosTema.horas.nota[partida];
+}
 // En el móvil, Sonido y Restablecer van solo con icono (el nombre sigue para el lector de pantalla).
 const botonRestablecer = h(
   'button',
@@ -419,8 +454,9 @@ const mandosEnlace: MandosEnlace = {
   sesion: ordenSesion,
   rango: (id) => nodo(id).rango,
   variantes: Object.fromEntries(causasConVariantes.map((n) => [n.id, n.variantes!.map((v) => v.id)])),
+  escalas: ESCALAS_TEMA,
 };
-const estadoActual = (pregunta = ''): EstadoCompartido => ({ causas: { ...causas }, farmacos: { ...farmacos }, ejercicio: { ...ejercicio }, momento, escala, variantes: { ...variantes }, pregunta });
+const estadoActual = (pregunta = ''): EstadoCompartido => ({ causas: { ...causas }, farmacos: { ...farmacos }, ejercicio: { ...ejercicio }, momento, escala, variantes: { ...variantes }, pregunta, ...(escala === 'horas' ? { partida } : {}) });
 /** «Aeróbica intensa», «Entreno isométrico regular»: lo que dice el chip del ejercicio. */
 const textosEjercicio = () => [
   ...ordenSesion.filter((id) => ejercicio[id] !== 0).map((id) => `${cortoLimpio(id)} ${textoMando(nodo(id), ejercicio[id])}`),
@@ -473,11 +509,14 @@ function datosFicha(pregunta: string): DatosFicha {
     ...interaccionesActivas(entradas(), reglasAvisos, momento, reglasAvisos.interacciones, variantes),
     ...notasActivas(causas, reglasAvisos, variantes),
   ].map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel }));
+  // Fase N6c: el aviso de corrección rápida, también en la ficha de estudio.
+  const correccion = enSesion() ? undefined : avisoCorreccionRapida(reglasAvisos, v, resultado.base, escala, partida);
+  if (correccion) avisos.unshift({ titulo: correccion.titulo, texto: correccion.texto, nivel: correccion.nivel === 'riesgo' ? 'contraindicado' : 'precaucion' });
   const queMirarFicha: DatosFicha['queMirar'] = caso
     ? [
         ...(queMirar[caso.id] ? [{ texto: queMirar[caso.id] }] : []),
         ...(casosConRetencion.includes(caso.id) && escala === 'estable' && !enSesion() ? [{ texto: notaRetencion }] : []),
-        ...(caso.nota ? [{ rotulo: caso.ejercicio ? 'El ejercicio.' : caso.farmacos ? 'El fármaco.' : 'La fisiología.', texto: caso.nota }] : []),
+        ...(caso.nota ? [{ rotulo: caso.ejercicio ? 'El ejercicio.' : caso.farmacos ? textosFarmacos.rotuloNota : 'La fisiología.', texto: caso.nota }] : []),
       ]
     : [{ texto: hayEntradas() ? 'Esta combinación no es uno de los casos del simulador. Mira qué mecanismos se mueven y compara las escalas de tiempo.' : 'Sin causas: todo está en su valor normal.' }];
   const activos = [...ordenCausas, ...ordenFarmacos, ...ordenEjercicio].filter((id) => (entradas()[id] ?? 0) !== 0);
@@ -527,7 +566,7 @@ const cabecera = h(
     chipReto,
     chipTratamiento,
     chipEjercicio,
-    h('div', { class: 'grupo-escala' }, interruptorEscala, notaEscalaSesion),
+    h('div', { class: 'grupo-escala' }, interruptorEscala, notaEscalaSesion, interruptorPartida, notaHoras),
     botonReto,
     compartir.raiz,
     ajustes,
@@ -546,6 +585,7 @@ const ficha = crearFicha(modeloActual, {
   terminos,
   pieIA: (contexto, texto) => ia.pie(contexto, texto),
   valorOrientativo: (id, ctx) => (verValores ? textoOrientativo(id, ctx.valores) : null),
+  ...(textosTema.farmacos ? { farmacos: { tipo: textosTema.farmacos.tipo, pestana: textosTema.farmacos.pestana } } : {}),
   alVerCapas: () => {
     vasos.ponerCapas?.(true);
     vasos.raiz.scrollIntoView({ block: 'nearest' });
@@ -588,6 +628,13 @@ for (const id of ordenCausas) {
   );
 }
 // --- Fármacos (fase 4): mandos de acero con su rueda de dosis ---
+/** Fase N6c: tratamientos que solo actúan en «Horas» (los sueros: todas sus relaciones acaban ahí). */
+const soloHoras = new Set(
+  ordenFarmacos.filter((id) => {
+    const salen = modelo.relaciones.filter((r) => r.origen === id);
+    return conHoras && salen.length > 0 && salen.every((r) => r.tipo === 'suma' && r.hasta === 'horas');
+  }),
+);
 const mandosFarmaco = new Map<string, Mando>();
 for (const id of ordenFarmacos) {
   const m = crearMando(
@@ -596,15 +643,35 @@ for (const id of ordenFarmacos) {
     (v) => {
       sonido.sintonia(Math.abs(v - farmacos[id]) * 6);
       farmacos[id] = v;
+      // Fase N6c: un suero solo actúa en «Horas». Girarlo en otra escala pasa a «Horas»
+      // (como girar una sesión pasa a «Durante»): si no, la rueda no haría nada a la vista.
+      if (soloHoras.has(id) && v > 0 && escala !== 'horas') {
+        escala = 'horas';
+        momento = 'antes';
+      }
       programar();
     },
     () => abrirFicha(id),
-    { de: () => ({ texto: farmacosVista[id].pastilla, tipo: 'farmaco' }), titulo: 'Dónde actúa' },
+    soloHoras.has(id)
+      ? { de: () => ({ texto: textosTema.horas!.soloHoras, tipo: 'farmaco' }), titulo: textosTema.horas!.soloHorasFuera }
+      : { de: () => ({ texto: farmacosVista[id].pastilla, tipo: 'farmaco' }), titulo: 'Dónde actúa' },
   );
   m.raiz.classList.add('farmaco');
   mandosFarmaco.set(id, m);
 }
-const quitarTratamiento = h('button', { type: 'button', class: 'boton quitar-tratamiento' }, 'Quitar tratamiento');
+const quitarTratamiento = h('button', { type: 'button', class: 'boton quitar-tratamiento' }, textosFarmacos.quitar);
+/** Fase N6c: nota del panel de tratamientos si hay un suero puesto fuera de «Horas». */
+const notaSoloHoras = h('p', { class: 'nota-solo-horas', hidden: true }, textosTema.horas?.soloHorasFuera ?? '');
+function pintarSoloHoras() {
+  const fuera = escala !== 'horas' || enSesion();
+  let alguno = false;
+  for (const id of soloHoras) {
+    const inactivo = fuera && farmacos[id] !== 0;
+    alguno ||= inactivo;
+    mandosFarmaco.get(id)!.raiz.toggleAttribute('data-inactivo', inactivo);
+  }
+  notaSoloHoras.hidden = !alguno;
+}
 quitarTratamiento.addEventListener('click', () => {
   for (const id of ordenFarmacos) farmacos[id] = 0;
   for (const m of mandosFarmaco.values()) m.poner(0);
@@ -669,7 +736,7 @@ const rejillaEjercicio = h(
 
 // Pestañas «Causas | Fármacos | Ejercicio» dentro del panel de madera. En el
 // móvil son pestañas de la barra (src/app/movil.ts) y estas no se ven.
-const NOMBRE_VISTA: Record<VistaPanel, string> = { causas: 'Causas', farmacos: 'Fármacos', ejercicio: 'Ejercicio' };
+const NOMBRE_VISTA: Record<VistaPanel, string> = { causas: 'Causas', farmacos: textosFarmacos.pestana, ejercicio: 'Ejercicio' };
 let vistaPanel: VistaPanel = 'causas';
 const cuentaFarmacos = h('span', { class: 'cuenta-farmacos', hidden: true });
 const cuentaEjercicio = h('span', { class: 'cuenta-farmacos cuenta-ejercicio', hidden: true });
@@ -683,7 +750,7 @@ const pestanasPanel = VISTAS.map((v) => {
   b.addEventListener('click', () => ponerVistaPanel(v));
   return b;
 });
-const listaPanel = h('div', { role: 'tablist', 'aria-label': 'Causas, fármacos o ejercicio', class: 'pestanas-panel' }, ...pestanasPanel);
+const listaPanel = h('div', { role: 'tablist', 'aria-label': VISTAS.map((v) => NOMBRE_VISTA[v]).join(', '), class: 'pestanas-panel' }, ...pestanasPanel);
 // Con solo «Causas» (natremia), sin pestañas.
 listaPanel.hidden = VISTAS.length === 1;
 listaPanel.addEventListener('keydown', (e) => {
@@ -739,6 +806,7 @@ const rejillaFarmacos = h(
   { class: 'rejilla-mandos rejilla-farmacos', id: 'rejilla-farmacos', role: 'tabpanel', 'aria-labelledby': 'pestana-panel-farmacos' },
   ...[...mandosFarmaco.values()].map((m) => m.raiz),
   h('div', { class: 'celda-quitar' }, quitarTratamiento),
+  notaSoloHoras,
 );
 const panelCausas = h(
   'section',
@@ -771,7 +839,7 @@ function ponerVistaPanel(v: VistaPanel, foco = false) {
     : v === 'causas' && reto ? 'Solución: los mandos muestran el paciente · toca una placa para ver su ficha'
     // Con el dedo, los mandos se giran manteniéndolos pulsados (mando.ts).
     : v === 'causas' ? (dedo() ? 'Mantén pulsado un mando y gíralo · toca su placa para ver la ficha' : 'Gira un mando · toca su placa para ver la ficha')
-    : v === 'farmacos' ? (dedo() ? 'Mantén pulsada la dosis y gírala · toca la placa para ver la ficha del fármaco' : 'Gira la dosis · toca la placa para ver la ficha del fármaco')
+    : v === 'farmacos' ? `${dedo() ? 'Mantén pulsada la dosis y gírala' : 'Gira la dosis'} · toca la placa para ver la ficha del ${textosFarmacos.tipo.toLowerCase()}`
     : 'Elige el momento y la intensidad · toca la placa para ver la ficha';
   pintarVariantes();
   movil?.elegirVista(v);
@@ -1066,7 +1134,7 @@ const movil = crearMovil(
     app, columnas, columnaIzquierda, centro, columnaDerecha,
     panelCausas, panelMecanismos, panelAnalitica: panelAnalitica_, tarjetaPresion,
     tarjetaNota, notaTitulo, notaCuerpo, vasos, listaVaso: listaVasoUl, dial: dial.raiz,
-    indicador: dial, vistas: VISTAS,
+    indicador: dial, vistas: VISTAS, nombreFarmacos: textosFarmacos.pestana,
   },
   () => ajustarTablero(),
   (v) => ponerVistaPanel(v),
@@ -1083,6 +1151,13 @@ function cargarCaso(caso: Caso | undefined) {
   for (const id of ordenFarmacos) farmacos[id] = caso?.farmacos?.[id] ?? 0;
   for (const id of ordenEjercicio) ejercicio[id] = caso?.ejercicio?.[id] ?? 0;
   momento = caso?.momento ?? 'antes';
+  // Fase N6c: un caso de tratamiento de un tema con «Horas» se abre en su escala y su partida
+  // (la primera expectativa: los sueros, en «Horas»). En la hipertensión, la escala no cambia.
+  const primera = caso?.esperado[0];
+  if (conHoras && caso?.farmacos && primera) {
+    escala = primera.escala;
+    partida = primera.partida ?? 'cronica';
+  }
   ponerVariantes(caso?.variantes);
   for (const [id, m] of mandos) m.poner(causas[id]);
   for (const [id, m] of mandosFarmaco) m.poner(farmacos[id]);
@@ -1104,6 +1179,7 @@ botonRestablecer.addEventListener('click', () => {
   for (const m of mandosEjercicio.values()) m.poner(0);
   momento = 'antes';
   escala = 'estable';
+  partida = 'cronica';
   // Restablecer también quita el caso compartido y su enlace.
   compartido = null;
   if (fragmento()) quitarFragmento();
@@ -1118,6 +1194,7 @@ function leerEnlace(): boolean {
   for (const id of ordenEjercicio) ejercicio[id] = e.ejercicio[id] ?? 0;
   momento = e.momento;
   escala = e.escala;
+  partida = e.partida ?? 'cronica';
   ponerVariantes(e.variantes);
   for (const [id, m] of mandos) m.poner(causas[id]);
   for (const [id, m] of mandosFarmaco) m.poner(farmacos[id]);
@@ -1128,7 +1205,7 @@ function leerEnlace(): boolean {
 /** Retos por enlace: el profesor convierte un estado en reto. */
 function retoDelProfesor(e: EstadoCompartido, explicacion: string): Reto {
   const activas = Object.fromEntries(Object.entries({ ...e.causas, ...e.farmacos, ...e.ejercicio }).filter(([, v]) => v !== 0));
-  const { valores } = simular(modelo, activas, e.escala, { momento: e.momento, variantes: e.variantes });
+  const { valores } = simular(modelo, activas, e.escala, { momento: e.momento, variantes: e.variantes, ...(e.escala === 'horas' ? { partida: e.partida } : {}) });
   const claves = clavesAutomaticas(valores, gruposClaves);
   // La pista no nombra los valores que se llaman como una causa (evitaEnPista), y
   // usa el nombre completo («Actividad mineralocorticoide», no «Act. mineralocort.»).
@@ -1537,12 +1614,19 @@ function pintarNotaTexto(caso: Caso | undefined) {
   notaTitulo.textContent = 'Qué mirar en este caso';
   // Enlaces internos: cada nodo una vez en toda la nota.
   const usados = new Set<string>();
+  // Fase N6c: un caso de tratamiento se mira en su escala (y su partida); si se está en otra, se dice.
+  const primera = caso.esperado[0];
+  const enOtraEscala = conHoras && !!caso.farmacos && !!primera && !enSesion() &&
+    !caso.esperado.some((e) => e.escala === escala && (escala !== 'horas' || (e.partida ?? 'cronica') === partida));
   notaCuerpo.replaceChildren(
     ...[
+    enOtraEscala
+      ? h('p', { class: 'nota-secundaria nota-otra-escala' }, `Este caso está pensado para «${NOMBRE_ESCALA[primera.escala]}»${primera.escala === 'horas' ? ` con partida ${primera.partida === 'aguda' ? 'aguda' : 'crónica'}` : ''}: cámbialo arriba.`)
+      : null,
     queMirar[caso.id] ? h('p', { class: 'nota-principal' }, ...enlazarNota(queMirar[caso.id], undefined, usados)) : null,
     casosConRetencion.includes(caso.id) && escala === 'estable' && !enSesion() ? h('p', { class: 'nota-secundaria' }, ...enlazarNota(notaRetencion, undefined, usados)) : null,
     caso.nota
-      ? h('p', { class: 'nota-caso' }, h('strong', {}, caso.ejercicio ? 'El ejercicio. ' : caso.farmacos ? 'El fármaco. ' : 'La fisiología. '), ...enlazarNota(caso.nota, undefined, usados))
+      ? h('p', { class: 'nota-caso' }, h('strong', {}, caso.ejercicio ? 'El ejercicio. ' : caso.farmacos ? `${textosFarmacos.rotuloNota} ` : 'La fisiología. '), ...enlazarNota(caso.nota, undefined, usados))
       : null,
     ].filter((x) => x !== null),
   );
@@ -1557,15 +1641,25 @@ const enlazarNota = crearEnlazador(terminos, (id) => abrirFicha(id));
 /** Ventanas (mecanismos y salidas) por id, para las insignias de los fármacos. */
 const ventanasPorId = () => new Map([...ventanasMecanismo, ...ventanasSalida]);
 /** Nodo → fármacos que actúan sobre él (destino de sus relaciones), con «⊘» si bloquean. */
-const dianas = new Map<string, { farmaco: string; bloquea: boolean }[]>();
+// Fase N6c: «↑» si el fármaco suma (los sueros), «↓» si resta o frena, «⊘» si bloquea
+// (en la hipertensión todos restan o bloquean). Un fármaco una vez por nodo; manda el bloqueo.
+const dianas = new Map<string, { farmaco: string; simbolo: string }[]>();
 for (const r of modelo.relaciones) {
   if (!ordenFarmacos.includes(r.origen)) continue;
-  dianas.set(r.destino, [...(dianas.get(r.destino) ?? []), { farmaco: r.origen, bloquea: r.tipo === 'bloquea' }]);
+  const simbolo = r.tipo === 'bloquea' ? '⊘' : r.tipo === 'suma' && r.signo === '+' ? '↑' : '↓';
+  const lista = dianas.get(r.destino) ?? [];
+  const ya = lista.find((d) => d.farmaco === r.origen);
+  if (ya) {
+    if (simbolo === '⊘') ya.simbolo = '⊘';
+  } else lista.push({ farmaco: r.origen, simbolo });
+  dianas.set(r.destino, lista);
 }
 let claveTratamiento: string | null = null;
 function pintarTratamiento() {
   const activos = ordenFarmacos.filter((id) => farmacos[id] !== 0);
-  const clave = activos.map((id) => `${id}:${farmacos[id]}`).join(',');
+  // Fase N6c: un suero fuera de «Horas» no actúa: sin insignias en las ventanas.
+  const actuan = (id: string) => farmacos[id] !== 0 && (!soloHoras.has(id) || (escala === 'horas' && !enSesion()));
+  const clave = `${activos.map((id) => `${id}:${farmacos[id]}`).join(',')}|${ordenFarmacos.filter(actuan).join(',')}`;
   if (clave === claveTratamiento) return;
   claveTratamiento = clave;
   const nombres = activos.map((id) => `${cortoLimpio(id)} · ${textoDosis(farmacos[id]).replace('dosis plena', 'plena')}`);
@@ -1574,20 +1668,20 @@ function pintarTratamiento() {
   // apagado si no hay nada que quitar y destacado si hay fármacos.
   quitarTratamiento.disabled = activos.length === 0;
   textoChip.textContent = nombres.join(' + ');
-  chipTratamiento.setAttribute('aria-label', `Tratamiento: ${nombres.join(', ')}. Ver los fármacos`);
-  chipTratamiento.title = 'Tratamiento activo: ver los fármacos';
+  chipTratamiento.setAttribute('aria-label', `Tratamiento: ${nombres.join(', ')}. Ver ${textosFarmacos.pestana.toLowerCase()}`);
+  chipTratamiento.title = `Tratamiento activo: ver ${textosFarmacos.pestana.toLowerCase()}`;
   cuentaFarmacos.hidden = activos.length === 0;
   cuentaFarmacos.textContent = String(activos.length);
   cuentaFarmacos.setAttribute('aria-label', `${activos.length} activo${activos.length === 1 ? '' : 's'}`);
   movil?.contarFarmacos(activos.length);
   for (const [id, v] of ventanasPorId()) {
     v.raiz.querySelector(':scope > .insignia-farmaco')?.remove();
-    const lista = (dianas.get(id) ?? []).filter((d) => farmacos[d.farmaco] !== 0);
+    const lista = (dianas.get(id) ?? []).filter((d) => actuan(d.farmaco));
     if (!lista.length) {
       v.raiz.removeAttribute('aria-description');
       continue;
     }
-    const texto = lista.map((d) => `${d.bloquea ? '⊘' : '↓'} ${farmacosVista[d.farmaco].insignia}`).join(' · ');
+    const texto = lista.map((d) => `${d.simbolo} ${farmacosVista[d.farmaco].insignia}`).join(' · ');
     v.raiz.append(h('span', { class: 'insignia-farmaco', 'aria-hidden': 'true' }, texto));
     v.raiz.setAttribute('aria-description', `Actúa: ${lista.map((d) => cortoLimpio(d.farmaco)).join(', ')}`);
   }
@@ -1672,6 +1766,8 @@ function actualizar() {
   const v = resultado.valores;
 
   pintarEjercicio();
+  pintarPartida();
+  pintarSoloHoras();
   pintarVariantes();
 
   const caso = casoActual();
@@ -1700,9 +1796,18 @@ function actualizar() {
   const hipotetica = enReto() ? [] : combinacionHipotetica(modelo, causas, reglasAvisos);
   // Primero los avisos de fármacos y ejercicio; después, las notas entre causas (fase 6).
   const interacciones = enReto() ? [] : [...interaccionesActivas(entradas(), reglasAvisos, momento, reglasAvisos.interacciones, variantes), ...notasActivas(causas, reglasAvisos, variantes)];
+  // Fase N6c: aviso de corrección rápida (solo en «Horas» con partida crónica), junto a la célula del cerebro y en «Qué mirar».
+  const correccion = enReto() || enSesion() ? undefined : avisoCorreccionRapida(reglasAvisos, v, resultado.base, escala, partida);
+  const avisoRapido: Interaccion | undefined = correccion && {
+    id: 'correccionRapida', todas: [], titulo: correccion.titulo, texto: correccion.texto, nivel: correccion.nivel === 'riesgo' ? 'contraindicado' : 'precaucion',
+  };
+  vasos.ponerAviso?.(avisoRapido ? bandaInteraccion(avisoRapido) : null);
   pintarReto();
   pintarHipotetica(hipotetica);
-  pintarNota(caso, hipotetica, interacciones);
+  // En la pantalla ancha el aviso ya se ve junto a la célula; en el móvil, también en «Qué mirar» (barra y hoja),
+  // porque en la cabeza fija solo cabe su título.
+  pintarNota(caso, hipotetica, avisoRapido && MOVIL.matches ? [avisoRapido, ...interacciones] : interacciones);
+  if (avisoRapido) interacciones.unshift(avisoRapido);
   // Fase N2: con topes declarados por caso, el aviso depende del caso abierto (en la hipertensión, no).
   const fuera = new Set(fueraDeRango(v, reglasAvisos, caso));
   for (const c of celdasAnalitica) marcarFuera(c.boton, fuera.has(c.id));

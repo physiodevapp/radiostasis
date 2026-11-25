@@ -25,6 +25,8 @@ export interface VistaCentral {
   /** Resumen corto para la barra del dibujo plegado en el móvil. */
   resumen: string;
   poner(valores: Estado, ctx: ContextoVista): void;
+  /** Fase N6c: aviso junto al dibujo (corrección rápida, junto a la célula del cerebro); null lo quita. */
+  ponerAviso?(aviso: HTMLElement | null): void;
 }
 
 /** Lo que el dibujo necesita además de los valores: la escala y las causas (la glucosa, las pérdidas). */

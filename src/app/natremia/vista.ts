@@ -268,7 +268,10 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     textoLeer.hidden = !abrir;
     botonLeer.setAttribute('aria-expanded', String(abrir));
   });
-  const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-natremia' }, svg));
+  // Fase N6c: aviso de corrección rápida, justo bajo el dibujo y alineado con la célula del cerebro
+  // (antes de la lista «Cómo leerla», que la página añade al final del cuerpo).
+  const ranuraAviso = h('div', { class: 'nv-ranura-aviso', role: 'status', 'aria-live': 'polite' });
+  const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-natremia' }, svg), ranuraAviso);
   const notaVasos = h(
     'p',
     { class: 'nota-vasos' },
@@ -319,6 +322,10 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     tituloLectura: 'Cómo leer la vista',
     etiquetaLista: 'Qué muestra la vista',
     resumen: '',
+    ponerAviso(aviso) {
+      ranuraAviso.replaceChildren(...(aviso ? [aviso] : []));
+      raiz.classList.toggle('con-aviso', !!aviso);
+    },
     poner(valores, ctx) {
       const d = calcularDibujo(op.modelo, op.bebida, valores, ctx.entradas, ctx.escala);
       // Depósitos.

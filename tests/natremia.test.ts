@@ -3,7 +3,7 @@ import { relacionDe } from '../src/fisiologia';
 import { comprobarExpectativa } from '../src/motor/evaluar';
 import { flecha, simular } from '../src/motor/motor';
 import type { RelacionModula, RelacionSuma } from '../src/motor/tipos';
-import { natremia, natremiaInterfaz, natremiaSinCalibrar, relacionesSinCalibrar } from '../src/temas/natremia';
+import { natremia, natremiaSinCalibrar, relacionesSinCalibrar } from '../src/temas/natremia';
 import { ajustes } from '../src/temas/natremia/calibracion';
 
 /**
@@ -24,7 +24,7 @@ describe('modelo de natremia: datos', () => {
   });
 
   it('sin tratamientos tiene 72 relaciones: 36 de la hipertensión (10 con asterisco) y 36 nuevas, desde la 201 (las 233–236, de la revisión de la N3)', () => {
-    const ns = natremiaInterfaz.relaciones.map((r) => r.n);
+    const ns = natremia.relaciones.filter((r) => r.n < 237 && ![82, 83, 84, 85].includes(r.n)).map((r) => r.n);
     expect(new Set(ns).size).toBe(72);
     expect(ns.filter((n) => n < 200)).toHaveLength(36);
     expect(ns.filter((n) => n > 200 && n < 237)).toHaveLength(36);

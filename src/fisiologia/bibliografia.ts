@@ -212,6 +212,11 @@ export const articulos: Record<string, Articulo> = {
   '1536729': { cita: 'Trachtman H. Cell volume regulation: a review of cerebral adaptive mechanisms and implications for clinical treatment of osmolal disturbances: II. Pediatr Nephrol. 1992;6(1):104-12.', comprobado: 'resumen' },
   '21466372': { cita: 'Fortgens P, Pillay TS. Pseudohyponatremia revisited: a modern-day pitfall. Arch Pathol Lab Med. 2011;135(4):516-9.', comprobado: 'resumen' },
   '16431193': { cita: 'Renneboog B, Musch W, Vandemergel X, Manto MU, Decaux G. Mild chronic hyponatremia is associated with falls, unsteadiness, and attention deficits. Am J Med. 2006;119(1):71.e1-8.', comprobado: 'resumen' },
+  // Fase N6c (H11 de la revisión de «Horas»): fuentes de las fichas de los tratamientos, de los casos y del aviso.
+  '12861122': { cita: 'Decaux G, Soupart A. Treatment of symptomatic hyponatremia. Am J Med Sci. 2003;326(1):25-30.', comprobado: 'resumen' },
+  '41589540': { cita: 'Reis LAC, Guimarães MGM, Bastos AP, Mata DRD, Silva DHLE, Rocha PN. Overcorrection of severe hyponatremia, osmotic demyelination syndrome, and mortality: insights from two Brazilian centers. J Bras Nefrol. 2026;48(1):e20250161.', comprobado: 'resumen' },
+  '34235046': { cita: 'Sohail MA, Hassanein M, Rincon-Choles H. Ifosfamide-induced nephrogenic diabetes insipidus responsive to supraphysiologic doses of intravenous desmopressin. Clin Nephrol Case Stud. 2021;9:87-92.', comprobado: 'resumen' },
+  '40272897': { cita: 'AlShanableh Z, Woodall A, Chisdak M, Yabes JG, Sterns RH, Weisbord SD, et al. Plasma Sodium Correction Rates in Patients with Severe Hyponatremia Treated with Hypertonic Saline with and without Proactive Desmopressin. Kidney360. 2025;6(9):1462-1471.', comprobado: 'resumen' },
   '2485268': { cita: 'Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74.', comprobado: 'resumen' },
   // Fase N6 (natremia): tratamientos (relaciones 237–250), aviso de corrección rápida y casos 15–36.
   // Citas de PubMed (E-utilities, efetch) el 25 nov 2026; revisión de Fable 5.2 (R20) y borrador de la N6.
@@ -454,6 +459,12 @@ export const fuentesDeTextos: FuenteTexto[] = [
   { pmid: '16431193', afirmacion: 'La hiponatremia leve y crónica se asocia a caídas, marcha inestable y peor atención', fichas: ['natremia:natremia'], frase: 'Mild chronic hyponatremia induces a high incidence of falls possibly as the result of marked gait and attention impairments.' },
   { pmid: '9674690', afirmacion: 'En animales, la angiotensina II estimula la sed', fichas: ['natremia:angII', 'hipertension:angII'], frase: 'Angiotensin (ANG) II is a powerful and phylogenetically widespread stimulus to thirst and sodium appetite.' },
   { pmid: '2485268', afirmacion: 'En personas, poco: solo en algunos y con niveles por encima de los fisiológicos', fichas: ['natremia:angII', 'hipertension:angII'], frase: 'Thirst and vasopressin secretion were stimulated in four out of ten subjects. These effects occurred at plasma angiotensin concentrations well above those measured under physiological conditions associated with thirst and vasopressin secretion such as water deprivation.' },
+  // Fase N6c: tratamientos de la natremia.
+  { pmid: '12861122', afirmacion: 'Si se ha corregido de más, se puede volver a bajar la natremia', fichas: ['natremia:desmopresina'], frase: 'When patients are overtreated, neurologic damage can be prevented by relowering the serum sodium (SNa) so that the daily increase in SNa remains below 10 mmol/L/24 hours.' },
+  { pmid: '40272897', afirmacion: 'Desmopresina desde el principio junto al salino hipertónico, para que no se corrija de más', fichas: ['natremia:desmopresina'], frase: 'Treating severe hyponatremia with HTS and proactive desmopressin was associated with lower rates of overcorrection without significant adverse events compared with HTS without proactive desmopressin.' },
+  { pmid: '34235046', afirmacion: 'Algunas diabetes insípidas nefrogénicas adquiridas responden en parte a dosis altas de desmopresina', fichas: ['natremia:desmopresina'], frase: 'patients with non-hereditary nephrogenic DI may have partial rather than complete resistance to ADH' },
+  { pmid: '41589540', afirmacion: 'Más salino 0,9 % en urgencias, más sobrecorrección', fichas: ['natremia:salinoIsotonico'], frase: 'higher volumes of 0.9% NaCl administered in the emergency room' },
+  { pmid: '41589540', afirmacion: 'Algunas guías limitan la subida a 8 en 24 horas', fichas: ['natremia:salinoHipertonico'], frase: 'Current guidelines recommend limiting sodium correction to ≤8 mmol/L per 24 hours to minimize ODS risk.' },
 ];
 
 /**

@@ -52,12 +52,17 @@ export const casosTratamiento: Caso[] = [
     fuentes: [
       { pmid: '17913972', frase: 'Unrecognized hypovolemia and other reversible causes of water retention pose a risk for inadvertent overcorrection.' },
       { pmid: '42812502', frase: 'saline infusion and water diuresis are 2 common factors underlying the overcorrection of hyponatremia' },
+      // H10–H11: predictores de sobrecorrección (cohorte retrospectiva).
+      { pmid: '41589540', frase: 'Independent predictors of overcorrection included younger age, lower admission sodium levels, and higher volumes of 0.9% NaCl administered in the emergency room' },
     ],
   },
   {
     id: 21, nombre: 'Vómitos con salino 0,9 % y desmopresina', causas: { perdidasDigestivas: 1 }, farmacos: { salinoIsotonico: 1, desmopresina: 1 },
     esperado: [horas({ natremia: ['↓', '↓↓'] }, { aviso: 'no' })],
-    fuentes: [{ pmid: '39009016', frase: 'In order to ensure optimal patient outcome, close monitoring and readiness for administration of either hypotonic fluids or desmopressin may be crucial in the decision-making process for specific treatment and eventual overcorrection consequences.' }],
+    fuentes: [
+      // H10–H11: si se ha pasado, volver a bajar la natremia.
+      { pmid: '12861122', frase: 'When patients are overtreated, neurologic damage can be prevented by relowering the serum sodium (SNa) so that the daily increase in SNa remains below 10 mmol/L/24 hours.' },
+      { pmid: '39009016', frase: 'In order to ensure optimal patient outcome, close monitoring and readiness for administration of either hypotonic fluids or desmopressin may be crucial in the decision-making process for specific treatment and eventual overcorrection consequences.' }],
   },
   {
     id: 22, nombre: 'SIADH con vaptán', causas: { adhAutonoma: 1 }, farmacos: { vaptan: 1 },

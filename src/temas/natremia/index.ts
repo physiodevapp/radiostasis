@@ -1,7 +1,6 @@
 import { biblioteca } from '../../fisiologia';
 import { filtrarReferencias, importarNodos, importarRelaciones, type ImportacionRelacion } from '../../fisiologia/importar';
 import { aplicarAjustes } from '../../motor/ajustes';
-import { tratamientos } from '../../motor/motor';
 import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
 import { ajustes } from './calibracion';
 import { casos } from './casos';
@@ -24,8 +23,8 @@ import { frasesNatremia } from './frases';
  * Fase N6b (docs/natremia/revision-n6-fable.md, R1–R20): 8 tratamientos (6
  * nuevos, la tiazida y el asa de la fase 4), las relaciones 237–250 (sin la 243
  * ni la 247) y la 82–85, la escala «horas» (`horizonteHoras`), el aviso de
- * corrección rápida y los casos 15–36 (`casos-tratamiento.ts`). Hasta la N6c
- * la interfaz usa `natremiaInterfaz`: el mismo modelo sin los tratamientos.
+ * corrección rápida y los casos 15–36 (`casos-tratamiento.ts`). Desde la N6c la
+ * interfaz usa este mismo modelo, con la pestaña «Tratamientos».
  */
 
 /** Panel de analítica: los cuatro valores del diagnóstico (PMID 28174217) y los demás. */
@@ -148,18 +147,18 @@ export const avisos: AvisosTema = {
     minRaras: 2,
     minNoComunes: 3,
   },
-  // Fase N6 (R12–R14): solo en «horas» con partida crónica. Textos pendientes de Fable 5.2 (N6c).
+  // Fase N6 (R12–R14): solo en «horas» con partida crónica. Textos de la N6c (H10: «el riesgo es menor»), pendientes de Fable 5.2.
   correccionRapida: {
     celula: 'volCerebro',
     natremia: 'natremia',
     niveles: [
       {
         nivel: 'riesgo', natremiaPartida: ['↓↓'], titulo: 'Corrección demasiado rápida',
-        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas.',
+        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas; algunas, a 8.',
       },
       {
         nivel: 'precaucion', natremiaPartida: ['↓'], titulo: 'Subida rápida',
-        texto: 'La célula del cerebro, adaptada, se encoge por debajo de su tamaño: la subida ha sido rápida. Con una natremia de partida poco baja, el riesgo de desmielinización es bajo. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas.',
+        texto: 'La célula del cerebro, adaptada, se encoge por debajo de su tamaño: la subida ha sido rápida. Con una natremia de partida poco baja, el riesgo de desmielinización es menor. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas; algunas, a 8.',
       },
     ],
     fuentes: [
@@ -168,6 +167,8 @@ export const avisos: AvisosTema = {
       { pmid: '16410747', frase: 'When chronic hyponatremia is rapidly corrected, reaccumulation of brain organic osmolytes is delayed and brain cell shrinkage occurs, leading to the osmotic demyelination syndrome (ODS).' },
       // R12: el riesgo es mayor cuanto más baja estaba la natremia (dos niveles).
       { pmid: '42946956', frase: 'initial serum sodium ≤ 105 meq/L [aOR 10.3, 95% confidence interval (CI) 3.3-32.3]' },
+      // H11: hay guías que dicen 8 (cohorte retrospectiva).
+      { pmid: '41589540', frase: 'Current guidelines recommend limiting sodium correction to ≤8 mmol/L per 24 hours to minimize ODS risk.' },
       // R14: sin aviso al corregir deprisa una hipernatremia en adultos.
       { pmid: '30948456', frase: 'We did not find any evidence that rapid correction of hypernatremia is associated with a higher risk for mortality, seizure, alteration of consciousness, and/or cerebral edema in critically ill adult patients' },
     ],
@@ -196,31 +197,3 @@ export const natremia: Modelo = { ...base, relaciones: aplicarAjustes(relaciones
 
 /** Modelo sin calibrar: punto de partida de `npm run calibrar -- natremia`. */
 export const natremiaSinCalibrar: Modelo = { ...base, relaciones: relacionesSinCalibrar };
-
-/**
- * Fase N6b: el modelo sin los tratamientos (nodos `farmaco`, sus relaciones,
- * las que solo modulaban o bloqueaban relaciones de ellos, los casos con
- * tratamientos, la escala «horas» y su aviso). Con los tratamientos a 0 da
- * exactamente lo mismo que el modelo completo (un test lo vigila). Lo usa la
- * interfaz hasta la N6c, que pondrá la pestaña «Tratamientos» y sus fichas.
- */
-export function sinTratamientos(m: Modelo): Modelo {
-  const t = tratamientos(m);
-  const quitadas = new Set(m.relaciones.filter((r) => t.has(r.origen)).map((r) => r.n));
-  const relaciones = m.relaciones.filter(
-    (r) => !quitadas.has(r.n) && !((r.tipo === 'modula' || r.tipo === 'bloquea') && r.relaciones.every((n) => quitadas.has(n))),
-  );
-  const { horizonteHoras: _h, ...parametros } = m.parametros;
-  const avisosSin = m.avisos ? (({ correccionRapida: _c, ...resto }) => resto)(m.avisos) : undefined;
-  return {
-    ...m,
-    nodos: m.nodos.filter((n) => !t.has(n.id)),
-    relaciones: filtrarReferencias(relaciones),
-    casos: m.casos.filter((c) => !c.farmacos),
-    parametros,
-    ...(avisosSin ? { avisos: avisosSin } : {}),
-  };
-}
-
-/** Lo que ve la interfaz hasta la N6c. */
-export const natremiaInterfaz = sinTratamientos(natremia);

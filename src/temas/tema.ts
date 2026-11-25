@@ -108,4 +108,23 @@ export interface TextosTema {
   notaVista?: { titular: string; texto: string };
   /** Ficha de estudio exportable: indicador principal y preguntas de la hoja de trabajo (sin ellos, los de la hipertensión). */
   fichaEstudio?: { titulo: string; valores: [nombre: string, id: string][]; salidas: string; preguntas: string[] };
+  /**
+   * Fase N6c: cómo llama el tema a sus fármacos (la natremia, «Tratamientos»):
+   * pestaña, grupo de casos, rótulo de la nota del caso y tipo en la ficha. Sin
+   * ellos, los de la hipertensión («Fármacos», «Con fármacos», «El fármaco.»).
+   */
+  farmacos?: { pestana: string; grupoCasos: string; rotuloNota: string; tipo: string; quitar: string };
+  /**
+   * Fase N6c: escala «Horas» (solo los temas con `parametros.horizonteHoras`):
+   * nota bajo el selector de escala, según la partida, y rótulos del
+   * interruptor de la partida.
+   */
+  horas?: {
+    nota: { cronica: string; aguda: string };
+    partida: { titulo: string; aguda: string; cronica: string; ayuda: string };
+    /** Pastilla de los tratamientos que solo actúan en «Horas» (los sueros). */
+    soloHoras: string;
+    /** Nota del panel de tratamientos si hay uno de ellos puesto fuera de «Horas». */
+    soloHorasFuera: string;
+  };
 }

@@ -2,6 +2,8 @@
 
 25 nov 2026 · revisión de la N6b (rama `n6-tratamientos`, commit `b24879f`): motor de «Horas», relaciones 237–250, aviso, casos 15–36 y `docs/natremia/calibracion.md` (sección N6). No se ha tocado código, datos ni tests: este documento es lo único que cambia. **Lo marcado [MODELO] necesita el visto bueno de Edu.**
 
+**Aprobación (25 nov 2026):** Edu aprobó H1–H12 con la opción principal: H6 (250 = 242 = 0,6, con un test que las ate), H7 (248 de 0,3 a 0,6, recalibrando los casos 29, 30 y 35), H8 (la 246 modula también la 18; celda de la orina del caso 27 a «=»), H9 (en «Horas» los diuréticos empiezan ahora: nota en la interfaz y línea en «Límites conocidos»), H10 (sin cambios de celdas; cinco notas para las fichas) y H11 (12861122 y 41589540 a la bibliografía, cotejados; 17395650 no). Aplicadas en la N6c: datos en `docs/natremia/calibracion.md` (sección «Revisión de «Horas» aplicada»), interfaz y fichas en `docs/plan.md`.
+
 ## Resumen
 
 - **El motor hace lo aprobado en R1–R5.** Sin cambios (H1).

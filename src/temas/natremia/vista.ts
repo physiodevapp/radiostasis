@@ -21,12 +21,28 @@ export const textos: TextosTema = {
   tituloSalidas: 'Balances y volúmenes',
   salidasEnFrase: 'balances y volúmenes',
   sonido: 'Sonido: sintonía al girar los mandos',
-  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado.',
+  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento: pon uno en la pestaña «Tratamientos».',
   comoLeer:
     'La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.',
   notaVista: {
     titular: 'Concentración no es cantidad.',
     texto: 'La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.',
+  },
+  // Fase N6c: tratamientos y escala «Horas». TEXTOS PROVISIONALES (Opus 5.5, 25 nov 2026), pendientes de Fable 5.2.
+  farmacos: { pestana: 'Tratamientos', grupoCasos: 'Tratamientos', rotuloNota: 'El tratamiento.', tipo: 'Tratamiento', quitar: 'Quitar tratamiento' },
+  horas: {
+    nota: {
+      cronica: 'Los tratamientos empiezan ahora; sin tratamiento no cambia nada',
+      aguda: 'Los tratamientos empiezan ahora; sin tratamiento, la enfermedad sigue su curso',
+    },
+    partida: {
+      titulo: 'Partida',
+      aguda: 'Aguda (menos de 48 h)',
+      cronica: 'Crónica',
+      ayuda: 'De dónde parte el paciente: aguda, la de «Días» (el cerebro aún no se ha adaptado); crónica, la del estado estable (ya se ha adaptado)',
+    },
+    soloHoras: 'solo en Horas',
+    soloHorasFuera: 'Los sueros solo actúan en «Horas»: un suero se pone unas horas. En esta escala no hacen nada.',
   },
   fichaEstudio: {
     titulo: 'Natremia',
@@ -56,6 +72,16 @@ export const nombreCorto: Record<string, string> = {
   hiperglucemia: 'Hiper­glucemia',
   edad: 'Edad',
   dietaSolutos: 'Dieta pobre en solutos',
+
+  // Fase N6c: tratamientos.
+  salinoIsotonico: 'Salino 0,9\u00a0%',
+  salinoHipertonico: 'Salino hiper­tónico 3\u00a0%',
+  restriccionHidrica: 'Restricción hídrica',
+  vaptan: 'Vaptán',
+  desmopresina: 'Desmo­presina',
+  urea: 'Urea oral',
+  tiazida: 'Tiazida',
+  diureticoAsa: 'Diurético de asa',
 
   osmP: 'Osm. efectiva',
   adh: 'ADH',
@@ -87,6 +113,25 @@ export const nombreCorto: Record<string, string> = {
 
 /** Nombre en el panel de analítica, si difiere del corto. */
 export const nombreAnalitica: Record<string, string> = { osmP: 'Osm. plasmática' };
+
+/** Fase N6c: pastilla («dónde actúa») e insignia de cada tratamiento. Los sueros, «solo en Horas» (la pone la interfaz). */
+export const farmacosVista: Record<string, { pastilla: string; insignia: string }> = {
+  salinoIsotonico: { pastilla: 'vena', insignia: 'SSF' },
+  salinoHipertonico: { pastilla: 'vena', insignia: 'NaCl 3 %' },
+  restriccionHidrica: { pastilla: 'bebida', insignia: 'restricción' },
+  vaptan: { pastilla: 'receptor V2', insignia: 'vaptán' },
+  desmopresina: { pastilla: 'receptor V2', insignia: 'DDAVP' },
+  urea: { pastilla: 'orina', insignia: 'urea' },
+  tiazida: { pastilla: 'túbulo distal', insignia: 'tiazida' },
+  diureticoAsa: { pastilla: 'asa de Henle', insignia: 'asa' },
+};
+
+/** Orden de los 8 tratamientos en la rejilla de 3: sueros, lo que se bebe, el receptor V2, la orina y los diuréticos. */
+export const ordenFarmacos = [
+  'salinoIsotonico', 'salinoHipertonico', 'restriccionHidrica',
+  'vaptan', 'desmopresina', 'urea',
+  'tiazida', 'diureticoAsa',
+];
 
 /** Orden de los 11 mandos en la rejilla de 3 (el del encargo de la N4). */
 export const ordenCausas = [
@@ -141,6 +186,29 @@ export const queMirar: Record<number, string> = {
   12: 'La sal cambia el volumen, no la natremia: suben el sodio del cuerpo y el extracelular, y el sodio urinario sube mucho. Da sed, se bebe y se orina más: la natremia queda casi igual. La renina y la aldosterona bajan.',
   13: 'Con poca sal el riñón la conserva: suben la renina y la aldosterona y baja el sodio urinario. El volumen extracelular baja algo, pero la natremia no cambia.',
   14: 'La edad sola no mueve nada. Hace falta otra causa, como la falta de agua: compara con el caso 11.',
+  // Fase N6c: casos de tratamiento. TEXTOS PROVISIONALES (Opus 5.5, 25 nov 2026), pendientes de Fable 5.2.
+  15: 'Beber menos corrige el SIADH, pero despacio. En estado estable la natremia sube de muy baja a baja; la ADH sigue alta y la orina, concentrada. Cambia a «Horas»: en 24 horas apenas se mueve.',
+  16: 'Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia casi a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).',
+  17: 'La misma enfermedad con un tercio de la dosis del caso 16: la natremia sube poco a poco y la célula del cerebro mantiene su tamaño. Sin aviso.',
+  18: 'Partida aguda: la célula del cerebro está hinchada y aún no ha soltado osmolitos. La misma dosis que en el caso 16 la devuelve a su tamaño sin encogerla. Cambia la partida a «Crónica» y compara.',
+  19: 'El mismo suero que en los vómitos (caso 20) no mejora el SIADH: la ADH sigue alta, la orina concentrada y el sodio sale por la orina. El agua se queda y la natremia no sube. Fíjate en la ADH y en la orina, no en los volúmenes: aquí el simulador llena de más el extracelular.',
+  20: 'Faltaba volumen y la ADH estaba alta. El salino llena el volumen, la ADH se apaga y sale mucha orina diluida. En estas 24 horas la natremia sube poco: la subida fuerte llega después, con la orina diluida. Es el riesgo de sobrecorrección.',
+  21: 'La desmopresina frena la orina diluida del caso 20: compara la diuresis. Con la orina fija, el salino 0,9 % se comporta como en el SIADH y la natremia acaba más baja que al empezar.',
+  22: 'En «Horas» el vaptán sube la natremia sin encoger la célula del cerebro. Cambia a estado estable: la natremia se normaliza, con sed y más orina, aunque la ADH sigue alta.',
+  23: 'En «Horas» la urea sube la natremia menos que el vaptán (caso 22) y la orina aumenta. En estado estable la natremia queda baja, pero menos que sin tratamiento.',
+  24: 'La desmopresina a dosis plena sustituye a la ADH que falta: todo vuelve a lo normal. Solo la ADH propia queda al mínimo.',
+  25: 'Todo igual que sin desmopresina (caso 3): el riñón no responde. Así se distingue de la diabetes insípida central (caso 24).',
+  26: 'Míralo en «Días». Con desmopresina la orina no puede diluirse: el agua que se bebe se queda, la natremia baja mucho y la célula del cerebro se hincha.',
+  27: 'En el mayor, la tiazida sola apenas baja la natremia. Bajan el volumen extracelular y el potasio, y sube la renina. En «Días» el sodio urinario sube: se pierde sodio.',
+  28: 'Con polidipsia, la tiazida baja la natremia bastante más que la polidipsia sola: no deja diluir la orina para eliminar el agua que entra. Compara con el caso 35 (asa).',
+  29: 'El asa saca sodio y agua: bajan el volumen extracelular y el potasio, y sube la renina. La natremia no cambia y la orina sale menos concentrada.',
+  30: 'Partida aguda, en «Horas». El asa baja el volumen extracelular, pero la natremia sigue baja: el volumen circulante sigue bajo y la renina, muy alta.',
+  31: 'Control: en una persona sana el salino 0,9 % no cambia la natremia. Sube el volumen extracelular y el sodio sale por la orina.',
+  32: 'Control: el salino hipertónico sube la natremia de una persona sana y encoge la célula del cerebro. Suben la sed y la ADH. Sin aviso: la natremia no estaba baja.',
+  33: 'Control: el vaptán sube algo la natremia de una persona sana; da sed y más orina.',
+  34: 'Control: la desmopresina baja la natremia de una persona sana. La ADH propia y la sed se frenan.',
+  35: 'Con la misma polidipsia que el caso 28, el asa apenas mueve la natremia, al contrario que la tiazida. Baja el volumen extracelular y la orina sale abundante.',
+  36: 'La polidipsia crónica deja la natremia poco baja y el cerebro adaptado. El salino hipertónico la normaliza en 24 horas y la célula se encoge: el aviso es de precaución, porque la natremia de partida no era muy baja.',
 };
 
 export const notaRetencion = '';
