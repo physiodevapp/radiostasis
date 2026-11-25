@@ -211,13 +211,13 @@ export function crearDialNatremia(alAbrir?: (id: string) => void): IndicadorPrin
     zonaNormal,
     ...franjas,
     ...marcas,
-    // Los rótulos de zona van fuera de las marcas (en el hueco de abajo y bajo el arco normal).
-    s('text', { x: 68, y: 226, class: 'dial-zona' }, 'HIPO'),
-    s('text', { x: C, y: 82, 'text-anchor': 'middle', class: 'dial-zona' }, 'NORMAL'),
-    s('text', { x: 192, y: 226, 'text-anchor': 'end', class: 'dial-zona' }, 'HIPER'),
     agujaOsm,
     agujaNa,
     s('circle', { cx: C, cy: C, r: 12, class: 'dial-eje' }),
+    // Los rótulos de zona y del centro van después de las agujas, con un halo del color de la esfera (N5d): la aguja pasa por debajo y el texto se lee siempre.
+    s('text', { x: 68, y: 226, class: 'dial-zona' }, 'HIPO'),
+    s('text', { x: C, y: 82, 'text-anchor': 'middle', class: 'dial-zona' }, 'NORMAL'),
+    s('text', { x: 192, y: 226, 'text-anchor': 'end', class: 'dial-zona' }, 'HIPER'),
     textoAgua,
     textoSodio,
   );

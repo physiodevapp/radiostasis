@@ -2,9 +2,8 @@ import { flecha } from '../../motor/motor';
 import type { Modelo } from '../../motor/tipos';
 import { h, s } from '../dom';
 import { MOVIL } from '../hoja';
-import { zoomPagina } from '../preferencias';
 import type { VistaCentral } from '../vista-central';
-import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, NIVEL_NORMAL, rejilla, type ConfigBebida } from './calculo';
+import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, NIVEL_NORMAL, rejilla, rotulosBebida, type ConfigBebida } from './calculo';
 
 /**
  * Vista de la natremia (fase N5, diseño de la N4: docs/natremia/vista-n4.md y
@@ -86,9 +85,9 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   const diuresisTexto = texto(498, 308, '', 'nv-texto nv-texto-tenue nv-mono nv-once');
   // Móvil: «Orina ↓↓» sobre la escala, en letra grande.
   const orinaMovil = texto(498, 314, '', 'nv-texto nv-mov nv-mono', 'start');
-  // Móvil: bebida (con la flecha de la sed) y «sin agua» a la izquierda del grifo.
-  const bebidaMovil = texto(424, 34, '', 'nv-texto nv-mov nv-mono', 'end');
-  const sinAguaMovil = texto(424, 58, 'sin agua', 'nv-texto nv-mov nv-fuerte', 'end');
+  // Móvil: «Bebida» con la flecha de lo que se bebe (o «sin agua») y, debajo, la sed, a la izquierda del grifo.
+  const bebidaMovil = texto(424, 32, '', 'nv-texto nv-mov nv-mono', 'end');
+  const sedMovil = texto(424, 54, '', 'nv-texto nv-texto-tenue nv-mov nv-sed-movil nv-mono', 'end');
   // Móvil: nombre de cada depósito y su flecha (subir y bajar nunca solo por color).
   const aMovil = (x: number, nombre: string) => {
     const flechaTxt = s('tspan', { x, dy: 24, class: 'nv-mono nv-flecha-movil' });
@@ -107,11 +106,12 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   );
   const perdidas = s('g', { class: 'nv-perdidas' },
     s('g', { class: 'nv-perdidas-flujo' },
+      s('path', { d: 'M272 250v50', class: 'nv-tubo-borde' }),
       s('path', { d: 'M272 250v50', class: 'nv-tubo' }),
       ...[0, 1].map(() => s('path', { d: GOTA(272, 302), class: 'nv-anim nv-caer nv-gota-perdidas' })),
     ),
     texto(282, 342, 'pérdidas digestivas: agua y sodio', 'nv-texto nv-pequeno nv-esc'),
-    texto(266, 330, 'pérdidas digestivas', 'nv-texto nv-mov', 'start'),
+    texto(266, 330, 'pérdidas digestivas', 'nv-texto nv-mov nv-perdidas-movil', 'start'),
   );
   const gotasOrina = [0, 1].map(() => s('path', { d: GOTA(528, 262), class: 'nv-anim nv-caer nv-gota-orina' }));
   const agujaOrina = s('rect', { y: 323, width: 2.5, height: 16, class: 'nv-ventana-aguja' });
@@ -121,8 +121,11 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   const celula = s('circle', { cx, cy, class: 'nv-astrocito' });
   const nucleo = s('ellipse', { cx, cy, class: 'nv-nucleo' });
   const osmDentro = s('path', { class: 'nv-osmolito' });
-  const osmFuera = s('path', { class: 'nv-osmolito-fuera' });
-  const grupoFuera = s('g', {}, osmFuera, texto(766, 222, 'soltados', 'nv-texto nv-texto-tenue nv-pequeno', 'middle'));
+  const osmFuera = s('path', { class: 'nv-osmolito-fuera nv-esc' });
+  const osmFueraMovil = s('path', { class: 'nv-osmolito-fuera nv-osmolito-fuera-movil nv-mov' });
+  // Móvil: «soltados» en letra grande, abajo a la izquierda del cráneo, y los rombos en dos filas a su derecha (sin tocar la célula ni el borde).
+  const grupoFuera = s('g', {}, osmFuera, texto(766, 222, 'soltados', 'nv-texto nv-texto-tenue nv-pequeno nv-esc nv-soltados-esc', 'middle'),
+    osmFueraMovil, texto(598, 270, 'soltados', 'nv-texto nv-texto-tenue nv-mov nv-soltados-movil'));
   const flechasCerebro = [0, 1, 2, 3].map((i) => s('g', {}, chevron('nv-anim nv-desliza', i * 0.4)));
   const aguaCerebro = s('g', { class: 'nv-flechas' }, ...flechasCerebro);
   const estadoCerebro = texto(cx, 304, '', 'nv-texto', 'middle');
@@ -194,7 +197,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       s('g', { class: 'nv-ventana-marcas' }, ...[502, 524, 546, 568, 590].map((x) => s('line', { x1: x, y1: 325, x2: x, y2: x === 546 ? 331 : 329 }))),
       agujaOrina,
     ),
-    s('g', { class: 'nv-mov-grupo' }, orinaMovil, bebidaMovil, sinAguaMovil, rC.nodo, rI.nodo, rP.nodo, estadoCerebroMovil),
+    s('g', { class: 'nv-mov-grupo' }, orinaMovil, bebidaMovil, sedMovil, rC.nodo, rI.nodo, rP.nodo, estadoCerebroMovil),
     // Cerebro.
     s('path', { d: 'M585 150A108 108 0 0 1 795 150L795 284L585 284Z', class: 'nv-craneo-fondo' }),
     sodioCerebro,
@@ -222,14 +225,11 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   );
 
   // Móvil: el dibujo se recorta a lo que tiene (sin la banda de rótulos y leyenda
-  // del escritorio) para que llene el recuadro; los botones van sobre el hueco
-  // entre el plasma y el cráneo (estilos.css, «Natremia en el móvil»).
+  // del escritorio) para que llene el recuadro; los botones van en su propia fila,
+  // encima del dibujo y sin taparlo (estilos.css, «Natremia en el móvil»).
   const ajustarCaja = () => {
     if (MOVIL.matches) {
-      // Arriba queda una franja para los botones (50 px): se calcula en unidades del dibujo.
-      const ancho = svg.getBoundingClientRect().width / zoomPagina() || 364;
-      const sobra = Math.max(0, (50 * 782) / ancho - 54);
-      svg.setAttribute('viewBox', `14 ${r1(16 - sobra)} 782 ${r1(338 + sobra)}`);
+      svg.setAttribute('viewBox', '14 14 782 340');
     } else svg.setAttribute('viewBox', `0 0 ${ANCHO} ${ALTO}`);
     raizMovil();
   };
@@ -379,6 +379,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
         return rombo(cx + f * d.radio * Math.cos(t), cy + f * d.radio * Math.sin(t), 4);
       }).join(''));
       osmFuera.setAttribute('d', Array.from({ length: d.osmolitosFuera }, (_, i) => rombo(748 + (i % 4) * 12, 236 + Math.floor(i / 4) * 13, 4)).join(''));
+      osmFueraMovil.setAttribute('d', Array.from({ length: d.osmolitosFuera }, (_, i) => rombo(716 + (i % 6) * 13, 257 + Math.floor(i / 6) * 14, 5)).join(''));
       ver(grupoFuera, d.osmolitosFuera > 0);
       ver(aguaCerebro, d.aguaCerebro !== 0);
       [-90, -10, 80, 170].forEach((a, i) => {
@@ -403,8 +404,9 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       fVce.textContent = flecha(valores.vce ?? 0);
       fVec.textContent = flecha(valores.vec ?? 0);
       sedTexto.textContent = `sed ${flecha(valores.sed ?? 0)}`;
-      bebidaMovil.textContent = `Bebida ${flecha(valores.sed ?? 0)}`;
-      ver(sinAguaMovil, d.sinAgua);
+      const rb = rotulosBebida(d.ingesta, d.sinAgua, valores.sed ?? 0);
+      bebidaMovil.textContent = rb.bebida;
+      sedMovil.textContent = rb.sed;
       orinaMovil.textContent = `Orina ${flecha(valores.diuresis ?? 0)}`;
       diuresisTexto.textContent = `diuresis ${flecha(valores.diuresis ?? 0)}`;
       svg.setAttribute('aria-label', d.descripcion);

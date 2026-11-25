@@ -5013,6 +5013,7 @@ button.analito .chip-fuera {
 .nv-solutos { fill: var(--tenue); }
 .nv-liquido-intersticio { fill: #24323d; }
 .nv-edema { fill: none; stroke: #8fa9bd; stroke-width: 1.4; }
+.nv-soltados-esc { paint-order: stroke; stroke: #1f2a33; stroke-width: 4px; stroke-linejoin: round; }
 .nv-sodio { fill: var(--texto); }
 .nv-sodio-cerebro { opacity: 0.9; }
 .nv-liquido-plasma { fill: #6e1a1c; }
@@ -5026,7 +5027,8 @@ button.analito .chip-fuera {
 .nv-flechas { fill: none; stroke: var(--texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .nv-fuga { stroke: #e2a196; }
 .nv-llave { fill: none; stroke: var(--tenue); stroke-width: 1.2; }
-.nv-tubo { stroke: #4a423a; stroke-width: 6; stroke-linecap: round; }
+.nv-tubo-borde { stroke: #8fa9bd; stroke-width: 10; stroke-linecap: round; }
+.nv-tubo { stroke: #24323d; stroke-width: 6; stroke-linecap: round; }
 .nv-gota-perdidas { fill: #24323d; stroke: #8fa9bd; stroke-width: 1; }
 .nv-ureter { fill: none; stroke: #8e443c; stroke-width: 4; }
 .nv-rinon { fill: #8e443c; }
@@ -5084,7 +5086,14 @@ button.analito .chip-fuera {
 .nv-movil .nv-adapt-movil { font-size: 18px; }
 .nv-movil .nv-perdidas-flujo { transform: translateX(-14px); }
 .nv-movil .nv-escala-orina { transform: translate(498px, 322px) scale(1.4) translate(-498px, -322px); }
-.nv-movil .nv-tubo { stroke-width: 6; }
+.nv-movil .nv-tubo-borde { stroke-width: 13; }
+.nv-movil .nv-tubo { stroke-width: 8; }
+.nv-movil .nv-gota-perdidas { stroke-width: 1.6; }
+/* Rótulos del móvil con halo del color del fondo, para que no los pisen los puntos ni las líneas. */
+.nv-movil .nv-perdidas-movil { fill: #8fa9bd; font-weight: 600; paint-order: stroke; stroke: #211a17; stroke-width: 5px; stroke-linejoin: round; }
+.nv-movil .nv-soltados-movil { font-size: 19px; font-weight: 600; fill: var(--texto); paint-order: stroke; stroke: #1f2a33; stroke-width: 5px; stroke-linejoin: round; }
+.nv-movil .nv-osmolito-fuera-movil { stroke-width: 2.2; }
+.nv-movil .nv-sed-movil { font-size: 18px; }
 .nv-movil .nv-deposito { stroke-width: 2.5; }
 .nv-movil .nv-chip-adaptacion { stroke-width: 1.5; }
 .en-movil .vista-natremia-svg { border-radius: 6px; }
@@ -5093,19 +5102,27 @@ button.analito .chip-fuera {
   position: relative;
 }
 .en-movil .vista-natremia.nv-movil .botones-vasos {
-  position: absolute;
-  top: 6px;
-  left: 8px;
+  position: static;
   flex-direction: row;
-  gap: 6px;
-  z-index: 2;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
 }
 .nv-movil .nv-chip-edema { transform: translate(322px, 59px) scale(1.7) translate(-322px, -59px); }
-.en-movil .vista-natremia.nv-movil .boton-pausa,
-.en-movil .vista-natremia.nv-movil .boton-leer {
-  background: rgba(33, 26, 23, 0.85);
-}
 
+/* Dial de la natremia (N5d): los textos van sobre las agujas, con un halo del color de la esfera, y se leen siempre. */
+.dial-natremia .dial-zona,
+.dial-natremia .dial-pam {
+  paint-order: stroke;
+  stroke: #F3D58F;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  font-weight: 600;
+}
+[data-tema='clasico'] .dial-natremia .dial-zona,
+[data-tema='clasico'] .dial-natremia .dial-pam {
+  stroke: #211d19;
+}
 /* Dial de la natremia (N5c): rótulos de zona y centro fuera de las marcas y más grandes. */
 .dial-natremia .dial-zona { font-size: 14px; }
 .dial-natremia .dial-pam { font-size: 17px; }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
-import { aporteBebida, calcularDibujo, ingesta, nivel } from '../src/app/natremia/calculo';
+import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
 import { natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 
@@ -41,6 +41,24 @@ describe('bebida (corrección 1): sale de los aportes del modelo al agua corpora
     expect(dibujo(caso(2).causas, 'estable').ingesta).toBeGreaterThan(0.6);
     // SIADH: la sed está frenada y se bebe menos.
     expect(dibujo(caso(1).causas, 'estable').ingesta).toBeLessThan(0.5);
+  });
+});
+
+describe('rótulos de la bebida en el móvil (N5d): la flecha de «Bebida» es lo que se bebe; la sed va aparte', () => {
+  const rotulos = (id: number, escala: Escala) => {
+    const causas = caso(id).causas;
+    const valores = simular(natremia, causas, escala).valores;
+    const d = calcularDibujo(natremia, central, valores, causas, escala);
+    return rotulosBebida(d.ingesta, d.sinAgua, valores.sed);
+  };
+  it('caso 4 (polidipsia), estable: bebida ↑ y sed ↓', () => {
+    expect(rotulos(4, 'estable')).toEqual({ bebida: 'Bebida ↑', sed: 'sed ↓' });
+  });
+  it('caso 10 (falta de agua), en días: sin agua, sin flecha de bebida, y sed ↑↑', () => {
+    expect(rotulos(10, 'dias')).toEqual({ bebida: 'Bebida · sin agua', sed: 'sed ↑↑' });
+  });
+  it('caso 4 en minutos: bebida ↑', () => {
+    expect(rotulos(4, 'minutos').bebida).toBe('Bebida ↑');
   });
 });
 

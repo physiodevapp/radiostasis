@@ -65,6 +65,20 @@ export function ingesta(modelo: Modelo, valores: Estado, config: ConfigBebida): 
   return recorte(0.5 + (0.5 * aporteBebida(modelo, valores, config)) / escala, 0, 1);
 }
 
+/**
+ * Rótulos de la bebida en el móvil (retoque N5d). La flecha de «Bebida» sale de
+ * lo que se bebe (la ingesta, con la desviación (ing − 0,5) × 2 y los umbrales
+ * de siempre), no de la sed: en la polidipsia la sed baja y se bebe mucho; sin
+ * agua la sed sube y no se bebe nada. Sin agua, «Bebida» no lleva flecha. La
+ * sed va aparte, en su propio rótulo.
+ */
+export function rotulosBebida(ing: number, sinAgua: boolean, sed: number): { bebida: string; sed: string } {
+  return {
+    bebida: sinAgua ? 'Bebida · sin agua' : `Bebida ${flecha(recorte((ing - 0.5) * 2))}`,
+    sed: `sed ${flecha(recorte(sed))}`,
+  };
+}
+
 /** Mezcla dos colores #RRGGBB. */
 export function mezcla(c1: string, c2: string, t: number): string {
   const a = [1, 3, 5].map((k) => parseInt(c1.slice(k, k + 2), 16));
