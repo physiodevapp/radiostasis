@@ -2,7 +2,7 @@
 
 25 nov 2026 · **Borrador de Opus 5.5, pendiente de la revisión de Fable 5.2 y de la aprobación de Edu.** No hay código. Entrada de la fase N6 (`propuesta-modelo.md`, «Alcance» y «Plan de fases»).
 
-> **Depende de la revisión del cerebro en «Días»** (`docs/natremia/revision-cerebro-fable.md`, en curso). La lección central de la N6 (corregir deprisa una hiponatremia crónica encoge la célula del cerebro) usa las relaciones 227–229. Si Edu cambia sus pesos, las flechas de los casos de tratamiento de abajo se recalculan, pero el diseño no cambia.
+> **Depende de la revisión del cerebro en «Días»** (`docs/natremia/revision-cerebro-fable.md`, B1–B8, pendientes de Edu). La lección central de la N6 (corregir deprisa una hiponatremia crónica encoge la célula del cerebro) usa las relaciones 227–229. Esta propuesta da por hecha la opción principal (227 por debajo de 0 en 1,35; 229 en 1). Su B6 (que «Días» tenga adaptación parcial y la célula sin adaptar pase a «Horas») se decide aquí, en la N6: ver P9.
 
 ## Resumen
 
@@ -174,6 +174,7 @@ Flechas como siempre, comparadas con la persona sana. «Horas» parte de la esca
 | P6 | Relaciones opcionales 243 (vaptán → sed) y 247 (tiazida → ADH) | Solo si la calibración no las saca solas |
 | P7 | Las 4 relaciones con fuente pendiente (237, 238, 248, 249) | No entran sin frase; si no aparece, supuesto validado por Edu |
 | P8 | Casos 15–33 como batería de tests | Aprobar tras la revisión de Fable |
+| P9 | B6 de la revisión del cerebro: ¿la partida «aguda» sale de «Días» (como en este borrador) o «Días» pasa a tener adaptación parcial y la partida aguda es «Minutos» con los acumuladores de «Días»? | Pendiente de la revisión de Fable de esta propuesta |
 
 ## Límites conocidos (previstos)
 
