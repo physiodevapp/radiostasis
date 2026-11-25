@@ -202,7 +202,7 @@ export function crearDialNatremia(alAbrir?: (id: string) => void): IndicadorPrin
   );
   const agujaNa = s('line', { x1: C, y1: C, x2: C, y2: 44, class: 'dial-aguja-na', 'stroke-width': 6, 'stroke-linecap': 'round' });
   const textoAgua = s('text', { x: C, y: 168, 'text-anchor': 'middle', class: 'dial-pam' });
-  const textoSodio = s('text', { x: C, y: 187, 'text-anchor': 'middle', class: 'dial-pam' });
+  const textoSodio = s('text', { x: C, y: 192, 'text-anchor': 'middle', class: 'dial-pam' });
   const dibujo = s(
     'svg',
     { viewBox: '0 0 260 260', 'aria-hidden': 'true', class: 'dial-svg' },
@@ -211,9 +211,10 @@ export function crearDialNatremia(alAbrir?: (id: string) => void): IndicadorPrin
     zonaNormal,
     ...franjas,
     ...marcas,
-    s('text', { x: 54, y: 206, class: 'dial-zona' }, 'HIPO'),
-    s('text', { x: C, y: 72, 'text-anchor': 'middle', class: 'dial-zona' }, 'NORMAL'),
-    s('text', { x: 206, y: 206, 'text-anchor': 'end', class: 'dial-zona' }, 'HIPER'),
+    // Los rótulos de zona van fuera de las marcas (en el hueco de abajo y bajo el arco normal).
+    s('text', { x: 68, y: 226, class: 'dial-zona' }, 'HIPO'),
+    s('text', { x: C, y: 82, 'text-anchor': 'middle', class: 'dial-zona' }, 'NORMAL'),
+    s('text', { x: 192, y: 226, 'text-anchor': 'end', class: 'dial-zona' }, 'HIPER'),
     agujaOsm,
     agujaNa,
     s('circle', { cx: C, cy: C, r: 12, class: 'dial-eje' }),

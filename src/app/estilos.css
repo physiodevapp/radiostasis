@@ -5071,6 +5071,45 @@ button.analito .chip-fuera {
 @media (prefers-reduced-motion: reduce) {
   .nv-anim { animation: none; }
 }
-/* Móvil: la vista en una franja, sin rótulos (se leen en «Cómo leer la vista»). */
-.en-movil .vista-natremia .nv-rotulos { display: none; }
+/* Natremia en el móvil (fase N5c): el dibujo ocupa todo el ancho de la tarjeta, con
+   rótulos cortos y grandes (.nv-mov) en lugar de los del escritorio (.nv-esc y
+   .nv-rotulos). Los botones van sobre el hueco entre el plasma y el cráneo. */
+.nv-mov { display: none; }
+.nv-movil .nv-mov:not([display='none']) { display: inline; }
+.nv-movil .nv-esc,
+.nv-movil .nv-rotulos { display: none; }
+.nv-movil .nv-mov { font-size: 21px; }
+.nv-movil .nv-nombre-movil { font-size: 22px; font-weight: 600; }
+.nv-movil .nv-flecha-movil { font-size: 23px; font-weight: 400; }
+.nv-movil .nv-adapt-movil { font-size: 18px; }
+.nv-movil .nv-perdidas-flujo { transform: translateX(-14px); }
+.nv-movil .nv-escala-orina { transform: translate(498px, 322px) scale(1.4) translate(-498px, -322px); }
+.nv-movil .nv-tubo { stroke-width: 6; }
+.nv-movil .nv-deposito { stroke-width: 2.5; }
+.nv-movil .nv-chip-adaptacion { stroke-width: 1.5; }
 .en-movil .vista-natremia-svg { border-radius: 6px; }
+.en-movil .vista-natremia.nv-movil {
+  display: block;
+  position: relative;
+}
+.en-movil .vista-natremia.nv-movil .botones-vasos {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  flex-direction: row;
+  gap: 6px;
+  z-index: 2;
+}
+.nv-movil .nv-chip-edema { transform: translate(322px, 59px) scale(1.7) translate(-322px, -59px); }
+.en-movil .vista-natremia.nv-movil .boton-pausa,
+.en-movil .vista-natremia.nv-movil .boton-leer {
+  background: rgba(33, 26, 23, 0.85);
+}
+
+/* Dial de la natremia (N5c): rótulos de zona y centro fuera de las marcas y más grandes. */
+.dial-natremia .dial-zona { font-size: 14px; }
+.dial-natremia .dial-pam { font-size: 17px; }
+.en-movil .dial-natremia .dial-svg { width: 124px; height: 124px; }
+.en-movil .dial-natremia .dial-zona { font-size: 19px; }
+.en-movil .dial-natremia .dial-pam { font-size: 22px; }
+[data-tamano='grande'] .en-movil .dial-natremia .dial-svg { width: 104px; height: 104px; }
