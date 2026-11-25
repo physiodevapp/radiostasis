@@ -93,7 +93,7 @@ export const casosTratamiento: Caso[] = [
   {
     id: 27, nombre: 'Tiazida en el mayor', causas: { edad: 1 }, farmacos: { tiazida: 1 },
     esperado: [
-      estable({ natremia: ['=', '↓'], volCerebro: '=', sodioU: '=', osmU: ['=', '↓'], vec: '↓', potasio: '↓' }),
+      estable({ natremia: ['=', '↓'], volCerebro: '=', sodioU: '=', osmU: '=', vec: '↓', potasio: '↓' }),
       { escala: 'dias', valores: { sodioU: '↑' } },
     ],
   },

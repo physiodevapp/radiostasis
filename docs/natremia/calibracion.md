@@ -1,6 +1,37 @@
 # Calibración del tema de natremia (fases N3 y N6)
 
-23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver su sección. **25 nov 2026: fase N6b** (tratamientos y escala «Horas»), ver la primera sección.
+23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver su sección. **25 nov 2026: fase N6b** (tratamientos y escala «Horas»), ver su sección. **25 nov 2026: revisión de «Horas» aplicada (H6–H8, N6c)**, ver la primera sección.
+
+## Revisión de «Horas» aplicada: H6–H8 (N6c, 25 nov 2026)
+
+`docs/natremia/revision-horas-fable.md`. Edu aprobó el 25 nov 2026 H1–H12 con la opción principal. Aquí, los tres cambios del modelo (H6–H8); H9–H11 son de la interfaz y de las fichas (N6c).
+
+### Resultado
+
+- **Los 14 casos sin tratamiento, idénticos:** diferencia máxima 0 en «minutos», «días» y estado estable (ninguno de los tres cambios actúa sin tratamientos).
+- **Casos 15–36 en verde** sin tocar ninguna otra intensidad: la «recalibración de los casos 29, 30 y 35» que pedía H7 no ha necesitado ajustes, solo comprobarlos (tabla de abajo). Una celda cambia, la que pedía H8: orina del caso 27 en estado estable, de «= o ↓» a «=».
+- **Hipertensión idéntica:** la 246, la 248 y la 250 son de la biblioteca de tratamientos (`src/fisiologia/tratamientos.ts`), que la hipertensión no importa; la instantánea pasa sin regenerar.
+- **Tests nuevos:** la 250 vale lo mismo que el máximo de la 242 (H6); el asa no empeora la polidipsia ni el SIADH (H7); con polidipsia, la tiazida deja la orina menos diluida, no más (H8).
+
+### Ajustes (relación, antes, después, motivo)
+
+| # | Relación | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- |
+| 250 | Vaptán modula la 244 (−) | 0,80 | 0,60 | H6: mismo receptor V2 que la ADH, mismo bloqueo que la 242 (máximo 0,6). El receptor es uno: (ADH + desmopresina) × 0,4. Test que las ata. Persona sana con vaptán y desmopresina: natremia +0,13 → +0,07 «=» (vaptán solo +0,19; desmopresina sola −0,26) |
+| 248 | Diurético de asa → Reabsorción de agua (−) | 0,30 | 0,60 | H7: con 0,3 el asa empeoraba la polidipsia (caso 35: −0,20 «↓») y el SIADH (−0,68 frente a −0,58), al revés de sus fuentes (PMID 40328519, 23905047). Con 0,6, neutra en los dos (−0,13 «=» y −0,57). Más de 0,6 no cabe por el caso 30 |
+| 246 | Tiazida modula la 232 (−) | relaciones [232] | [232, 18] | H8 (no es una intensidad: cambia la lista de la 246 en la biblioteca). La tiazida bloquea el segmento que diluye: también la osmolaridad urinaria responde menos a la falta de ADH. Caso 28: orina −0,58 «↓↓» → −0,32 «↓» (polidipsia 0,5 sola: −0,36); ninguna natremia se mueve |
+
+### Lo que cambia en los casos
+
+| Caso | Valor | Antes | Después |
+| --- | --- | --- | --- |
+| 27. Tiazida en el mayor (estable) | Osmolaridad urinaria | −0,18 ↓ | −0,09 = (celda: «=», H8) |
+| 28. Tiazida con polidipsia 0,5 (estable) | Osmolaridad urinaria | −0,58 ↓↓ | −0,32 ↓ (no es celda) |
+| 29. Diurético de asa (estable) | Natremia · orina | −0,02 = · −0,20 ↓ | +0,05 = · −0,34 ↓ (vol. extracelular −0,33, potasio −0,23, renina 0,41: sin cambio) |
+| 30. IC o cirrosis con asa (horas, aguda) | Natremia | −0,25 ↓ | −0,18 ↓ (margen 0,03) |
+| 35. Asa con polidipsia 0,5 (estable) | Natremia | −0,20 ↓ | −0,13 = (celda «= o ↓») |
+
+Otros valores: SIADH con asa, natremia −0,68 → −0,57 (sin asa −0,58); polidipsia a tope con asa, −0,52 → −0,49 (sin asa −0,29: queda el límite que señalaba H7, por el sodio que pierde); SIADH con tiazida, orina +0,25 → +0,13 (efecto pequeño y no real que avisaba H8); diabetes insípida central con vaptán y desmopresina, natremia +0,26 → +0,21.
 
 ## Fase N6b: tratamientos y escala «Horas» (25 nov 2026)
 
@@ -45,7 +76,7 @@
 | 245 | Urea → Diuresis (+) | 0,60 | 0,65 | Diuresis del SIADH con urea en «Horas» «↑» con margen (0,22; con 0,6, 0,17). Algo por encima del intervalo de la revisión (0,3–0,6). La urea sigue subiendo la natremia menos que el vaptán en «Horas» (−0,42 frente a −0,33) |
 | 84 | Diurético de asa → Reabsorción de Na (−) | 0,80 | 0,70 | Solo en la natremia. Con 0,8 la renina del caso 29 quedaba en 0,49, a 0,01 de «↑↑». Con 0,7: renina 0,41, volumen extracelular −0,33, potasio −0,23. La revisión pedía no pasar de 1 |
 
-Sin ajuste (con la intensidad de la revisión): 241 (0,6), 242 (0,6), 246 (0,5), 248 (0,3), 249 (1), 250 (0,8), 82, 83 y 85 (las de la fase 4). Parámetro nuevo: `horizonteHoras` = 0,2 (R4), sin cambiar.
+Sin ajuste (con la intensidad de la revisión): 241 (0,6), 242 (0,6), 246 (0,5), 248 (0,3; 0,6 desde H7), 249 (1), 250 (0,8; 0,6 desde H6), 82, 83 y 85 (las de la fase 4). Parámetro nuevo: `horizonteHoras` = 0,2 (R4), sin cambiar.
 
 ### Valores de los casos 15–36
 

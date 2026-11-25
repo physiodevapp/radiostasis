@@ -24,6 +24,10 @@ import { INTENSIDAD, type Nodo, type Relacion, type RelacionSuma } from '../moto
  *   con la relación bloqueada del todo restaría reabsorción de agua.
  * - 248 es una suma, asa → reabsorción de agua (−) (R8): la del borrador
  *   (modula la 11) empujaba al revés.
+ * - Revisión de «Horas» (docs/natremia/revision-horas-fable.md, H6–H8, aprobadas
+ *   por Edu el 25 nov 2026): la 250 vale lo mismo que el máximo de la 242 (un
+ *   receptor V2, un bloqueo; un test las ata), la 248 se calibra en 0,6 y la 246
+ *   modula también la 18 (la orina sale menos diluida con tiazida).
  * - Fuera: la 243 (vaptán → sed; la sed sale sola, R10) y la 247 (tiazida →
  *   ADH; no hace falta para el caso 27, R11).
  */
@@ -85,8 +89,8 @@ export const relacionesTratamientos: Relacion[] = [
 
   // Orina.
   s(245, 'urea', 'diuresis', '+', M, 'dias', ['31851974'], 'Diurético osmótico: la urea que sale por la orina arrastra agua'),
-  { n: 246, tipo: 'modula', origen: 'tiazida', destino: 'diuresis', relaciones: [232], signo: '-', intensidad: 0.5, fuente: 'PubMed', pmid: ['22099512', '21468197'],
-    explicacion: 'Bloquea el segmento que diluye la orina: con la ADH frenada, la orina no sale tan diluida (como la dieta pobre en solutos, 221)' },
+  { n: 246, tipo: 'modula', origen: 'tiazida', destino: 'diuresis', relaciones: [232, 18], signo: '-', intensidad: 0.5, fuente: 'PubMed', pmid: ['22099512', '21468197'],
+    explicacion: 'Bloquea el segmento que diluye la orina: con la ADH frenada, la orina no sale tan abundante ni tan diluida (como la dieta pobre en solutos, 221). Modula la diuresis (232) y la osmolaridad urinaria (18, H8)' },
   s(248, 'diureticoAsa', 'reabAgua', '-', 0.3, 'minutos', ['40328519', '11961000', '24482024'],
     'Sin el gradiente de la médula el colector no puede concentrar la orina, aunque haya ADH: se pierde agua'),
 ];

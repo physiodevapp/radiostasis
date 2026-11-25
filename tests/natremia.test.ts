@@ -85,7 +85,7 @@ describe('modelo de natremia: datos', () => {
         const tolerancia = e.escala === 'estable' ? 1e-4 : 0.1;
         for (const id of Object.keys(a)) expect(Math.abs(a[id] - b[id]), `caso ${c.id} ${e.escala} ${id}`).toBeLessThan(tolerancia);
       }
-  });
+   }, 30000); // 36 casos con dos pasos: más de 5 s en un equipo lento.
 
   it('sin glucosa, la natremia y la osmolaridad tienen la misma flecha (D9 de la revisión de la N3)', () => {
     // Sin glucosa la osmolaridad efectiva solo sigue a la natremia (210): un

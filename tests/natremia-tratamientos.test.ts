@@ -78,7 +78,26 @@ describe('tratamientos: datos (R5–R11)', () => {
     }
     expect([rel(248).tipo, suma(248).signo, rel(248).destino]).toEqual(['suma', '-', 'reabAgua']);
     const r246 = rel(246);
-    expect(r246.tipo === 'modula' && [r246.relaciones, r246.signo]).toEqual([[232], '-']);
+    expect(r246.tipo === 'modula' && [r246.relaciones, r246.signo]).toEqual([[232, 18], '-']);
+  });
+
+  it('H6: la 250 vale lo mismo que el máximo de la 242 (un receptor V2, un bloqueo)', () => {
+    const r242 = rel(242);
+    const r250 = rel(250);
+    expect(r242.tipo === 'bloquea' && r250.tipo === 'modula' && r250.intensidad).toBe(r242.tipo === 'bloquea' && r242.maximo);
+  });
+
+  it('H7: el asa no empeora la polidipsia ni el SIADH (PMID 40328519 y 23905047)', () => {
+    for (const causas of [{ polidipsia: 0.5 }, { adhAutonoma: 1 }]) {
+      const sin = sim(causas, 'estable').valores.natremia;
+      const con = sim({ ...causas, diureticoAsa: 1 }, 'estable').valores.natremia;
+      expect(con, JSON.stringify(causas)).toBeGreaterThan(sin - 0.05);
+    }
+  });
+
+  it('H8: con polidipsia, la tiazida deja la orina menos diluida, no más', () => {
+    const sin = sim({ polidipsia: 0.5 }, 'estable').valores.osmU;
+    expect(deCaso(28).valores.osmU).toBeGreaterThan(sin);
   });
 });
 
