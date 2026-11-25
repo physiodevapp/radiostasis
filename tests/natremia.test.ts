@@ -3,7 +3,7 @@ import { relacionDe } from '../src/fisiologia';
 import { comprobarExpectativa } from '../src/motor/evaluar';
 import { flecha, simular } from '../src/motor/motor';
 import type { RelacionModula, RelacionSuma } from '../src/motor/tipos';
-import { natremia, natremiaSinCalibrar, relacionesSinCalibrar } from '../src/temas/natremia';
+import { natremia, natremiaInterfaz, natremiaSinCalibrar, relacionesSinCalibrar } from '../src/temas/natremia';
 import { ajustes } from '../src/temas/natremia/calibracion';
 
 /**
@@ -11,7 +11,7 @@ import { ajustes } from '../src/temas/natremia/calibracion';
  * 14 casos son la batería de tests; los resultados que el modelo no puede
  * cumplir sin una decisión de Edu quedan como pendientes (omitidos).
  */
-const NOMBRE_ESCALA = { minutos: 'minutos', dias: 'días', estable: 'estado estable' } as const;
+const NOMBRE_ESCALA = { minutos: 'minutos', horas: 'horas', dias: 'días', estable: 'estado estable' } as const;
 const simularCaso = (id: number, escala: 'minutos' | 'dias' | 'estable', ajustesCaso: Record<string, number> = {}) => {
   const c = natremia.casos.find((x) => x.id === id)!;
   return simular(natremia, { ...c.causas, ...ajustesCaso }, escala).valores;
@@ -23,11 +23,11 @@ describe('modelo de natremia: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([11, 15, 4, 5]);
   });
 
-  it('tiene 72 relaciones: 36 de la hipertensión (10 con asterisco) y 36 nuevas, desde la 201 (las 233–236, de la revisión de la N3)', () => {
-    const ns = natremia.relaciones.map((r) => r.n);
+  it('sin tratamientos tiene 72 relaciones: 36 de la hipertensión (10 con asterisco) y 36 nuevas, desde la 201 (las 233–236, de la revisión de la N3)', () => {
+    const ns = natremiaInterfaz.relaciones.map((r) => r.n);
     expect(new Set(ns).size).toBe(72);
     expect(ns.filter((n) => n < 200)).toHaveLength(36);
-    expect(ns.filter((n) => n > 200)).toHaveLength(36);
+    expect(ns.filter((n) => n > 200 && n < 237)).toHaveLength(36);
     expect(natremia.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([13, 19, 63, 64, 67, 69, 75, 76, 77, 121]);
   });
 
@@ -79,9 +79,9 @@ describe('modelo de natremia: datos', () => {
     const medio = { ...natremia, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
     for (const c of natremia.casos)
       for (const e of c.esperado) {
-        const causas = { ...c.causas, ...e.ajustes };
-        const a = simular(natremia, causas, e.escala).valores;
-        const b = simular(medio, causas, e.escala).valores;
+        const causas = { ...c.causas, ...c.farmacos, ...e.ajustes };
+        const a = simular(natremia, causas, e.escala, { partida: e.partida }).valores;
+        const b = simular(medio, causas, e.escala, { partida: e.partida }).valores;
         const tolerancia = e.escala === 'estable' ? 1e-4 : 0.1;
         for (const id of Object.keys(a)) expect(Math.abs(a[id] - b[id]), `caso ${c.id} ${e.escala} ${id}`).toBeLessThan(tolerancia);
       }
@@ -116,7 +116,7 @@ describe('los casos de la natremia (docs/natremia/propuesta-modelo.md)', () => {
   for (const caso of natremia.casos) {
     describe(`${caso.id}. ${caso.nombre}`, () => {
       for (const e of caso.esperado) {
-        const titulo = `${NOMBRE_ESCALA[e.escala]}${e.condicion ? `, ${e.condicion}` : ''}`;
+        const titulo = `${NOMBRE_ESCALA[e.escala]}${e.partida ? ` (partida ${e.partida})` : ''}${e.condicion ? `, ${e.condicion}` : ''}`;
         for (const [nodo, motivo] of Object.entries(e.pendientes ?? {}))
           it.skip(`${titulo}: ${nodo} pendiente de decisión (${motivo.slice(0, 60)}…)`, () => {});
         it(titulo, () => {

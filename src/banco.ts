@@ -11,7 +11,7 @@ const COLUMNAS: [string, string][] = [
   ['renina', 'Renina'], ['aldo', 'Aldost.'], ['creatinina', 'Creat.'], ['natremia', 'Na'],
   ['osmU', 'Osm. ur.'], ['diuresis', 'Diuresis'], ['potasio', 'K'],
 ];
-const NOMBRE: Record<Escala, string> = { minutos: 'Minutos', dias: 'Días', estable: 'Estado estable' };
+const NOMBRE: Record<Escala, string> = { minutos: 'Minutos', horas: 'Horas', dias: 'Días', estable: 'Estado estable' };
 
 let escala: Escala = 'estable';
 const app = document.getElementById('app')!;

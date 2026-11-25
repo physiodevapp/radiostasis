@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hipertension as modelo } from '../src/temas/hipertension';
-import { articulos, frases, fuentesDeTextos } from '../src/fisiologia/bibliografia';
+import { articulos, frases, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import { relaciones } from '../src/temas/hipertension/relaciones';
 import { biblioteca } from '../src/fisiologia';
 import { todosLosModelos } from '../src/temas/en-construccion';
@@ -29,6 +29,8 @@ describe('fuentes de las relaciones', () => {
     const enAlgunTema = new Set([
       ...todosLosModelos.flatMap((t) => t.modelo.relaciones.flatMap((r) => r.pmid ?? [])),
       ...fuentesDeTextos.map((f) => f.pmid),
+      // Fase N6: las frases de los casos y del aviso de corrección rápida.
+      ...todosLosModelos.flatMap((t) => frasesDeCasosYAvisos(t.modelo).map((x) => x.f.pmid)),
     ]);
     for (const p of Object.keys(articulos)) expect(enAlgunTema, `PMID ${p} sin usar`).toContain(p);
   });

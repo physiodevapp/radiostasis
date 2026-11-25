@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
 import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
-import { natremia } from '../src/temas/natremia';
+// Fase N6b: la interfaz usa el modelo sin tratamientos hasta la N6c.
+import { natremiaInterfaz as natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 
 /**

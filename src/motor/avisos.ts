@@ -1,4 +1,5 @@
-import type { AvisosTema, Caso, Estado, Frecuencia, Interaccion, Modelo, Momento, Nodo, Variantes } from './tipos';
+import { flecha } from './motor';
+import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, Interaccion, Modelo, Momento, Nodo, Partida, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
 export function frecuenciaDe(nodo: Nodo, valor: number): Frecuencia | undefined {
@@ -78,4 +79,25 @@ function cumple(i: Interaccion, activa: (id: string) => boolean, momento: Moment
   return (!i.momentos || i.momentos.includes(momento))
     && i.todas.every(activa) && (!i.alguna || i.alguna.some(activa)) && (!i.requiere || i.requiere.some(activa))
     && !(i.ninguna ?? []).some(activa);
+}
+
+/**
+ * Fase N6 (R12–R14): aviso de corrección rápida de una hiponatremia crónica.
+ * Solo en «horas» con partida crónica: si la célula del cerebro, adaptada
+ * (sin osmolitos), se encoge por debajo de su tamaño, con el nivel que toca a
+ * la natremia de partida (`base`). Sin aviso si la natremia de partida no era
+ * baja (la hipernatremia corregida deprisa no avisa, R14).
+ */
+export function avisoCorreccionRapida(
+  reglas: AvisosTema,
+  valores: Estado,
+  base: Estado | undefined,
+  escala: Escala,
+  partida: Partida = 'cronica',
+): CorreccionRapida['niveles'][number] | undefined {
+  const a = reglas.correccionRapida;
+  if (!a || escala !== 'horas' || partida !== 'cronica' || !base) return undefined;
+  if (!['↓', '↓↓'].includes(flecha(valores[a.celula] ?? 0))) return undefined;
+  const inicial = flecha(base[a.natremia] ?? 0);
+  return a.niveles.find((n) => n.natremiaPartida.includes(inicial));
 }

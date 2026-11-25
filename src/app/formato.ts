@@ -3,6 +3,7 @@ import type { Escala, Flecha, Nodo } from '../motor/tipos';
 
 export const NOMBRE_ESCALA: Record<Escala, string> = {
   minutos: 'Minutos',
+  horas: 'Horas',
   dias: 'Días',
   estable: 'Estado estable',
 };

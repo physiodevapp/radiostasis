@@ -1,3 +1,4 @@
+import { AGUA_HIPERTONICO, PESO_AGUA_NATREMIA } from '../../fisiologia/tratamientos';
 import type { Ajuste } from '../../motor/ajustes';
 
 /**
@@ -72,4 +73,15 @@ export const ajustes: Ajuste[] = [
   { n: 227, campo: 'intensidad', antes: 1, despues: 0.91, motivo: 'Las células del cerebro se encogen «↓↓» en la falta de agua en días (caso 10). Recalibración D9: de 0,7 a 0,91, más cerca de 1; con la 210 más baja la misma natremia mueve las células casi igual que antes' },
   { n: 227, campo: 'intensidadNegativa', antes: undefined, despues: 1.35, motivo: 'Al hincharse, las células cambian algo más que al encogerse: hasta 1,5 veces, como una célula ideal (1,35 frente a 0,91). Revisión del cerebro (B2, 25 nov 2026): antes 2,05, que daba «↑↑» con la natremia solo «↓» (casos 4, 5, 7 y 8 en días); el SIADH sigue «↑↑» en días' },
   { n: 228, campo: 'intensidad', antes: 1, despues: 1.14, motivo: 'Los osmolitos devuelven el volumen de las células a «=» en la hiponatremia crónica (caso 4)' },
+
+  // Fase N6b (25 nov 2026): tratamientos, con el horizonte de «horas» en 0,2
+  // (R4). Los sueros se calibran para ese horizonte: la dosis plena es la que
+  // sobrecorrige; la dosis baja, la que corrige bien (apartado 1.4 de la revisión).
+  { n: 238, campo: 'intensidad', antes: 0.6, despues: 3, motivo: 'Salino 0,9 % en «horas» (R5): un suero actúa en horas y una enfermedad tarda días, así que sus flujos no son comparables con las intensidades con nombre. Con 3, en los vómitos llena el volumen circulante (−0,51 → −0,02), apaga la ADH (↓↓) y sale orina diluida (diuresis ↑↑, caso 20); en el SIADH no mejora la natremia y el sodio sale por la orina (caso 19); en la persona sana sube el volumen extracelular «↑↑» sin tocar la natremia (caso 31). Con 4 o más, el agua del caso 19 llega al tope' },
+  { n: 237, campo: 'intensidad', antes: 0.6 / PESO_AGUA_NATREMIA, despues: 3 / PESO_AGUA_NATREMIA, motivo: 'Siempre la 238 dividida por 1,21 (R7, la 208 de la natremia): un suero igual al plasma no cambia la natremia de la persona sana (caso 31, un test lo vigila)' },
+  { n: 239, campo: 'intensidad', antes: 1, despues: 4.4, motivo: 'Salino hipertónico en «horas»: a dosis plena sobrecorrige el SIADH crónico (natremia −0,58 → −0,08, célula del cerebro −0,42: aviso, caso 16) y a dosis 0,3 corrige sin encoger la célula (−0,45 y +0,06, caso 17). La revisión proponía 4 (apartado 1.4); con 4 la natremia del caso 18 (aguda) queda en −0,150, en la frontera de «=», y su osmolaridad (−0,16) al otro lado: dos flechas distintas sin glucosa (regla de la D9). Con 4,4, −0,10 y −0,11, las dos «=»' },
+  { n: 240, campo: 'intensidad', antes: AGUA_HIPERTONICO / PESO_AGUA_NATREMIA, despues: (4.4 * AGUA_HIPERTONICO) / PESO_AGUA_NATREMIA, motivo: 'Siempre la 239 × 154/513 / 1,21 (1,09): con cada sodio entra menos de un tercio del agua del salino 0,9 %, con la misma cuenta que la 237. La revisión proponía la 239 × 0,3, sin dividir por 1,21 (1,2 con la 239 en 4); las flechas de los casos 16–18, 32 y 36 son las mismas con una cuenta y con la otra' },
+  { n: 244, campo: 'intensidad', antes: 1, despues: 1.26, motivo: 'R9: la misma intensidad que la 11 (1,26), con un test que las ata: «dosis plena = sustitución completa». La diabetes insípida central con desmopresina queda exactamente normal (caso 24)' },
+  { n: 245, campo: 'intensidad', antes: 0.6, despues: 0.65, motivo: 'Urea en el SIADH: diuresis «↑» en «horas» con margen (0,22; con 0,6 quedaba en 0,17, a 0,02 de la frontera) y natremia «↓» en estado estable (caso 23). Sigue subiendo la natremia menos que el vaptán en «horas» (−0,42 frente a −0,33)' },
+  { n: 84, campo: 'intensidad', antes: 0.8, despues: 0.7, motivo: 'Solo en la natremia (la hipertensión conserva su 0,8): con 0,8 la renina del diurético de asa quedaba en 0,49, a 0,01 de «↑↑» (caso 29). Con 0,7, renina 0,41, volumen extracelular −0,33 y potasio −0,23. La revisión pedía no pasar de 1 (con 1,6 el sodio llega al tope)' },
 ];

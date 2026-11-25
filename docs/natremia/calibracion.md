@@ -1,6 +1,93 @@
-# Calibración del tema de natremia (fase N3)
+# Calibración del tema de natremia (fases N3 y N6)
 
-23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver la primera sección.
+23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver su sección. **25 nov 2026: fase N6b** (tratamientos y escala «Horas»), ver la primera sección.
+
+## Fase N6b: tratamientos y escala «Horas» (25 nov 2026)
+
+`docs/natremia/propuesta-n6.md` (borrador) con la revisión de Fable 5.2 (`docs/natremia/revision-n6-fable.md`). Edu aprobó el 25 nov 2026 las 20 recomendaciones (R1–R20) con la opción principal; donde la revisión corrige el borrador, manda la revisión. Sin interfaz todavía (N6c).
+
+### Resultado
+
+- **Tests:** 375 en verde (`npm test`), con `tests/natremia-tratamientos.test.ts` nuevo. Los casos 15–36 son 25 expectativas y 81 celdas, todas con margen de 0,03 o más. Los 14 casos sin tratamiento dan **exactamente** lo mismo que antes (diferencia 0, un test lo vigila): ningún ajuste de la N6 toca una relación que actúe sin tratamientos.
+- **Hipertensión idéntica:** la instantánea pasa sin regenerar. La hipertensión no tiene `horizonteHoras`, no ofrece «Horas» y no importa ninguna relación nueva; la 84 cambia solo en la natremia.
+- **Cotejo:** `NODE_USE_ENV_PROXY=1 npm run cotejar -- natremia`: **160 de 160 frases** literales en PubMed (108 artículos). 27 artículos nuevos en la bibliografía común, con su cita tomada de PubMed (E-utilities).
+- **Celdas que no cupieron:** ninguna. Ninguna queda como `pendiente`.
+
+### Motor
+
+- **Escala «Horas»** (`'horas'` en `Escala`, entre «minutos» y «días»). Solo la tiene un tema con `parametros.horizonteHoras`: la natremia (0,2, R4: «Horas» = las primeras 24 horas). `simular(modelo, causas, 'horas', { partida })`, con el patrón de la sesión de ejercicio:
+  1. **Partida:** las causas sin tratamientos (nodos `farmaco`) en «Días» (partida **aguda**, R1) o en estado estable (partida **crónica**, por defecto). Queda en `Resultado.base`.
+  2. **Encima, los tratamientos:** desde la partida se integran los acumuladores (agua y sodio) durante `horizonteHoras` y después se relaja el resto.
+  3. **Lo lento** (R2): las relaciones de estado estable (66, 75, 228, 229) actúan con el valor de partida de su origen en la crónica (modo `congelada` de la sesión) y siguen apagadas en la aguda.
+- **Partida aguda** (R3): «Días» no es un equilibrio, así que sin tratamiento la enfermedad sigue avanzando (SIADH agudo: natremia de −0,46 en «Días» a −0,59 tras las horas; célula de 0,57 a 0,65). Un tratamiento en la aguda se compara con «las mismas horas sin tratar» (tests de los casos 18 y 30). En la crónica, sin tratamiento, «Horas» = estado estable (diferencia < 1e-4, test).
+- **Sueros solo en «Horas»** (R5), sin tocar la hipertensión: sus relaciones (237–240) llevan `tiempo: 'horas'` y `hasta: 'horas'`. `relacionActiva` las enciende solo en «Horas»: en «minutos» empiezan más tarde y en «días» y estado estable ya han terminado. En «Horas» las demás relaciones actúan como en «Días». Las tres escalas de siempre conservan su orden relativo y ninguna relación de la hipertensión dice «horas», así que nada cambia para ella. Un suero mantenido en estado estable no hace nada (test); la interfaz desactivará sus ruedas fuera de «Horas» (N6c).
+- **Aviso de corrección rápida** (R12–R14, `avisoCorreccionRapida` en `src/motor/avisos.ts`, datos en `avisos.correccionRapida` del tema): en «Horas» con partida crónica, si la célula del cerebro sale «↓» o «↓↓». Nivel según la natremia de partida: **riesgo** si era «↓↓», **precaución** si era «↓»; sin aviso si era normal o alta (la hipernatremia corregida deprisa no avisa, R14). Texto con «unos 10 mmol/L en las primeras 24 horas» y PMID 35852524 (R13); los textos los revisará Fable con las fichas (N6c).
+- **Interfaz hasta la N6c:** el registro usa `natremiaInterfaz`, el mismo modelo sin tratamientos, sin «Horas», sin aviso y sin los casos 15–36 (da exactamente lo mismo, test). Los tests y los scripts (`calibrar`, `fuentes`, `cotejar`) usan el modelo completo (`modelosAmpliados` en `src/temas/en-construccion.ts`).
+
+### Datos
+
+- **8 tratamientos** (`tipo: 'farmaco'`, 0–1): seis nuevos en la biblioteca común (`src/fisiologia/tratamientos.ts`: suero salino 0,9 %, salino hipertónico 3 %, restricción hídrica, vaptán, desmopresina, urea oral; T1–T6) y la tiazida y el asa de la fase 4 (82–85).
+- **Relaciones 237–250** según la revisión: 237 = 238 / 1,21 (R7); sueros solo en «Horas» (R5); 241 bloquea la 13 y la 201 (0,6); 242 bloquea la 11 hasta 0,6 (R10); **243 fuera** (la sed del vaptán sale sola: caso 33, «↑↑»; caso 22 en estado estable, «↑»); 244 = intensidad de la 11, con un test que las ata (R9); 245; 246 modula la 232 (−, 0,5); **247 fuera** (R11: la tiazida sola sale «=» y el caso 27 cabe sin ella); 248 como suma asa → reabsorción de agua (−, 0,3) (R8); 249 y 250 como «modula» (R6). La 240 sale de la 239 con la misma cuenta que la 237 (ver la tabla).
+- **Casos 15–36** en `src/temas/natremia/casos-tratamiento.ts`, con las celdas de la revisión (R16–R19): el 19, el 31 y el 32 solo en «Horas»; el 26 en «Días»; el 30 en «Horas» con partida aguda y comparación numérica; casos nuevos 34–36. Las comparaciones (16 frente a 18, 19 frente a 20, 20 frente a 21, 22 frente a 23, 25 igual que el 3, 28 frente a 35, 30 frente a las mismas horas sin asa…) están en `tests/natremia-tratamientos.test.ts`. Cada expectativa de «Horas» dice su partida y, si toca, el aviso que tiene que salir (los casos 20 y 22 no lo exigen, R17).
+- **Fuentes de los casos y del aviso:** `Caso.fuentes` y `correccionRapida.fuentes` (frases que respaldan un resultado, no una relación). Se cotejan con las demás y salen en `docs/natremia/fuentes.md`.
+
+### Ajustes (relación, antes, después, motivo)
+
+«Antes» es la intensidad de partida: la del borrador con las correcciones de la revisión. Están en `src/temas/natremia/calibracion.ts`.
+
+| # | Relación | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- |
+| 238 | Salino 0,9 % → Sodio corporal (+) | 0,60 | 3 | Un suero actúa en horas y una enfermedad tarda días: las intensidades con nombre no sirven (revisión, 1.4). Con 3: vómitos con salino, volumen circulante de −0,51 a −0,02, ADH «↓↓», diuresis «↑↑», natremia de −0,46 a −0,36 (caso 20); SIADH, la natremia no mejora (−0,58 → −0,59) y el sodio urinario sube «↑↑» (caso 19); persona sana, volumen extracelular «↑↑» con la natremia en 0,00 (caso 31). Con 4 o más, el agua del caso 19 se acerca al tope |
+| 237 | Salino 0,9 % → Agua corporal (+) | 0,50 | 2,48 | Siempre la 238 / 1,21 (R7, la 208 del tema), con un test |
+| 239 | Salino hipertónico → Sodio corporal (+) | 1 | 4,4 | Dosis plena en el SIADH crónico: natremia −0,58 → −0,08 y célula −0,42 (aviso «riesgo», caso 16); dosis 0,3: −0,45 y +0,06 (sin aviso, caso 17). La revisión proponía 4; con 4 la natremia del caso 18 queda en −0,150 (frontera de «=») y su osmolaridad en −0,16: dos flechas distintas sin glucosa (regla D9). Con 4,4, −0,10 y −0,11 |
+| 240 | Salino hipertónico → Agua corporal (+) | 0,25 | 1,09 | Siempre la 239 × 154/513 / 1,21, con un test. **Distinto de la revisión**, que proponía la 239 × 0,3 sin dividir por 1,21 (1,2 con la 239 en 4): así el hipertónico guarda con el salino 0,9 % la misma proporción que en la realidad. Las flechas de los casos 16–18, 32 y 36 son las mismas con una cuenta y con la otra |
+| 244 | Desmopresina → Reabsorción de agua (+) | 1 | 1,26 | R9: la intensidad de la 11. Diabetes insípida central con desmopresina exactamente normal (caso 24) |
+| 245 | Urea → Diuresis (+) | 0,60 | 0,65 | Diuresis del SIADH con urea en «Horas» «↑» con margen (0,22; con 0,6, 0,17). Algo por encima del intervalo de la revisión (0,3–0,6). La urea sigue subiendo la natremia menos que el vaptán en «Horas» (−0,42 frente a −0,33) |
+| 84 | Diurético de asa → Reabsorción de Na (−) | 0,80 | 0,70 | Solo en la natremia. Con 0,8 la renina del caso 29 quedaba en 0,49, a 0,01 de «↑↑». Con 0,7: renina 0,41, volumen extracelular −0,33, potasio −0,23. La revisión pedía no pasar de 1 |
+
+Sin ajuste (con la intensidad de la revisión): 241 (0,6), 242 (0,6), 246 (0,5), 248 (0,3), 249 (1), 250 (0,8), 82, 83 y 85 (las de la fase 4). Parámetro nuevo: `horizonteHoras` = 0,2 (R4), sin cambiar.
+
+### Valores de los casos 15–36
+
+Partida = natremia sin tratamiento (crónica: estado estable; aguda: «Días»).
+
+| Caso | Escala | Partida | Natremia | Célula del cerebro | Otros | Aviso |
+| --- | --- | --- | --- | --- | --- | --- |
+| 15. SIADH con restricción hídrica | Estable | — | −0,38 ↓ | 0,12 = | Diuresis −0,64; orina 0,50 | — |
+| 16. SIADH crónico, hipertónico 1 | Horas | −0,58 | −0,08 = | −0,42 ↓ | Osmolitos −0,57 (congelados) | Riesgo |
+| 17. SIADH crónico, hipertónico 0,3 | Horas | −0,58 | −0,45 ↓ | 0,06 = | — | No |
+| 18. SIADH agudo, hipertónico 1 | Horas (aguda) | −0,46 | −0,10 = | 0,14 = (sin tratar, 0,65) | Osmolitos 0 | No |
+| 19. SIADH con salino 0,9 % | Horas | −0,58 | −0,59 ↓↓ | 0,20 ↑ | Sodio urinario 0,87; orina 0,30 | No |
+| 20. Vómitos con salino 0,9 % | Horas | −0,46 | −0,36 ↓ | 0,03 = | Vol. circulante −0,02; ADH −0,63; diuresis 0,53; orina −0,54 | No |
+| 21. Vómitos con salino y desmopresina | Horas | −0,46 | −0,53 ↓↓ | 0,23 | Diuresis −0,26 (caso 20: 0,53) | No |
+| 22. SIADH con vaptán | Horas / estable | −0,58 | −0,33 ↓ / 0,08 = | −0,09 = | Estable: sed 0,25; diuresis 0,22; orina −0,22 | No |
+| 23. SIADH con urea | Horas / estable | −0,58 | −0,42 ↓ / −0,28 ↓ | 0,02 = | Diuresis 0,22 en horas, −0,22 en estable | No |
+| 24. DI central con desmopresina | Estable | — | 0,00 | 0,00 | Todo 0; ADH −1 | — |
+| 25. DI nefrogénica con desmopresina | Estable | — | 0,30 ↑ | 0,06 = | Igual que el caso 3; diuresis 0,64 | — |
+| 26. Polidipsia con desmopresina | Días | — | −0,68 ↓↓ | 0,70 ↑↑ | Diuresis −0,06 y orina 0,06 (inadecuadamente normales) | — |
+| 27. Tiazida en el mayor | Estable / días | — | −0,12 = | 0,03 = | Sodio urinario −0,11 (días 0,19); orina −0,18; vol. extracelular −0,23; potasio −0,34 | — |
+| 28. Tiazida con polidipsia 0,5 | Estable | — | −0,33 ↓ | 0,09 = | Polidipsia 0,5 sola: −0,09; diuresis 0,30 | — |
+| 29. Diurético de asa | Estable | — | −0,02 = | 0,00 = | Vol. extracelular −0,33; potasio −0,23; orina −0,20; renina 0,41 | — |
+| 30. IC o cirrosis con asa | Horas (aguda) | −0,27 | −0,25 ↓ | — | Vol. extracelular 0,51 (sin asa, 0,59) | No |
+| 31. Salino 0,9 % solo | Horas | 0 | 0,00 = | — | Vol. extracelular 0,71; sodio urinario 0,80 | No |
+| 32. Hipertónico solo | Horas | 0 | 0,39 ↑ | −0,36 ↓ | Sed 0,74; ADH 0,34 | No |
+| 33. Vaptán solo | Estable | — | 0,19 ↑ | 0,04 = | Sed 0,55; diuresis 0,48 | — |
+| 34. Desmopresina sola | Estable | — | −0,26 ↓ | — | ADH −0,58; sed −0,24 | — |
+| 35. Asa con polidipsia 0,5 | Estable | — | −0,20 ↓ | — | Tiazida con la misma polidipsia: −0,33 | — |
+| 36. Polidipsia crónica, hipertónico 0,5 | Horas | −0,29 | −0,02 = | −0,30 ↓ | — | Precaución |
+
+Otros valores que salen solos: restricción hídrica en el SIADH en «Horas», natremia −0,58 → −0,50 (lenta, como en la clínica); persona sana con restricción, natremia 0,21 y sed 0,59; vaptán con desmopresina en estado estable, natremia 0,13 (vaptán solo 0,19; desmopresina sola −0,26).
+
+### Para Edu y para Fable
+
+- **Volver a Fable 5.2** (lo pide la revisión): en una sesión corta, la calibración de «Horas» (horizonte 0,2; sueros 238 = 3, 239 = 4,4) y, con las fichas de la N6c, los textos del aviso.
+- **Preguntas para Edu:**
+  1. **La 240 por la cuenta del modelo** (la 239 × 154/513 / 1,21 = 1,09) y no la de la revisión (la 239 × 0,3 = 1,32 con la 239 en 4,4). Las flechas son las mismas; es una cuestión de coherencia con la 237.
+  2. **La 239 en 4,4** y no en 4, para que la natremia y la osmolaridad del caso 18 tengan la misma flecha.
+  3. **La 245 en 0,65**, algo por encima del intervalo de la revisión (0,3–0,6), para dar margen a la diuresis del caso 23 en «Horas».
+  4. **La 250 en 0,8 con la 242 en 0,6:** con el vaptán y la desmopresina a dosis plena la natremia sale 0,13 (vaptán solo, 0,19). No es «igual que el vaptán solo», como decía la revisión con la 242 en 0,8; queda más cerca del vaptán que de la desmopresina (test). ¿Se deja o se iguala la 250 a la 242?
+  5. **El caso 22 en «Horas» no da aviso** (célula −0,09): la revisión no lo exigía (R17). Solo el caso 16 da «riesgo» y el 36 «precaución».
+  6. **Artículos del borrador que no entran** en la bibliografía porque no respaldan ningún dato del modelo (un test exige que cada artículo se use): 24569125 (la cifra de la guía no está en su resumen; la da 35852524), 11723783 y 17395650 (la urea protege el cerebro: solo en «Límites conocidos»), 39845881 (la 249 usa las frases de la revisión, F4), 34718110 (sin frase) y 12861122 y 41589540 (alternativas de F1). Si alguno debe salir en una ficha, entrará en la N6c como fuente de un texto.
 
 ## Revisión de Fable de la D9, aplicada (24 nov 2026)
 
