@@ -70,7 +70,6 @@ export const ajustes: Ajuste[] = [
   { n: 225, campo: 'intensidadNegativa', antes: undefined, despues: 1.47, motivo: 'Sodio urinario «↑↑» con la sal (caso 12): sube más deprisa al excretar sodio que baja al retenerlo (una concentración tiene suelo en 0)' },
   { n: 230, campo: 'intensidad', antes: 0.6, despues: 0.57, motivo: 'Sodio urinario «↓» y no «↓↓» en la diabetes insípida (caso 2), y «↑» en el SIADH (caso 1)' },
   { n: 227, campo: 'intensidad', antes: 1, despues: 0.91, motivo: 'Las células del cerebro se encogen «↓↓» en la falta de agua en días (caso 10). Recalibración D9: de 0,7 a 0,91, más cerca de 1; con la 210 más baja la misma natremia mueve las células casi igual que antes' },
-  { n: 227, campo: 'intensidadNegativa', antes: undefined, despues: 2.05, motivo: 'Se hinchan «↑↑» en la hiponatremia recién instaurada (casos 1 y 5 en días). Sube de 1,5 a 2,05 porque la 210 baja: respecto a la natremia, la asimetría es casi la de antes (2,3 frente a 1,0 por encima de 0; antes 2,5 frente a 1,2)' },
+  { n: 227, campo: 'intensidadNegativa', antes: undefined, despues: 1.35, motivo: 'Al hincharse, las células cambian algo más que al encogerse: hasta 1,5 veces, como una célula ideal (1,35 frente a 0,91). Revisión del cerebro (B2, 25 nov 2026): antes 2,05, que daba «↑↑» con la natremia solo «↓» (casos 4, 5, 7 y 8 en días); el SIADH sigue «↑↑» en días' },
   { n: 228, campo: 'intensidad', antes: 1, despues: 1.14, motivo: 'Los osmolitos devuelven el volumen de las células a «=» en la hiponatremia crónica (caso 4)' },
-  { n: 229, campo: 'intensidadNegativa', antes: undefined, despues: 1.62, motivo: 'Al perder osmolitos en la hiponatremia crónica, las células vuelven a su volumen (casos 1, 4 y 5); con la 227 por debajo de 0 en 2,05 hace falta más' },
 ];

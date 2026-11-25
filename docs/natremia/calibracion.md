@@ -134,10 +134,10 @@ El calibrador tiene opciones nuevas para esto: `--maximos`, `--umbrales 77=-0.2`
 | 225 | Reabsorción tubular de Na → Sodio urinario (−) | por debajo de 0 | 1,19 | 1,47 | Sodio urinario «↑↑» con la sal (caso 12): sube más deprisa al excretar sodio que baja al retenerlo (una concentración tiene suelo en 0) |
 | 226 | Pérdidas digestivas → Potasio plasmático (−) | única | 0,26 | 0,3 | Vuelve a su valor de partida (0,3): en la recalibración D9 ya no hace falta |
 | 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por encima de 0 | 0,7 | 0,91 | Las células del cerebro se encogen «↓↓» en la falta de agua en días (caso 10). Recalibración D9: de 0,7 a 0,91, más cerca de 1; con la 210 más baja la misma natremia mueve las células casi igual que antes |
-| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por debajo de 0 | 1,5 | 2,05 | Se hinchan «↑↑» en la hiponatremia recién instaurada (casos 1 y 5 en días). Sube de 1,5 a 2,05 porque la 210 baja: respecto a la natremia, la asimetría es casi la de antes (2,3 frente a 1,0 por encima de 0; antes 2,5 frente a 1,2) |
+| 227 | Osmolaridad plasmática efectiva (tonicidad) → Volumen de las células del cerebro (−) | por debajo de 0 | 1,5 | 1,35 | Al hincharse cambian algo más que al encogerse: hasta 1,5 veces, como una célula ideal. Revisión del cerebro (B2, 25 nov 2026): estuvo en 2,05 desde la D9, que daba «↑↑» con la natremia solo «↓» en días (casos 4, 5, 7 y 8); el SIADH sigue «↑↑» en días |
 | 228 | Osmolaridad plasmática efectiva (tonicidad) → Osmolitos cerebrales (+) | única | 1,3 | 1,14 | Los osmolitos devuelven el volumen de las células a «=» en la hiponatremia crónica (caso 4) |
 | 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por encima de 0 | 0,85 | 1 | Vuelve a su valor de partida (1): en la recalibración D9 ya no hace falta |
-| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por debajo de 0 | 1 | 1,62 | Al perder osmolitos en la hiponatremia crónica, las células vuelven a su volumen (casos 1, 4 y 5); con la 227 por debajo de 0 en 2,05 hace falta más |
+| 229 | Osmolitos cerebrales → Volumen de las células del cerebro (+) | por debajo de 0 | 1 | 1 | Revisión del cerebro (B3, 25 nov 2026): vuelve a su valor de partida; estuvo en 1,62 desde la D9 para compensar la 227 en 2,05. Sin ajuste |
 | 230 | Reabsorción de agua → Sodio urinario (+) | única | 0,55 | 0,57 | Sodio urinario «↓» y no «↓↓» en la diabetes insípida (caso 2), y «↑» en el SIADH (caso 1) |
 | 231 | Hiperglucemia → Reabsorción tubular de Na (−) | única | 0,51 | 0,58 | Ajuste fino de la pérdida de sodio por la diuresis osmótica (caso 9) |
 | 232 | Reabsorción de agua → Diuresis (−) | por debajo de 0 | 0,82 | 0,9 | Orina máxima sin ADH: la sed la iguala en la diabetes insípida sin que la natremia suba de «= o ↑» (casos 2 y 3) |
@@ -343,3 +343,7 @@ Cada celda tiene su test omitido con el motivo (`npm test` las lista como *skipp
 - La sed baja menos de lo que sube (asimetría de la 9): en el SIADH y en la dieta pobre en solutos la osmolaridad baja mucho y la sed solo «↓», y en la diabetes insípida la sed sube «↑↑» con la osmolaridad «= o ↑».
 
 El script de diagnóstico que se usó no se versiona; `tests/natremia.test.ts` lista cada caso con lo obtenido y lo esperado.
+
+## Revisión del cerebro en «días» (25 nov 2026)
+
+`docs/natremia/revision-cerebro-fable.md`, B1–B7 aprobadas por Edu (B6 retirada en la revisión de la N6). La 227 por debajo de 0 pasa de 2,05 a 1,35 y la 229 por debajo de 0 vuelve a 1. Volumen de las células del cerebro en días: caso 1, 0,751 → 0,566 («↑↑»); caso 4, 0,587 → 0,416; caso 5, 0,574 → 0,406; caso 7, 0,537 → 0,376; caso 8, 0,520 → 0,363 (todos «↑»). En estado estable: caso 6, 0,168 → 0,144 («= o ↑», la celda más justa). Cambia la celda del caso 5 en días («↑↑» → «↑») y hay tres expectativas nuevas (casos 4, 7 y 8 en días, «↑»). Ningún otro nodo cambia: el volumen de estas células no tiene salidas. Hipertensión idéntica.

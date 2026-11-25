@@ -56,6 +56,7 @@ export const casos: Caso[] = [
     id: 4, nombre: 'Polidipsia primaria', causas: { polidipsia: 1 },
     esperado: [
       estable(fila([['=', '↑'], '=', '=', '=', ['=', '↓'], ['=', '↓'], '='], [['↓', '↓↓'], '↓', ['=', '↓'], ['=', '↓'], '↓↓', '↓', '↑↑', '=', '='])),
+      { escala: 'dias', valores: { volCerebro: '↑' } },
     ],
     nota: 'Se bebe sin sed. El riñón sano elimina el exceso con una orina muy diluida y la natremia apenas baja; por eso la sed y la ADH están frenadas.',
   },
@@ -63,7 +64,7 @@ export const casos: Caso[] = [
     id: 5, nombre: 'Dieta pobre en solutos con mucha bebida', causas: { polidipsia: 0.6, dietaSolutos: 1 },
     esperado: [
       estable(fila(['↑', ['=', '↓'], '=', '=', '↓↓', '↓↓', ['=', '↑']], ['↓↓', '↓', '=', '=', '↓↓', ['↓', '↓↓'], ['=', '↑'], '=', '='])),
-      { escala: 'dias', valores: { volCerebro: '↑↑' } },
+      { escala: 'dias', valores: { volCerebro: '↑' } },
     ],
     nota: 'El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día. Aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda.',
   },
@@ -82,6 +83,7 @@ export const casos: Caso[] = [
     id: 7, nombre: 'Insuficiencia cardíaca o cirrosis', causas: { icCirrosis: 1 },
     esperado: [
       estable(fila(['↑↑', '↑↑', '↑↑', '↓', '↓', '↓', '='], ['↑', '↑', '↑↑', '↑↑', '↑', '↓↓', '↓', ['=', '↓'], ['=', '↑']])),
+      { escala: 'dias', valores: { volCerebro: '↑' } },
     ],
     nota: 'Hay sodio y agua de sobra, pero no llenan las arterias: el riñón «cree» que falta volumen y retiene más agua que sodio. Por eso hay edemas y, a la vez, sodio bajo.',
     topes: {
@@ -95,6 +97,7 @@ export const casos: Caso[] = [
       {
         ...estable(fila([['=', '↓'], ['↓', '↓↓'], ['↓', '↓↓'], '↓', ['↓', '↓↓'], ['↓', '↓↓'], ['=', '↑']], ['↑', ['↓', '='], '↑↑', '↓↓', ['=', '↑'], ['=', '↑'], ['=', '↓'], '↑', ['=', '↑']])),
       },
+      { escala: 'dias', valores: { volCerebro: '↑' } },
     ],
     nota: 'Sin aldosterona el riñón pierde sodio aunque falte volumen: el sodio urinario no baja y el potasio sube. Sin cortisol, además, la ADH sube. El sodio y la osmolaridad de la orina salen «=», pero no son normales. Con poco volumen, el sodio urinario debería estar bajo (caso 6). Con la osmolaridad baja, la orina debería salir muy diluida (caso 4). Son inadecuadamente normales. Es típico el apetito por la sal.',
   },

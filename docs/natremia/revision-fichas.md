@@ -397,7 +397,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### 4 · Polidipsia primaria
 
-**Qué mirar.** Entra mucha agua (mira la bebida) y el riñón la elimina con una orina abundante y muy diluida. La natremia baja poco. La ADH y la sed están frenadas: es la respuesta adecuada.
+**Qué mirar.** Entra mucha agua (mira la bebida) y el riñón la elimina con una orina abundante y muy diluida. La natremia baja poco. La ADH y la sed están frenadas: es la respuesta adecuada. En «Días» la célula del cerebro se hincha poco, porque la natremia baja poco: compara con el caso 1.
 
 **La fisiología.** Se bebe sin sed. El riñón sano elimina el exceso con una orina muy diluida y la natremia apenas baja; por eso la sed y la ADH están frenadas.
 

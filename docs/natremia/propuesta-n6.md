@@ -1,6 +1,6 @@
 # Natremia — Fase N6: tratamientos (propuesta v0.1, borrador)
 
-25 nov 2026 · **Borrador de Opus 5.5, pendiente de la revisión de Fable 5.2 y de la aprobación de Edu.** No hay código. Entrada de la fase N6 (`propuesta-modelo.md`, «Alcance» y «Plan de fases»).
+25 nov 2026 · Borrador de Opus 5.5, revisado por Fable 5.2 (`docs/natremia/revision-n6-fable.md`). **Edu aprobó el 25 nov 2026 las recomendaciones de Fable (R1–R20, todas con la opción principal), que prevalecen sobre este borrador donde lo corrigen** (relaciones 237, 238 y 248–250, sueros solo en «Horas», horizonte 0,2, aviso con dos niveles, casos 15–36, sin «Agua libre»). No hay código. Entrada de la fase N6 (`propuesta-modelo.md`, «Alcance» y «Plan de fases»).
 
 > **Depende de la revisión del cerebro en «Días»** (`docs/natremia/revision-cerebro-fable.md`, B1–B8, pendientes de Edu). La lección central de la N6 (corregir deprisa una hiponatremia crónica encoge la célula del cerebro) usa las relaciones 227–229. Esta propuesta da por hecha la opción principal (227 por debajo de 0 en 1,35; 229 en 1). Su B6 (que «Días» tenga adaptación parcial y la célula sin adaptar pase a «Horas») se decide aquí, en la N6: ver P9.
 
