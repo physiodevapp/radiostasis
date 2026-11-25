@@ -267,7 +267,7 @@ Redactado por Opus 5.5 el 16 nov 2026: las 5 fichas de la sección «Ejercicio»
 
 **Qué es.** Producto activo del sistema: la renina convierte el angiotensinógeno en angiotensina I, y la enzima convertidora (sobre todo en el pulmón) la pasa a angiotensina II.
 
-**Qué hace.** Contrae las arteriolas de todo el cuerpo (sube la RVP), libera aldosterona y hace reabsorber sodio en el túbulo. Además estimula la ADH, la sed y el simpático, y contrae la arteriola eferente para sostener la filtración.
+**Qué hace.** Contrae las arteriolas de todo el cuerpo (sube la RVP), libera aldosterona y hace reabsorber sodio en el túbulo. Además estimula la ADH y el simpático, y contrae la arteriola eferente para sostener la filtración. En animales estimula también la sed; en personas, poco.
 
 **En este caso**
 

@@ -412,12 +412,12 @@ const placa: Definicion = {
 const osmolitos: Definicion = {
   titulo: 'En una célula del cerebro',
   descripcion:
-    'Animación en tres pasos: con el sodio normal la célula del cerebro tiene su tamaño; al bajar el sodio fuera entra agua y se hincha; con los días suelta osmolitos, sale agua y recupera casi su tamaño.',
+    'Animación en tres pasos: con el sodio normal la célula del cerebro tiene su tamaño; al bajar el sodio fuera entra agua y se hincha; en unos dos días suelta osmolitos, sale agua y recupera casi su tamaño.',
   duracion: 12000,
   pasos: [
     { texto: 'Sodio normal fuera: la célula tiene su tamaño.', desde: 0, hasta: 0.3 },
     { texto: 'Baja el sodio fuera: entra agua y la célula se hincha (minutos u horas).', desde: 0.3, hasta: 0.62 },
-    { texto: 'Suelta osmolitos, sale agua con ellos y recupera casi su tamaño (días).', desde: 0.62, hasta: 1 },
+    { texto: 'Suelta osmolitos, sale agua con ellos y recupera casi su tamaño (unos dos días).', desde: 0.62, hasta: 1 },
   ],
   nota: 'Esquema simplificado. Los osmolitos son, por ejemplo, la taurina y el mioinositol.',
   dibujar(svg, p) {

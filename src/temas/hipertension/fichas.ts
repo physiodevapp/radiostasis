@@ -238,7 +238,7 @@ export const fichas: Fichas = {
     queEs:
       'Producto activo del sistema: la renina convierte el angiotensinógeno en angiotensina I, y la enzima convertidora (sobre todo en el pulmón) la pasa a angiotensina II.',
     queHace:
-      'Contrae las arteriolas de todo el cuerpo (sube la RVP), libera aldosterona y hace reabsorber sodio en el túbulo. Además estimula la ADH, la sed y el simpático, y contrae la arteriola eferente para sostener la filtración.',
+      'Contrae las arteriolas de todo el cuerpo (sube la RVP), libera aldosterona y hace reabsorber sodio en el túbulo. Además estimula la ADH y el simpático, y contrae la arteriola eferente para sostener la filtración. En animales estimula también la sed; en personas, poco.',
     enCaso: {
       5: 'Sube en «Minutos» y apenas se nota en estado estable, cuando el volumen retenido ya frena la renina.',
       7: 'Alta: contrae las arteriolas y es la que más sube la RVP.',

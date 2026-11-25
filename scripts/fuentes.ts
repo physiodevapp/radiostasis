@@ -1,12 +1,14 @@
 /**
  * Genera el documento de fuentes de un tema (npm run fuentes -- [tema]) a partir
  * de la bibliografía común (src/fisiologia/bibliografia.ts) y de las relaciones
- * del tema. En la hipertensión, docs/fuentes.md. No se edita a mano.
+ * del tema. En la hipertensión, docs/fuentes.md. Al final, las fuentes de los
+ * textos de las fichas del tema (`fuentesDeTextos`, revisión de la N5). No se
+ * edita a mano.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { articulos, frases as frasesComunes } from '../src/fisiologia/bibliografia';
+import { articulos, frases as frasesComunes, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase, Relacion } from '../src/motor/tipos';
 import { rutaRepositorio, modeloDelScript } from './temas';
 
@@ -74,6 +76,29 @@ for (const r of ordenadas(conFrase))
 if (relacionesDocumento) {
   L.push('', '## Relaciones añadidas después (fases 3e a 7 y revisión del modelo)', '', ...tabla);
   for (const r of ordenadas(m.relaciones.filter((x) => !relacionesDocumento.has(x.n)))) L.push(fila(r));
+}
+const deTextos = fuentesDeTextos.filter((f) => f.fichas.some((d) => d.startsWith(`${tema.id}:`)));
+if (deTextos.length) {
+  const fichasDe = (f: (typeof deTextos)[number]) =>
+    f.fichas.filter((d) => d.startsWith(`${tema.id}:`)).map((d) => nombre(d.split(':')[1])).join(', ');
+  const pmidsTextos = [...new Set(deTextos.map((f) => f.pmid))];
+  L.push(
+    '',
+    '## Fuentes de los textos de las fichas',
+    '',
+    'No respaldan relaciones del modelo, sino afirmaciones de los textos docentes (revisión de los textos de la natremia, decisión P2, 25 nov 2026). La frase se coteja igual que las de las relaciones (`npm run cotejar`).',
+    '',
+    '| Ficha | Lo que respalda | PMID | Frase literal |',
+    '| --- | --- | --- | --- |',
+    ...deTextos.map((f) => `| ${fichasDe(f)} | ${f.afirmacion} | ${enlace(f.pmid)} | «${f.frase}» |`),
+    '',
+    '### Artículos de los textos',
+    '',
+    ...pmidsTextos
+      .map((p) => [p, articulos[p]] as const)
+      .sort((a, b) => a[1].cita.localeCompare(b[1].cita, 'es'))
+      .map(([p, a]) => `- ${a.cita} PMID ${enlace(p)}. *Comprobado: ${a.comprobado}.*`),
+  );
 }
 L.push('');
 

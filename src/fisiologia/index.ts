@@ -35,5 +35,5 @@ export function nodoDe(id: string): Nodo {
   return x;
 }
 
-export { articulos, frases } from './bibliografia';
-export type { Articulo } from './bibliografia';
+export { articulos, frases, fuentesDeTextos } from './bibliografia';
+export type { Articulo, FuenteTexto } from './bibliografia';

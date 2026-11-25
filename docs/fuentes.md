@@ -441,3 +441,17 @@ Solo PubMed. Cada una de las 118 relaciones del tema (modelo v2.1, revisiones, f
 | 119 | Estenosis de arteria renal → Renina | [2652313](https://pubmed.ncbi.nlm.nih.gov/2652313/), [4332626](https://pubmed.ncbi.nlm.nih.gov/4332626/), [16202699](https://pubmed.ncbi.nlm.nih.gov/16202699/) | Solo en la unilateral: el riñón afectado sigue notando poca presión en su arteriola aferente y libera renina, aunque los dos riñones juntos filtren casi lo normal |
 | 120 | Estenosis de arteria renal → Reabsorción tubular de Na | [2652313](https://pubmed.ncbi.nlm.nih.gov/2652313/), [4332626](https://pubmed.ncbi.nlm.nih.gov/4332626/) | Solo en la unilateral: el riñón sano, con la presión alta, expulsa el sodio y el volumen no crece |
 | 121 | Edad → relaciones 67 y 68 | [11528342](https://pubmed.ncbi.nlm.nih.gov/11528342/), [9050029](https://pubmed.ncbi.nlm.nih.gov/9050029/), [6472364](https://pubmed.ncbi.nlm.nih.gov/6472364/) | Con los años se nota menos la sed y el riñón concentra peor la orina: la misma falta de agua deshidrata más |
+
+## Fuentes de los textos de las fichas
+
+No respaldan relaciones del modelo, sino afirmaciones de los textos docentes (revisión de los textos de la natremia, decisión P2, 25 nov 2026). La frase se coteja igual que las de las relaciones (`npm run cotejar`).
+
+| Ficha | Lo que respalda | PMID | Frase literal |
+| --- | --- | --- | --- |
+| Angiotensina II | En animales, la angiotensina II estimula la sed | [9674690](https://pubmed.ncbi.nlm.nih.gov/9674690/) | «Angiotensin (ANG) II is a powerful and phylogenetically widespread stimulus to thirst and sodium appetite.» |
+| Angiotensina II | En personas, poco: solo en algunos y con niveles por encima de los fisiológicos | [2485268](https://pubmed.ncbi.nlm.nih.gov/2485268/) | «Thirst and vasopressin secretion were stimulated in four out of ten subjects. These effects occurred at plasma angiotensin concentrations well above those measured under physiological conditions associated with thirst and vasopressin secretion such as water deprivation.» |
+
+### Artículos de los textos
+
+- Fitzsimons JT. Angiotensin, thirst, and sodium appetite. Physiol Rev. 1998;78(3):583-686. PMID [9674690](https://pubmed.ncbi.nlm.nih.gov/9674690/). *Comprobado: resumen.*
+- Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74. PMID [2485268](https://pubmed.ncbi.nlm.nih.gov/2485268/). *Comprobado: resumen.*

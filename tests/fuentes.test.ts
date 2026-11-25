@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { hipertension as modelo } from '../src/temas/hipertension';
-import { articulos, frases } from '../src/fisiologia/bibliografia';
+import { articulos, frases, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import { relaciones } from '../src/temas/hipertension/relaciones';
 import { biblioteca } from '../src/fisiologia';
 import { todosLosModelos } from '../src/temas/en-construccion';
+import { temas } from '../src/temas/registro';
 
 // 19 nov 2026: solo PubMed. Cada relación del tema cita artículos con su cita
 // en la bibliografía (docs/fuentes.md); ya no hay relaciones «Fisiología».
@@ -22,10 +23,13 @@ describe('fuentes de las relaciones', () => {
     }
   });
 
-  it('cada PMID del tema tiene su cita, y no hay citas sin usar en ningún tema (fase N3: la bibliografía es común)', () => {
+  it('cada PMID del tema tiene su cita, y no hay citas sin usar en ningún tema (fase N3: la bibliografía es común; desde la N5, también las fuentes de los textos)', () => {
     const usados = new Set(modelo.relaciones.flatMap((r) => r.pmid ?? []));
     for (const p of usados) expect(articulos, `PMID ${p}`).toHaveProperty(p);
-    const enAlgunTema = new Set(todosLosModelos.flatMap((t) => t.modelo.relaciones.flatMap((r) => r.pmid ?? [])));
+    const enAlgunTema = new Set([
+      ...todosLosModelos.flatMap((t) => t.modelo.relaciones.flatMap((r) => r.pmid ?? [])),
+      ...fuentesDeTextos.map((f) => f.pmid),
+    ]);
     for (const p of Object.keys(articulos)) expect(enAlgunTema, `PMID ${p} sin usar`).toContain(p);
   });
 
@@ -42,5 +46,34 @@ describe('fuentes de las relaciones', () => {
 
   it('los PMID son números', () => {
     for (const r of modelo.relaciones) for (const p of r.pmid ?? []) expect(p, `relación ${r.n}`).toMatch(/^\d{5,9}$/);
+  });
+});
+
+// Revisión de Fable de la N5, decisión P2 (25 nov 2026): los artículos que
+// respaldan textos de las fichas, no relaciones, van en `fuentesDeTextos`.
+describe('fuentes de los textos de las fichas', () => {
+  it('cada una tiene su cita, su frase y lo que respalda', () => {
+    for (const f of fuentesDeTextos) {
+      expect(articulos, `PMID ${f.pmid}`).toHaveProperty(f.pmid);
+      expect(f.pmid).toMatch(/^\d{5,9}$/);
+      expect(f.frase.length, f.pmid).toBeGreaterThan(20);
+      expect(f.afirmacion, f.pmid).toBeTruthy();
+      expect(f.fichas.length, f.pmid).toBeGreaterThan(0);
+    }
+  });
+
+  it('las fichas que nombran existen en un tema del registro', () => {
+    for (const f of fuentesDeTextos)
+      for (const donde of f.fichas) {
+        const [idTema, nodo] = donde.split(':');
+        const tema = temas.find((t) => t.id === idTema);
+        expect(tema, `${f.pmid} · ${donde}`).toBeDefined();
+        expect(tema!.fichas, `${f.pmid} · ${donde}`).toHaveProperty(nodo);
+      }
+  });
+
+  it('no se repite la misma frase del mismo artículo', () => {
+    const claves = fuentesDeTextos.map((f) => `${f.pmid} ${f.frase}`);
+    expect(new Set(claves).size).toBe(claves.length);
   });
 });

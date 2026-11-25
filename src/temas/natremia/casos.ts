@@ -65,7 +65,7 @@ export const casos: Caso[] = [
       estable(fila(['↑', ['=', '↓'], '=', '=', '↓↓', '↓↓', ['=', '↑']], ['↓↓', '↓', '=', '=', '↓↓', ['↓', '↓↓'], ['=', '↑'], '=', '='])),
       { escala: 'dias', valores: { volCerebro: '↑↑' } },
     ],
-    nota: 'El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día y, aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda.',
+    nota: 'El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día. Aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda.',
   },
   {
     id: 6, nombre: 'Vómitos o diarrea', causas: { perdidasDigestivas: 1 },
@@ -75,7 +75,7 @@ export const casos: Caso[] = [
       },
       { escala: 'dias', ajustes: SIN_AGUA, condicion: 'sin agua', valores: { natremia: ['↑', '↑↑'], osmP: ['↑', '↑↑'] } },
     ],
-    nota: 'El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. Con vómitos, el sodio urinario puede salir alto. Con la osmolaridad baja, la ADH debería estar frenada y la orina muy diluida. No lo están: una ADH «normal» aquí es inadecuadamente normal. Las flechas comparan con una persona sana, no con lo que tocaría.',
+    nota: 'El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. La ADH sube poco, pero aquí debería estar frenada: compárala con la polidipsia (caso 4), con la misma osmolaridad baja. Las flechas comparan con una persona sana, no con lo esperable en cada situación.',
     topes: TOPE_SIN_AGUA,
   },
   {
@@ -96,7 +96,7 @@ export const casos: Caso[] = [
         ...estable(fila([['=', '↓'], ['↓', '↓↓'], ['↓', '↓↓'], '↓', ['↓', '↓↓'], ['↓', '↓↓'], ['=', '↑']], ['↑', ['↓', '='], '↑↑', '↓↓', ['=', '↑'], ['=', '↑'], ['=', '↓'], '↑', ['=', '↑']])),
       },
     ],
-    nota: 'Sin aldosterona el riñón pierde sodio aunque falte volumen: el sodio urinario no baja y el potasio sube. Sin cortisol, además, la ADH sube. Más que sed, lo típico es el apetito por la sal. El sodio y la osmolaridad de la orina pueden salir normales. Con poco volumen y la osmolaridad baja deberían estar bajos: son inadecuadamente normales. Las flechas comparan con una persona sana, no con lo que tocaría.',
+    nota: 'Sin aldosterona el riñón pierde sodio aunque falte volumen: el sodio urinario no baja y el potasio sube. Sin cortisol, además, la ADH sube. El sodio y la osmolaridad de la orina salen «=», pero no son normales. Con poco volumen, el sodio urinario debería estar bajo (caso 6). Con la osmolaridad baja, la orina debería salir muy diluida (caso 4). Son inadecuadamente normales. Es típico el apetito por la sal.',
   },
   {
     id: 9, nombre: 'Hiperglucemia', causas: { hiperglucemia: 1 },
@@ -104,7 +104,7 @@ export const casos: Caso[] = [
       estable(fila(['↓', ['=', '↓'], '↓', '↓', ['=', '↓'], '↑↑', ['=', '↓']], [['↑', '↑↑'], '↑↑', '↑', '↑', ['=', '↑'], '=', '↑↑', '=', ['=', '↑']])),
       { escala: 'minutos', valores: { natremia: '↓', volCerebro: ['↓', '↓↓'] } },
     ],
-    nota: 'La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida. Si la osmolaridad fuera normal, el sodio bajo sería un artefacto del laboratorio (pseudohiponatremia). Sin insulina, el potasio sale de las células: en sangre puede estar normal o alto aunque falte en el cuerpo.',
+    nota: 'La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida.',
   },
   {
     id: 10, nombre: 'Falta de agua', causas: { accesoAgua: -1 },

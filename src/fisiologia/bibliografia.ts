@@ -203,6 +203,16 @@ export const articulos: Record<string, Articulo> = {
   '24074529': { cita: 'Verbalis JG, Goldsmith SR, Greenberg A, Korzelius C, Schrier RW, Sterns RH, et al. Diagnosis, evaluation, and treatment of hyponatremia: expert panel recommendations. Am J Med. 2013;126(10 Suppl 1):S1-42.', comprobado: 'resumen' },
   '20417691': { cita: 'Verbalis JG. Brain volume regulation in response to changes in osmolality. Neuroscience. 2010;168(4):862-70.', comprobado: 'resumen' },
   '30554800': { cita: 'Portales-Castillo I, Sterns RH. Allostasis and the Clinical Manifestations of Mild to Moderate Chronic Hyponatremia: No Good Adaptation Goes Unpunished. Am J Kidney Dis. 2019;73(3):391-399.', comprobado: 'resumen' },
+  // Fuentes de los textos de las fichas, no de relaciones (revisión de la N5, P2; ver `fuentesDeTextos`).
+  '39086073': { cita: 'Choy KW, Wijeratne N, Chiang C, Don-Wauchope A. Copeptin as a surrogate marker for arginine vasopressin: analytical insights, current utility, and emerging applications. Crit Rev Clin Lab Sci. 2025;62(1):24-44.', comprobado: 'resumen' },
+  '30658901': { cita: 'Servais A. [Renal toxicity of lithium]. Nephrol Ther. 2019;15(2):120-126.', comprobado: 'resumen' },
+  '10612269': { cita: 'Bendz H, Aurell M. Drug-induced diabetes insipidus: incidence, prevention and management. Drug Saf. 1999;21(6):449-56.', comprobado: 'resumen' },
+  '20964584': { cita: 'Liamis G, Milionis HJ, Elisaf M. Endocrine disorders: causes of hyponatremia not to neglect. Ann Med. 2011;43(3):179-87.', comprobado: 'resumen' },
+  '16843080': { cita: 'Sterns RH, Silver SM. Brain volume regulation in response to hypo-osmolality and its correction. Am J Med. 2006;119(7 Suppl 1):S12-6.', comprobado: 'resumen' },
+  '1536729': { cita: 'Trachtman H. Cell volume regulation: a review of cerebral adaptive mechanisms and implications for clinical treatment of osmolal disturbances: II. Pediatr Nephrol. 1992;6(1):104-12.', comprobado: 'resumen' },
+  '21466372': { cita: 'Fortgens P, Pillay TS. Pseudohyponatremia revisited: a modern-day pitfall. Arch Pathol Lab Med. 2011;135(4):516-9.', comprobado: 'resumen' },
+  '16431193': { cita: 'Renneboog B, Musch W, Vandemergel X, Manto MU, Decaux G. Mild chronic hyponatremia is associated with falls, unsteadiness, and attention deficits. Am J Med. 2006;119(1):71.e1-8.', comprobado: 'resumen' },
+  '2485268': { cita: 'Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74.', comprobado: 'resumen' },
 };
 
 /**
@@ -370,3 +380,37 @@ export const frases: Record<number, Frase[]> = {
   235: [{ pmid: '4750450', frase: 'We conclude that AVP secretion is regulated principally by blood osmolality but that the responsiveness of this mechanism may be significantly altered by modest changes in blood volume.' }],
   236: [{ pmid: '4750450', frase: 'At these levels of hypovolemia, the osmoregulatory system continued to function but showed a lower threshold and increase sensitivity to osmotic stimulation.' }],
 };
+
+/**
+ * Fuente de un texto de las fichas (revisión de Fable de la N5, decisión P2,
+ * aprobada por Edu el 25 nov 2026). No respalda una relación del modelo, sino
+ * una afirmación de un texto docente: por eso va aparte de `frases`. La frase
+ * se coteja igual (npm run cotejar -- <tema>) y sale en docs/<tema>/fuentes.md.
+ */
+export interface FuenteTexto {
+  pmid: string;
+  /** Frase literal del resumen (o del texto completo, según `comprobado`). */
+  frase: string;
+  /** Lo que respalda, en pocas palabras. */
+  afirmacion: string;
+  /** Fichas donde se dice, como «tema:nodo». */
+  fichas: string[];
+}
+
+export const fuentesDeTextos: FuenteTexto[] = [
+  { pmid: '39086073', afirmacion: 'La copeptina sale con la ADH', fichas: ['natremia:adh'], frase: 'This similarity can be attributed to equimolar production of copeptin alongside AVP.' },
+  { pmid: '30658901', afirmacion: 'Con litio, la poliuria no es rara', fichas: ['natremia:diNefrogenica'], frase: 'Lithium-induced polyuria is frequent, estimated to affect up to 40% of patients' },
+  { pmid: '10612269', afirmacion: 'La diabetes insípida nefrogénica es rara salvo con litio', fichas: ['natremia:diNefrogenica'], frase: 'not a common disorder except in patients receiving treatment with lithium salts' },
+  { pmid: '20964584', afirmacion: 'El apetito por la sal es típico de la enfermedad de Addison', fichas: ['natremia:suprarrenal'], frase: 'clear hall-marks of the disease, such as pigmentation, salt craving, hypotension, and concomitant hyperkalemia' },
+  { pmid: '16843080', afirmacion: 'El cerebro se adapta soltando osmolitos', fichas: ['natremia:osmolitos', 'natremia:volCerebro'], frase: 'Adaptation to severe hyponatremia is critically dependent on the loss of organic osmolytes from brain cells.' },
+  { pmid: '16843080', afirmacion: 'Crónica es más de dos días, y corregirla deprisa daña la mielina', fichas: ['natremia:osmolitos', 'natremia:natremia'], frase: "chronic (>48 hours' duration) hyponatremia also makes the brain vulnerable to injury (osmotic demyelination) if the electrolyte disturbance is corrected too rapidly" },
+  { pmid: '1536729', afirmacion: 'Osmolitos como la taurina y el mioinositol, que se acumulan con la sangre concentrada', fichas: ['natremia:osmolitos'], frase: 'accumulation of electrolytes and organic osmolytes including myo-inositol, taurine, glutamine, glycerophosphorylcholine, and betaine' },
+  { pmid: '1536729', afirmacion: 'En la hiperglucemia crónica el cerebro se adapta como en la hipernatremia', fichas: ['natremia:osmolitos'], frase: 'Chronic hyperglycemia activates the brain cell volume regulatory adaptations in the same manner as hypernatremia.' },
+  { pmid: '21466372', afirmacion: 'Pseudohiponatremia: sodio bajo falso por lípidos o proteínas', fichas: ['natremia:hiperglucemia'], frase: 'If the water concentration is altered by the presence of increased lipid or protein, the dilution step and the subsequent calculation of concentration by the analyzer results in a falsely low sodium value.' },
+  { pmid: '29120013', afirmacion: 'La polidipsia primaria se ve en trastornos psiquiátricos', fichas: ['natremia:polidipsia'], frase: 'PP coincides with schizophrenia, anxiety disorder and depression' },
+  { pmid: '29120013', afirmacion: 'Y en quien se obliga a beber mucho', fichas: ['natremia:polidipsia'], frase: 'especially in health-conscious and active people' },
+  { pmid: '29120013', afirmacion: 'Baja mucho la natremia con pocos solutos o si algo impide eliminar el agua', fichas: ['natremia:polidipsia'], frase: 'factors reducing the renal excretory capacity of the kidney such as acute illness, medications or low solute intake' },
+  { pmid: '16431193', afirmacion: 'La hiponatremia leve y crónica se asocia a caídas, marcha inestable y peor atención', fichas: ['natremia:natremia'], frase: 'Mild chronic hyponatremia induces a high incidence of falls possibly as the result of marked gait and attention impairments.' },
+  { pmid: '9674690', afirmacion: 'En animales, la angiotensina II estimula la sed', fichas: ['natremia:angII', 'hipertension:angII'], frase: 'Angiotensin (ANG) II is a powerful and phylogenetically widespread stimulus to thirst and sodium appetite.' },
+  { pmid: '2485268', afirmacion: 'En personas, poco: solo en algunos y con niveles por encima de los fisiológicos', fichas: ['natremia:angII', 'hipertension:angII'], frase: 'Thirst and vasopressin secretion were stimulated in four out of ten subjects. These effects occurred at plasma angiotensin concentrations well above those measured under physiological conditions associated with thirst and vasopressin secretion such as water deprivation.' },
+];

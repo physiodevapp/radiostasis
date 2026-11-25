@@ -26,8 +26,8 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **En este caso**
 
-- Caso 10 (Falta de agua): Sin agua, la natremia y la osmolaridad suben mucho. La ADH y la sed están muy altas y la orina sale escasa y muy concentrada. En «Días» la célula del cerebro está encogida.
-- Caso 11 (Falta de agua en el mayor): Con la mitad de acceso al agua, la persona mayor bebe menos de lo que necesita: nota menos la sed. La natremia sube mucho.
+- Caso 10 (Falta de agua): Sin agua, la natremia y la osmolaridad suben mucho. La ADH y la sed están muy altas y la orina sale escasa y muy concentrada. Míralo en «Días»: la célula del cerebro está encogida y el volumen extracelular baja poco.
+- Caso 11 (Falta de agua en el mayor): Con la mitad de acceso al agua, la persona mayor bebe menos de lo que necesita. Para la misma osmolaridad nota menos sed. La natremia sube mucho.
 
 > ⚠ Deshidratación es falta de agua. No es lo mismo que la falta de volumen de los vómitos o la diarrea, donde se pierde sodio con su agua.
 
@@ -35,7 +35,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué es.** Beber mucho más de lo que pide la sed. Se ve en algunos trastornos psiquiátricos y en quien se obliga a beber mucho.
 
-**Qué hace.** Entra más agua de la normal. Un riñón sano la elimina con una orina muy diluida y abundante, así que la natremia apenas baja. Solo baja mucho si además se comen muy pocos solutos o si algo impide eliminar el agua.
+**Qué hace.** Entra más agua de la normal. Un riñón sano la elimina con una orina muy diluida y abundante, así que la natremia baja poco. Solo baja mucho si además se comen muy pocos solutos o si algo impide eliminar el agua.
 
 **En este caso**
 
@@ -55,14 +55,14 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### C4 · Secreción de ADH autónoma
 
-**Qué es.** ADH que se segrega sin relación con la osmolaridad. Hacia la derecha, de más: SIADH (por fármacos, tumores, enfermedades del pulmón o del cerebro). Hacia la izquierda, de menos: diabetes insípida central.
+**Qué es.** ADH que se segrega sin relación con la osmolaridad. Hacia la derecha, de más: síndrome de secreción inadecuada de ADH o SIADH (por fármacos, tumores, enfermedades del pulmón o del cerebro). Hacia la izquierda, de menos: diabetes insípida central.
 
 **Qué hace.** Con SIADH el riñón retiene agua, no sodio: la natremia baja y la orina sale concentrada cuando debería salir diluida. Con diabetes insípida central se orina mucho y muy diluido; mientras haya agua a mano, la sed compensa.
 
 **En este caso**
 
-- Caso 1 (SIADH): La ADH está al máximo aunque la osmolaridad sea baja. Sobra agua: la natremia baja mucho sin que falte sodio en el cuerpo, y no hay edemas.
-- Caso 2 (Diabetes insípida central): Sin ADH se orina mucho y muy diluido. La sed compensa: la natremia apenas sube mientras se pueda beber.
+- Caso 1 (SIADH): La ADH está al máximo aunque la osmolaridad sea baja. Sobra agua: la natremia baja mucho aunque el sodio del cuerpo baje poco, y no hay edemas.
+- Caso 2 (Diabetes insípida central): Sin ADH se orina mucho y muy diluido. La sed compensa: la natremia sube poco mientras se pueda beber.
 
 > ⚠ En el SIADH la ADH no tiene por qué estar muy alta: lo anormal es que no se frene con la osmolaridad baja. Una ADH «normal» con la natremia baja ya es inadecuada.
 
@@ -76,7 +76,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 - Caso 3 (Diabetes insípida nefrogénica): Mucha orina muy diluida y mucha sed, como en la central. La diferencia es la ADH, que aquí sube: el riñón no le responde.
 
-> ⚠ La frecuencia depende de la causa: la genética es rara; con litio es frecuente.
+> ⚠ La frecuencia depende de la causa: la genética es rara; con litio no es rara.
 
 ### C6 · Pérdidas digestivas
 
@@ -88,7 +88,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 - Caso 6 (Vómitos o diarrea): Bajan el sodio del cuerpo y el volumen extracelular. El riñón retiene sodio: renina y aldosterona altas, sodio urinario muy bajo. La natremia baja porque se bebe y la ADH retiene el agua.
 
-> ⚠ Vómitos y diarrea difieren en lo que el modelo no ve: el equilibrio ácido-base y, con vómitos, un sodio urinario que puede salir alto. Cerca del máximo, el sodio del cuerpo cae más deprisa al girar el mando: el riñón ya retiene todo el sodio que puede y cada pérdida de más se nota entera.
+> ⚠ La natremia solo baja con pérdidas grandes. Hasta cerca del máximo del mando verás solo al riñón reteniendo sodio: renina y aldosterona altas y sodio urinario bajo. Al final, el riñón ya no puede retener más y cada pérdida de más baja el sodio del cuerpo. Vómitos y diarrea difieren en lo que el modelo no ve: el equilibrio ácido-base y, con vómitos, un sodio urinario que puede salir alto.
 
 ### C7 · Insuficiencia cardíaca o cirrosis
 
@@ -112,19 +112,19 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 - Caso 8 (Insuficiencia suprarrenal primaria): La renina sube mucho y la aldosterona baja mucho: el fallo está en la suprarrenal. El sodio urinario no baja como debería y el potasio sube.
 
-> ⚠ Más que sed, lo típico es el apetito por la sal.
+> ⚠ Es típico el apetito por la sal. La sed, en cambio, no destaca.
 
 ### C9 · Hiperglucemia
 
 **Qué es.** Glucosa alta en sangre, como en la diabetes descompensada.
 
-**Qué hace.** La glucosa no entra en las células sin insulina y saca agua de ellas: el sodio se diluye y baja, pero la osmolaridad sube. Si se mantiene, la orina arrastra glucosa y mucha agua, y el cuerpo pierde agua.
+**Qué hace.** Sin insulina la glucosa se queda fuera de las células y saca agua de ellas: la natremia se diluye y baja, pero la osmolaridad sube. Si se mantiene, la orina arrastra glucosa y mucha agua, y el cuerpo pierde agua.
 
 **En este caso**
 
 - Caso 9 (Hiperglucemia): Sodio bajo con osmolaridad alta. La orina arrastra agua y el agua del cuerpo baja. En «Minutos» la célula del cerebro está encogida.
 
-> ⚠ Si la osmolaridad fuera normal, un sodio bajo sería un artefacto del laboratorio (pseudohiponatremia). Sin insulina el potasio sale de las células: en sangre puede estar normal o alto aunque falte en el cuerpo. El modelo no lo ve.
+> ⚠ No lo confundas con la pseudohiponatremia: un sodio bajo falso, por muchos lípidos o proteínas en sangre. Ahí la osmolaridad medida es normal. Sin insulina el potasio sale de las células: en sangre puede estar normal o alto aunque falte en el cuerpo. El modelo no lo ve.
 
 ### C10 · Edad
 
@@ -139,9 +139,9 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### C11 · Dieta pobre en solutos
 
-**Qué es.** Comer muy poco: pocas proteínas y poca sal. Por ejemplo, vivir de té con tostadas o de cerveza.
+**Qué es.** Comer muy poco, sobre todo pocas proteínas. Por ejemplo, vivir de té con tostadas o de cerveza.
 
-**Qué hace.** El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Con pocos solutos al día solo puede eliminar un poco de agua, aunque la orina esté muy diluida. Si se bebe más, el agua se queda y la natremia baja.
+**Qué hace.** El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Con pocos solutos al día solo puede eliminar unos pocos litros, aunque la orina esté muy diluida. Si se bebe más, el agua se queda y la natremia baja. Sola no mueve nada: gira también la polidipsia.
 
 **En este caso**
 
@@ -171,7 +171,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **En este caso**
 
-- Caso 1 (SIADH): Al máximo con la osmolaridad baja: es inadecuada. Esa es la definición del SIADH.
+- Caso 1 (SIADH): Al máximo con la osmolaridad baja: es inadecuada. Esa es la idea central del SIADH.
 - Caso 6 (Vómitos o diarrea): Sube aunque la osmolaridad sea baja: con poco volumen manda el volumen.
 - Caso 7 (Insuficiencia cardíaca o cirrosis): Sube por el poco volumen circulante efectivo, aunque la osmolaridad sea baja.
 
@@ -181,20 +181,20 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué es.** Las ganas de beber. Nace en el hipotálamo.
 
-**Qué hace.** Aparece cuando sube la osmolaridad y cuando falta volumen circulante. Es la defensa que más pesa: mientras se pueda beber, la natremia apenas sube. Con la osmolaridad baja se frena.
+**Qué hace.** Aparece cuando sube la osmolaridad y cuando falta volumen circulante. Es la defensa que más pesa contra la subida de la natremia: mientras se pueda beber, apenas sube. Con la osmolaridad baja se frena.
 
 **En este caso**
 
-- Caso 2 (Diabetes insípida central): Muy alta: compensa la orina abundante. Mientras haya agua, la natremia apenas sube.
+- Caso 2 (Diabetes insípida central): Muy alta: compensa la orina abundante. Mientras haya agua, la natremia sube poco.
 - Caso 7 (Insuficiencia cardíaca o cirrosis): Sube porque falta volumen circulante.
 
-> ⚠ En la persona mayor la sed se nota menos: con la misma falta de agua, bebe menos.
+> ⚠ En la persona mayor, la misma osmolaridad da menos sed: bebe menos de lo que necesita. Su flecha de la sed puede salir alta igualmente, porque su osmolaridad sube más.
 
 ### M4 · Renina
 
 **Qué es.** Enzima del riñón que pone en marcha el sistema renina-angiotensina-aldosterona.
 
-**Qué hace.** Se libera cuando baja el volumen circulante efectivo o llega poco sodio al riñón. Genera angiotensina II, que estimula la aldosterona.
+**Qué hace.** Se libera cuando baja el volumen circulante efectivo o pasa poca sal por el final del túbulo (mácula densa). Pone en marcha la formación de angiotensina II, que estimula la aldosterona.
 
 **Animación:** renina
 
@@ -204,9 +204,9 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### M5 · Angiotensina II
 
-**Qué es.** Hormona que se forma a partir de la renina.
+**Qué es.** Hormona que se forma en la sangre cuando actúa la renina. Sale del angiotensinógeno, una proteína del hígado.
 
-**Qué hace.** Contrae las arteriolas, estimula la aldosterona y hace reabsorber más sodio en el túbulo proximal.
+**Qué hace.** Contrae las arteriolas, estimula la aldosterona y hace reabsorber más sodio en el túbulo proximal. En animales estimula también la sed; en personas, poco.
 
 ### M6 · Aldosterona
 
@@ -228,7 +228,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### M8 · Actividad simpática
 
-**Qué es.** La parte del sistema nervioso que se activa cuando falta volumen.
+**Qué es.** La actividad del sistema nervioso simpático. Aquí interesa porque sube cuando falta volumen.
 
 **Qué hace.** Con una falta de volumen moderada o mayor, contrae los vasos del riñón y estimula la renina.
 
@@ -240,9 +240,9 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### M10 · Tasa de filtración glomerular (TFG)
 
-**Qué es.** Tasa de filtración glomerular: cuánta sangre filtra el riñón por minuto.
+**Qué es.** Tasa de filtración glomerular: cuánto plasma filtran los riñones por minuto.
 
-**Qué hace.** Baja con poca perfusión renal. Si baja bastante, sube la creatinina (azotemia prerrenal).
+**Qué hace.** Baja con poca perfusión renal. Si baja bastante, sube la creatinina. El riñón está sano: le llega poca sangre.
 
 ### M11 · Reabsorción tubular de Na
 
@@ -252,7 +252,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### M12 · Reabsorción de agua
 
-**Qué es.** Agua que el túbulo colector devuelve a la sangre, gracias a la ADH.
+**Qué es.** Agua que el túbulo colector devuelve a la sangre cuando hay ADH. Es la parte que el cuerpo regula.
 
 **Qué hace.** Recupera agua sin solutos: diluye el plasma, concentra la orina y baja la diuresis. Si el agua retenida se acumula, el colector «escapa»: recupera menos aunque la ADH siga alta.
 
@@ -262,7 +262,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué hace.** Saca agua del cuerpo. Baja con la ADH y sube con lo que se bebe, con la glucosa en la orina y con la diabetes insípida.
 
-> ⚠ En estado estable se orina lo que se bebe. Por eso una diuresis normal no dice si el riñón retiene agua: hay que mirar la concentración de la orina.
+> ⚠ En estado estable sale tanta agua como entra. Si no hay otras pérdidas, se orina lo que se bebe. Por eso la cantidad de orina no dice si el riñón maneja bien el agua: hay que mirar su concentración.
 
 ### M14 · Volumen circulante efectivo
 
@@ -273,7 +273,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 **En este caso**
 
 - Caso 6 (Vómitos o diarrea): Baja porque se vacía el extracelular.
-- Caso 7 (Insuficiencia cardíaca o cirrosis): Baja aunque sobre líquido: el líquido se queda en el intersticio (edemas) y las arterias están poco llenas.
+- Caso 7 (Insuficiencia cardíaca o cirrosis): Baja aunque sobre líquido: el líquido se acumula fuera de las arterias (venas, edemas, ascitis) y las arterias están poco llenas.
 
 > ⚠ Volumen extracelular y volumen circulante efectivo no son lo mismo. En la insuficiencia cardíaca y en la cirrosis el primero sobra y el segundo falta.
 
@@ -281,7 +281,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué es.** Moléculas pequeñas que guardan las células del cerebro, como la taurina o el mioinositol.
 
-**Qué hace.** La célula los suelta o los acumula para igualar su osmolaridad con la de fuera. Si la sangre se diluye, entra agua y la célula se hincha; en uno o dos días suelta osmolitos, el agua sale con ellos y la célula recupera su tamaño. Con la sangre concentrada pasa lo contrario: los acumula.
+**Qué hace.** La célula los suelta o los acumula para recuperar su tamaño. Si la sangre se diluye, entra agua y la célula se hincha. En unos dos días suelta osmolitos, el agua sale con ellos y la célula vuelve casi a su tamaño. Con la sangre concentrada pasa lo contrario: los acumula. «Días» enseña el cambio reciente, aún sin adaptar. «Estado estable» enseña el crónico, ya adaptado.
 
 **Animación:** osmolitos
 
@@ -290,7 +290,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 1 (SIADH): En estado estable ha soltado muchos: la célula del cerebro casi ha recuperado su tamaño. En «Días» aún no ha dado tiempo.
 - Caso 9 (Hiperglucemia): En estado estable los ha acumulado: la célula del cerebro recupera su tamaño aunque la osmolaridad siga alta.
 
-> ⚠ Una célula adaptada ya no tiene esos osmolitos. Si la natremia se corrige deprisa, el agua sale de golpe y la célula se encoge: puede dañarse la mielina. Por eso la hiponatremia crónica se corrige despacio. El modelo solo calcula esta adaptación en el cerebro.
+> ⚠ Una célula adaptada tiene menos osmolitos. Si la natremia se corrige deprisa, el agua sale de golpe y la célula se encoge: puede dañarse la mielina. Por eso la hiponatremia crónica se corrige despacio.
 
 ## Salidas
 
@@ -302,7 +302,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### S2 · Sodio corporal
 
-**Qué es.** La cantidad de sodio del cuerpo. Casi todo está fuera de las células.
+**Qué es.** La cantidad de sodio del cuerpo. La mayor parte está fuera de las células.
 
 **Qué hace.** Sube con la sal y baja con el sodio de la orina y de las pérdidas digestivas. Decide el volumen extracelular, no la natremia por sí solo.
 
@@ -312,7 +312,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué es.** El líquido fuera de las células: el plasma y el líquido entre las células (intersticio).
 
-**Qué hace.** Sigue sobre todo al sodio del cuerpo, y algo al agua. Si sobra, hay edemas; si falta, falta volumen.
+**Qué hace.** Sigue sobre todo al sodio del cuerpo, y algo al agua. Si sobra, hay edemas; si falta, las arterias se llenan mal.
 
 > ⚠ La natremia no indica el volumen: una natremia baja puede ir con el volumen bajo, normal o alto.
 
@@ -324,9 +324,9 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **En este caso**
 
-- Caso 1 (SIADH): En «Días» están muy hinchadas: la hiponatremia es reciente. En estado estable casi han recuperado su tamaño. Las células del cuerpo del dibujo siguen hinchadas porque el simulador solo calcula la adaptación en el cerebro.
+- Caso 1 (SIADH): En «Días» están muy hinchadas: la hiponatremia es reciente. En estado estable casi han recuperado su tamaño.
 
-> ⚠ En el dibujo, las células del cuerpo se dibujan según la osmolaridad y no se adaptan. Solo se modela la adaptación de las células del cerebro.
+> ⚠ Límite del simulador, no una lección: en el dibujo, las células del cuerpo siguen a la osmolaridad y no se adaptan. En el cuerpo real también regulan su tamaño. El simulador solo lo calcula en el cerebro, porque la hiponatremia da sobre todo síntomas del cerebro.
 
 ## Analítica
 
@@ -336,7 +336,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué hace.** Sube con el sodio del cuerpo y baja con el agua del cuerpo (y con la glucosa alta). Casi siempre se mueve porque cambia el agua.
 
-> ⚠ Importa la velocidad: la que baja deprisa da más síntomas que la que lleva días, porque el cerebro aún no se ha adaptado.
+> ⚠ Importa la velocidad: la que baja deprisa da más síntomas que la que lleva días, porque el cerebro aún no se ha adaptado. La leve y crónica tampoco es inocua: se asocia a caídas, marcha inestable y peor atención.
 
 ### A3 · Osmolaridad urinaria
 
@@ -344,7 +344,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué hace.** Sube con la reabsorción de agua (la ADH). Con la osmolaridad del plasma baja debería estar muy baja.
 
-> ⚠ En la hiponatremia, una orina «normal» es inadecuada: con la osmolaridad baja, la orina debería salir muy diluida.
+> ⚠ En la hiponatremia, una orina «=» no es normal: con la osmolaridad baja debería salir muy diluida. A eso se le llama «inadecuadamente normal»: sale «=», pero en esa situación debería estar alto o bajo. Las flechas comparan con una persona sana.
 
 ### A4 · Sodio urinario
 
@@ -379,7 +379,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### 1 · SIADH
 
-**Qué mirar.** El sodio está muy bajo, pero el sodio del cuerpo apenas cambia: lo que sobra es agua. Los volúmenes casi no se mueven y no hay edemas. La ADH está alta con la osmolaridad baja, cuando debería estar frenada, y la orina sale concentrada. Cambia a «Días»: la célula del cerebro está muy hinchada y aún no se ha adaptado. En estado estable ha soltado osmolitos y casi recupera su tamaño. Las células del cuerpo del dibujo siguen hinchadas: el simulador solo calcula la adaptación de la célula del cerebro.
+**Qué mirar.** La natremia está muy baja, pero el sodio del cuerpo baja poco: lo que sobra es agua. Los volúmenes casi no se mueven y no hay edemas. La ADH está alta con la osmolaridad baja, cuando debería estar frenada, y la orina sale concentrada. Cambia a «Días»: la célula del cerebro está muy hinchada y aún no se ha adaptado. En estado estable ha soltado osmolitos y casi recupera su tamaño. Las células del cuerpo del dibujo no se adaptan: es un límite del simulador (mira la nota bajo la vista).
 
 **La fisiología.** En el SIADH el riñón retiene agua, no sodio. Dos tercios de esa agua entran en las células y, además, el riñón «escapa»: elimina algo de sodio y responde menos a la ADH. Por eso la natremia baja mucho y no hay edemas.
 
@@ -403,19 +403,19 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### 5 · Dieta pobre en solutos con mucha bebida
 
-**Qué mirar.** Se bebe casi como en la polidipsia, pero aquí la natremia baja mucho. La orina es muy diluida y no aumenta: sin solutos, el riñón no puede eliminar más agua. Cambia a «Días» para ver la célula del cerebro hinchada.
+**Qué mirar.** Se bebe menos que en el caso 4, y aun así la natremia baja mucho. La orina es muy diluida y no aumenta: sin solutos, el riñón no puede eliminar más agua. Quita la dieta pobre en solutos: con la misma bebida, la natremia apenas se mueve. Cambia a «Días» para ver la célula del cerebro hinchada.
 
-**La fisiología.** El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día y, aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda.
+**La fisiología.** El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día. Aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda.
 
 ### 6 · Vómitos o diarrea
 
-**Qué mirar.** Se vacía el extracelular: bajan el intersticio y el plasma, y el sodio del cuerpo cae mucho. La renina y la aldosterona suben y el sodio urinario baja: el riñón retiene sodio. La ADH sube aunque la osmolaridad sea baja: manda el volumen. Gira el acceso al agua hasta «nulo» y cambia a «Días»: con la misma pérdida, sin beber, la natremia sube.
+**Qué mirar.** Se vacía el extracelular: bajan el intersticio y el plasma. El sodio del cuerpo cae mucho y el agua poco: por eso baja la natremia. La renina y la aldosterona suben y el sodio urinario baja: el riñón retiene sodio. La ADH sube aunque la osmolaridad sea baja: manda el volumen. Gira el acceso al agua hasta «nulo» y cambia a «Días»: con la misma pérdida, sin beber, la natremia sube.
 
-**La fisiología.** El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. Con vómitos, el sodio urinario puede salir alto. Con la osmolaridad baja, la ADH debería estar frenada y la orina muy diluida. No lo están: una ADH «normal» aquí es inadecuadamente normal. Las flechas comparan con una persona sana, no con lo que tocaría.
+**La fisiología.** El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. La ADH sube poco, pero aquí debería estar frenada: compárala con la polidipsia (caso 4), con la misma osmolaridad baja. Las flechas comparan con una persona sana, no con lo esperable en cada situación.
 
 ### 7 · Insuficiencia cardíaca o cirrosis
 
-**Qué mirar.** Sobran agua y sodio: el intersticio rebosa (edema). Pero el plasma queda bajo su línea: el volumen circulante efectivo baja. El riñón responde como si faltara volumen: renina y aldosterona muy altas, sodio urinario muy bajo y ADH alta. Por eso la natremia baja aunque sobre sodio. Compáralo con el SIADH.
+**Qué mirar.** Sobran agua y sodio: el intersticio rebosa (edema). Pero el plasma queda bajo su línea: el depósito enseña lo llenas que están las arterias, no la cantidad de plasma. El riñón responde como si faltara volumen: renina y aldosterona muy altas, sodio urinario muy bajo y ADH alta. Por eso la natremia baja aunque sobre sodio. Compáralo con el SIADH.
 
 **La fisiología.** Hay sodio y agua de sobra, pero no llenan las arterias: el riñón «cree» que falta volumen y retiene más agua que sodio. Por eso hay edemas y, a la vez, sodio bajo.
 
@@ -423,23 +423,23 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué mirar.** Falta volumen y la natremia baja mucho, pero el sodio urinario no baja como en los vómitos: sin aldosterona, el riñón no puede retener sodio. La renina sube mucho, la aldosterona baja mucho y el potasio sube.
 
-**La fisiología.** Sin aldosterona el riñón pierde sodio aunque falte volumen: el sodio urinario no baja y el potasio sube. Sin cortisol, además, la ADH sube. Más que sed, lo típico es el apetito por la sal. El sodio y la osmolaridad de la orina pueden salir normales. Con poco volumen y la osmolaridad baja deberían estar bajos: son inadecuadamente normales. Las flechas comparan con una persona sana, no con lo que tocaría.
+**La fisiología.** Sin aldosterona el riñón pierde sodio aunque falte volumen: el sodio urinario no baja y el potasio sube. Sin cortisol, además, la ADH sube. El sodio y la osmolaridad de la orina salen «=», pero no son normales. Con poco volumen, el sodio urinario debería estar bajo (caso 6). Con la osmolaridad baja, la orina debería salir muy diluida (caso 4). Son inadecuadamente normales. Es típico el apetito por la sal.
 
 ### 9 · Hiperglucemia
 
-**Qué mirar.** Sodio bajo con osmolaridad alta: la glucosa saca agua de las células y diluye el sodio. La orina arrastra agua y el cuerpo la pierde. Cambia a «Minutos»: la célula del cerebro se encoge antes de adaptarse. En estado estable ha ganado osmolitos y recupera su tamaño.
+**Qué mirar.** Natremia baja con osmolaridad alta: la glucosa saca agua de las células y diluye el sodio. La orina arrastra agua y el cuerpo la pierde. Cambia a «Minutos» y mira solo la célula del cerebro: se encoge antes de adaptarse. En estado estable ha ganado osmolitos y recupera su tamaño.
 
-**La fisiología.** La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida. Si la osmolaridad fuera normal, el sodio bajo sería un artefacto del laboratorio (pseudohiponatremia). Sin insulina, el potasio sale de las células: en sangre puede estar normal o alto aunque falte en el cuerpo.
+**La fisiología.** La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida.
 
 ### 10 · Falta de agua
 
-**Qué mirar.** Falta agua, no sodio: la natremia y la osmolaridad suben mucho. La ADH y la sed están muy altas y la orina sale escasa y muy concentrada. Cambia a «Días»: baja sobre todo el agua de las células, el extracelular baja poco y la célula del cerebro se encoge.
+**Qué mirar.** Míralo en «Días»: nadie vive en estado estable sin agua. Falta agua, no sodio: la natremia y la osmolaridad suben mucho. La ADH y la sed están muy altas y la orina sale escasa y muy concentrada. Baja sobre todo el agua de las células, el extracelular baja poco y la célula del cerebro se encoge.
 
 **La fisiología.** Falta agua, no sodio: la natremia sube y el agua sale de las células. El volumen extracelular baja poco, porque solo un tercio del agua perdida era suya.
 
 ### 11 · Falta de agua en el mayor
 
-**Qué mirar.** La misma falta de agua da más hipernatremia en la persona mayor: nota menos la sed y concentra peor la orina. Gira la edad hasta «joven» y compara la natremia.
+**Qué mirar.** La misma falta de agua da más hipernatremia en la persona mayor: bebe menos de lo que necesita y concentra peor la orina. Gira la edad hasta «joven» y compara la natremia.
 
 **La fisiología.** La persona mayor nota menos la sed y concentra peor la orina: con la misma falta de agua, la natremia sube más.
 
@@ -460,10 +460,10 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 ## Textos de la vista y de la interfaz
 
 - **Subtítulo:** Simulador del sodio en sangre: agua, sodio y volumen · modelo cualitativo
-- **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo: en «Días» el cerebro aún no se ha adaptado; en estado estable, sí.
+- **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado.
 - **Cómo leer la vista:** La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.
-- **Nota bajo la vista:** **Concentración no es cantidad.** Las células del cuerpo se dibujan según la osmolaridad: el modelo solo calcula la adaptación de la célula del cerebro.
-- **Lo que muestra la vista:** Densidad del sodio (natremia) · Intersticio y plasma (vol. extracelular) · Llenado del plasma (vol. circulante) · Célula del cerebro (volumen) · Gotas de la bebida (sed) · Gotas y color de la orina (diuresis)
+- **Nota bajo la vista:** **Concentración no es cantidad.** La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.
+- **Lo que muestra la vista:** Densidad del sodio (natremia) · Intersticio y plasma (vol. extracelular) · Llenado del plasma (vol. circulante) · Célula del cerebro (volumen) · Gotas de la bebida (lo que se bebe) · Gotas y color de la orina (diuresis)
 - **Preguntas de la hoja de trabajo:**
   1. ¿Qué mueve la natremia en este caso: el agua, el sodio o los dos? Sigue el camino desde la causa.
   2. ¿Cómo está el volumen extracelular? ¿Y el volumen circulante efectivo? ¿Qué valores de la analítica lo delatan?
@@ -504,10 +504,10 @@ Descripción para lector de pantalla: Animación: la sangre llega al glomérulo 
 
 ### osmolitos · En una célula del cerebro
 
-Descripción para lector de pantalla: Animación en tres pasos: con el sodio normal la célula del cerebro tiene su tamaño; al bajar el sodio fuera entra agua y se hincha; con los días suelta osmolitos, sale agua y recupera casi su tamaño.
+Descripción para lector de pantalla: Animación en tres pasos: con el sodio normal la célula del cerebro tiene su tamaño; al bajar el sodio fuera entra agua y se hincha; en unos dos días suelta osmolitos, sale agua y recupera casi su tamaño.
 
 1. Sodio normal fuera: la célula tiene su tamaño.
 2. Baja el sodio fuera: entra agua y la célula se hincha (minutos u horas).
-3. Suelta osmolitos, sale agua con ellos y recupera casi su tamaño (días).
+3. Suelta osmolitos, sale agua con ellos y recupera casi su tamaño (unos dos días).
 
 > Esquema simplificado. Los osmolitos son, por ejemplo, la taurina y el mioinositol.

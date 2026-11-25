@@ -139,9 +139,10 @@ describe('datos de vista y textos del tema de natremia', () => {
     expect(Object.keys(vista.queMirar).map(Number).sort((a, b) => a - b)).toEqual(natremia.casos.map((c) => c.id).sort((a, b) => a - b));
   });
 
-  it('se dice que solo se modela la adaptación del cerebro (corrección 2)', () => {
-    expect(vista.queMirar[1]).toMatch(/solo calcula la adaptación de la célula del cerebro/);
-    expect(temaNatremia.fichas.volCerebro.aviso).toMatch(/Solo se modela la adaptación/);
+  it('se dice que solo se modela la adaptación del cerebro (corrección 2; redacción de la revisión de la N5, T25, T35 y T40)', () => {
+    expect(vista.queMirar[1]).toMatch(/es un límite del simulador/);
+    expect(temaNatremia.fichas.volCerebro.aviso).toMatch(/^Límite del simulador, no una lección.*El simulador solo lo calcula en el cerebro/);
+    expect(temaNatremia.vista.textos.notaVista?.texto ?? '').toMatch(/Es un límite del simulador/);
   });
 
   const textos = [

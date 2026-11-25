@@ -97,7 +97,7 @@ Esto respalda la distinción clásica entre **deshidratación** (falta de agua, 
 
 C7 junta insuficiencia cardíaca y cirrosis porque comparten el mecanismo: el volumen circulante efectivo baja aunque sobre líquido (Schrier, PMID 2193561 y 3050523). La ficha dedica una línea a cada una (gasto bajo en una, vasodilatación arterial en la otra).
 
-C6 junta vómitos y diarrea porque para el agua, el sodio y la ADH se comportan igual. Difieren en lo que el modelo no ve: el equilibrio ácido-base, que con vómitos el sodio urinario puede salir alto (el bicarbonato arrastra sodio) y que el potasio se pierde por el riñón, no por el vómito. Lo dicen la ficha y la nota del caso 6.
+C6 junta vómitos y diarrea porque para el agua, el sodio y la ADH se comportan igual. Difieren en lo que el modelo no ve: el equilibrio ácido-base, que con vómitos el sodio urinario puede salir alto (el bicarbonato arrastra sodio) y que el potasio se pierde por el riñón, no por el vómito. Lo dice el aviso de la ficha de las pérdidas digestivas (desde la revisión de la N5, la nota del caso 6 ya no lo repite).
 
 ### Mecanismos: 15 ruedas que se mueven solas
 
@@ -378,17 +378,19 @@ En **estado estable** salvo que se indique; entre paréntesis, lo que cambia en 
 
 ### Notas «La fisiología» (revisadas por Fable 5.2)
 
+Las de los casos 5, 6, 8 y 9 cambiaron con la revisión de los textos de la N5 (T29, T30, T31 y T41 de `revision-n5-fable.md`, 25 nov 2026). Son las mismas que las de `src/temas/natremia/casos.ts`.
+
 | Caso | Nota |
 | --- | --- |
 | 1 | En el SIADH el riñón retiene agua, no sodio. Dos tercios de esa agua entran en las células y, además, el riñón «escapa»: elimina algo de sodio y responde menos a la ADH. Por eso la natremia baja mucho y no hay edemas |
 | 2 | Sin ADH se orina mucho, pero la sed lo compensa: mientras haya agua, la natremia apenas sube. El problema empieza cuando no se puede beber |
 | 3 | La diabetes insípida nefrogénica se parece a la central en todo menos en la ADH, que está alta: el riñón no responde a ella. Con agua a su alcance, la sed compensa |
 | 4 | Se bebe sin sed. El riñón sano elimina el exceso con una orina muy diluida y la natremia apenas baja; por eso la sed y la ADH están frenadas |
-| 5 | El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día y, aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda |
-| 6 | El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. Con vómitos, el sodio urinario puede salir alto |
+| 5 | El riñón no elimina agua pura: cada litro de orina necesita un mínimo de solutos. Quien come muy poco excreta pocos solutos al día. Aunque su orina sea lo más diluida posible, solo puede eliminar unos pocos litros. Si bebe más que eso, el agua se queda |
+| 6 | El líquido que se pierde lleva menos sodio que el plasma: por sí sola, la pérdida no baja la natremia. Baja porque, con poco volumen, la ADH se libera aunque la natremia sea baja y el agua que se bebe se queda. La ADH sube poco, pero aquí debería estar frenada: compárala con la polidipsia (caso 4), con la misma osmolaridad baja. Las flechas comparan con una persona sana, no con lo esperable en cada situación |
 | 7 | Hay sodio y agua de sobra, pero no llenan las arterias: el riñón «cree» que falta volumen y retiene más agua que sodio. Por eso hay edemas y, a la vez, sodio bajo |
-| 8 | Sin aldosterona el riñón pierde sodio aunque falte volumen: sodio urinario alto y potasio alto. Sin cortisol, además, la ADH sube. Más que sed, lo típico es el apetito por la sal |
-| 9 | La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida. Si la osmolaridad fuera normal, el sodio bajo sería un artefacto del laboratorio (pseudohiponatremia). Sin insulina, el potasio sale de las células: en sangre puede estar normal o alto aunque falte en el cuerpo |
+| 8 | Sin aldosterona el riñón pierde sodio aunque falte volumen: el sodio urinario no baja y el potasio sube. Sin cortisol, además, la ADH sube. El sodio y la osmolaridad de la orina salen «=», pero no son normales. Con poco volumen, el sodio urinario debería estar bajo (caso 6). Con la osmolaridad baja, la orina debería salir muy diluida (caso 4). Son inadecuadamente normales. Es típico el apetito por la sal |
+| 9 | La glucosa saca agua de las células y diluye el sodio: sodio bajo con osmolaridad alta. Si la hiperglucemia se mantiene, la orina arrastra más agua que sodio y la natremia vuelve a subir: puede acabar normal o alta con mucha agua perdida |
 | 10 | Falta agua, no sodio: la natremia sube y el agua sale de las células. El volumen extracelular baja poco, porque solo un tercio del agua perdida era suya |
 | 11 | La persona mayor nota menos la sed y concentra peor la orina: con la misma falta de agua, la natremia sube más |
 | 12 | La sal cambia el volumen, no la natremia: da sed, se bebe, y el sodio queda casi igual en más líquido |
@@ -503,4 +505,6 @@ Se aplicaron también las opciones principales de las mejoras y del estilo de la
 - Vómitos y diarrea van juntos: el modelo no ve el equilibrio ácido-base, ni el sodio urinario alto que puede dar el vómito.
 - En la hiperglucemia, el agua que sale de las células expande al principio el volumen extracelular; el modelo no lo ve (solo la pérdida posterior por la orina).
 - **Revisión de la D9 (24 nov 2026):** la sed del caso 7 (insuficiencia cardíaca o cirrosis) sale por la falta de volumen circulante (64), no por la angiotensina II, que en humanos da poca sed (PMID 2485268; la 31 está casi anulada). El modelo no ve que la sal excretada concentra la orina: con la sal alta (caso 12) se bebe y se orina más, y la osmolaridad urinaria queda en «=» casi en el borde de «↓».
+- **Revisión de los textos de la N5 (25 nov 2026):** dos afirmaciones de las fichas no tienen frase en PubMed: que con vómitos el sodio urinario puede salir alto y que, sin insulina, el potasio en sangre puede ser normal o alto aunque falte en el cuerpo. Son fisiología estándar; salen una sola vez, en el aviso de su causa (pérdidas digestivas e hiperglucemia), con «el modelo no lo ve», y no en las notas de los casos.
+- **Célula del cerebro en «días»** (P4 de la revisión de la N5): llega a «↑↑» con una natremia solo «↓» en los casos 4 (0,59 con natremia −0,30), 7 (0,54 con −0,27) y 8 (0,52 con −0,26). La tabla no lo pide y ningún texto lo promete ni lo niega. Se deja así; si hay otra calibración, se puede revisar el peso de la osmolaridad sobre el volumen de esas células.
 - Las frases de los artículos nuevos son del resumen; los que tengan texto completo en PubMed Central se leerán enteros al construir. Algunas cifras de los textos (umbral renal de la glucosa, 15–20 L de diuresis máxima) son fisiología estándar sin frase cotejada todavía: no entran en las fichas sin ella.

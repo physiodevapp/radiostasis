@@ -5,9 +5,8 @@
  * docs/natremia/vista-n4.md.
  *
  * TEXTOS PROVISIONALES (Opus 5.5, 24 nov 2026), redactados a partir de lo que
- * muestra el modelo calibrado y de las notas de la propuesta. Pendientes de
- * revisión con Fable 5.2 en una sesión aparte: docs/natremia/revision-fichas.md
- * (`npm run revision-fichas -- natremia`).
+ * muestra el modelo calibrado y de las notas de la propuesta. Revisados por
+ * Fable 5.2 (docs/natremia/revision-n5-fable.md, cambios aplicados el 25 nov 2026).
  */
 import type { TextosTema, VistaCentralTema } from '../tema';
 import { panelAnalitica } from './index';
@@ -22,12 +21,12 @@ export const textos: TextosTema = {
   tituloSalidas: 'Balances y volúmenes',
   salidasEnFrase: 'balances y volúmenes',
   sonido: 'Sonido: sintonía al girar los mandos',
-  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo: en «Días» el cerebro aún no se ha adaptado; en estado estable, sí.',
+  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado.',
   comoLeer:
     'La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.',
   notaVista: {
     titular: 'Concentración no es cantidad.',
-    texto: 'Las células del cuerpo se dibujan según la osmolaridad: el modelo solo calcula la adaptación de la célula del cerebro.',
+    texto: 'La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.',
   },
   fichaEstudio: {
     titulo: 'Natremia',
@@ -122,23 +121,23 @@ export const propiedades: { propiedad: string; nodo: string; texto: string }[] =
   { propiedad: 'Intersticio y plasma', nodo: 'vec', texto: 'vol. extracelular' },
   { propiedad: 'Llenado del plasma', nodo: 'vce', texto: 'vol. circulante' },
   { propiedad: 'Célula del cerebro', nodo: 'volCerebro', texto: 'volumen' },
-  { propiedad: 'Gotas de la bebida', nodo: 'sed', texto: 'sed' },
+  { propiedad: 'Gotas de la bebida', nodo: 'sed', texto: 'lo que se bebe' },
   { propiedad: 'Gotas y color de la orina', nodo: 'diuresis', texto: 'diuresis' },
 ];
 
-/** «Qué mirar en este caso», por id de caso. Provisionales (ver arriba). */
+/** «Qué mirar en este caso», por id de caso (revisados, ver arriba). */
 export const queMirar: Record<number, string> = {
-  1: 'El sodio está muy bajo, pero el sodio del cuerpo apenas cambia: lo que sobra es agua. Los volúmenes casi no se mueven y no hay edemas. La ADH está alta con la osmolaridad baja, cuando debería estar frenada, y la orina sale concentrada. Cambia a «Días»: la célula del cerebro está muy hinchada y aún no se ha adaptado. En estado estable ha soltado osmolitos y casi recupera su tamaño. Las células del cuerpo del dibujo siguen hinchadas: el simulador solo calcula la adaptación de la célula del cerebro.',
+  1: 'La natremia está muy baja, pero el sodio del cuerpo baja poco: lo que sobra es agua. Los volúmenes casi no se mueven y no hay edemas. La ADH está alta con la osmolaridad baja, cuando debería estar frenada, y la orina sale concentrada. Cambia a «Días»: la célula del cerebro está muy hinchada y aún no se ha adaptado. En estado estable ha soltado osmolitos y casi recupera su tamaño. Las células del cuerpo del dibujo no se adaptan: es un límite del simulador (mira la nota bajo la vista).',
   2: 'Mucha orina y muy diluida, con la ADH muy baja. La sed compensa: el agua y la natremia cambian algo, pero poco. Gira el acceso al agua hasta «nulo» y cambia a «Días»: falta agua, la natremia sube mucho y la célula del cerebro se encoge.',
   3: 'Se parece a la diabetes insípida central: mucha orina muy diluida y mucha sed. La diferencia está en la ADH, que aquí sube: el riñón no le responde.',
   4: 'Entra mucha agua (mira la bebida) y el riñón la elimina con una orina abundante y muy diluida. La natremia baja poco. La ADH y la sed están frenadas: es la respuesta adecuada.',
-  5: 'Se bebe casi como en la polidipsia, pero aquí la natremia baja mucho. La orina es muy diluida y no aumenta: sin solutos, el riñón no puede eliminar más agua. Cambia a «Días» para ver la célula del cerebro hinchada.',
-  6: 'Se vacía el extracelular: bajan el intersticio y el plasma, y el sodio del cuerpo cae mucho. La renina y la aldosterona suben y el sodio urinario baja: el riñón retiene sodio. La ADH sube aunque la osmolaridad sea baja: manda el volumen. Gira el acceso al agua hasta «nulo» y cambia a «Días»: con la misma pérdida, sin beber, la natremia sube.',
-  7: 'Sobran agua y sodio: el intersticio rebosa (edema). Pero el plasma queda bajo su línea: el volumen circulante efectivo baja. El riñón responde como si faltara volumen: renina y aldosterona muy altas, sodio urinario muy bajo y ADH alta. Por eso la natremia baja aunque sobre sodio. Compáralo con el SIADH.',
+  5: 'Se bebe menos que en el caso 4, y aun así la natremia baja mucho. La orina es muy diluida y no aumenta: sin solutos, el riñón no puede eliminar más agua. Quita la dieta pobre en solutos: con la misma bebida, la natremia apenas se mueve. Cambia a «Días» para ver la célula del cerebro hinchada.',
+  6: 'Se vacía el extracelular: bajan el intersticio y el plasma. El sodio del cuerpo cae mucho y el agua poco: por eso baja la natremia. La renina y la aldosterona suben y el sodio urinario baja: el riñón retiene sodio. La ADH sube aunque la osmolaridad sea baja: manda el volumen. Gira el acceso al agua hasta «nulo» y cambia a «Días»: con la misma pérdida, sin beber, la natremia sube.',
+  7: 'Sobran agua y sodio: el intersticio rebosa (edema). Pero el plasma queda bajo su línea: el depósito enseña lo llenas que están las arterias, no la cantidad de plasma. El riñón responde como si faltara volumen: renina y aldosterona muy altas, sodio urinario muy bajo y ADH alta. Por eso la natremia baja aunque sobre sodio. Compáralo con el SIADH.',
   8: 'Falta volumen y la natremia baja mucho, pero el sodio urinario no baja como en los vómitos: sin aldosterona, el riñón no puede retener sodio. La renina sube mucho, la aldosterona baja mucho y el potasio sube.',
-  9: 'Sodio bajo con osmolaridad alta: la glucosa saca agua de las células y diluye el sodio. La orina arrastra agua y el cuerpo la pierde. Cambia a «Minutos»: la célula del cerebro se encoge antes de adaptarse. En estado estable ha ganado osmolitos y recupera su tamaño.',
-  10: 'Falta agua, no sodio: la natremia y la osmolaridad suben mucho. La ADH y la sed están muy altas y la orina sale escasa y muy concentrada. Cambia a «Días»: baja sobre todo el agua de las células, el extracelular baja poco y la célula del cerebro se encoge.',
-  11: 'La misma falta de agua da más hipernatremia en la persona mayor: nota menos la sed y concentra peor la orina. Gira la edad hasta «joven» y compara la natremia.',
+  9: 'Natremia baja con osmolaridad alta: la glucosa saca agua de las células y diluye el sodio. La orina arrastra agua y el cuerpo la pierde. Cambia a «Minutos» y mira solo la célula del cerebro: se encoge antes de adaptarse. En estado estable ha ganado osmolitos y recupera su tamaño.',
+  10: 'Míralo en «Días»: nadie vive en estado estable sin agua. Falta agua, no sodio: la natremia y la osmolaridad suben mucho. La ADH y la sed están muy altas y la orina sale escasa y muy concentrada. Baja sobre todo el agua de las células, el extracelular baja poco y la célula del cerebro se encoge.',
+  11: 'La misma falta de agua da más hipernatremia en la persona mayor: bebe menos de lo que necesita y concentra peor la orina. Gira la edad hasta «joven» y compara la natremia.',
   12: 'La sal cambia el volumen, no la natremia: suben el sodio del cuerpo y el extracelular, y el sodio urinario sube mucho. Da sed, se bebe y se orina más: la natremia queda casi igual. La renina y la aldosterona bajan.',
   13: 'Con poca sal el riñón la conserva: suben la renina y la aldosterona y baja el sodio urinario. El volumen extracelular baja algo, pero la natremia no cambia.',
   14: 'La edad sola no mueve nada. Hace falta otra causa, como la falta de agua: compara con el caso 11.',

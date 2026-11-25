@@ -264,3 +264,39 @@ Solo PubMed. Cada una de las 72 relaciones del tema cita en `pmid` uno o varios 
 - **Relación 234** (PMID [38610721](https://pubmed.ncbi.nlm.nih.gov/38610721/)): «osmotic diuresis with sums of the urinary sodium plus potassium concentration lower than the baseline euglycemic»
 - **Relación 235** (PMID [4750450](https://pubmed.ncbi.nlm.nih.gov/4750450/)): «We conclude that AVP secretion is regulated principally by blood osmolality but that the responsiveness of this mechanism may be significantly altered by modest changes in blood volume.»
 - **Relación 236** (PMID [4750450](https://pubmed.ncbi.nlm.nih.gov/4750450/)): «At these levels of hypovolemia, the osmoregulatory system continued to function but showed a lower threshold and increase sensitivity to osmotic stimulation.»
+
+## Fuentes de los textos de las fichas
+
+No respaldan relaciones del modelo, sino afirmaciones de los textos docentes (revisión de los textos de la natremia, decisión P2, 25 nov 2026). La frase se coteja igual que las de las relaciones (`npm run cotejar`).
+
+| Ficha | Lo que respalda | PMID | Frase literal |
+| --- | --- | --- | --- |
+| ADH (vasopresina) | La copeptina sale con la ADH | [39086073](https://pubmed.ncbi.nlm.nih.gov/39086073/) | «This similarity can be attributed to equimolar production of copeptin alongside AVP.» |
+| Diabetes insípida nefrogénica | Con litio, la poliuria no es rara | [30658901](https://pubmed.ncbi.nlm.nih.gov/30658901/) | «Lithium-induced polyuria is frequent, estimated to affect up to 40% of patients» |
+| Diabetes insípida nefrogénica | La diabetes insípida nefrogénica es rara salvo con litio | [10612269](https://pubmed.ncbi.nlm.nih.gov/10612269/) | «not a common disorder except in patients receiving treatment with lithium salts» |
+| Insuficiencia suprarrenal primaria | El apetito por la sal es típico de la enfermedad de Addison | [20964584](https://pubmed.ncbi.nlm.nih.gov/20964584/) | «clear hall-marks of the disease, such as pigmentation, salt craving, hypotension, and concomitant hyperkalemia» |
+| Osmolitos cerebrales, Volumen de las células del cerebro | El cerebro se adapta soltando osmolitos | [16843080](https://pubmed.ncbi.nlm.nih.gov/16843080/) | «Adaptation to severe hyponatremia is critically dependent on the loss of organic osmolytes from brain cells.» |
+| Osmolitos cerebrales, Natremia | Crónica es más de dos días, y corregirla deprisa daña la mielina | [16843080](https://pubmed.ncbi.nlm.nih.gov/16843080/) | «chronic (>48 hours' duration) hyponatremia also makes the brain vulnerable to injury (osmotic demyelination) if the electrolyte disturbance is corrected too rapidly» |
+| Osmolitos cerebrales | Osmolitos como la taurina y el mioinositol, que se acumulan con la sangre concentrada | [1536729](https://pubmed.ncbi.nlm.nih.gov/1536729/) | «accumulation of electrolytes and organic osmolytes including myo-inositol, taurine, glutamine, glycerophosphorylcholine, and betaine» |
+| Osmolitos cerebrales | En la hiperglucemia crónica el cerebro se adapta como en la hipernatremia | [1536729](https://pubmed.ncbi.nlm.nih.gov/1536729/) | «Chronic hyperglycemia activates the brain cell volume regulatory adaptations in the same manner as hypernatremia.» |
+| Hiperglucemia | Pseudohiponatremia: sodio bajo falso por lípidos o proteínas | [21466372](https://pubmed.ncbi.nlm.nih.gov/21466372/) | «If the water concentration is altered by the presence of increased lipid or protein, the dilution step and the subsequent calculation of concentration by the analyzer results in a falsely low sodium value.» |
+| Polidipsia primaria | La polidipsia primaria se ve en trastornos psiquiátricos | [29120013](https://pubmed.ncbi.nlm.nih.gov/29120013/) | «PP coincides with schizophrenia, anxiety disorder and depression» |
+| Polidipsia primaria | Y en quien se obliga a beber mucho | [29120013](https://pubmed.ncbi.nlm.nih.gov/29120013/) | «especially in health-conscious and active people» |
+| Polidipsia primaria | Baja mucho la natremia con pocos solutos o si algo impide eliminar el agua | [29120013](https://pubmed.ncbi.nlm.nih.gov/29120013/) | «factors reducing the renal excretory capacity of the kidney such as acute illness, medications or low solute intake» |
+| Natremia | La hiponatremia leve y crónica se asocia a caídas, marcha inestable y peor atención | [16431193](https://pubmed.ncbi.nlm.nih.gov/16431193/) | «Mild chronic hyponatremia induces a high incidence of falls possibly as the result of marked gait and attention impairments.» |
+| Angiotensina II | En animales, la angiotensina II estimula la sed | [9674690](https://pubmed.ncbi.nlm.nih.gov/9674690/) | «Angiotensin (ANG) II is a powerful and phylogenetically widespread stimulus to thirst and sodium appetite.» |
+| Angiotensina II | En personas, poco: solo en algunos y con niveles por encima de los fisiológicos | [2485268](https://pubmed.ncbi.nlm.nih.gov/2485268/) | «Thirst and vasopressin secretion were stimulated in four out of ten subjects. These effects occurred at plasma angiotensin concentrations well above those measured under physiological conditions associated with thirst and vasopressin secretion such as water deprivation.» |
+
+### Artículos de los textos
+
+- Bendz H, Aurell M. Drug-induced diabetes insipidus: incidence, prevention and management. Drug Saf. 1999;21(6):449-56. PMID [10612269](https://pubmed.ncbi.nlm.nih.gov/10612269/). *Comprobado: resumen.*
+- Choy KW, Wijeratne N, Chiang C, Don-Wauchope A. Copeptin as a surrogate marker for arginine vasopressin: analytical insights, current utility, and emerging applications. Crit Rev Clin Lab Sci. 2025;62(1):24-44. PMID [39086073](https://pubmed.ncbi.nlm.nih.gov/39086073/). *Comprobado: resumen.*
+- Fitzsimons JT. Angiotensin, thirst, and sodium appetite. Physiol Rev. 1998;78(3):583-686. PMID [9674690](https://pubmed.ncbi.nlm.nih.gov/9674690/). *Comprobado: resumen.*
+- Fortgens P, Pillay TS. Pseudohyponatremia revisited: a modern-day pitfall. Arch Pathol Lab Med. 2011;135(4):516-9. PMID [21466372](https://pubmed.ncbi.nlm.nih.gov/21466372/). *Comprobado: resumen.*
+- Liamis G, Milionis HJ, Elisaf M. Endocrine disorders: causes of hyponatremia not to neglect. Ann Med. 2011;43(3):179-87. PMID [20964584](https://pubmed.ncbi.nlm.nih.gov/20964584/). *Comprobado: resumen.*
+- Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74. PMID [2485268](https://pubmed.ncbi.nlm.nih.gov/2485268/). *Comprobado: resumen.*
+- Renneboog B, Musch W, Vandemergel X, Manto MU, Decaux G. Mild chronic hyponatremia is associated with falls, unsteadiness, and attention deficits. Am J Med. 2006;119(1):71.e1-8. PMID [16431193](https://pubmed.ncbi.nlm.nih.gov/16431193/). *Comprobado: resumen.*
+- Sailer C, Winzeler B, Christ-Crain M. Primary polydipsia in the medical and psychiatric patient: characteristics, complications and therapy. Swiss Med Wkly. 2017;147:w14514. PMID [29120013](https://pubmed.ncbi.nlm.nih.gov/29120013/). *Comprobado: resumen.*
+- Servais A. [Renal toxicity of lithium]. Nephrol Ther. 2019;15(2):120-126. PMID [30658901](https://pubmed.ncbi.nlm.nih.gov/30658901/). *Comprobado: resumen.*
+- Sterns RH, Silver SM. Brain volume regulation in response to hypo-osmolality and its correction. Am J Med. 2006;119(7 Suppl 1):S12-6. PMID [16843080](https://pubmed.ncbi.nlm.nih.gov/16843080/). *Comprobado: resumen.*
+- Trachtman H. Cell volume regulation: a review of cerebral adaptive mechanisms and implications for clinical treatment of osmolal disturbances: II. Pediatr Nephrol. 1992;6(1):104-12. PMID [1536729](https://pubmed.ncbi.nlm.nih.gov/1536729/). *Comprobado: resumen.*

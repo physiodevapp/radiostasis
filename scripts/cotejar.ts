@@ -2,7 +2,8 @@
  * Coteja las frases de un tema con PubMed (npm run cotejar -- [tema]).
  *
  * Para cada relación del tema toma su frase (la común, o la del tema si tiene
- * asterisco) y comprueba que está literalmente en el resumen del artículo
+ * asterisco), y también las frases de las fuentes de los textos de sus fichas
+ * (`fuentesDeTextos`), y comprueba que está literalmente en el resumen del artículo
  * (E-utilities de NCBI, efetch) o, si el artículo se leyó entero, en su texto
  * completo de PubMed Central. «[…]» o «…» separan trozos: cada trozo tiene que
  * estar, en orden. Se normalizan los espacios, las comillas y los guiones; las
@@ -12,7 +13,7 @@
  * Claude Code se lanza con NODE_USE_ENV_PROXY=1. NCBI admite 3 peticiones por
  * segundo sin clave: el script espera entre una y otra.
  */
-import { articulos, frases as frasesComunes } from '../src/fisiologia/bibliografia';
+import { articulos, frases as frasesComunes, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase } from '../src/motor/tipos';
 import { modeloDelScript } from './temas';
 
@@ -91,10 +92,14 @@ function estaLiteral(frase: string, texto: string): boolean {
   return true;
 }
 
-const lista: { n: number; asterisco: boolean; f: Frase }[] = [];
+const lista: { etiqueta: string; f: Frase }[] = [];
 for (const r of m.relaciones) {
   const propias = r.reasignada ? m.frases?.[r.n] : frasesComunes[r.n];
-  for (const f of propias ?? []) lista.push({ n: r.n, asterisco: !!r.reasignada, f });
+  for (const f of propias ?? []) lista.push({ etiqueta: `${r.n}${r.reasignada ? '*' : ''}`, f });
+}
+for (const f of fuentesDeTextos) {
+  const fichas = f.fichas.filter((d) => d.startsWith(`${tema.id}:`)).map((d) => d.split(':')[1]);
+  if (fichas.length) lista.push({ etiqueta: `ficha ${fichas.join(', ')}`, f });
 }
 const pmids = [...new Set(lista.map((x) => x.f.pmid))];
 const abs = await resumenes(pmids);
@@ -102,12 +107,12 @@ const completos = new Map<string, string | undefined>();
 for (const p of pmids) if (articulos[p]?.comprobado === 'texto completo') completos.set(p, await textoCompleto(p));
 
 let fallos = 0;
-for (const { n, asterisco, f } of lista) {
+for (const { etiqueta, f } of lista) {
   const enResumen = esta(f.frase, abs.get(f.pmid) ?? '');
   const enCompleto = !enResumen && esta(f.frase, completos.get(f.pmid) ?? '');
   if (!enResumen && !enCompleto) {
     fallos++;
-    console.log(`✗ ${n}${asterisco ? '*' : ''} PMID ${f.pmid}: no se encuentra «${f.frase.slice(0, 90)}…»`);
+    console.log(`✗ ${etiqueta} PMID ${f.pmid}: no se encuentra «${f.frase.slice(0, 90)}…»`);
   }
 }
 console.log(`${tema.id}: ${lista.length - fallos} de ${lista.length} frases encontradas literalmente en PubMed (${pmids.length} artículos).`);
