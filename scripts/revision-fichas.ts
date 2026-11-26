@@ -19,7 +19,7 @@ const TIPOS = {
   causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica',
   // Fase N6c: la natremia llama «Tratamientos» a sus fármacos.
   farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase N6c)`,
-  ejercicio: 'Ejercicio (fase 5)',
+  ejercicio: tema.id === 'hipertension' ? 'Ejercicio (fase 5)' : 'Ejercicio (fase N7c)',
 } as const;
 
 const l: string[] = [];
@@ -102,6 +102,19 @@ if (tema.id === 'hipertension') {
           '',
           '**Estado:** redactados por Opus 5.5 el 25 nov 2026 (las 8 fichas de la sección «Tratamientos», el «Qué mirar» de los casos 15 a 36, los textos de la escala «Horas» y de la partida, y el aviso de corrección rápida con sus dos niveles) y revisados por Fable 5.2 (`docs/natremia/revision-n6c-fable.md`). Edu aprobó U1–U27 y Q1–Q7 el 26 nov 2026 y se aplicaron ese día, copiados tal cual. Fuentes nuevas: 41219109 (límite de 10, y de 8 si el riesgo es alto; sustituye a 41589540 en el aviso) y frases nuevas de 40272897, 39009016 y 38652561.',
           '',
+          '### Fase N7c: ejercicio (SIN REVISAR)',
+          '',
+          '**Estado:** redactados por Opus 5.5 el 26 nov 2026, pendientes de Fable 5.2: las 4 fichas nuevas (E6 «Prueba de resistencia», E7 «Bebida el día de la prueba», E8 «Calor» y M16 «Sudor», sección «Ejercicio»), los «En este caso» de los casos 37–48 en otras fichas (ADH, volumen de las células del cerebro, osmolaridad urinaria, creatinina, salino 0,9 %, salino hipertónico y restricción hídrica), el «Qué mirar» de los casos 37–48, los textos de la interfaz del día de la prueba y el aviso de hiponatremia del ejercicio (con una frase nueva: «pueden empezar horas después de la meta», PMID 17465635). Sin fuentes nuevas: las frases ya están cotejadas en las relaciones 251–260, en los casos 37–48 y en el aviso.',
+          '',
+          'Qué revisar, además de los puntos 1, 2 y 4:',
+          '',
+          '1. **Los 10 errores frecuentes** del apartado 6 de `docs/natremia/revision-n7-fable.md`: 1, 2, 4 y 6 en la ficha de la bebida (aviso y consulta); 3 en el sudor; 5 en el aviso y en la consulta de la prueba; 7 y 10 en la prueba; 8 en el calor; 9 en la osmolaridad urinaria (casos 37 y 38). La cuenta de la lección 4 (sudor) va sin cifras en mmol/L.',
+          '2. **K2:** el caso 39 es «el mismo hábito de bebida, un día sin prueba»: no es la misma agua que el 38 (ficha de la bebida, «Qué mirar» del 39 y límite del simulador).',
+          '3. **K6:** la creatinina no se mueve en la maratón en fresco (caso 37), aunque en corredores reales sube en la mayoría (aviso de la prueba y ficha de la creatinina).',
+          '4. **K7:** la ADH del caso 38 es «ni alta ni frenada: tendría que estar frenada»; nunca «ADH alta» ni su signo. La ADH alta se enseña con la ultra (caso 47).',
+          '5. **K11:** el calor no depende de la prueba (aviso del calor).',
+          '6. **Aviso de hiponatremia del ejercicio** (S15–S17) y su sitio en la interfaz: junto a la célula del cerebro y, en el móvil, en «Qué mirar».',
+          '',
           '',
         ]
       : []),
@@ -136,7 +149,8 @@ if (conFarmacos.length) l.push('## Casos con fármacos (fase 4)', '');
 for (const c of conFarmacos) {
   l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '', `**El fármaco.** ${c.nota ?? '—'}`, '');
 }
-const conEjercicio = modelo.casos.filter((x) => x.ejercicio);
+// Fuera de la hipertensión, los casos de ejercicio van en «Qué mirar en cada caso».
+const conEjercicio = tema.id === 'hipertension' ? modelo.casos.filter((x) => x.ejercicio) : [];
 if (conEjercicio.length) l.push('## Casos con ejercicio (fase 5)', '');
 for (const c of conEjercicio) {
   l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '', `**El ejercicio.** ${c.nota ?? '—'}`, '');
@@ -174,6 +188,14 @@ if (tema.id !== 'hipertension') {
       `- **Sueros fuera de «Horas»:** pastilla «${t.horas.soloHoras}»; nota del panel: ${t.horas.soloHorasFuera}`,
     );
   }
+  if (t.prueba) {
+    l.push(
+      `- **Pestaña «Ejercicio» (fase N7c):** rótulo «${t.prueba.rotulo}» · ${t.prueba.detalle}; ayuda: «Gira una rueda · ${t.prueba.ayuda} · toca la placa para ver la ficha»`,
+      `- **«Horas» el día de la prueba:** escala «${t.prueba.tiempo}»; nota: ${t.prueba.notaHoras}`,
+      `- **Ruedas de la prueba fuera de «Horas»:** ${t.prueba.fuera}`,
+      `- **Niveles de las ruedas:** ${modelo.nodos.filter((n) => n.tipo === 'ejercicio').map((n) => `${n.nombre}: ${(n.niveles ?? []).map(([, x]) => x).join(', ')}`).join(' · ')}`,
+    );
+  }
   l.push('');
   const cr = modelo.avisos?.correccionRapida;
   if (cr) {
@@ -181,6 +203,8 @@ if (tema.id !== 'hipertension') {
     for (const n of cr.niveles) l.push(`- **${n.titulo}** (${n.nivel}; natremia de partida ${n.natremiaPartida.join(' o ')}): ${n.texto}`);
     l.push('');
   }
+  const he = modelo.avisos?.hiponatremiaEjercicio;
+  if (he) l.push('## Aviso de hiponatremia del ejercicio (fase N7c)', '', `- **${he.titulo}** (en «Horas», con la prueba y la natremia de partida «=», si la natremia sale «↓» o menos): ${he.texto}`, '');
 }
 
 // Las animaciones que usan las fichas del tema (en la hipertensión, todas).

@@ -8,7 +8,7 @@
 
 - **Sin cambios de valor:** las instantáneas de la hipertensión y de la natremia (casos 1–36) pasan sin regenerar. Los valores de los casos 37–48 son los de la tabla de la N7b; solo cambian tres celdas y un nombre.
 - **K1:** la 259 se queda en 2, como supuesto validado por Edu, con K2 y K8.
-- **K2:** el caso 39 se llama «Control: el mismo hábito de bebida, un día sin prueba». No es «la misma bebida»: con la prueba, el mismo hábito suma más agua porque dura horas (259; el caso 38 bebe unas 2,2 veces el agua del 39). **Límite del modelo:** en reposo aguanta la rueda a tope, no el agua total de una maratón bebiendo de más (con esa agua, en reposo, natremia −0,19 «↓»). En la interfaz no se ve: la rueda en reposo solo llega a 0,48. Lo dicen la nota del caso y su ficha (N7c).
+- **K2:** el caso 39 se llama «Control: el mismo hábito de bebida, un día sin prueba». No es «la misma bebida»: con la prueba, el mismo hábito suma más agua porque dura horas (259; el caso 38 bebe unas 2,2 veces el agua del 39). **Límite del modelo:** en reposo aguanta la rueda a tope, no el agua total de una maratón bebiendo de más (con esa agua, en reposo, natremia −0,19 «↓»). En la interfaz no se ve: la rueda en reposo solo llega a 0,48. Lo dicen su «Qué mirar» y la ficha de la bebida (N7c).
 - **K3:** la rueda E7 se llama «Bebida el día de la prueba»: «nada» es todo el día, como dice S3 y como hace el lado negativo de la 251.
 - **K4:** se aprueban los ajustes de la 254, la 253 y la 251. Los dos ajustes finos de la 251 compran menos que el efecto del paso de integración (abajo): no cuentan como margen.
 - **K5:** renina del caso 40, celda «↑ o ↑↑» (valor +0,484).

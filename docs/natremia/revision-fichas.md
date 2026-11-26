@@ -20,6 +20,19 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Estado:** redactados por Opus 5.5 el 25 nov 2026 (las 8 fichas de la sección «Tratamientos», el «Qué mirar» de los casos 15 a 36, los textos de la escala «Horas» y de la partida, y el aviso de corrección rápida con sus dos niveles) y revisados por Fable 5.2 (`docs/natremia/revision-n6c-fable.md`). Edu aprobó U1–U27 y Q1–Q7 el 26 nov 2026 y se aplicaron ese día, copiados tal cual. Fuentes nuevas: 41219109 (límite de 10, y de 8 si el riesgo es alto; sustituye a 41589540 en el aviso) y frases nuevas de 40272897, 39009016 y 38652561.
 
+### Fase N7c: ejercicio (SIN REVISAR)
+
+**Estado:** redactados por Opus 5.5 el 26 nov 2026, pendientes de Fable 5.2: las 4 fichas nuevas (E6 «Prueba de resistencia», E7 «Bebida el día de la prueba», E8 «Calor» y M16 «Sudor», sección «Ejercicio»), los «En este caso» de los casos 37–48 en otras fichas (ADH, volumen de las células del cerebro, osmolaridad urinaria, creatinina, salino 0,9 %, salino hipertónico y restricción hídrica), el «Qué mirar» de los casos 37–48, los textos de la interfaz del día de la prueba y el aviso de hiponatremia del ejercicio (con una frase nueva: «pueden empezar horas después de la meta», PMID 17465635). Sin fuentes nuevas: las frases ya están cotejadas en las relaciones 251–260, en los casos 37–48 y en el aviso.
+
+Qué revisar, además de los puntos 1, 2 y 4:
+
+1. **Los 10 errores frecuentes** del apartado 6 de `docs/natremia/revision-n7-fable.md`: 1, 2, 4 y 6 en la ficha de la bebida (aviso y consulta); 3 en el sudor; 5 en el aviso y en la consulta de la prueba; 7 y 10 en la prueba; 8 en el calor; 9 en la osmolaridad urinaria (casos 37 y 38). La cuenta de la lección 4 (sudor) va sin cifras en mmol/L.
+2. **K2:** el caso 39 es «el mismo hábito de bebida, un día sin prueba»: no es la misma agua que el 38 (ficha de la bebida, «Qué mirar» del 39 y límite del simulador).
+3. **K6:** la creatinina no se mueve en la maratón en fresco (caso 37), aunque en corredores reales sube en la mayoría (aviso de la prueba y ficha de la creatinina).
+4. **K7:** la ADH del caso 38 es «ni alta ni frenada: tendría que estar frenada»; nunca «ADH alta» ni su signo. La ADH alta se enseña con la ultra (caso 47).
+5. **K11:** el calor no depende de la prueba (aviso del calor).
+6. **Aviso de hiponatremia del ejercicio** (S15–S17) y su sitio en la interfaz: junto a la célula del cerebro y, en el móvil, en «Qué mirar».
+
 
 ## Causas
 
@@ -179,6 +192,10 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 1 (SIADH): Al máximo con la osmolaridad baja: es inadecuada. Esa es la idea central del SIADH.
 - Caso 6 (Vómitos o diarrea): Sube aunque la osmolaridad sea baja: con poco volumen manda el volumen.
 - Caso 7 (Insuficiencia cardíaca o cirrosis): Sube por el poco volumen circulante efectivo, aunque la osmolaridad sea baja.
+- Caso 37 (Maratón en fresco bebiendo según la sed): Sube con el esfuerzo aunque la osmolaridad no cambie: es un estímulo no osmótico. Se orina poco.
+- Caso 38 (Maratón en fresco bebiendo de más): Ni alta ni frenada: con la osmolaridad baja tendría que estar frenada, como en el caso 39. Por eso el riñón no elimina el agua de más.
+- Caso 39 (Control: el mismo hábito de bebida, un día sin prueba): Sin prueba, con el agua de más la ADH se frena y se orina mucho y diluido: es la respuesta adecuada.
+- Caso 47 (Ultra en fresco bebiendo de más): En una ultra la ADH del esfuerzo sí sale alta aunque la natremia esté baja, y se orina muy poco.
 
 > ⚠ Un error frecuente es pensar que solo responde a la osmolaridad. Una pérdida importante de volumen la libera aunque la osmolaridad sea baja. En la clínica se mide la copeptina, que sale con ella.
 
@@ -297,6 +314,19 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 > ⚠ Una célula adaptada tiene menos osmolitos. Si la natremia se corrige deprisa, el agua sale de golpe y la célula se encoge: puede dañarse la mielina. Por eso la hiponatremia crónica se corrige despacio.
 
+### M16 · Sudor
+
+**Qué es.** El agua que sale por la piel para perder calor. Lleva sodio, pero mucho menos que el plasma.
+
+**Qué hace.** Sube con la prueba y con el calor. Como pierde más agua que sodio, sin reponer la natremia sube. El sodio que se va con el sudor es pequeño, pero en pruebas largas con calor cuenta: varios litros de sudor llevan más o menos el sodio que diluye algo más de un litro de agua de más.
+
+**En este caso**
+
+- Caso 38 (Maratón en fresco bebiendo de más): Se suda, pero menos de lo que se bebe: sobra agua y la natremia baja.
+- Caso 40 (Calor sin beber): Muy alto con calor: sin beber, la natremia sube y el volumen baja.
+
+> ⚠ Error frecuente: «La hiponatremia del ejercicio es por perder sal con el sudor». Sobre todo es agua de más. El sodio del sudor cuenta en pruebas largas con calor, pero menos que el agua.
+
 ## Salidas
 
 ### S1 · Agua corporal total
@@ -330,6 +360,8 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 **En este caso**
 
 - Caso 1 (SIADH): En «Días» están muy hinchadas: la hiponatremia es reciente. En estado estable casi han recuperado su tamaño.
+- Caso 38 (Maratón en fresco bebiendo de más): Se hincha: la hiponatremia del ejercicio es aguda y la célula no ha tenido tiempo de soltar osmolitos. Es el riesgo de esta hiponatremia.
+- Caso 40 (Calor sin beber): Se encoge: con calor y sin beber, la natremia sube.
 
 > ⚠ Límite del simulador, no una lección: en el dibujo, las células del cuerpo siguen a la osmolaridad y no se adaptan. En el cuerpo real también regulan su tamaño. El simulador solo lo calcula en el cerebro, porque la hiponatremia da sobre todo síntomas del cerebro.
 
@@ -348,6 +380,11 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 **Qué es.** La concentración de la orina.
 
 **Qué hace.** Sube con la reabsorción de agua (la ADH). Con la osmolaridad del plasma baja debería estar muy baja.
+
+**En este caso**
+
+- Caso 37 (Maratón en fresco bebiendo según la sed): Concentrada: la da la ADH del esfuerzo, no solo la falta de agua.
+- Caso 38 (Maratón en fresco bebiendo de más): Con la natremia baja debería salir muy diluida, y no lo está: es «inadecuadamente normal», como en el SIADH.
 
 > ⚠ En la hiponatremia, una orina «=» no es normal: con la osmolaridad baja debería salir muy diluida. A eso se le llama «inadecuadamente normal»: sale «=», pero en esa situación debería estar alto o bajo. Las flechas comparan con una persona sana.
 
@@ -376,6 +413,11 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué hace.** Sube cuando la filtración glomerular baja bastante, por ejemplo con mucha falta de volumen.
 
+**En este caso**
+
+- Caso 37 (Maratón en fresco bebiendo según la sed): No se mueve: en el simulador la filtración baja algo en una maratón en fresco, pero no lo bastante para subir la creatinina.
+- Caso 40 (Calor sin beber): Sube: con calor y sin beber baja mucho la filtración.
+
 ## Tratamientos (fase N6c)
 
 ### T1 · Suero salino 0,9 %
@@ -390,6 +432,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 20 (Vómitos con salino 0,9 %): Llena el volumen que faltaba: la ADH se apaga y sale mucha orina diluida. En estas 24 horas la natremia sube poco. La subida fuerte llega después, si la orina diluida sigue saliendo: es una causa frecuente de sobrecorrección, más cuanto más salino se pone.
 - Caso 21 (Vómitos con salino 0,9 % y desmopresina): Con la desmopresina la orina no se puede diluir: el salino se comporta como en el SIADH y la natremia acaba más baja que al empezar.
 - Caso 31 (Control: salino 0,9 % solo): En una persona sana no cambia la natremia: sube el volumen extracelular y el sodio sale por la orina.
+- Caso 44 (Hiponatremia del ejercicio con salino 0,9 %): En la hiponatremia del ejercicio no la corrige a tiempo: llena el volumen y el sodio sale por la orina. Aquí la ADH sí se frena y la orina sale diluida y abundante, pero en estas horas no da tiempo. Las guías no lo aconsejan: aumenta la sobrecarga.
 
 > ⚠ Solo actúa en «Horas»: un suero se pone unas horas. El simulador no sabe mantenerlo días: es un límite suyo. A dosis plena repone en 24 horas una pérdida de volumen grande.
 
@@ -406,6 +449,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 18 (SIADH agudo con salino hipertónico a dosis plena): La misma dosis que en el caso 16, pero en una hiponatremia de menos de 48 horas: la célula aún no ha soltado osmolitos y vuelve a su tamaño sin encogerse. Aquí corregir deprisa es lo indicado.
 - Caso 32 (Control: salino hipertónico solo): En una persona sana sube la natremia y la célula del cerebro se encoge. Suben la sed y la ADH.
 - Caso 36 (Polidipsia crónica con salino hipertónico): A media dosis la natremia se normaliza y la célula, adaptada, se encoge. Como la natremia de partida era poco baja, el aviso es de precaución.
+- Caso 45 (Hiponatremia del ejercicio con salino hipertónico a dosis baja): En la hiponatremia del ejercicio, a dosis baja, la natremia mejora. Sin aviso: la hiponatremia era aguda y la célula no se había adaptado. Con síntomas del cerebro es el tratamiento urgente, en bolos.
 
 > ⚠ La dosis plena de la rueda es deliberadamente excesiva, para ver la sobrecorrección: la dosis habitual está en el primer tercio de la rueda. A dosis plena el agua, el sodio y el volumen extracelular salen «↑↑»: es por la dosis. Las guías limitan cuánto puede subir la natremia en las primeras 24 horas, y más si el riesgo es alto: natremia muy baja, potasio bajo, alcoholismo o desnutrición. Solo actúa en «Horas».
 
@@ -418,6 +462,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 **En este caso**
 
 - Caso 15 (SIADH con restricción hídrica): En estado estable la natremia sube de muy baja a baja, pero no se normaliza: la ADH sigue alta y la orina, concentrada. En «Horas» apenas se mueve.
+- Caso 48 (Hiponatremia del ejercicio con restricción hídrica): Sin el agua de más, la natremia de la hiponatremia del ejercicio vuelve a lo normal: el agua sobrante era la causa.
 
 ### T4 · Vaptán (tolvaptán)
 
@@ -484,6 +529,66 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 35 (Diurético de asa con polidipsia): Con la misma polidipsia que el caso 28, la natremia apenas cambia, al contrario que con la tiazida.
 
 > ⚠ Límite del simulador: con la polidipsia al máximo, el asa sí baja la natremia, por el sodio que pierde. En «Horas» empieza ahora, como cualquier tratamiento.
+
+## Ejercicio (fase N7c)
+
+### E6 · Prueba de resistencia
+
+**Qué es.** Una prueba larga de resistencia: carrera, triatlón, marcha. La rueda es la carga del día, duración por intensidad: de una carrera corta a una ultra. Solo actúa en «Horas», que con ella es el día de la prueba.
+
+**Qué hace.** El músculo produce calor y se suda: se pierde agua con algo de sodio. El esfuerzo libera ADH aunque la osmolaridad no suba, y en las pruebas largas llega menos sangre al riñón. Las dos cosas ahorran orina. Si además se bebe más de lo que se pierde, el agua sobrante se queda y la natremia baja: es la hiponatremia del ejercicio. Hacen falta las dos llaves: beber de más y un riñón que no elimina el exceso.
+
+**En este caso**
+
+- Caso 37 (Maratón en fresco bebiendo según la sed): Una maratón en fresco bebiendo según la sed: la ADH sube y se orina poco, pero lo que se bebe cubre lo que se suda. La natremia y la célula del cerebro quedan normales. La filtración baja algo y la creatinina no se mueve: en el simulador, solo sube con calor o con una prueba más larga.
+- Caso 38 (Maratón en fresco bebiendo de más): Con la misma maratón, bebiendo de más: el agua sobrante se queda, la natremia baja y la célula del cerebro se hincha. La ADH no está alta, pero tampoco frenada, como debería estar con la osmolaridad baja.
+- Caso 40 (Calor sin beber): Con calor y sin beber se suda mucho y no se repone: falta agua, la natremia sube y la célula del cerebro se encoge. Baja el volumen y sube la renina. Es el extremo contrario de la hiponatremia del ejercicio.
+- Caso 41 (Calor bebiendo según la sed): Con calor, bebiendo según la sed, se pierde agua y la natremia sube algo: la sed no llega a reponer todo lo que se suda.
+- Caso 42 (Mayor en calor bebiendo según la sed): La misma prueba con calor en una persona mayor: nota menos la sed, bebe menos y la natremia sube más que en el joven.
+- Caso 43 (Control: prueba corta en fresco bebiendo según la sed): Control: una prueba corta en fresco bebiendo según la sed apenas mueve nada. La ADH del esfuerzo aparece en las pruebas más largas.
+- Caso 44 (Hiponatremia del ejercicio con salino 0,9 %): La misma hiponatremia del ejercicio que el caso 38, tratada con salino 0,9 %: llena el volumen y no la corrige a tiempo.
+- Caso 45 (Hiponatremia del ejercicio con salino hipertónico a dosis baja): La misma hiponatremia del ejercicio, tratada con salino hipertónico a dosis baja: la natremia mejora.
+- Caso 46 (Maratón en fresco sin beber): Una maratón en fresco sin beber: se pierde agua por el sudor y la natremia sube algo. La sed y la ADH están muy altas.
+- Caso 47 (Ultra en fresco bebiendo de más): Una ultra bebiendo de más: la natremia baja más que en la maratón. Aquí la ADH sí sale alta y se orina muy poco.
+- Caso 48 (Hiponatremia del ejercicio con restricción hídrica): La misma hiponatremia del ejercicio con restricción hídrica: sin el agua de más, la natremia vuelve a lo normal.
+
+**En la consulta de fisioterapia.** Pesar antes y después de la prueba: lo normal y lo deseable es terminar con algo menos de peso, no con el mismo. Ganar peso durante la prueba es lo que avisa. Un corredor confuso, con vómitos o dolor de cabeza que ha ganado peso no debe beber más: se deriva a urgencias. Solo un análisis distingue la hiponatremia de la deshidratación.
+
+> ⚠ No es cosa de ultras ni de élite: se ve sobre todo en corredores lentos, que pasan más horas bebiendo, y también en pruebas más cortas y en deportes de equipo. Es una hiponatremia aguda: el riesgo es el edema del cerebro, no corregirla deprisa. Límite del simulador: en una maratón en fresco la creatinina no se mueve, aunque en corredores reales sube en la mayoría.
+
+### E7 · Bebida el día de la prueba
+
+**Qué es.** Lo que se bebe el día de la prueba, frente a lo que pide la sed: desde nada hasta mucho más de lo que se pierde. En el centro, según la sed. Es el total del día, no un ritmo por hora. Solo actúa en «Horas».
+
+**Qué hace.** Beber de más mete agua que el riñón, con la ADH del esfuerzo, no puede eliminar: la natremia baja. No beber deja sin reponer el agua del sudor: la natremia sube. En el simulador, el mismo hábito de bebida suma más agua cuanto más larga es la prueba, porque dura más horas.
+
+**En este caso**
+
+- Caso 38 (Maratón en fresco bebiendo de más): Bebiendo de más entra más agua de la que se suda y se orina: la natremia baja y la célula del cerebro se hincha. Sale el aviso de hiponatremia del ejercicio.
+- Caso 39 (Control: el mismo hábito de bebida, un día sin prueba): Control: el mismo hábito de bebida un día sin prueba. El riñón elimina el agua de más con una orina abundante y diluida, y la natremia apenas se mueve. No es la misma agua que en el caso 38: con la prueba, el mismo hábito suma más agua porque dura horas, y la ADH del esfuerzo impide eliminarla.
+- Caso 40 (Calor sin beber): Sin beber y con calor, el agua del sudor no se repone: la natremia sube.
+- Caso 46 (Maratón en fresco sin beber): Sin beber, el agua del sudor no se repone y la natremia sube. La sed está muy alta.
+- Caso 47 (Ultra en fresco bebiendo de más): Bebiendo de más en una ultra, la natremia baja más que en la maratón: son más horas bebiendo.
+
+**En la consulta de fisioterapia.** El consejo es beber según la sed, también en pruebas largas. Perder algo de peso en la carrera es lo normal; lo que avisa es ganarlo.
+
+> ⚠ Errores frecuentes. «Hay que beber antes de tener sed, todo lo que se pueda»: no, beber más que la sed no da ventaja y puede dar hiponatremia. «Las bebidas con sales la previenen»: una bebida deportiva sigue teniendo mucho menos sodio que el plasma y, si se bebe de más, diluye igual. «Si bebes de más, la tendrás»: no siempre; de quienes ganan peso en la carrera, la mayoría no la tiene. Hacen falta también los riñones que no eliminan el agua. Límite del simulador: en reposo elimina la bebida de la rueda a tope, pero no el agua total de una maratón bebiendo de más.
+
+### E8 · Calor
+
+**Qué es.** El calor y la humedad del día de la prueba, de fresco a calor húmedo. Solo actúa en «Horas».
+
+**Qué hace.** Con calor se suda mucho más para perder el calor que produce el músculo. Se pierde sobre todo agua: si no se repone, la natremia sube y el volumen baja. Bebiendo de más con calor es más difícil que sobre agua: se pierde mucha.
+
+**En este caso**
+
+- Caso 40 (Calor sin beber): Calor sin beber: se suda mucho, el volumen baja, sube la renina y la creatinina, y la natremia sube.
+- Caso 41 (Calor bebiendo según la sed): Calor bebiendo según la sed: la natremia sube algo y la creatinina sube. La sed está muy alta.
+- Caso 42 (Mayor en calor bebiendo según la sed): En la persona mayor, con el mismo calor, la natremia sube más que en el joven: nota menos la sed.
+
+**En la consulta de fisioterapia.** Con calor, beber según la sed y vigilar a la persona mayor, que nota menos la sed. Un corredor confuso tras una prueba con calor puede tener la natremia alta o baja: solo un análisis lo distingue.
+
+> ⚠ La hipernatremia no es rara: en ultras por etapas se ha visto tres veces más que la hiponatremia. Que el calor dé más o menos hiponatremia es un dato discutido: en algunas carreras con calor hubo más casos. Límite del simulador: el calor suma el mismo sudor sea cual sea la prueba. Por eso, con calor y según la sed, una prueba corta sube la natremia más que una maratón: en la maratón aparece la ADH del esfuerzo, que ahorra agua.
 
 ## Qué mirar en cada caso
 
@@ -659,10 +764,58 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **Qué mirar.** La polidipsia crónica deja la natremia poco baja y el cerebro adaptado. El salino hipertónico la normaliza en 24 horas y la célula se encoge: el aviso es de precaución, porque la natremia de partida no era muy baja. Es un caso para ver el aviso: una hiponatremia leve sin síntomas no se trata con salino hipertónico.
 
+### 37 · Maratón en fresco bebiendo según la sed
+
+**Qué mirar.** El día de una maratón en fresco, bebiendo según la sed. La ADH sube con el esfuerzo y se orina poco, pero lo que se bebe cubre el sudor: la natremia y la célula del cerebro quedan normales. Es la primera llave de la hiponatremia del ejercicio, sin la segunda. Gira la bebida hacia «de más» (caso 38).
+
+### 38 · Maratón en fresco bebiendo de más
+
+**Qué mirar.** La misma maratón bebiendo de más. Sobra agua: la natremia baja y la célula del cerebro se hincha. Sale el aviso. Mira la ADH: no está alta, pero tampoco frenada, como tendría que estar con la osmolaridad baja; por eso la orina no sale diluida. Compara con el caso 39, sin prueba.
+
+### 39 · Control: el mismo hábito de bebida, un día sin prueba
+
+**Qué mirar.** Control: el mismo hábito de bebida un día sin prueba. La ADH se frena y sale mucha orina diluida: la natremia apenas se mueve. No es la misma agua que en el caso 38: con la prueba, el mismo hábito suma más agua porque dura horas, y la ADH del esfuerzo no deja eliminarla.
+
+### 40 · Calor sin beber
+
+**Qué mirar.** Calor sin beber: el otro extremo. Se suda mucho y no se repone: la natremia sube, la célula del cerebro se encoge y baja el volumen. La sed y la ADH están muy altas, la orina sale escasa y concentrada, y suben la renina y la creatinina.
+
+### 41 · Calor bebiendo según la sed
+
+**Qué mirar.** Con el mismo calor, bebiendo según la sed, la natremia sube mucho menos que sin beber (caso 40): la sed repone parte del sudor. El agua del cuerpo baja y la creatinina sube.
+
+### 42 · Mayor en calor bebiendo según la sed
+
+**Qué mirar.** El mismo día de calor en una persona mayor: nota menos la sed y la natremia sube más que en el joven (caso 41). La célula del cerebro se encoge.
+
+### 43 · Control: prueba corta en fresco bebiendo según la sed
+
+**Qué mirar.** Control: una prueba corta en fresco, bebiendo según la sed, apenas mueve nada. La ADH del esfuerzo aparece en las pruebas largas.
+
+### 44 · Hiponatremia del ejercicio con salino 0,9 %
+
+**Qué mirar.** La hiponatremia del caso 38 con salino 0,9 %: llena el volumen, la ADH se frena y sale orina diluida y con sodio, pero la natremia no mejora en estas horas. No se aconseja: aumenta la sobrecarga. Compara con el hipertónico (caso 45).
+
+### 45 · Hiponatremia del ejercicio con salino hipertónico a dosis baja
+
+**Qué mirar.** La misma hiponatremia con salino hipertónico a dosis baja: la natremia mejora y la célula del cerebro se hincha menos. Sin aviso de corrección rápida: es aguda, el cerebro no se había adaptado.
+
+### 46 · Maratón en fresco sin beber
+
+**Qué mirar.** Una maratón en fresco sin beber: se pierde agua por el sudor y la natremia sube algo. La sed y la ADH están muy altas. Compara nada, según la sed y de más: casos 46, 37 y 38.
+
+### 47 · Ultra en fresco bebiendo de más
+
+**Qué mirar.** Una ultra bebiendo de más: la natremia baja más que en la maratón (caso 38), con aviso. Aquí la ADH sí está alta y la orina es escasa.
+
+### 48 · Hiponatremia del ejercicio con restricción hídrica
+
+**Qué mirar.** La misma hiponatremia del caso 38 con restricción hídrica: sin el agua de más, la natremia vuelve a lo normal y no hay aviso. El agua sobrante era la causa.
+
 ## Textos de la vista y de la interfaz
 
 - **Subtítulo:** Simulador del sodio en sangre: agua, sodio y volumen · modelo cualitativo
-- **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento: pon uno en la pestaña «Tratamientos».
+- **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento (pestaña «Tratamientos») o el día de una prueba de resistencia (pestaña «Ejercicio»).
 - **Cómo leer la vista:** La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.
 - **Nota bajo la vista:** **Concentración no es cantidad.** La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.
 - **Lo que muestra la vista:** Densidad del sodio (natremia) · Intersticio y plasma (vol. extracelular) · Llenado del plasma (vol. circulante) · Célula del cerebro (volumen) · Gotas de la bebida (lo que se bebe) · Gotas y color de la orina (diuresis)
@@ -674,11 +827,19 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - **Escala «Horas», nota con partida aguda:** Los tratamientos empiezan ahora; sin tratamiento, la enfermedad sigue su curso
 - **Interruptor de la partida:** Partida: Aguda (menos de 48 h) · Crónica. Ayuda: De dónde parte el paciente: aguda, la de «Días» (el cerebro aún no se ha adaptado); crónica, la del estado estable (ya se ha adaptado)
 - **Sueros fuera de «Horas»:** pastilla «solo en Horas»; nota del panel: Los sueros solo actúan en «Horas»: un suero se pone unas horas. En esta escala no hacen nada.
+- **Pestaña «Ejercicio» (fase N7c):** rótulo «El día de la prueba» · solo en «Horas»; ayuda: «Gira una rueda · actúan en «Horas», el día de la prueba · toca la placa para ver la ficha»
+- **«Horas» el día de la prueba:** escala «Horas · el día de la prueba»; nota: El día de la prueba: la prueba y las horas siguientes. La persona parte de su estado habitual
+- **Ruedas de la prueba fuera de «Horas»:** La prueba, la bebida y el calor solo actúan en «Horas»: el día de la prueba. En esta escala no hacen nada.
+- **Niveles de las ruedas:** Prueba de resistencia: sin prueba, corta, media maratón, maratón, ultra · Bebida el día de la prueba: nada, poco, según la sed, algo de más, de más · Calor: fresco, templado, calor, calor húmedo
 
 ## Aviso de corrección rápida (fase N6c)
 
 - **Corrección demasiado rápida** (riesgo; natremia de partida ↓↓): La célula del cerebro, adaptada a la hiponatremia crónica, había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas, y a 8 si el riesgo es alto. Se puede frenar: mira la ficha de la desmopresina.
 - **Subida rápida** (precaucion; natremia de partida ↓): La célula del cerebro, adaptada, se encoge por debajo de su tamaño: la subida ha sido rápida. Con una natremia de partida poco baja, el riesgo de desmielinización es menor. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas, y a 8 si el riesgo es alto.
+
+## Aviso de hiponatremia del ejercicio (fase N7c)
+
+- **Hiponatremia del ejercicio** (en «Horas», con la prueba y la natremia de partida «=», si la natremia sale «↓» o menos): Ha entrado más agua de la que se pierde y, con la ADH del esfuerzo, el riñón no elimina el exceso: las células del cerebro se hinchan. Los síntomas son vagos (sensación de hinchazón, vómitos, dolor de cabeza, confusión), pueden empezar horas después de la meta y solo un análisis la confirma. No se trata bebiendo: el agua, las bebidas deportivas y el suero salino 0,9 % aumentan la sobrecarga. Con confusión u otros síntomas del cerebro es una urgencia: salino al 3 % en bolos.
 
 ## Animaciones
 
