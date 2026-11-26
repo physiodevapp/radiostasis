@@ -4,7 +4,7 @@
 
 ## Fase N7b': revisión de la calibración del ejercicio aplicada (26 nov 2026)
 
-`docs/natremia/revision-n7b-fable.md`. Se aplican las opciones **principales** de K1–K11; ninguna cambia una intensidad. No se aplica ninguna alternativa [MODELO].
+`docs/natremia/revision-n7b-fable.md`. Se aplican las opciones **principales** de K1–K11, aprobadas por Edu el 26 nov 2026 (también K6); ninguna cambia una intensidad. No se aplica ninguna alternativa [MODELO].
 
 - **Sin cambios de valor:** las instantáneas de la hipertensión y de la natremia (casos 1–36) pasan sin regenerar. Los valores de los casos 37–48 son los de la tabla de la N7b; solo cambian tres celdas y un nombre.
 - **K1:** la 259 se queda en 2, como supuesto validado por Edu, con K2 y K8.
@@ -12,7 +12,7 @@
 - **K3:** la rueda E7 se llama «Bebida el día de la prueba»: «nada» es todo el día, como dice S3 y como hace el lado negativo de la 251.
 - **K4:** se aprueban los ajustes de la 254, la 253 y la 251. Los dos ajustes finos de la 251 compran menos que el efecto del paso de integración (abajo): no cuentan como margen.
 - **K5:** renina del caso 40, celda «↑ o ↑↑» (valor +0,484).
-- **K6 [MODELO], pendiente de que Edu lo valide:** **el umbral 0,3 de la 258 se queda como está.** Fable lo trató como decisión de modelo porque no era una de las S1–S24. Con él, la maratón en fresco no mueve la creatinina (caso 37: 0,000; celda «= o ↑»): la filtración baja (−0,27) y se queda a 0,03 del umbral de la relación 45. Sube con calor (40: +0,32; 41: +0,24) y con la ultra en fresco según la sed (+0,25 «↑»; sin la 258, 0,00). Test nuevo en `tests/natremia-ejercicio.test.ts`. Tensión conocida: la frase de 28363731 («82% of runners developed an increase in creatinine level») es de maratón. La ficha lo dice (N7c).
+- **K6 [MODELO], validado por Edu el 26 nov 2026:** **el umbral 0,3 de la 258 se queda como está.** Fable lo trató como decisión de modelo porque no era una de las S1–S24; Edu aprobó K1–K11 con la opción principal. Con él, la maratón en fresco no mueve la creatinina (caso 37: 0,000; celda «= o ↑»): la filtración baja (−0,27) y se queda a 0,03 del umbral de la relación 45. Sube con calor (40: +0,32; 41: +0,24) y con la ultra en fresco según la sed (+0,25 «↑»; sin la 258, 0,00). Test nuevo en `tests/natremia-ejercicio.test.ts`. Tensión conocida: la frase de 28363731 («82% of runners developed an increase in creatinine level») es de maratón. La ficha lo dice (N7c).
 - **K7:** la ADH del caso 38 (−0,07 «=») es correcta: «ni alta ni frenada: tendría que estar frenada». Las fichas no citan su signo ni el de la diuresis; la ADH alta se enseña con la ultra (caso 47, +0,51 «↑↑»).
 - **K8:** cuatro tests nuevos: el caso 38 sin la 257 por encima de −0,12 (−0,09); la 257 aporta al menos 0,10 de natremia al caso 38 (0,16); la ultra en fresco mueve la creatinina y sin la 258 no (K6); con medio paso, ninguna celda comprobada de los casos 37–48 cambia de flecha (K9).
 - **K9:** el test del paso (`tests/natremia.test.ts`) vuelve a 0,1 en «Horas», con una excepción por nombre: el caso 44 (ADH, reabsorción de agua, diuresis y osmolaridad urinaria, hasta 0,15; con medio paso se mueven 0,135, 0,146, 0,116 y 0,120).
@@ -61,7 +61,7 @@ Las lecciones principales aguantan (natremia del 38 «↓», las dos llaves, el 
 ### Datos
 
 - `src/fisiologia/ejercicio-agua.ts`: E6 «Prueba de resistencia» (0–1), E7 «Bebida el día de la prueba» (−1 a 1; 0 = según la sed; «durante la prueba» hasta K3), E8 «Calor» (0–1) y el mecanismo «Sudor» (M16). Los niveles de las ruedas son provisionales (N7c).
-- **Relaciones 251–260** con las correcciones de la revisión: 251 también por debajo de 0 (S6); 252 `modula` la 13 solo por debajo de 0 (S5); 253 y 254 con la frase directa de 28332116 (S12); **256 = 255 × 1,21 × 0,27** (S10, un test lo ata); 257 con umbral 0,3 (S7); 258 para la analítica (S8) con el mismo umbral que la 257 (apartado 2.3: el flujo renal no baja hasta esfuerzos altos, PMID 29525855; está en la biblioteca, no como ajuste); **259 supuesto validado por Edu** (S9, lo dice su explicación y un test); 260 `modula` la 251 (−, 1) (S11).
+- **Relaciones 251–260** con las correcciones de la revisión: 251 también por debajo de 0 (S6); 252 `modula` la 13 solo por debajo de 0 (S5); 253 y 254 con la frase directa de 28332116 (S12); **256 = 255 × 1,21 × 0,27** (S10, un test lo ata); 257 con umbral 0,3 (S7); 258 para la analítica (S8) con el mismo umbral que la 257 (apartado 2.3: el flujo renal no baja hasta esfuerzos altos, PMID 29525855; está en la biblioteca, no como ajuste; **umbral validado por Edu el 26 nov 2026, K6**); **259 supuesto validado por Edu** (S9, lo dice su explicación y un test); 260 `modula` la 251 (−, 1) (S11).
 - **Casos 37–48** en `src/temas/natremia/casos-ejercicio.ts`, con las celdas del apartado 5 (S18, S19, S22). 46, 47 y 48 son los casos nuevos B, C y D (S20); los 46 y 47 del borrador quedan fuera (S21). Frases de los casos en `Caso.fuentes`.
 
 ### Ajustes (relación, antes, después, motivo)

@@ -1,5 +1,7 @@
 # Natremia — Revisión de Fable 5.2 de la calibración de la N7b (ejercicio)
 
+**Aprobada por Edu el 26 nov 2026: K1–K11 con la opción principal** (también K6: el umbral 0,3 de la 258 se queda). Aplicada en la N7b' (`docs/natremia/calibracion.md`) y, lo que toca a los textos, en la N7c.
+
 26 nov 2026 · revisión de la sección «Fase N7b» de `docs/natremia/calibracion.md`, de `src/fisiologia/ejercicio-agua.ts`, `src/temas/natremia/casos-ejercicio.ts`, `src/temas/natremia/calibracion.ts` y `tests/natremia-ejercicio.test.ts`. No se ha tocado código, datos, tests ni otros documentos: este archivo es lo único que cambia. **Lo marcado [MODELO] necesita el visto bueno de Edu.** No cito fuentes nuevas: todas las frases que uso ya están cotejadas en la bibliografía común.
 
 ## Resumen

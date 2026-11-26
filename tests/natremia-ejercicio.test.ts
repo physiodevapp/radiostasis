@@ -201,7 +201,7 @@ describe('las dos llaves (S7 y S20, PMID 16344476)', () => {
 });
 
 describe('la 258 se nota (K6 y K8.3)', () => {
-  // K6: el umbral 0,3 de la 258 queda pendiente de que Edu lo valide. Con él, la
+  // K6: el umbral 0,3 de la 258, validado por Edu el 26 nov 2026. Con él, la
   // maratón en fresco no mueve la creatinina (caso 37), pero la ultra sí.
   const ULTRA = { pruebaResistencia: 1 };
   it('ultra en fresco según la sed: creatinina «↑»; sin la 258, «=»', () => {
