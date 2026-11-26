@@ -977,7 +977,7 @@ const panelMecanismos = h(
 /** Fase N7c: grupos de mecanismos que solo mueve la prueba (el sudor): solo se ven el día de la prueba. */
 const gruposSoloPrueba = [...panelMecanismos.querySelectorAll<HTMLElement>('[data-solo-prueba]')];
 function pintarGruposPrueba() {
-  const ver = hayPrueba();
+  const ver = diaDePrueba();
   let cambia = false;
   for (const g of gruposSoloPrueba) {
     cambia ||= g.hidden === ver;
@@ -1691,13 +1691,14 @@ function pintarNotaTexto(caso: Caso | undefined) {
   // Enlaces internos: cada nodo una vez en toda la nota.
   const usados = new Set<string>();
   // Fase N6c: un caso de tratamiento se mira en su escala (y su partida); si se está en otra, se dice.
+  // Fase N7c: lo mismo con un caso de ejercicio (el día de la prueba, en «Horas»).
   const primera = caso.esperado[0];
-  const enOtraEscala = conHoras && !!caso.farmacos && !!primera && !enSesion() &&
+  const enOtraEscala = conHoras && !!(caso.farmacos || caso.ejercicio) && !!primera && !enSesion() &&
     !caso.esperado.some((e) => e.escala === escala && (escala !== 'horas' || (e.partida ?? 'cronica') === partidaEfectiva()));
   notaCuerpo.replaceChildren(
     ...[
     enOtraEscala
-      ? h('p', { class: 'nota-secundaria nota-otra-escala' }, `Este caso está pensado para «${NOMBRE_ESCALA[primera.escala]}»${primera.escala === 'horas' ? ` con partida ${primera.partida === 'aguda' ? 'aguda' : 'crónica'}` : ''}: cámbialo arriba.`)
+      ? h('p', { class: 'nota-secundaria nota-otra-escala' }, `Este caso está pensado para «${NOMBRE_ESCALA[primera.escala]}»${primera.escala === 'horas' ? (caso.ejercicio ? ', el día de la prueba' : ` con partida ${primera.partida === 'aguda' ? 'aguda' : 'crónica'}`) : ''}: cámbialo arriba.`)
       : null,
     queMirar[caso.id] ? h('p', { class: 'nota-principal' }, ...enlazarNota(queMirar[caso.id], undefined, usados)) : null,
     casosConRetencion.includes(caso.id) && escala === 'estable' && !enSesion() ? h('p', { class: 'nota-secundaria' }, ...enlazarNota(notaRetencion, undefined, usados)) : null,
