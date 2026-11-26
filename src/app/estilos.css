@@ -897,6 +897,9 @@ p {
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+.grupo[hidden] {
+  display: none;
+}
 .grupo {
   display: flex;
   flex-direction: column;
@@ -5255,4 +5258,59 @@ button.analito .chip-fuera {
    cabecera para que no toque las tarjetas. */
 #app:not(.en-movil) .cabecera:has(.grupo-partida:not([hidden])) {
   padding-bottom: 10px;
+}
+
+/* ─────────── Letra grande del navegador (fase N7c) ───────────
+   src/app/letra.ts mide cuánto agranda el navegador el texto HTML (no el de los
+   SVG) y, desde 1,1, marca data-letra-grande con el factor en --escala-letra. Sin
+   escalado no se aplica nada de esto. Retoques que pidió Edu el 26 nov 2026:
+   los medidores crecen con la letra como el resto, las placas de las ruedas
+   tienen sitio para no partir los nombres y la columna derecha no deja hueco. */
+.sonda-letra {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: var(--letra);
+  font-size: 15px;
+}
+.sonda-letra-svg {
+  font-family: var(--letra);
+  font-size: 15px;
+}
+:root {
+  --escala-letra: 1;
+}
+[data-letra-grande] #app {
+  max-width: calc(1720px * var(--escala-letra));
+}
+/* La columna derecha puede crecer con la letra (sin cambiar su base: las tres siguen en una fila). La izquierda, más abajo. */
+[data-letra-grande] .columna-derecha {
+  max-width: calc(420px * var(--escala-letra));
+  min-width: 0;
+}
+/* Medidores de los mecanismos: nunca más estrechos que 140 px por la letra. Si
+   no caben dos por fila, uno por fila a lo ancho: el nombre crece como el resto
+   del texto y la columna llena el alto que antes quedaba vacío. */
+[data-letra-grande] #app:not(.en-movil) .rejilla-ventanas {
+  grid-template-columns: repeat(auto-fill, minmax(calc(140px * var(--escala-letra)), 1fr));
+}
+/* Medidores de las salidas: la misma escala que los de los mecanismos (sin crecer más que la letra). */
+[data-letra-grande] .ventana.ancha {
+  max-width: calc(330px * var(--escala-letra));
+}
+/* Placas de las ruedas: más anchas con la letra, para no partir «Hiperglucemia» o
+   «Insuf. cardíaca». Solo desde 1300 px: más estrecho, la columna de causas no
+   cabría junto a las otras dos y los mecanismos bajarían a otra fila (su ancho
+   mínimo con letra grande pasa del máximo de siempre, 410 px). */
+@media (min-width: 1300px) {
+  [data-letra-grande] .columna-izquierda {
+    max-width: calc(410px * var(--escala-letra));
+  }
+  [data-letra-grande] #app:not(.en-movil) .placa,
+  [data-letra-grande] #app:not(.en-movil) .placa.con-frecuencia {
+    max-width: calc(118px * var(--escala-letra));
+  }
 }
