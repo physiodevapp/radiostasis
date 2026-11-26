@@ -8,9 +8,19 @@
  * tolerancia muy estricta. Se generó el 21 nov 2026 con el código de la v0.7.0,
  * antes de la biblioteca común; no se regenera salvo que Edu apruebe un cambio
  * del modelo de hipertensión (npm run instantanea).
+ *
+ * Fase N7b: `npm run instantanea -- natremia` guarda la de los casos 1–36 de la
+ * natremia (tests/instantaneas/natremia.json), generada el 26 nov 2026 antes de
+ * añadir el ejercicio. Tampoco se regenera sin el visto bueno de Edu.
  */
 import { writeFileSync } from 'node:fs';
 import { calcularInstantanea } from '../tests/instantaneas/calcular';
+import { simulacionesNatremia } from '../tests/instantaneas/natremia';
 
-writeFileSync(new URL('../tests/instantaneas/hipertension.json', import.meta.url), JSON.stringify(calcularInstantanea()) + '\n');
-console.log('tests/instantaneas/hipertension.json generado');
+if (process.argv[2] === 'natremia') {
+  writeFileSync(new URL('../tests/instantaneas/natremia.json', import.meta.url), JSON.stringify(simulacionesNatremia()) + '\n');
+  console.log('tests/instantaneas/natremia.json generado');
+} else {
+  writeFileSync(new URL('../tests/instantaneas/hipertension.json', import.meta.url), JSON.stringify(calcularInstantanea()) + '\n');
+  console.log('tests/instantaneas/hipertension.json generado');
+}
