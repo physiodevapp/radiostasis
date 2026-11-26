@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { articulos, biblioteca, frases } from '../src/fisiologia';
+import { articulos, biblioteca, frases, frasesDeCasosYAvisos } from '../src/fisiologia';
 import { cambiosNoDeclarados, referenciasMuertas } from '../src/fisiologia/importar';
 import { topesNoDeclarados } from '../src/motor/evaluar';
 import { modelosEnConstruccion, todosLosModelos } from '../src/temas/en-construccion';
@@ -76,6 +76,13 @@ describe.each(todosLosModelos.map((t) => [t.id, t] as const))('modelo del tema %
     }
     // Las frases propias del tema son de relaciones con asterisco.
     for (const n of Object.keys(m.frases ?? {})) expect(m.relaciones.find((r) => r.n === Number(n))?.reasignada, `frase del tema para la ${n}`).toBeDefined();
+  });
+
+  it('las frases de sus casos y de su aviso de corrección rápida son de artículos de la bibliografía (fase N6)', () => {
+    for (const { donde, f } of frasesDeCasosYAvisos(m)) {
+      expect(articulos, `${donde}: PMID ${f.pmid}`).toHaveProperty(f.pmid);
+      expect(f.frase.length, `${donde}: PMID ${f.pmid}`).toBeGreaterThan(20);
+    }
   });
 
   it('tiene sus parámetros del motor', () => {

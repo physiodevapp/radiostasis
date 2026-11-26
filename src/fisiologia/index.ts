@@ -5,17 +5,19 @@ import { nodosFarmacos, relacionesFarmacos } from './farmacos';
 import type { Biblioteca } from './importar';
 import { nodosBase } from './nodos';
 import { relacionesEdad, relacionesLateralidad, relacionesPropuestas, relacionesV21 } from './relaciones';
+import { nodosTratamientos, relacionesTratamientos } from './tratamientos';
 
 /**
  * Biblioteca común de fisiología (fase N2): los nodos y las relaciones que
  * pueden compartir los temas, cada uno una sola vez, con su número, sus PMID y
  * su frase (`bibliografia.ts`). Cada tema importa lo que usa con `importar.ts`.
  * Sale de la hipertensión, el primer tema, y de la natremia (fase N3:
- * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–236).
+ * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–236; fase N6:
+ * tratamientos, `tratamientos.ts`, relaciones 237–250).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));
@@ -35,5 +37,5 @@ export function nodoDe(id: string): Nodo {
   return x;
 }
 
-export { articulos, frases, fuentesDeTextos } from './bibliografia';
+export { articulos, frases, frasesDeCasosYAvisos, fuentesDeTextos } from './bibliografia';
 export type { Articulo, FuenteTexto } from './bibliografia';

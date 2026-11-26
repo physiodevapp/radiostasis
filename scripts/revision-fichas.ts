@@ -15,7 +15,12 @@ const { modelo, fichas } = tema;
 const { capasVaso, queMirar } = tema.vista;
 
 const casos = new Map(modelo.casos.map((c) => [c.id, c.nombre]));
-const TIPOS = { causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica', farmaco: 'Fármacos (fase 4)', ejercicio: 'Ejercicio (fase 5)' } as const;
+const TIPOS = {
+  causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica',
+  // Fase N6c: la natremia llama «Tratamientos» a sus fármacos.
+  farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase N6c)`,
+  ejercicio: 'Ejercicio (fase 5)',
+} as const;
 
 const l: string[] = [];
 if (tema.id === 'hipertension') {
@@ -93,12 +98,19 @@ if (tema.id === 'hipertension') {
           '',
           'Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, propuesta, motivo) para que Edu las valide antes de aplicarlas.',
           '',
+          '### Fase N6c: tratamientos (revisados)',
+          '',
+          '**Estado:** redactados por Opus 5.5 el 25 nov 2026 (las 8 fichas de la sección «Tratamientos», el «Qué mirar» de los casos 15 a 36, los textos de la escala «Horas» y de la partida, y el aviso de corrección rápida con sus dos niveles) y revisados por Fable 5.2 (`docs/natremia/revision-n6c-fable.md`). Edu aprobó U1–U27 y Q1–Q7 el 26 nov 2026 y se aplicaron ese día, copiados tal cual. Fuentes nuevas: 41219109 (límite de 10, y de 8 si el riesgo es alto; sustituye a 41589540 en el aviso) y frases nuevas de 40272897, 39009016 y 38652561.',
+          '',
+          '',
         ]
       : []),
   );
 }
 
 for (const [tipo, titulo] of Object.entries(TIPOS)) {
+  // Fuera de la hipertensión, sin las secciones vacías (la natremia no tiene ejercicio).
+  if (tema.id !== 'hipertension' && !modelo.nodos.some((x) => x.tipo === tipo)) continue;
   l.push(`## ${titulo}`, '');
   for (const n of modelo.nodos.filter((x) => x.tipo === tipo)) {
     const f = fichas[n.id];
@@ -118,7 +130,8 @@ for (const [tipo, titulo] of Object.entries(TIPOS)) {
   }
 }
 
-const conFarmacos = modelo.casos.filter((x) => x.farmacos && !x.ejercicio);
+// Fuera de la hipertensión, los casos de tratamiento van en «Qué mirar en cada caso».
+const conFarmacos = tema.id === 'hipertension' ? modelo.casos.filter((x) => x.farmacos && !x.ejercicio) : [];
 if (conFarmacos.length) l.push('## Casos con fármacos (fase 4)', '');
 for (const c of conFarmacos) {
   l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '', `**El fármaco.** ${c.nota ?? '—'}`, '');
@@ -145,7 +158,7 @@ if (tema.id !== 'hipertension') {
   l.push('## Qué mirar en cada caso', '');
   for (const c of modelo.casos) {
     l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '');
-    if (c.nota) l.push(`**La fisiología.** ${c.nota}`, '');
+    if (c.nota) l.push(`**${c.farmacos ? t.farmacos?.rotuloNota ?? 'El fármaco.' : 'La fisiología.'}** ${c.nota}`, '');
   }
   l.push('## Textos de la vista y de la interfaz', '');
   l.push(`- **Subtítulo:** ${t.subtitulo}`, `- **Cómo empezar:** ${t.comoEmpezar}`);
@@ -153,7 +166,21 @@ if (tema.id !== 'hipertension') {
   if (t.notaVista) l.push(`- **Nota bajo la vista:** **${t.notaVista.titular}** ${t.notaVista.texto}`);
   l.push(`- **Lo que muestra la vista:** ${tema.vista.propiedadesVaso.map((p) => `${p.propiedad} (${p.texto})`).join(' · ')}`);
   if (t.fichaEstudio) l.push(`- **Preguntas de la hoja de trabajo:**`, ...t.fichaEstudio.preguntas.map((p, i) => `  ${i + 1}. ${p}`));
+  if (t.horas) {
+    l.push(
+      `- **Escala «Horas», nota con partida crónica:** ${t.horas.nota.cronica}`,
+      `- **Escala «Horas», nota con partida aguda:** ${t.horas.nota.aguda}`,
+      `- **Interruptor de la partida:** ${t.horas.partida.titulo}: ${t.horas.partida.aguda} · ${t.horas.partida.cronica}. Ayuda: ${t.horas.partida.ayuda}`,
+      `- **Sueros fuera de «Horas»:** pastilla «${t.horas.soloHoras}»; nota del panel: ${t.horas.soloHorasFuera}`,
+    );
+  }
   l.push('');
+  const cr = modelo.avisos?.correccionRapida;
+  if (cr) {
+    l.push('## Aviso de corrección rápida (fase N6c)', '');
+    for (const n of cr.niveles) l.push(`- **${n.titulo}** (${n.nivel}; natremia de partida ${n.natremiaPartida.join(' o ')}): ${n.texto}`);
+    l.push('');
+  }
 }
 
 // Las animaciones que usan las fichas del tema (en la hipertensión, todas).

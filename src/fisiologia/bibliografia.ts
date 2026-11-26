@@ -1,4 +1,4 @@
-import type { Frase } from '../motor/tipos';
+import type { Frase, Modelo } from '../motor/tipos';
 
 /**
  * Bibliografía común de la biblioteca de fisiología (fase N2; antes,
@@ -212,7 +212,42 @@ export const articulos: Record<string, Articulo> = {
   '1536729': { cita: 'Trachtman H. Cell volume regulation: a review of cerebral adaptive mechanisms and implications for clinical treatment of osmolal disturbances: II. Pediatr Nephrol. 1992;6(1):104-12.', comprobado: 'resumen' },
   '21466372': { cita: 'Fortgens P, Pillay TS. Pseudohyponatremia revisited: a modern-day pitfall. Arch Pathol Lab Med. 2011;135(4):516-9.', comprobado: 'resumen' },
   '16431193': { cita: 'Renneboog B, Musch W, Vandemergel X, Manto MU, Decaux G. Mild chronic hyponatremia is associated with falls, unsteadiness, and attention deficits. Am J Med. 2006;119(1):71.e1-8.', comprobado: 'resumen' },
+  // Fase N6c (H11 de la revisión de «Horas»): fuentes de las fichas de los tratamientos, de los casos y del aviso.
+  '12861122': { cita: 'Decaux G, Soupart A. Treatment of symptomatic hyponatremia. Am J Med Sci. 2003;326(1):25-30.', comprobado: 'resumen' },
+  '41589540': { cita: 'Reis LAC, Guimarães MGM, Bastos AP, Mata DRD, Silva DHLE, Rocha PN. Overcorrection of severe hyponatremia, osmotic demyelination syndrome, and mortality: insights from two Brazilian centers. J Bras Nefrol. 2026;48(1):e20250161.', comprobado: 'resumen' },
+  '34235046': { cita: 'Sohail MA, Hassanein M, Rincon-Choles H. Ifosfamide-induced nephrogenic diabetes insipidus responsive to supraphysiologic doses of intravenous desmopressin. Clin Nephrol Case Stud. 2021;9:87-92.', comprobado: 'resumen' },
+  '40272897': { cita: 'AlShanableh Z, Woodall A, Chisdak M, Yabes JG, Sterns RH, Weisbord SD, et al. Plasma Sodium Correction Rates in Patients with Severe Hyponatremia Treated with Hypertonic Saline with and without Proactive Desmopressin. Kidney360. 2025;6(9):1462-1471.', comprobado: 'resumen' },
+  // Revisión de Fable de la N6c (Q3, U7 y U24), aprobada por Edu el 26 nov 2026.
+  '41219109': { cita: 'Beck J. Treatment of chronic hyponatremia and controversy about osmotic demyelination syndrome. Best Pract Res Clin Endocrinol Metab. 2026;40(1):102067.', comprobado: 'resumen' },
   '2485268': { cita: 'Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74.', comprobado: 'resumen' },
+  // Fase N6 (natremia): tratamientos (relaciones 237–250), aviso de corrección rápida y casos 15–36.
+  // Citas de PubMed (E-utilities, efetch) el 25 nov 2026; revisión de Fable 5.2 (R20) y borrador de la N6.
+  '23905047': { cita: "D'Auria D, Marinosci GZ, De Benedictis G, Piazza O. Vaptans and hyponatremia in critical patients. Transl Med UniSa. 2012;3:1-14.", comprobado: 'resumen' },
+  '28806046': { cita: 'Braun MM, Mahowald M. Electrolytes: Sodium Disorders. FP Essent. 2017;459:11-20.', comprobado: 'resumen' },
+  '39009016': { cita: 'Spasovski G. Hyponatraemia-treatment standard 2024. Nephrol Dial Transplant. 2024;39(10):1583-1592.', comprobado: 'resumen' },
+  '31606239': { cita: 'Filippone EJ, Ruzieh M, Foy A. Thiazide-Associated Hyponatremia: Clinical Manifestations and Pathophysiology. Am J Kidney Dis. 2020;75(2):256-264.', comprobado: 'resumen' },
+  '17105757': { cita: 'Schrier RW, Gross P, Gheorghiade M, Berl T, Verbalis JG, Czerwiec FS, et al. Tolvaptan, a selective oral vasopressin V2-receptor antagonist, for hyponatremia. N Engl J Med. 2006;355(20):2099-112.', comprobado: 'resumen' },
+  '31851974': { cita: 'Rondon-Berrios H. Urea for Chronic Hyponatremia. Blood Purif. 2020;49(1-2):212-218.', comprobado: 'resumen' },
+  '22099512': { cita: 'Hix JK, Silver S, Sterns RH. Diuretic-associated hyponatremia. Semin Nephrol. 2011;31(6):553-66.', comprobado: 'resumen' },
+  '21468197': { cita: 'Hwang KS, Kim GH. Thiazide-induced hyponatremia. Electrolyte Blood Press. 2010;8(1):51-7.', comprobado: 'resumen' },
+  '40328519': { cita: 'Mannheimer B, Lindh JD, Fahlén CB, Issa I, Falhammar H, Skov J. Drug-induced hyponatremia in clinical care. Eur J Intern Med. 2025;137:11-20.', comprobado: 'resumen' },
+  '11961000': { cita: 'Castrop H, Vitzthum H, Schumacher K, Schweda F, Kurtz A. Low tonicity mediates a downregulation of cyclooxygenase-1 expression by furosemide in the rat renal papilla. J Am Soc Nephrol. 2002;13(5):1136-44.', comprobado: 'resumen' },
+  '24482024': { cita: 'Bockenhauer D. Draining the edema: a new role for aquaretics? Pediatr Nephrol. 2014;29(5):767-9.', comprobado: 'resumen' },
+  '28967192': { cita: 'Nigro N, Grossmann M, Chiang C, Inder WJ. Polyuria-polydipsia syndrome: a diagnostic challenge. Intern Med J. 2018;48(3):244-253.', comprobado: 'resumen' },
+  '41631218': { cita: 'Malreddy VR, Balmuri LM. An Unusual Case of Lithium-Induced Nephrogenic Diabetes Insipidus. Cureus. 2025;17(12):e100514.', comprobado: 'resumen' },
+  '35852524': { cita: 'Adrogué HJ, Tucker BM, Madias NE. Diagnosis and Management of Hyponatremia: A Review. JAMA. 2022;328(3):280-291.', comprobado: 'resumen' },
+  '3713747': { cita: 'Sterns RH, Riggs JE, Schochet SS. Osmotic demyelination syndrome following correction of hyponatremia. N Engl J Med. 1986;314(24):1535-42.', comprobado: 'resumen' },
+  '16410747': { cita: 'Silver SM, Schroeder BM, Sterns RH, Rojiani AM. Myoinositol administration improves survival and reduces myelinolysis after rapid correction of chronic hyponatremia in rats. J Neuropathol Exp Neurol. 2006;65(1):37-44.', comprobado: 'resumen' },
+  '42946956': { cita: 'Mark DG, Alavi M, Reed ME; Kaiser Permanente CREST Network Investigators. Osmotic Demyelination Syndrome in Severe Hyponatremia: Independent Association with Sodium Correction Rates When Accounting for Confounding Risk Factors. Neurocrit Care. 2026. doi:10.1007/s12028-026-02699-6.', comprobado: 'resumen' },
+  '30948456': { cita: 'Chauhan K, Pattharanitima P, Patel N, Duffy A, Saha A, Chaudhary K, et al. Rate of Correction of Hypernatremia and Health Outcomes in Critically Ill Patients. Clin J Am Soc Nephrol. 2019;14(5):656-663.', comprobado: 'resumen' },
+  '8096428': { cita: 'Verbalis JG, Gullans SR. Rapid correction of hyponatremia produces differential effects on brain osmolyte and electrolyte reaccumulation in rats. Brain Res. 1993;606(1):19-27.', comprobado: 'resumen' },
+  '2056123': { cita: 'Lien YH, Shapiro JI, Chan L. Study of brain electrolytes and organic osmolytes during correction of chronic hyponatremia. Implications for the pathogenesis of central pontine myelinolysis. J Clin Invest. 1991;88(1):303-9.', comprobado: 'resumen' },
+  '19769706': { cita: 'Reddy P, Mooradian AD. Diagnosis and management of hyponatraemia in hospitalised patients. Int J Clin Pract. 2009;63(10):1494-508.', comprobado: 'resumen' },
+  '23229664': { cita: 'Peri A, Parenti G, Giuliani A, Scrivano J, Pettorini L, Festuccia F, et al. [Hyponatremia and syndrome of inappropriate ADH secretion (SIADH)]. G Ital Nefrol. 2012;29(6):661-73.', comprobado: 'resumen' },
+  '20935451': { cita: 'Peri A, Pirozzi N, Parenti G, Festuccia F, Menè P. Hyponatremia and the syndrome of inappropriate secretion of antidiuretic hormone (SIADH). J Endocrinol Invest. 2010;33(9):671-82.', comprobado: 'resumen' },
+  '17913972': { cita: 'Mohmand HK, Issa D, Ahmad Z, Cappuccio JD, Kouides RW, Sterns RH. Hypertonic saline for hyponatremia: risk of inadvertent overcorrection. Clin J Am Soc Nephrol. 2007;2(6):1110-7.', comprobado: 'resumen' },
+  '42812502': { cita: 'Kim GH. Overcorrection of Hyponatremia: A Complicated Story. Electrolyte Blood Press. 2026;24(3):166-174.', comprobado: 'resumen' },
+  '38652561': { cita: 'Scalla PA, Palma SM, Dittmar E, Zamora FJ, Trimino E. Comparative Safety and Effectiveness of Urea and Tolvaptan for the Management of Hyponatremia. J Pharm Pract. 2024;37(6):1252-1257.', comprobado: 'resumen' },
 };
 
 /**
@@ -379,6 +414,19 @@ export const frases: Record<number, Frase[]> = {
   234: [{ pmid: '38610721', frase: 'osmotic diuresis with sums of the urinary sodium plus potassium concentration lower than the baseline euglycemic' }],
   235: [{ pmid: '4750450', frase: 'We conclude that AVP secretion is regulated principally by blood osmolality but that the responsiveness of this mechanism may be significantly altered by modest changes in blood volume.' }],
   236: [{ pmid: '4750450', frase: 'At these levels of hypovolemia, the osmoregulatory system continued to function but showed a lower threshold and increase sensitivity to osmotic stimulation.' }],
+  // Fase N6: tratamientos (237–250). La 238 y la 237 comparten frase, y la 239 y la 240 también: la proporción de agua es aritmética (R20).
+  237: [{ pmid: '23905047', frase: 'While hypovolaemic hyponatremia needs to be corrected with the replacement of the lost extracellular fluid by isotonic saline' }, { pmid: '28806046', frase: 'Hypovolemic hyponatremia is managed by rehydration with isotonic saline.' }],
+  238: [{ pmid: '23905047', frase: 'While hypovolaemic hyponatremia needs to be corrected with the replacement of the lost extracellular fluid by isotonic saline' }, { pmid: '28806046', frase: 'Hypovolemic hyponatremia is managed by rehydration with isotonic saline.' }],
+  239: [{ pmid: '39009016', frase: 'The rapid intermittent administration of hypertonic saline is preferred for treatment of symptomatic hyponatraemia.' }],
+  240: [{ pmid: '39009016', frase: 'The rapid intermittent administration of hypertonic saline is preferred for treatment of symptomatic hyponatraemia.' }],
+  241: [{ pmid: '39009016', frase: 'In asymptomatic mild hyponatraemia, an adequate solute intake with an initial fluid restriction (FR) of 500 ml/day adjusted according to the serum sodium (sNa) levels is preferred.' }, { pmid: '31606239', frase: 'The cornerstone of therapy is cessation of thiazide use, cation repletion, and oral fluid restriction.' }],
+  242: [{ pmid: '17105757', frase: 'We investigated whether tolvaptan, an orally active vasopressin V(2)-receptor antagonist that promotes aquaresis--excretion of electrolyte-free water--might be of benefit in hyponatremia.' }],
+  244: [{ pmid: '38693275', frase: 'The mainstay of treatment for AVP deficiency is AVP replacement with desmopressin, a synthetic analogue of AVP specific for AVP receptor 2 (AVPR2), which usually leads to rapid improvements in polyuria and polydipsia.' }],
+  245: [{ pmid: '31851974', frase: 'Small case series conducted in Europe since the early 1980s suggest that urea, an oral osmotic diuretic that increases urinary water excretion, is safe and effective for the treatment of chronic hyponatremia.' }],
+  246: [{ pmid: '22099512', frase: 'Although thiazides do not inhibit the ability to concentrate the urine, they impair diluting ability in several ways: inhibition of sodium and chloride transport at cortical diluting sites' }, { pmid: '21468197', frase: 'Thus, they inhibit electrolyte transport in the diluting segment and may impair urinary dilution in some vulnerable groups.' }],
+  248: [{ pmid: '40328519', frase: 'Several drugs that promote a negative water balance such as loop diuretics, lithium and of sodium-glucose cotransporter-2 inhibitors appear to decrease the risk for hyponatremia.' }, { pmid: '11961000', frase: 'This effect could be related to the breakdown of the papillary osmotic gradient induced by loop diuretics.' }, { pmid: '24482024', frase: 'urine in nephrotic patients is typically highly concentrated (unless urinary concentrating ability is impaired by loop diuretics)' }],
+  249: [{ pmid: '28967192', frase: 'nephrogenic DI caused by renal insensitivity to AVP action' }, { pmid: '41631218', frase: 'no response to desmopressin excluded central diabetes insipidus (CDI) and supported nephrogenic diabetes insipidus (NDI)' }],
+  250: [{ pmid: '17105757', frase: 'tolvaptan, an orally active vasopressin V(2)-receptor antagonist' }, { pmid: '38693275', frase: 'desmopressin, a synthetic analogue of AVP specific for AVP receptor 2 (AVPR2)' }],
 };
 
 /**
@@ -413,4 +461,28 @@ export const fuentesDeTextos: FuenteTexto[] = [
   { pmid: '16431193', afirmacion: 'La hiponatremia leve y crónica se asocia a caídas, marcha inestable y peor atención', fichas: ['natremia:natremia'], frase: 'Mild chronic hyponatremia induces a high incidence of falls possibly as the result of marked gait and attention impairments.' },
   { pmid: '9674690', afirmacion: 'En animales, la angiotensina II estimula la sed', fichas: ['natremia:angII', 'hipertension:angII'], frase: 'Angiotensin (ANG) II is a powerful and phylogenetically widespread stimulus to thirst and sodium appetite.' },
   { pmid: '2485268', afirmacion: 'En personas, poco: solo en algunos y con niveles por encima de los fisiológicos', fichas: ['natremia:angII', 'hipertension:angII'], frase: 'Thirst and vasopressin secretion were stimulated in four out of ten subjects. These effects occurred at plasma angiotensin concentrations well above those measured under physiological conditions associated with thirst and vasopressin secretion such as water deprivation.' },
+  // Fase N6c: tratamientos de la natremia.
+  { pmid: '12861122', afirmacion: 'Si se ha corregido de más, se puede volver a bajar la natremia', fichas: ['natremia:desmopresina'], frase: 'When patients are overtreated, neurologic damage can be prevented by relowering the serum sodium (SNa) so that the daily increase in SNa remains below 10 mmol/L/24 hours.' },
+  { pmid: '40272897', afirmacion: 'Desmopresina desde el principio junto al salino hipertónico, para que no se corrija de más', fichas: ['natremia:desmopresina'], frase: 'Treating severe hyponatremia with HTS and proactive desmopressin was associated with lower rates of overcorrection without significant adverse events compared with HTS without proactive desmopressin.' },
+  { pmid: '34235046', afirmacion: 'Algunas diabetes insípidas nefrogénicas adquiridas responden en parte a dosis altas de desmopresina', fichas: ['natremia:desmopresina'], frase: 'patients with non-hereditary nephrogenic DI may have partial rather than complete resistance to ADH' },
+  { pmid: '41589540', afirmacion: 'Más salino 0,9 % en urgencias, más sobrecorrección', fichas: ['natremia:salinoIsotonico'], frase: 'higher volumes of 0.9% NaCl administered in the emergency room' },
+  // Revisión de Fable de la N6c (docs/natremia/revision-n6c-fable.md), aprobada por Edu el 26 nov 2026.
+  { pmid: '40272897', afirmacion: 'Desmopresina desde el principio: se ha propuesto, pero su eficacia y seguridad no están claras (de ahí «en algunos hospitales»)', fichas: ['natremia:desmopresina'], frase: 'has been suggested to prevent inadvertent overcorrection of hyponatremia, but its effectiveness and safety remain uncertain' },
+  { pmid: '41219109', afirmacion: 'Las guías limitan la subida a unos 10 en 24 horas, y a 8 si el riesgo es alto', fichas: ['natremia:salinoHipertonico'], frase: 'Current guidelines recommend limiting sodium correction to ≤ 10-12 mmol/L per 24 h (≤8 mmol/L in high-risk patients).' },
+  { pmid: '41219109', afirmacion: 'Riesgo alto: natremia muy baja, potasio bajo, alcoholismo o desnutrición', fichas: ['natremia:salinoHipertonico'], frase: 'with highest risk in patients with severe hyponatremia (≤105 mmol/L), alcoholism, malnutrition, liver disease, or hypokalemia' },
+  { pmid: '39009016', afirmacion: 'La restricción hídrica no siempre basta', fichas: ['natremia:restriccionHidrica'], frase: 'Almost half of the syndrome of inappropriate antidiuretic hormone (SIADH) patients do not respond to FR as first-line therapy.' },
+  { pmid: '38652561', afirmacion: 'En la clínica el vaptán puede subir la natremia de más', fichas: ['natremia:vaptan'], frase: 'the associated risk of serum sodium overcorrection limits its use' },
+  { pmid: '38652561', afirmacion: 'Sobrecorrección más frecuente con tolvaptán que con urea', fichas: ['natremia:vaptan'], frase: 'Overcorrection rates were significantly higher with tolvaptan compared with urea at 43% and 9%, respectively.' },
 ];
+
+/**
+ * Fase N6: frases de un modelo que no respaldan una relación, sino el resultado
+ * de un caso (`Caso.fuentes`) o un aviso (`correccionRapida.fuentes`). Se cotejan
+ * igual que las de las relaciones y salen en el documento de fuentes del tema.
+ */
+export function frasesDeCasosYAvisos(m: Modelo): { donde: string; f: Frase }[] {
+  return [
+    ...m.casos.flatMap((c) => (c.fuentes ?? []).map((f) => ({ donde: `caso ${c.id}`, f }))),
+    ...(m.avisos?.correccionRapida?.fuentes ?? []).map((f) => ({ donde: 'aviso de corrección rápida', f })),
+  ];
+}

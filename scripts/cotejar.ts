@@ -13,7 +13,7 @@
  * Claude Code se lanza con NODE_USE_ENV_PROXY=1. NCBI admite 3 peticiones por
  * segundo sin clave: el script espera entre una y otra.
  */
-import { articulos, frases as frasesComunes, fuentesDeTextos } from '../src/fisiologia/bibliografia';
+import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase } from '../src/motor/tipos';
 import { modeloDelScript } from './temas';
 
@@ -101,6 +101,8 @@ for (const f of fuentesDeTextos) {
   const fichas = f.fichas.filter((d) => d.startsWith(`${tema.id}:`)).map((d) => d.split(':')[1]);
   if (fichas.length) lista.push({ etiqueta: `ficha ${fichas.join(', ')}`, f });
 }
+// Fase N6: las frases de los casos y del aviso de corrección rápida.
+for (const { donde, f } of frasesDeCasosYAvisos(m)) lista.push({ etiqueta: donde, f });
 const pmids = [...new Set(lista.map((x) => x.f.pmid))];
 const abs = await resumenes(pmids);
 const completos = new Map<string, string | undefined>();

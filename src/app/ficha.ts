@@ -48,6 +48,8 @@ interface Opciones {
   pieIA: (contexto: string, texto: string) => HTMLElement | null;
   /** Fase 6, punto 5: valor orientativo de un nodo («≈ 145 mmol/L · normal 135–145»), si están activados. */
   valorOrientativo?: (id: string, ctx: Contexto) => string | null;
+  /** Fase N6c: cómo llama el tema a los fármacos (la natremia, «Tratamiento» y su pestaña «Tratamientos»). */
+  farmacos?: { tipo: string; pestana: string };
 }
 
 /** Dónde está el fragmento, para la pregunta a la IA. */
@@ -316,9 +318,14 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
         : `La rueda está en ${textoAccesibleMando(nodo, v)}.`;
     }
     if (nodo.tipo === 'farmaco') {
+      const pestana = op.farmacos?.pestana ?? 'Fármacos';
+      // Fase N6c: los sueros solo actúan en «Horas» (todas sus relaciones acaban ahí).
+      const salen = modeloActual().relaciones.filter((r) => r.origen === nodo.id);
+      const soloHoras = salen.length > 0 && salen.every((r) => r.tipo === 'suma' && r.hasta === 'horas');
+      const fuera = soloHoras && ctx.escala !== 'horas' ? ` Solo actúa en «${NOMBRE_ESCALA.horas}»: en «${NOMBRE_ESCALA[ctx.escala]}» no hace nada.` : '';
       return Math.abs(v) < 1e-9
-        ? 'Sin este fármaco. Gira su rueda de dosis en la pestaña «Fármacos» para ver qué cambia.'
-        : `Dosis: ${textoAccesibleMando(nodo, v)}.`;
+        ? `Sin ${op.farmacos ? 'este tratamiento' : 'este fármaco'}. Gira su rueda de dosis en la pestaña «${pestana}» para ver qué cambia.${fuera}`
+        : `Dosis: ${textoAccesibleMando(nodo, v)}.${fuera}`;
     }
     if (nodo.tipo === 'ejercicio') {
       const sesion = modeloActual().relaciones.some((r) => r.origen === nodo.id && r.momento);
@@ -370,7 +377,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     const f = op.fichas[id];
     const v = ctx.valores[id] ?? 0;
 
-    tipo.textContent = `${nodo.codigo} · ${TIPO[nodo.tipo]}`;
+    tipo.textContent = `${nodo.codigo} · ${nodo.tipo === 'farmaco' && op.farmacos ? `${op.farmacos.tipo} · la dosis la pones tú` : TIPO[nodo.tipo]}`;
     titulo.textContent = nodo.nombre;
     const anterior = historia[historia.length - 1];
     volver.hidden = !anterior;

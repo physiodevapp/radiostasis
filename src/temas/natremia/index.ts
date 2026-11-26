@@ -4,6 +4,7 @@ import { aplicarAjustes } from '../../motor/ajustes';
 import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
 import { ajustes } from './calibracion';
 import { casos } from './casos';
+import { casosTratamiento } from './casos-tratamiento';
 import { frasesNatremia } from './frases';
 
 /**
@@ -18,6 +19,12 @@ import { frasesNatremia } from './frases';
  *
  * Su vista, fichas y textos (fase N5) están en tema.ts, vista.ts, fichas.ts y
  * terminos.ts; el tema está en el registro de la interfaz (src/temas/registro.ts).
+ *
+ * Fase N6b (docs/natremia/revision-n6-fable.md, R1–R20): 8 tratamientos (6
+ * nuevos, la tiazida y el asa de la fase 4), las relaciones 237–250 (sin la 243
+ * ni la 247) y la 82–85, la escala «horas» (`horizonteHoras`), el aviso de
+ * corrección rápida y los casos 15–36 (`casos-tratamiento.ts`). Desde la N6c la
+ * interfaz usa este mismo modelo, con la pestaña «Tratamientos».
  */
 
 /** Panel de analítica: los cuatro valores del diagnóstico (PMID 28174217) y los demás. */
@@ -50,6 +57,9 @@ export const nodos = importarNodos(biblioteca, [
   'sodioU',
   { id: 'potasio', codigo: 'A5' },
   { id: 'creatinina', codigo: 'A6' },
+  // Fase N6: 8 tratamientos (T1–T6 y los diuréticos de la fase 4)
+  'salinoIsotonico', 'salinoHipertonico', 'restriccionHidrica', 'vaptan', 'desmopresina', 'urea',
+  'tiazida', 'diureticoAsa',
 ]);
 
 const NO_OSMOTICA = 'ADH no osmótica: una pérdida importante de volumen circulante efectivo la libera aunque la osmolaridad sea baja; con volumen alto el efecto es pequeño';
@@ -98,6 +108,10 @@ const importadas: (number | ImportacionRelacion)[] = [
   40, 42, 43, 45, 66, 225, 230, 234, 226,
   // Cerebro
   227, 228, 229,
+  // Fase N6: tratamientos. Los sueros solo actúan en «horas» (R5).
+  237, 238, 239, 240, 241, 242, 244, 249, 250, 245,
+  // Diuréticos (fase 4): la tiazida no deja diluir la orina (246); el asa no deja concentrarla (248).
+  82, 83, 246, 84, 85, 248,
 ];
 
 /** Relaciones del tema con las intensidades de partida de la propuesta (sin calibrar). */
@@ -113,6 +127,9 @@ export const parametros: ParametrosMotor = {
   amortiguacion: 0.3,
   paso: 0.005,
   horizonteDias: 0.45,
+  // Fase N6 (R4): «horas» = las primeras 24 horas de un tratamiento. Fijado con
+  // el vaptán, que no tiene intensidad libre (es un bloqueo).
+  horizonteHoras: 0.2,
   tolerancia: 1e-6,
   maxIteraciones: 200000,
 };
@@ -130,6 +147,32 @@ export const avisos: AvisosTema = {
     minRaras: 2,
     minNoComunes: 3,
   },
+  // Fase N6 (R12–R14): solo en «horas» con partida crónica. Textos de la N6c (H10: «el riesgo es menor»), revisados por Fable 5.2 (U24, U27 de docs/natremia/revision-n6c-fable.md).
+  correccionRapida: {
+    celula: 'volCerebro',
+    natremia: 'natremia',
+    niveles: [
+      {
+        nivel: 'riesgo', natremiaPartida: ['↓↓'], titulo: 'Corrección demasiado rápida',
+        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas, y a 8 si el riesgo es alto. Se puede frenar: mira la ficha de la desmopresina.',
+      },
+      {
+        nivel: 'precaucion', natremiaPartida: ['↓'], titulo: 'Subida rápida',
+        texto: 'La célula del cerebro, adaptada, se encoge por debajo de su tamaño: la subida ha sido rápida. Con una natremia de partida poco baja, el riesgo de desmielinización es menor. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas, y a 8 si el riesgo es alto.',
+      },
+    ],
+    fuentes: [
+      { pmid: '35852524', frase: 'US and European guidelines recommend treating severely symptomatic hyponatremia with bolus hypertonic saline to reverse hyponatremic encephalopathy by increasing the serum sodium level by 4 mEq/L to 6 mEq/L within 1 to 2 hours but by no more than 10 mEq/L (correction limit) within the first 24 hours.' },
+      { pmid: '3713747', frase: 'We suggest that the osmotic demyelination syndrome is a preventable complication of overly rapid correction of chronic hyponatremia.' },
+      { pmid: '16410747', frase: 'When chronic hyponatremia is rapidly corrected, reaccumulation of brain organic osmolytes is delayed and brain cell shrinkage occurs, leading to the osmotic demyelination syndrome (ODS).' },
+      // R12: el riesgo es mayor cuanto más baja estaba la natremia (dos niveles).
+      { pmid: '42946956', frase: 'initial serum sodium ≤ 105 meq/L [aOR 10.3, 95% confidence interval (CI) 3.3-32.3]' },
+      // Q3 de la revisión de la N6c: unos 10, y 8 si el riesgo es alto (revisión de 2026; sustituye a 41589540, que se queda en el caso 20).
+      { pmid: '41219109', frase: 'Current guidelines recommend limiting sodium correction to ≤ 10-12 mmol/L per 24 h (≤8 mmol/L in high-risk patients).' },
+      // R14: sin aviso al corregir deprisa una hipernatremia en adultos.
+      { pmid: '30948456', frase: 'We did not find any evidence that rapid correction of hypernatremia is associated with a higher risk for mortality, seizure, alteration of consciousness, and/or cerebral edema in critically ill adult patients' },
+    ],
+  },
   fueraDeRango: {
     etiqueta: 'tope de escala',
     texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',
@@ -144,7 +187,7 @@ const base: Omit<Modelo, 'relaciones'> = {
   id: 'natremia',
   nombre: 'Natremia',
   nodos,
-  casos,
+  casos: [...casos, ...casosTratamiento],
   parametros,
   avisos,
   frases: frasesNatremia,

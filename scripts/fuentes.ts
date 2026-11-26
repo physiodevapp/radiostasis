@@ -2,13 +2,13 @@
  * Genera el documento de fuentes de un tema (npm run fuentes -- [tema]) a partir
  * de la bibliografía común (src/fisiologia/bibliografia.ts) y de las relaciones
  * del tema. En la hipertensión, docs/fuentes.md. Al final, las fuentes de los
- * textos de las fichas del tema (`fuentesDeTextos`, revisión de la N5). No se
- * edita a mano.
+ * resultados de los casos y de los avisos (fase N6) y las de los textos de las
+ * fichas del tema (`fuentesDeTextos`, revisión de la N5). No se edita a mano.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { articulos, frases as frasesComunes, fuentesDeTextos } from '../src/fisiologia/bibliografia';
+import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase, Relacion } from '../src/motor/tipos';
 import { rutaRepositorio, modeloDelScript } from './temas';
 
@@ -76,6 +76,30 @@ for (const r of ordenadas(conFrase))
 if (relacionesDocumento) {
   L.push('', '## Relaciones añadidas después (fases 3e a 7 y revisión del modelo)', '', ...tabla);
   for (const r of ordenadas(m.relaciones.filter((x) => !relacionesDocumento.has(x.n)))) L.push(fila(r));
+}
+const deCasos = frasesDeCasosYAvisos(m);
+if (deCasos.length) {
+  const pmidsCasos = [...new Set(deCasos.map((x) => x.f.pmid))];
+  L.push(
+    '',
+    '## Fuentes de los casos y de los avisos',
+    '',
+    'No respaldan una relación, sino el resultado de un caso o un aviso (fase N6). La frase se coteja igual que las de las relaciones (`npm run cotejar`).',
+    '',
+    '| Dónde | PMID | Frase literal |',
+    '| --- | --- | --- |',
+    ...deCasos.map(({ donde, f }) => {
+      const c = donde.startsWith('caso ') ? m.casos.find((x) => `caso ${x.id}` === donde) : undefined;
+      return `| ${c ? `Caso ${c.id}. ${c.nombre}` : donde.charAt(0).toUpperCase() + donde.slice(1)} | ${enlace(f.pmid)} | «${f.frase}» |`;
+    }),
+    '',
+    '### Artículos de los casos y de los avisos',
+    '',
+    ...pmidsCasos
+      .map((p) => [p, articulos[p]] as const)
+      .sort((a, b) => a[1].cita.localeCompare(b[1].cita, 'es'))
+      .map(([p, a]) => `- ${a.cita} PMID ${enlace(p)}. *Comprobado: ${a.comprobado}.*`),
+  );
 }
 const deTextos = fuentesDeTextos.filter((f) => f.fichas.some((d) => d.startsWith(`${tema.id}:`)));
 if (deTextos.length) {

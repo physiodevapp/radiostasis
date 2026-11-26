@@ -5,7 +5,7 @@ import { hipertension, hipertensionDocumento, relacionesPropuestas } from '../sr
 import { ajustes } from '../src/temas/hipertension/calibracion';
 import { relaciones } from '../src/temas/hipertension/relaciones';
 
-const NOMBRE_ESCALA = { minutos: 'minutos', dias: 'días', estable: 'estado estable' } as const;
+const NOMBRE_ESCALA = { minutos: 'minutos', horas: 'horas', dias: 'días', estable: 'estado estable' } as const;
 
 describe('modelo de hipertensión: datos', () => {
   it('tiene 12 causas, 17 mecanismos, 6 salidas y 4 nodos de analítica', () => {

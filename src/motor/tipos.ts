@@ -3,8 +3,20 @@
  * `Modelo` con nodos, relaciones y casos: datos puros, sin lógica de interfaz.
  */
 
-/** Escala de tiempo del interruptor de tres posiciones (decisión O6). */
-export type Escala = 'minutos' | 'dias' | 'estable';
+/**
+ * Escala de tiempo del interruptor de tres posiciones (decisión O6). Fase N6:
+ * «horas», solo en los temas con `parametros.horizonteHoras` (la natremia): las
+ * primeras horas de un tratamiento puesto sobre un paciente que ya tiene su
+ * trastorno (ver `simular`). La hipertensión no la ofrece ni pasa por ella.
+ */
+export type Escala = 'minutos' | 'horas' | 'dias' | 'estable';
+
+/**
+ * Fase N6: de dónde parte la escala «horas». «aguda»: las causas en «días»
+ * (hiponatremia de menos de 48 h, célula sin adaptar); «cronica»: en estado
+ * estable (célula adaptada).
+ */
+export type Partida = 'aguda' | 'cronica';
 
 /**
  * Momento de una sesión de ejercicio (fase 5). «antes» es el paciente en reposo
@@ -131,7 +143,10 @@ export interface RelacionSuma extends RelacionBase {
    * actúa por debajo (TFG < −0,3); la entrada efectiva es (origen − umbral).
    */
   umbral?: number;
-  /** Escala más corta en la que ya actúa. */
+  /**
+   * Escala más corta en la que ya actúa. Fase N6: con `tiempo` y `hasta` en
+   * «horas», la relación solo actúa en «horas» (los sueros, R5).
+   */
   tiempo: Escala;
   /** Última escala en la que actúa (65: el barorreflejo no actúa en estado estable). */
   hasta?: Escala;
@@ -190,6 +205,13 @@ export interface Expectativa {
   escala: Escala;
   /** Fase 5: momento de la sesión de ejercicio (sin él, «antes»: la simulación de siempre). */
   momento?: Momento;
+  /** Fase N6, solo en «horas»: partida aguda o crónica (por defecto, crónica). */
+  partida?: Partida;
+  /**
+   * Fase N6, solo en «horas»: nivel del aviso de corrección rápida que tiene
+   * que salir («no»: ninguno). Sin él, no se comprueba (R17).
+   */
+  aviso?: NivelCorreccion | 'no';
   /** Causas que cambian respecto al caso base («sin acceso al agua»). */
   ajustes?: Record<string, number>;
   /** Texto de la condición, tal como aparece en la tabla. */
@@ -225,6 +247,11 @@ export interface Caso {
    * calibración (lo vigila un test) y el aviso solo sale en los declarados.
    */
   topes?: Record<string, string>;
+  /**
+   * Fase N6: frases de PubMed que respaldan el resultado del caso (no una
+   * relación). Se cotejan con `npm run cotejar` y salen en el documento de fuentes.
+   */
+  fuentes?: Frase[];
 }
 
 export interface Modelo {
@@ -277,6 +304,8 @@ export interface AvisosTema {
   interacciones?: Interaccion[];
   /** Notas de interacción entre causas activas (fase 6): cuentan cómo se combinan, no avisan de un riesgo. */
   notas?: Interaccion[];
+  /** Fase N6: aviso de corrección rápida de una hiponatremia crónica (solo en «horas»). */
+  correccionRapida?: CorreccionRapida;
   fueraDeRango: {
     /** Texto del chip. */
     etiqueta: string;
@@ -297,6 +326,26 @@ export interface AvisosTema {
      */
     casos?: 'libres' | 'declarados';
   };
+}
+
+export type NivelCorreccion = 'riesgo' | 'precaucion';
+
+/**
+ * Fase N6 (R12–R14 de docs/natremia/revision-n6-fable.md): en «horas» con
+ * partida crónica, si la célula del cerebro, adaptada, se encoge por debajo de
+ * su tamaño (flecha «↓» o «↓↓»), sale el aviso. Su nivel depende de la
+ * natremia de partida (el riesgo real es mayor cuanto más baja estaba). Con la
+ * natremia de partida normal o alta no sale (sin aviso en la hipernatremia).
+ */
+export interface CorreccionRapida {
+  /** Nodo de la célula del cerebro. */
+  celula: string;
+  /** Nodo de la natremia (su valor en la partida decide el nivel). */
+  natremia: string;
+  /** Niveles, por la flecha de la natremia de partida. */
+  niveles: { nivel: NivelCorreccion; natremiaPartida: Flecha[]; titulo: string; texto: string }[];
+  /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
+  fuentes: Frase[];
 }
 
 /**
@@ -332,6 +381,11 @@ export interface ParametrosMotor {
   paso: number;
   /** Tiempo integrado en la escala «días» (en unidades del paso). */
   horizonteDias: number;
+  /**
+   * Fase N6: tiempo integrado en la escala «horas», desde la partida. Solo los
+   * temas que lo tienen ofrecen la escala (R4: «horas» = las primeras 24 horas).
+   */
+  horizonteHoras?: number;
   /** Tolerancia de convergencia. */
   tolerancia: number;
   /** Iteraciones máximas. */

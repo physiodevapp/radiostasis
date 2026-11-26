@@ -25,6 +25,8 @@ export interface Piezas {
   indicador: IndicadorPrincipal;
   /** Pestañas de mandos que tiene el tema (sin fármacos ni ejercicio, no salen). */
   vistas: VistaPanel[];
+  /** Nombre de la pestaña de fármacos («Fármacos»; en la natremia, «Tratamientos», fase N6c). */
+  nombreFarmacos?: string;
 }
 
 /**
@@ -51,7 +53,7 @@ export function crearMovil(p: Piezas, alCambiar: () => void, alElegirVista: (v: 
   // elegir una, el panel se mueve a su pestaña y muestra sus mandos.
   const definicion = [
     { id: 'causas', nombre: 'Causas', panel: p.panelCausas },
-    { id: 'farmacos', nombre: 'Fármacos', panel: p.panelCausas },
+    { id: 'farmacos', nombre: p.nombreFarmacos ?? 'Fármacos', panel: p.panelCausas },
     { id: 'ejercicio', nombre: 'Ejercicio', panel: p.panelCausas },
     { id: 'mecanismos', nombre: 'Mecanismos', panel: p.panelMecanismos },
     { id: 'analitica', nombre: 'Analítica', panel: p.panelAnalitica },

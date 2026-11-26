@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
 import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
+// Fase N6b: la interfaz usa el modelo sin tratamientos hasta la N6c.
 import { natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 
@@ -17,8 +18,9 @@ const dibujo = (causas: Record<string, number>, escala: Escala) =>
   calcularDibujo(natremia, central, simular(natremia, causas, escala).valores, causas, escala);
 
 describe('bebida (corrección 1): sale de los aportes del modelo al agua corporal', () => {
-  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201 y 67)', () => {
-    const entradas = natremia.relaciones.filter((r): r is RelacionSuma => r.tipo === 'suma' && r.destino === 'agua' && r.signo === '+').map((r) => r.n);
+  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201 y 67), sin los sueros (por vena, N6c)', () => {
+    const tratamiento = new Set(natremia.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
+    const entradas = natremia.relaciones.filter((r): r is RelacionSuma => r.tipo === 'suma' && r.destino === 'agua' && r.signo === '+' && !tratamiento.has(r.origen)).map((r) => r.n);
     expect([...central.bebida].sort()).toEqual(entradas.sort());
     expect(central.bebida).toEqual([13, 201, 67]);
   });
@@ -74,6 +76,19 @@ describe('lo que el dibujo tiene que distinguir (encargo de la N4)', () => {
 
   it('sin edema en la sal, los vómitos, el SIADH y la falta de agua', () => {
     for (const [id, escala] of [[12, 'estable'], [6, 'estable'], [1, 'dias'], [10, 'dias']] as const) expect(dibujo(caso(id).causas, escala).edema, `caso ${id}`).toBe(0);
+  });
+
+  it('Q5 de la revisión de la N6c: sin rótulo «edema» con un suero puesto en «horas»; con la insuficiencia cardíaca, sí', () => {
+    for (const id of [16, 19, 31, 32]) {
+      const c = caso(id);
+      const entradas = { ...c.causas, ...c.farmacos };
+      const d = dibujo(entradas, 'horas');
+      expect(d.edema, `caso ${id}`).toBeGreaterThan(0.05); // el intersticio se sigue dibujando lleno
+      expect(d.rotuloEdema, `caso ${id}`).toBe(false);
+      expect(d.descripcion, `caso ${id}`).not.toContain('edema');
+    }
+    expect(dibujo(caso(7).causas, 'horas').rotuloEdema).toBe(true);
+    expect(dibujo(caso(7).causas, 'estable').rotuloEdema).toBe(true);
   });
 
   it('SIADH en días: célula del cerebro hinchada y sin adaptar; en estado estable, adaptada y con osmolitos soltados', () => {

@@ -6,12 +6,14 @@ import type {
   Momento,
   Nodo,
   ParametrosMotor,
+  Partida,
   Relacion,
   RelacionSuma,
   Variantes,
 } from './tipos';
 
-const ORDEN_ESCALA: Record<Escala, number> = { minutos: 0, dias: 1, estable: 2 };
+// Fase N6: «horas» entre «minutos» y «días». Las tres de siempre conservan su orden relativo.
+const ORDEN_ESCALA: Record<Escala, number> = { minutos: 0, horas: 1, dias: 2, estable: 3 };
 
 /** Umbrales de las flechas (modelo v2.1). */
 export const UMBRAL_IGUAL = 0.15;
@@ -24,10 +26,16 @@ export function flecha(v: number): Flecha {
   return v > 0 ? '↑↑' : '↓↓';
 }
 
-/** ¿Actúa la relación en esta escala de tiempo? */
+/**
+ * ¿Actúa la relación en esta escala de tiempo? Fase N6: «horas» es un tramo de
+ * «días» puesto sobre una partida, así que en «horas» actúan las de minutos y
+ * días y, además, las propias de «horas» (los sueros, con `tiempo` y `hasta` en
+ * «horas»: solo actúan ahí). Las de estado estable no actúan: en la partida
+ * crónica se congelan aparte (ver `compilar`).
+ */
 export function relacionActiva(r: Relacion, escala: Escala): boolean {
   if (r.tipo !== 'suma') return true;
-  const e = ORDEN_ESCALA[escala];
+  const e = escala === 'horas' && r.tiempo !== 'horas' ? ORDEN_ESCALA.dias : ORDEN_ESCALA[escala];
   if (ORDEN_ESCALA[r.tiempo] > e) return false;
   if (r.hasta && e > ORDEN_ESCALA[r.hasta]) return false;
   return true;
@@ -100,6 +108,8 @@ export interface Resultado {
   /**
    * Fase 5, solo con una sesión de ejercicio («durante» o «despues»): el mismo
    * paciente en reposo, en estado estable («antes»), del que parte la sesión.
+   * Fase N6, en «horas»: la partida (las causas sin tratamientos, en «días» o
+   * en estado estable).
    */
   base?: Estado;
 }
@@ -115,6 +125,8 @@ export interface OpcionesSimulacion {
   momento?: Momento;
   /** Fase 7: variantes de las causas (las que faltan, la primera). */
   variantes?: Variantes;
+  /** Fase N6, solo en «horas»: partida aguda («días») o crónica (estado estable). Por defecto, crónica. */
+  partida?: Partida;
 }
 
 /** Ids de los nodos de la sesión: origen de alguna relación con `momento`. */
@@ -169,7 +181,7 @@ function origenVisto(lista: Bloqueo[] | undefined, origen: number, dosis: Estado
   return v > 0 && e > 0 ? v * (1 - e) : v;
 }
 
-function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'): Compilado {
+function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes', partida?: Partida): Compilado {
   // Sin variantes elegidas, las de siempre (las relaciones con `variante` nunca entran sin resolver).
   const modelo = aplicarVariantes(modeloTema);
   const sesion = momento !== 'antes';
@@ -196,7 +208,13 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
       continue;
     }
     if (r.tipo === 'suma' && tipoDe.get(r.origen) !== 'causa') basal.add(r.n);
-    if (sesion) {
+    if (escala === 'horas' && r.tipo === 'suma' && r.tiempo === 'estable') {
+      // Fase N6 (R2): en horas no cambian (osmolitos, escape de la ADH…). En la
+      // partida crónica actúan con el valor de partida de su origen; en la
+      // aguda, que sale de «días», siguen apagadas.
+      if (partida !== 'cronica') continue;
+      modo.set(r.n, 'congelada');
+    } else if (sesion) {
       // En la sesión actúan todas, pero las lentas con el valor de reposo.
       if (r.tipo === 'suma') {
         if (r.hasta) modo.set(r.n, 'desviacion');
@@ -215,6 +233,86 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
     }
   }
   return { nodos: modelo.nodos, entradas, fijas, moduladores, bloqueos, basal, modo };
+}
+
+/**
+ * Relaja los nodos rápidos e integra los acumuladores desde el estado `x` (lo
+ * cambia). Con `pasos`, los acumuladores se integran solo ese número de pasos
+ * y después se congelan mientras el resto se relaja («días», «horas»); sin él,
+ * se itera hasta que todo deja de cambiar. `base`: el estado de partida, para
+ * las relaciones congeladas (sesión de ejercicio, «horas»).
+ */
+function integrar(c: Compilado, x: Estado, p: ParametrosMotor, pasos?: number, base?: Estado): { iteraciones: number; convergido: boolean } {
+  const rapidos = c.nodos.filter((n) => n.calculo === 'suma');
+  const acumuladores = c.nodos.filter((n) => n.calculo === 'acumulador');
+  const derivados = c.nodos.filter((n) => n.calculo === 'derivado');
+
+  const estaFijado = (id: string) => (c.fijas.get(id) ?? []).some((o) => Math.abs(x[o]) > 1e-9);
+
+  const aplicarDerivadosYFijas = () => {
+    for (const n of derivados) {
+      let v = 0;
+      for (const [id, w] of Object.entries(n.formula ?? {})) v += w * x[id];
+      x[n.id] = clamp(v, n.rango);
+    }
+    for (const [destino, origenes] of c.fijas) {
+      for (const o of origenes) if (Math.abs(x[o]) > 1e-9) x[destino] = x[o];
+    }
+  };
+
+  /** Una iteración de los nodos rápidos; devuelve el mayor cambio. */
+  const pasoRapido = (): number => {
+    const objetivo: Estado = {};
+    const libres = rapidos.filter((n) => !estaFijado(n.id));
+    for (const n of libres) objetivo[n.id] = clamp(Math.tanh(sumaEntradas(c, n.id, x, base)), n.rango);
+    let maxCambio = 0;
+    for (const n of libres) {
+      const nuevo = x[n.id] + p.amortiguacion * (objetivo[n.id] - x[n.id]);
+      maxCambio = Math.max(maxCambio, Math.abs(nuevo - x[n.id]));
+      x[n.id] = nuevo;
+    }
+    const antes = derivados.map((n) => x[n.id]);
+    aplicarDerivadosYFijas();
+    derivados.forEach((n, i) => (maxCambio = Math.max(maxCambio, Math.abs(x[n.id] - antes[i]))));
+    return maxCambio;
+  };
+
+  /** Una iteración de los acumuladores; devuelve el mayor flujo neto. */
+  const pasoAcumuladores = (): number => {
+    let maxFlujo = 0;
+    for (const n of acumuladores) {
+      const neto = sumaEntradas(c, n.id, x, base);
+      const nuevo = clamp(x[n.id] + p.paso * neto, n.rango);
+      // Un acumulador saturado contra su límite cuenta como detenido.
+      maxFlujo = Math.max(maxFlujo, Math.abs(nuevo - x[n.id]) / p.paso);
+      x[n.id] = nuevo;
+    }
+    return maxFlujo;
+  };
+
+  aplicarDerivadosYFijas();
+  let it = 0;
+  let convergido = false;
+
+  // Las fijas se aplican antes de la primera iteración: el resto parte de ellas.
+  while (it < p.maxIteraciones) {
+    it++;
+    const cambio = pasoRapido();
+    if (pasos !== undefined && it > pasos) {
+      // Fin del horizonte: se congelan los acumuladores y se relaja el resto.
+      if (cambio < p.tolerancia) {
+        convergido = true;
+        break;
+      }
+      continue;
+    }
+    const flujo = pasoAcumuladores();
+    if (pasos === undefined && cambio < p.tolerancia && flujo < p.tolerancia) {
+      convergido = true;
+      break;
+    }
+  }
+  return { iteraciones: it, convergido };
 }
 
 /** `base`: el reposo del que parte una sesión de ejercicio (solo en la sesión). */
@@ -241,7 +339,8 @@ function sumaEntradas(c: Compilado, id: string, x: Estado, base?: Estado): numbe
  * nodos rápidos están casi en equilibrio en cada instante. En «estado estable» se
  * itera hasta que todo deja de cambiar; en «días» se integra un horizonte finito
  * (la fase de retención todavía no ha terminado); en «minutos» los acumuladores no
- * tienen entradas activas y se quedan en 0.
+ * tienen entradas activas y se quedan en 0. En «horas» (fase N6), un horizonte
+ * corto de tratamiento sobre una partida (ver `simularHoras`).
  */
 export function simular(
   modeloTema: Modelo,
@@ -252,87 +351,61 @@ export function simular(
   const modelo = aplicarVariantes(modeloTema, opciones.variantes);
   const momento = opciones.momento ?? 'antes';
   if (momento !== 'antes') return simularSesion(modelo, causas, momento, opciones);
+  if (escala === 'horas') return simularHoras(modelo, causas, opciones);
   const p = { ...modelo.parametros, ...opciones.parametros };
   const c = compilar(modelo, escala);
+  const x = estadoInicial(c, causas);
+  const pasos = escala === 'dias' ? Math.round(p.horizonteDias / p.paso) : undefined;
+  const { iteraciones, convergido } = integrar(c, x, p, pasos);
+  return { valores: { ...x }, iteraciones, convergido };
+}
+
+/** Todo en 0 salvo las entradas (causas, dosis), con su rango. Comprueba que existen. */
+function estadoInicial(c: Compilado, entradas: Record<string, number>, desde?: Estado): Estado {
   const x: Estado = {};
   for (const n of c.nodos) {
-    x[n.id] = n.calculo === 'entrada' ? clamp(causas[n.id] ?? 0, n.rango) : 0;
+    x[n.id] = n.calculo === 'entrada' ? clamp(entradas[n.id] ?? 0, n.rango) : desde?.[n.id] ?? 0;
   }
-  for (const id of Object.keys(causas)) {
+  for (const id of Object.keys(entradas)) {
     if (!(id in x)) throw new Error(`Causa desconocida «${id}»`);
   }
+  return x;
+}
 
-  const rapidos = c.nodos.filter((n) => n.calculo === 'suma');
-  const acumuladores = c.nodos.filter((n) => n.calculo === 'acumulador');
-  const derivados = c.nodos.filter((n) => n.calculo === 'derivado');
+/** Ids de los tratamientos (nodos `farmaco`): lo que «horas» pone encima de la partida. */
+export const tratamientos = (modelo: Modelo): Set<string> => new Set(modelo.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
 
-  const estaFijado = (id: string) => (c.fijas.get(id) ?? []).some((o) => Math.abs(x[o]) > 1e-9);
+/** ¿Ofrece el tema la escala «horas»? (fase N6: solo con `horizonteHoras`). */
+export const tieneHoras = (modelo: Modelo): boolean => modelo.parametros.horizonteHoras !== undefined;
 
-  const aplicarDerivadosYFijas = () => {
-    for (const n of derivados) {
-      let v = 0;
-      for (const [id, w] of Object.entries(n.formula ?? {})) v += w * x[id];
-      x[n.id] = clamp(v, n.rango);
-    }
-    for (const [destino, origenes] of c.fijas) {
-      for (const o of origenes) if (Math.abs(x[o]) > 1e-9) x[destino] = x[o];
-    }
-  };
-
-  /** Una iteración de los nodos rápidos; devuelve el mayor cambio. */
-  const pasoRapido = (): number => {
-    const objetivo: Estado = {};
-    const libres = rapidos.filter((n) => !estaFijado(n.id));
-    for (const n of libres) objetivo[n.id] = clamp(Math.tanh(sumaEntradas(c, n.id, x)), n.rango);
-    let maxCambio = 0;
-    for (const n of libres) {
-      const nuevo = x[n.id] + p.amortiguacion * (objetivo[n.id] - x[n.id]);
-      maxCambio = Math.max(maxCambio, Math.abs(nuevo - x[n.id]));
-      x[n.id] = nuevo;
-    }
-    const antes = derivados.map((n) => x[n.id]);
-    aplicarDerivadosYFijas();
-    derivados.forEach((n, i) => (maxCambio = Math.max(maxCambio, Math.abs(x[n.id] - antes[i]))));
-    return maxCambio;
-  };
-
-  /** Una iteración de los acumuladores; devuelve el mayor flujo neto. */
-  const pasoAcumuladores = (): number => {
-    let maxFlujo = 0;
-    for (const n of acumuladores) {
-      const neto = sumaEntradas(c, n.id, x);
-      const nuevo = clamp(x[n.id] + p.paso * neto, n.rango);
-      // Un acumulador saturado contra su límite cuenta como detenido.
-      maxFlujo = Math.max(maxFlujo, Math.abs(nuevo - x[n.id]) / p.paso);
-      x[n.id] = nuevo;
-    }
-    return maxFlujo;
-  };
-
-  aplicarDerivadosYFijas();
-  let it = 0;
-  let convergido = false;
-  const pasosDias = Math.round(p.horizonteDias / p.paso);
-
-  // Las fijas se aplican antes de la primera iteración: el resto parte de ellas.
-  while (it < p.maxIteraciones) {
-    it++;
-    const cambio = pasoRapido();
-    if (escala === 'dias' && it > pasosDias) {
-      // Fin del horizonte: se congelan los acumuladores y se relaja el resto.
-      if (cambio < p.tolerancia) {
-        convergido = true;
-        break;
-      }
-      continue;
-    }
-    const flujo = pasoAcumuladores();
-    if (escala !== 'dias' && cambio < p.tolerancia && flujo < p.tolerancia) {
-      convergido = true;
-      break;
-    }
-  }
-  return { valores: { ...x }, iteraciones: it, convergido };
+/**
+ * Escala «horas» (fase N6, docs/natremia/revision-n6-fable.md, R1–R4). Las
+ * primeras horas de un tratamiento puesto sobre un paciente que ya tiene su
+ * trastorno, con el patrón de la sesión de ejercicio:
+ *
+ * 1. Partida: las causas sin tratamientos, en «días» (aguda: menos de 48 h, la
+ *    célula del cerebro sin adaptar) o en estado estable (crónica: adaptada).
+ * 2. Encima, los tratamientos: desde la partida se integran los acumuladores
+ *    (agua y sodio) durante `horizonteHoras` y después se relaja el resto.
+ * 3. Lo lento no cambia en horas: las relaciones de estado estable (66, 75,
+ *    228, 229) actúan con el valor de partida de su origen en la crónica y
+ *    siguen apagadas en la aguda.
+ *
+ * Sin tratamientos, la partida crónica no cambia (está en equilibrio); la aguda
+ * sigue avanzando (R3): un tratamiento en la aguda se compara con «las mismas
+ * horas sin tratar», no con la partida. `base` es la partida.
+ */
+function simularHoras(modelo: Modelo, entradas: Record<string, number>, opciones: OpcionesSimulacion): Resultado {
+  const p = { ...modelo.parametros, ...opciones.parametros };
+  if (p.horizonteHoras === undefined) throw new Error(`El tema «${modelo.id}» no tiene la escala «horas»`);
+  const partida = opciones.partida ?? 'cronica';
+  const t = tratamientos(modelo);
+  const causas = Object.fromEntries(Object.entries(entradas).filter(([id]) => !t.has(id)));
+  const base = simular(modelo, causas, partida === 'aguda' ? 'dias' : 'estable', { parametros: opciones.parametros }).valores;
+  const c = compilar(modelo, 'horas', 'antes', partida);
+  const x = estadoInicial(c, entradas, base);
+  const { iteraciones, convergido } = integrar(c, x, p, Math.round(p.horizonteHoras / p.paso), base);
+  return { valores: { ...x }, iteraciones, convergido, base };
 }
 
 /**

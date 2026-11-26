@@ -77,3 +77,22 @@ describe('casos por enlace (fase 6)', () => {
     expect(decodificar('#c=sal:-0.5', mandos)?.causas).toEqual({ sal: -0.5 });
   });
 });
+
+describe('escala «Horas» y partida en el enlace (fase N6c)', () => {
+  const conHoras: MandosEnlace = { ...mandos, escalas: ['minutos', 'horas', 'dias', 'estable'] };
+
+  it('la hipertensión no admite «Horas»: ni la escribe ni la lee', () => {
+    expect(codificar({ ...vacio(), causas: { sal: 1 }, escala: 'horas', partida: 'aguda' }, mandos)).toBe('c=sal:1');
+    expect(decodificar('#c=sal:1&t=horas&pa=aguda', mandos)).toEqual({ ...vacio(), causas: { sal: 1 } });
+  });
+
+  it('con «Horas», la escala viaja en «t» y la partida aguda en «pa» (la crónica no se escribe)', () => {
+    expect(codificar({ ...vacio(), causas: { sal: 1 }, escala: 'horas', partida: 'aguda' }, conHoras)).toBe('c=sal:1&t=horas&pa=aguda');
+    expect(codificar({ ...vacio(), causas: { sal: 1 }, escala: 'horas', partida: 'cronica' }, conHoras)).toBe('c=sal:1&t=horas');
+    expect(decodificar('#c=sal:1&t=horas&pa=aguda', conHoras)).toEqual({ ...vacio(), causas: { sal: 1 }, escala: 'horas', partida: 'aguda' });
+    expect(decodificar('#c=sal:1&t=horas', conHoras)?.partida).toBeUndefined();
+    // La partida solo cuenta en «Horas».
+    expect(decodificar('#c=sal:1&t=dias&pa=aguda', conHoras)?.partida).toBeUndefined();
+    expect(codificar({ ...vacio(), causas: { sal: 1 }, escala: 'dias', partida: 'aguda' }, conHoras)).toBe('c=sal:1&t=dias');
+  });
+});

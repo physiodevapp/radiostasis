@@ -11,7 +11,7 @@
  */
 import { relacionesV21 } from '../src/fisiologia/relaciones';
 import type { Modelo } from '../src/motor/tipos';
-import { modelosEnConstruccion, type ModeloDeTema } from '../src/temas/en-construccion';
+import { todosLosModelos, type ModeloDeTema } from '../src/temas/en-construccion';
 import { hipertensionSinCalibrar } from '../src/temas/hipertension';
 import { natremiaSinCalibrar } from '../src/temas/natremia';
 import { TEMA_POR_DEFECTO, temas } from '../src/temas/registro';
@@ -78,10 +78,11 @@ export function temaDelScript(argv: readonly string[] = process.argv.slice(2)): 
 /**
  * Como `temaDelScript`, pero admite también los temas que solo tienen modelo
  * (src/temas/en-construccion.ts): para los scripts que solo necesitan el modelo
- * (`calibrar`, `fuentes`).
+ * (`calibrar`, `fuentes`, `cotejar`). Fase N6b: con el modelo completo del tema
+ * (la natremia con tratamientos), no el de la interfaz.
  */
 export function modeloDelScript(argv: readonly string[] = process.argv.slice(2)): TemaScripts<ModeloDeTema> {
-  return elegir<ModeloDeTema>([...temas, ...modelosEnConstruccion], argv);
+  return elegir<ModeloDeTema>(todosLosModelos, argv);
 }
 
 /** URL de un archivo del repositorio para escribirlo (la ruta, desde la raíz). */

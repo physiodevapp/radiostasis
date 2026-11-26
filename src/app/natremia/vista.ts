@@ -268,7 +268,10 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     textoLeer.hidden = !abrir;
     botonLeer.setAttribute('aria-expanded', String(abrir));
   });
-  const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-natremia' }, svg));
+  // Fase N6c: aviso de corrección rápida, justo bajo el dibujo y alineado con la célula del cerebro
+  // (antes de la lista «Cómo leerla», que la página añade al final del cuerpo).
+  const ranuraAviso = h('div', { class: 'nv-ranura-aviso', role: 'status', 'aria-live': 'polite' });
+  const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-natremia' }, svg), ranuraAviso);
   const notaVasos = h(
     'p',
     { class: 'nota-vasos' },
@@ -319,6 +322,10 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     tituloLectura: 'Cómo leer la vista',
     etiquetaLista: 'Qué muestra la vista',
     resumen: '',
+    ponerAviso(aviso) {
+      ranuraAviso.replaceChildren(...(aviso ? [aviso] : []));
+      raiz.classList.toggle('con-aviso', !!aviso);
+    },
     poner(valores, ctx) {
       const d = calcularDibujo(op.modelo, op.bebida, valores, ctx.entradas, ctx.escala);
       // Depósitos.
@@ -331,7 +338,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       ver(ondas, d.edema > 0.05);
       ondas.setAttribute('opacity', String(r1(d.edema)));
       ondas.setAttribute('transform', `translate(0 ${d.lvI})`);
-      ver(chipEdema, d.edema > 0.05);
+      ver(chipEdema, d.rotuloEdema); // sin rótulo con un suero puesto (Q5, ver SUEROS en calculo.ts)
       ver(fuga, d.edema > 0.05);
       // Partículas: el sodio por densidad; los 40 solutos de la célula, fijos.
       sodioI.setAttribute('d', circulos(rejilla(265, d.lvI + 3, 114, 244 - d.lvI, d.paso, 1), 2.6));

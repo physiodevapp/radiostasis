@@ -94,6 +94,8 @@ export interface Dibujo {
   vInt: number;
   /** Exceso del extracelular sobre el circulante efectivo (0 a 1). */
   edema: number;
+  /** Si se rotula «edema» (chip y lector de pantalla); ver `SUEROS`. */
+  rotuloEdema: boolean;
   /** Altura del líquido de la célula, el intersticio y el plasma. */
   lvC: number;
   lvI: number;
@@ -132,6 +134,19 @@ export interface Dibujo {
 }
 
 /**
+ * Sueros por vena (relaciones 237–240): solo actúan en «horas».
+ *
+ * Q5 de la revisión de la N6c (docs/natremia/revision-n6c-fable.md, opción (a)):
+ * con un suero puesto, el extracelular supera al circulante porque el suero se
+ * reparte por el intersticio (y a dosis plena es excesivo a propósito, H2), no
+ * por una insuficiencia cardíaca o una cirrosis, para las que se pensó el rótulo.
+ * En una persona sana con salino (caso 31) «edema» se leería como una enfermedad.
+ * Por eso no se rotula: el intersticio sigue dibujándose lleno (ondas y fuga),
+ * que es lo que pasa, pero sin la palabra.
+ */
+export const SUEROS = ['salinoIsotonico', 'salinoHipertonico'];
+
+/**
  * Valores del modelo → dibujo. `entradas`: las causas (la glucosa y las
  * pérdidas digestivas son ruedas, no nodos calculados).
  */
@@ -147,6 +162,8 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
   const vIC = recorte(-osm);
   const edema = recorte((vec - vce - 0.15) / 0.8, 0, 1);
   const vInt = recorte(vec + 0.5 * edema);
+  const conSuero = escala === 'horas' && SUEROS.some((id) => (entradas[id] ?? 0) > 0);
+  const rotuloEdema = edema > 0.05 && !conSuero;
   const radio = f1(CEREBRO.r * (1 + 0.3 * cer));
   const dentro = Math.max(0, Math.min(2 * OSMOLITOS_NORMALES, Math.round(OSMOLITOS_NORMALES * (1 + o))));
   const ing = ingesta(modelo, valores, config);
@@ -163,6 +180,7 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
     vIC,
     vInt,
     edema,
+    rotuloEdema,
     lvC: nivel(vIC),
     lvI: nivel(vInt),
     lvP: nivel(vce),
@@ -187,7 +205,7 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
     adaptacion,
     descripcion:
       `Natremia ${flecha(v('natremia'))}. Células del cuerpo ${vIC >= 0.15 ? 'con más agua' : vIC <= -0.15 ? 'con menos agua' : 'con su agua normal'}; ` +
-      `extracelular ${flecha(vec)}; plasma ${flecha(vce)}${edema > 0.05 ? ', con edema' : ''}. ` +
+      `extracelular ${flecha(vec)}; plasma ${flecha(vce)}${rotuloEdema ? ', con edema' : ''}. ` +
       `Célula del cerebro ${estadoCerebro}${adaptacion ? `, ${adaptacion}` : ''}. ` +
       `${ing < 0.05 ? 'Sin agua para beber. ' : ''}Orina ${orina}.`,
   };

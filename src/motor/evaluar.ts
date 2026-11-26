@@ -17,7 +17,7 @@ export interface Comprobacion {
 
 export function comprobarExpectativa(modelo: Modelo, caso: Caso, e: Expectativa): Comprobacion[] {
   const causas = { ...caso.causas, ...caso.farmacos, ...caso.ejercicio, ...e.ajustes };
-  const { valores } = simular(modelo, causas, e.escala, { momento: e.momento, variantes: caso.variantes });
+  const { valores } = simular(modelo, causas, e.escala, { momento: e.momento, variantes: caso.variantes, partida: e.partida });
   return Object.entries(e.valores).map(([nodo, esp]) => {
     const esperado = Array.isArray(esp) ? esp : [esp];
     const obtenido = flecha(valores[nodo]);
@@ -48,7 +48,7 @@ export function topesNoDeclarados(modelo: Modelo): string[] {
   for (const caso of modelo.casos) {
     for (const e of caso.esperado) {
       const causas = { ...caso.causas, ...caso.farmacos, ...caso.ejercicio, ...e.ajustes };
-      const { valores } = simular(modelo, causas, e.escala, { momento: e.momento, variantes: caso.variantes });
+      const { valores } = simular(modelo, causas, e.escala, { momento: e.momento, variantes: caso.variantes, partida: e.partida });
       for (const id of enTope(valores, reglas))
         if (caso.topes?.[id] === undefined) fallos.push(`caso ${caso.id} (${e.condicion ?? e.escala}): ${id}`);
     }

@@ -1,4 +1,4 @@
-import type { Escala, Momento } from '../motor/tipos';
+import type { Escala, Momento, Partida } from '../motor/tipos';
 
 /**
  * Casos por enlace (fase 6, modo profesor). El estado del simulador viaja en el
@@ -10,6 +10,10 @@ import type { Escala, Momento } from '../motor/tipos';
  * m = momento de la sesión, t = escala de tiempo, p = pregunta del profesor,
  * v = variantes de las causas (fase 7: v=estenosis:unilateral; la de siempre no se escribe).
  * Lo que vale lo de siempre (momento «antes», estado estable) no se escribe.
+ *
+ * Fase N6c: `t=horas` solo en los temas que tienen la escala «Horas» (la
+ * natremia; `MandosEnlace.escalas`), con `pa=aguda` si la partida es aguda (la
+ * crónica, la de siempre, no se escribe).
  *
  * Fase N2: el tema va en `tema=` (`#tema=natremia&c=…`; P8, con la clave
  * cambiada de `t=` a `tema=` por Edu el 23 nov 2026, porque `t=` es la escala
@@ -32,6 +36,8 @@ export interface EstadoCompartido {
   variantes: Record<string, string>;
   /** Pregunta del profesor; cadena vacía si no hay. */
   pregunta: string;
+  /** Fase N6c: partida de «Horas» (sin ella, crónica). */
+  partida?: Partida;
 }
 
 /** Mandos que admite el enlace y su rango (lo da el tema). */
@@ -44,6 +50,8 @@ export interface MandosEnlace {
   rango: (id: string) => readonly [number, number];
   /** Fase 7: variantes válidas de cada causa que las tiene; la primera es la de siempre. */
   variantes: Record<string, readonly string[]>;
+  /** Fase N6c: escalas del tema (sin ellas, `ESCALAS`: minutos, días y estado estable). */
+  escalas?: readonly Escala[];
 }
 
 /** Longitud máxima de la pregunta del profesor. */
@@ -120,7 +128,8 @@ export function codificar(e: EstadoCompartido, m: MandosEnlace): string {
     .map(([id]) => `${id}:${e.variantes[id]}`)
     .join(',');
   if (v) partes.push(`v=${v}`);
-  if (e.escala !== 'estable') partes.push(`t=${e.escala}`);
+  if (e.escala !== 'estable' && (m.escalas ?? ESCALAS).includes(e.escala)) partes.push(`t=${e.escala}`);
+  if (e.escala === 'horas' && e.partida === 'aguda' && (m.escalas ?? ESCALAS).includes('horas')) partes.push('pa=aguda');
   const p = limpiarPregunta(e.pregunta);
   if (p) partes.push(`p=${encodeURIComponent(p)}`);
   // Sin nada, el enlace lo dice igualmente (abre la persona sana como caso compartido).
@@ -165,7 +174,8 @@ export function decodificar(fragmento: string, m: MandosEnlace, maxPregunta = MA
           if (!resto.length && m.variantes[id]?.includes(variante)) e.variantes[id] = variante;
         }
         break;
-      case 't': if ((ESCALAS as string[]).includes(valor)) e.escala = valor as Escala; break;
+      case 't': if ((m.escalas ?? ESCALAS).includes(valor as Escala)) e.escala = valor as Escala; break;
+      case 'pa': if (valor === 'aguda' || valor === 'cronica') e.partida = valor; break;
       case 'p':
         try {
           e.pregunta = limpiarPregunta(decodeURIComponent(valor.replace(/\+/g, ' ')), maxPregunta);
@@ -179,6 +189,7 @@ export function decodificar(fragmento: string, m: MandosEnlace, maxPregunta = MA
   }
   if (!reconocido) return null;
   if (!m.sesion.some((id) => e.ejercicio[id])) e.momento = 'antes';
+  if (e.escala !== 'horas') delete e.partida;
   return e;
 }
 
