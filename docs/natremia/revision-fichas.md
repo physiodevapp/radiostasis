@@ -595,7 +595,7 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 ### 21 · Vómitos con salino 0,9 % y desmopresina
 
-**Qué mirar.** La desmopresina se usa para frenar una subida demasiado rápida: corta la orina diluida del caso 20: compara la diuresis. Con la orina fija, el salino 0,9 % se comporta como en el SIADH y la natremia acaba más baja que al empezar.
+**Qué mirar.** La desmopresina se usa para frenar una subida demasiado rápida: corta la orina diluida del caso 20 (compara la diuresis). Con la orina fija, el salino 0,9 % se comporta como en el SIADH y la natremia acaba más baja que al empezar.
 
 ### 22 · SIADH con vaptán
 
