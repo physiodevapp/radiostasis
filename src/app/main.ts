@@ -1,3 +1,4 @@
+import { casoDelEnlace } from './caso-enlace';
 import { avisoCorreccionRapida, combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, valoresPista } from '../motor/reto';
@@ -1199,7 +1200,9 @@ function leerEnlace(): boolean {
   for (const [id, m] of mandos) m.poner(causas[id]);
   for (const [id, m] of mandosFarmaco) m.poner(farmacos[id]);
   for (const [id, m] of mandosEjercicio) m.poner(ejercicio[id]);
-  compartido = { pregunta: e.pregunta };
+  // Fase N6d: si el enlace reproduce exactamente un caso y no trae pregunta, se ve como
+  // si se hubiera elegido en el selector: su «Qué mirar», sin la banda del enlace.
+  compartido = casoDelEnlace(modelo, e, conHoras) ? null : { pregunta: e.pregunta };
   return true;
 }
 /** Retos por enlace: el profesor convierte un estado en reto. */
