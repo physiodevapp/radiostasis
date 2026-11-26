@@ -35,7 +35,8 @@ export const casosEjercicio: Caso[] = [
       { natremia: '=', agua: ['=', '↓'], volCerebro: '=', adh: ['↑', '↑↑'], diuresis: ['↓', '↓↓'], creatinina: ['=', '↑'] },
       { avisoEjercicio: false, aviso: 'no' },
     )],
-    nota: 'La osmolaridad urinaria no se comprueba: durante el esfuerzo no sube aunque la ADH esté alta (PMID 11560078).',
+    // La osmolaridad urinaria no se comprueba: durante el esfuerzo no sube aunque la ADH esté alta (PMID 11560078).
+    // (N7c: va como comentario y no como `nota`, que la interfaz enseña en «Qué mirar».)
     fuentes: [
       { pmid: '18349067', frase: 'Fluid homeostasis during exercise (356 +/- 4 min) was maintained with ad libitum fluid intakes.' },
       { pmid: '32097926', frase: 'Drinking according to the dictates of thirst is the most individualized strategy to prevent life-threatening dysnatremia during exercise, regardless of sport.' },
@@ -52,7 +53,8 @@ export const casosEjercicio: Caso[] = [
       { natremia: '↓', agua: '↑', volCerebro: '↑', adh: ['=', '↑'], diuresis: ['=', '↓', '↓↓'], osmU: ['=', '↑'] },
       { avisoEjercicio: true, aviso: 'no' },
     )],
-    nota: 'La ADH sale «= o ↑», pero no está frenada con la osmolaridad baja (en el caso 39 está «↓»): es inadecuadamente normal, como la orina del caso 26.',
+    // La ADH sale «= o ↑», pero no está frenada con la osmolaridad baja (en el caso 39 está «↓»): es
+    // inadecuadamente normal, como la orina del caso 26. K7: los textos no citan su signo.
     fuentes: [
       { pmid: '16344476', frase: 'Thus, EAH occurs in athletes who (i) drink to excess during exercise, (ii) retain excess fluid because of inadequate suppression of antidiuretic hormone secretion, and (iii) osmotically inactivate circulating Na+ or fail to mobilize osmotically inactive sodium from internal stores.' },
       { pmid: '18349067', frase: 'Therefore, an inability to maximally suppress (AVP)(P) during exercise as a result of nonosmotic stimulation of AVP secretion may contribute to the pathogenesis of exercise-associated hyponatremia if voluntary fluid intake were to exceed fluid output.' },
@@ -67,7 +69,9 @@ export const casosEjercicio: Caso[] = [
     // K2 (docs/natremia/revision-n7b-fable.md): no es «la misma bebida». Con la
     // prueba, el mismo hábito suma más agua porque dura horas (259): el caso 38
     // bebe unas 2,2 veces lo de este caso.
-    nota: 'No es la misma agua que en el caso 38: el mismo hábito de bebida suma menos agua un día sin prueba (en el 38, unas 2,2 veces más, por la relación 259). Límite del modelo: en reposo aguanta la rueda a tope, no el agua total de una maratón bebiendo de más (con esa agua en reposo la natremia también baja, −0,19).',
+    // Límite del modelo (K2): en reposo aguanta la rueda a tope, no el agua total de una maratón bebiendo
+    // de más (con esa agua en reposo la natremia también baja, −0,19). Lo dicen su «Qué mirar» y la ficha
+    // de la bebida.
     fuentes: [
       { pmid: '16344476', frase: 'Of 231 (11%) athletes who gained weight during exercise, 70% were normonatremic or hypernatremic' },
     ],

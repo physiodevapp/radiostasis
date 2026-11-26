@@ -1,10 +1,10 @@
 import type { Tema } from '../tema';
-import { natremia, natremiaInterfaz, panelAnalitica } from './index';
+import { natremia, panelAnalitica } from './index';
 import { fichas } from './fichas';
 import { terminos } from './terminos';
 import {
   casosConRetencion, central, determinantes, evitaEnPista, farmacosVista, fuentes, gruposClavesReto, gruposMecanismos,
-  nombreAnalitica, nombreCorto, notaRetencion, ordenCausas, ordenFarmacos, propiedades, queMirar, textos,
+  nombreAnalitica, nombreCorto, notaRetencion, ordenCausas, ordenFarmacos, ordenPrueba, propiedades, queMirar, textos,
 } from './vista';
 
 /**
@@ -12,14 +12,14 @@ import {
  * Sin ejercicio, valores orientativos ni retos todavía (fase N7): la interfaz
  * oculta lo que el tema no tiene. Fase N6c: el modelo completo, con la pestaña
  * «Tratamientos» (8 ruedas), la escala «Horas» con su partida y el aviso de
- * corrección rápida. Fase N7b: el modelo ya tiene el ejercicio, pero la
- * interfaz usa `natremiaInterfaz` (sin él) hasta la N7c.
+ * corrección rápida. Fase N7c: el modelo completo, con el ejercicio: pestaña
+ * «Ejercicio» con las tres ruedas del día de la prueba (solo en «Horas»), el
+ * mecanismo «Sudor» y el aviso de hiponatremia del ejercicio.
  */
 export const temaNatremia: Tema = {
   id: 'natremia',
   nombre: natremia.nombre,
-  // Fase N7b: sin el ejercicio hasta la N7c (pestaña «Ejercicio» y fichas).
-  modelo: natremiaInterfaz,
+  modelo: natremia,
   fichas,
   vista: {
     fuentes, nombreCorto, farmacosVista, nombreAnalitica, gruposMecanismos, determinantes, evitaEnPista,
@@ -32,5 +32,5 @@ export const temaNatremia: Tema = {
   valores: { orientativos: {}, nota: '' },
   retos: [],
   terminos,
-  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: [], entrenamiento: [] },
+  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: [], entrenamiento: [], prueba: ordenPrueba },
 };

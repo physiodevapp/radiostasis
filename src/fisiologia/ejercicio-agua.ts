@@ -42,20 +42,23 @@ import { PESO_AGUA_NATREMIA } from './tratamientos';
 export const SODIO_SUDOR = 0.27;
 
 /**
- * Niveles de la rueda de la prueba (provisionales: los textos de la interfaz
- * se cierran en la N7c). La rueda es la carga de la prueba: duración por intensidad.
+ * Niveles de las ruedas (fase N7c). La rueda de la prueba es la carga del día:
+ * duración por intensidad (0,3 corta, 0,6 maratón, 1 ultra en los casos). La de
+ * la bebida es lo que se bebe el día de la prueba frente a lo que pide la sed
+ * (K3): «de más» empieza en 0,5, donde la maratón en fresco da el aviso de
+ * hiponatremia del ejercicio (natremia −0,16; la ultra ya lo da con 0,45).
  */
-const NIVELES_PRUEBA: [number, string][] = [[0, 'reposo'], [0.01, 'corta (10 km)'], [0.4, 'media maratón'], [0.55, 'maratón'], [0.8, 'ultra o ironman']];
-const NIVELES_BEBIDA: [number, string][] = [[-1, 'nada'], [-0.5, 'poco'], [-0.1, 'según la sed'], [0.1, 'algo más que la sed'], [0.5, 'mucho más que la sed']];
+const NIVELES_PRUEBA: [number, string][] = [[0, 'sin prueba'], [0.01, 'corta'], [0.4, 'media maratón'], [0.55, 'maratón'], [0.8, 'ultra']];
+const NIVELES_BEBIDA: [number, string][] = [[-1, 'nada'], [-0.7, 'poco'], [-0.1, 'según la sed'], [0.1, 'algo de más'], [0.5, 'de más']];
 const NIVELES_CALOR: [number, string][] = [[0, 'fresco'], [0.01, 'templado'], [0.4, 'calor'], [0.8, 'calor húmedo']];
 
 export const nodosEjercicioAgua: Nodo[] = [
   { id: 'pruebaResistencia', codigo: 'E6', nombre: 'Prueba de resistencia', tipo: 'ejercicio', calculo: 'entrada', rango: [0, 1],
-    etiquetas: ['reposo', 'ultrarresistencia'], niveles: NIVELES_PRUEBA,
+    etiquetas: ['sin prueba', 'ultra'], niveles: NIVELES_PRUEBA,
     explicacion: 'Una prueba larga: carrera, triatlón, marcha. La rueda es la carga del día: duración por intensidad.' },
   { id: 'bebidaPrueba', codigo: 'E7', nombre: 'Bebida el día de la prueba', tipo: 'ejercicio', calculo: 'entrada', rango: [-1, 1],
-    etiquetas: ['nada', 'mucho más de lo que pide la sed'], niveles: NIVELES_BEBIDA,
-    explicacion: 'Lo que se bebe el día de la prueba frente a lo que pide la sed: en 0, según la sed.' },
+    etiquetas: ['nada', 'de más'], niveles: NIVELES_BEBIDA,
+    explicacion: 'Lo que se bebe el día de la prueba (todo el día, K3) frente a lo que pide la sed: en 0, según la sed.' },
   { id: 'calor', codigo: 'E8', nombre: 'Calor', tipo: 'ejercicio', calculo: 'entrada', rango: [0, 1],
     etiquetas: ['fresco', 'calor húmedo'], niveles: NIVELES_CALOR,
     explicacion: 'Temperatura y humedad durante la prueba. En el modelo solo mueve el sudor.' },

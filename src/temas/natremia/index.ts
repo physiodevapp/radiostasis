@@ -186,12 +186,12 @@ export const avisos: AvisosTema = {
       { pmid: '30948456', frase: 'We did not find any evidence that rapid correction of hypernatremia is associated with a higher risk for mortality, seizure, alteration of consciousness, and/or cerebral edema in critically ill adult patients' },
     ],
   },
-  // Fase N7 (S15–S17): un nivel; solo con la natremia de partida «=». Texto del apartado 4 de la revisión (se repasa en la N7c).
+  // Fase N7 (S15–S17): un nivel; solo con la natremia de partida «=». Texto del apartado 4 de la revisión; N7c: «pueden empezar horas después de la meta» (17465635, error 5 del apartado 6). Pendiente de Fable 5.2.
   hiponatremiaEjercicio: {
     prueba: 'pruebaResistencia',
     natremia: 'natremia',
     titulo: 'Hiponatremia del ejercicio',
-    texto: 'Ha entrado más agua de la que se pierde y, con la ADH del esfuerzo, el riñón no elimina el exceso: las células del cerebro se hinchan. Los síntomas son vagos (sensación de hinchazón, vómitos, dolor de cabeza, confusión) y solo un análisis la confirma. No se trata bebiendo: el agua, las bebidas deportivas y el suero salino 0,9 % aumentan la sobrecarga. Con confusión u otros síntomas del cerebro es una urgencia: salino al 3 % en bolos.',
+    texto: 'Ha entrado más agua de la que se pierde y, con la ADH del esfuerzo, el riñón no elimina el exceso: las células del cerebro se hinchan. Los síntomas son vagos (sensación de hinchazón, vómitos, dolor de cabeza, confusión), pueden empezar horas después de la meta y solo un análisis la confirma. No se trata bebiendo: el agua, las bebidas deportivas y el suero salino 0,9 % aumentan la sobrecarga. Con confusión u otros síntomas del cerebro es una urgencia: salino al 3 % en bolos.',
     fuentes: [
       { pmid: '17465635', frase: 'Both excessive fluid intake and a concurrent decrease in urine formation contribute to this rapid-onset, predominantly dilutional, decrease in serum sodium, which can result in life-threatening pulmonary and cerebral oedema.' },
       { pmid: '17465635', frase: 'cases occurring after only moderate fluid intake or presenting hours after races' },
@@ -231,8 +231,7 @@ export const natremiaSinCalibrar: Modelo = { ...base, relaciones: relacionesSinC
  * Fase N7b: el modelo sin el ejercicio (nodos `ejercicio`, el sudor, las
  * relaciones 251–260, los casos con ejercicio y su aviso). Con las ruedas de
  * ejercicio a 0 da exactamente lo mismo que el modelo completo (un test lo
- * vigila). Lo usa la interfaz hasta la N7c, que pondrá la pestaña «Ejercicio»,
- * la salida del sudor y sus fichas.
+ * vigila, S20). La interfaz lo usó hasta la N7c; desde entonces usa el completo.
  */
 export function sinEjercicio(m: Modelo): Modelo {
   const e = ejercicios(m);
@@ -249,5 +248,3 @@ export function sinEjercicio(m: Modelo): Modelo {
   };
 }
 
-/** Lo que ve la interfaz hasta la N7c. */
-export const natremiaInterfaz = sinEjercicio(natremia);

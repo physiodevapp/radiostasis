@@ -21,7 +21,7 @@ export const textos: TextosTema = {
   tituloSalidas: 'Balances y volúmenes',
   salidasEnFrase: 'balances y volúmenes',
   sonido: 'Sonido: sintonía al girar los mandos',
-  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento: pon uno en la pestaña «Tratamientos».',
+  comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento (pestaña «Tratamientos») o el día de una prueba de resistencia (pestaña «Ejercicio»).',
   comoLeer:
     'La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.',
   notaVista: {
@@ -44,6 +44,15 @@ export const textos: TextosTema = {
     soloHoras: 'solo en Horas',
     soloHorasFuera: 'Los sueros solo actúan en «Horas»: un suero se pone unas horas. En esta escala no hacen nada.',
   },
+  // Fase N7c: ruedas del día de la prueba (S2–S4). «Horas» con ellas es el día de la prueba: la prueba y las horas siguientes (S3).
+  prueba: {
+    rotulo: 'El día de la prueba',
+    detalle: 'solo en «Horas»',
+    ayuda: 'actúan en «Horas», el día de la prueba',
+    notaHoras: 'El día de la prueba: la prueba y las horas siguientes. La persona parte de su estado habitual',
+    tiempo: 'Horas · el día de la prueba',
+    fuera: 'La prueba, la bebida y el calor solo actúan en «Horas»: el día de la prueba. En esta escala no hacen nada.',
+  },
   fichaEstudio: {
     titulo: 'Natremia',
     valores: [['Natremia', 'natremia'], ['Osmolaridad efectiva', 'osmP']],
@@ -56,8 +65,12 @@ export const textos: TextosTema = {
   },
 };
 
-/** Dibujo central: compartimentos de agua y célula del cerebro. La bebida sale de las relaciones 13, 201 y 67 (corrección 1 de vista-n4.md). */
-export const central: VistaCentralTema = { tipo: 'agua-sodio', bebida: [13, 201, 67], referenciaBebida: 67 };
+/**
+ * Dibujo central: compartimentos de agua y célula del cerebro. La bebida sale de
+ * las relaciones 13, 201 y 67 (corrección 1 de vista-n4.md) y, el día de la
+ * prueba, también de la 251 (lo que se bebe de más o se deja de beber; N7c).
+ */
+export const central: VistaCentralTema = { tipo: 'agua-sodio', bebida: [13, 201, 67, 251], referenciaBebida: 67 };
 
 /** Nombre corto en la placa del mando o dentro de la ventana. */
 export const nombreCorto: Record<string, string> = {
@@ -82,6 +95,12 @@ export const nombreCorto: Record<string, string> = {
   urea: 'Urea oral',
   tiazida: 'Tiazida',
   diureticoAsa: 'Diurético de asa',
+
+  // Fase N7c: ejercicio.
+  pruebaResistencia: 'Prueba de resis­tencia',
+  bebidaPrueba: 'Bebida el día de la prueba',
+  calor: 'Calor',
+  sudor: 'Sudor',
 
   osmP: 'Osm. efectiva',
   adh: 'ADH',
@@ -133,6 +152,9 @@ export const ordenFarmacos = [
   'tiazida', 'diureticoAsa',
 ];
 
+/** Fase N7c: las tres ruedas del día de la prueba (pestaña «Ejercicio»). */
+export const ordenPrueba = ['pruebaResistencia', 'bebidaPrueba', 'calor'];
+
 /** Orden de los 11 mandos en la rejilla de 3 (el del encargo de la N4). */
 export const ordenCausas = [
   'accesoAgua', 'polidipsia', 'sal',
@@ -141,12 +163,13 @@ export const ordenCausas = [
   'edad', 'dietaSolutos',
 ];
 
-/** Los 15 mecanismos, agrupados por su sensor (diseño de la N4). */
+/** Los 16 mecanismos, agrupados por su sensor (diseño de la N4). El sudor (N7c), con el ejercicio. */
 export const gruposMecanismos: { nombre: string; nodos: string[] }[] = [
   { nombre: 'Osmorregulación · sensor: osmolaridad', nodos: ['osmP', 'adh', 'sed', 'reabAgua', 'diuresis'] },
   { nombre: 'Volumen · sensor: volumen circulante', nodos: ['vce', 'renina', 'angII', 'aldo', 'mineralo', 'simpatico'] },
   { nombre: 'Riñón', nodos: ['perfRenal', 'tfg', 'reabNa'] },
   { nombre: 'Cerebro', nodos: ['osmolitos'] },
+  { nombre: 'Ejercicio', nodos: ['sudor'] },
 ];
 
 /** Salidas en ventanas anchas junto al dial (la natremia va en el dial). */
@@ -209,6 +232,19 @@ export const queMirar: Record<number, string> = {
   34: 'Control: la desmopresina baja la natremia de una persona sana. La ADH propia y la sed se frenan.',
   35: 'Con la misma polidipsia que el caso 28, el asa apenas mueve la natremia, al contrario que la tiazida. Baja el volumen extracelular y la orina sale abundante.',
   36: 'La polidipsia crónica deja la natremia poco baja y el cerebro adaptado. El salino hipertónico la normaliza en 24 horas y la célula se encoge: el aviso es de precaución, porque la natremia de partida no era muy baja. Es un caso para ver el aviso: una hiponatremia leve sin síntomas no se trata con salino hipertónico.',
+  // Fase N7c: casos de ejercicio, en «Horas»: el día de la prueba (S3). Redactados por Opus 5.5 el 26 nov 2026; pendientes de Fable 5.2.
+  37: 'El día de una maratón en fresco, bebiendo según la sed. La ADH sube con el esfuerzo y se orina poco, pero lo que se bebe cubre el sudor: la natremia y la célula del cerebro quedan normales. Es la primera llave de la hiponatremia del ejercicio, sin la segunda. Gira la bebida hacia «de más» (caso 38).',
+  38: 'La misma maratón bebiendo de más. Sobra agua: la natremia baja y la célula del cerebro se hincha. Sale el aviso. Mira la ADH: no está alta, pero tampoco frenada, como tendría que estar con la osmolaridad baja; por eso la orina no sale diluida. Compara con el caso 39, sin prueba.',
+  39: 'Control: el mismo hábito de bebida un día sin prueba. La ADH se frena y sale mucha orina diluida: la natremia apenas se mueve. No es la misma agua que en el caso 38: con la prueba, el mismo hábito suma más agua porque dura horas, y la ADH del esfuerzo no deja eliminarla.',
+  40: 'Calor sin beber: el otro extremo. Se suda mucho y no se repone: la natremia sube, la célula del cerebro se encoge y baja el volumen. La sed y la ADH están muy altas, la orina sale escasa y concentrada, y suben la renina y la creatinina.',
+  41: 'Con el mismo calor, bebiendo según la sed, la natremia sube mucho menos que sin beber (caso 40): la sed repone parte del sudor. El agua del cuerpo baja y la creatinina sube.',
+  42: 'El mismo día de calor en una persona mayor: nota menos la sed y la natremia sube más que en el joven (caso 41). La célula del cerebro se encoge.',
+  43: 'Control: una prueba corta en fresco, bebiendo según la sed, apenas mueve nada. La ADH del esfuerzo aparece en las pruebas largas.',
+  44: 'La hiponatremia del caso 38 con salino 0,9 %: llena el volumen, la ADH se frena y sale orina diluida y con sodio, pero la natremia no mejora en estas horas. No se aconseja: aumenta la sobrecarga. Compara con el hipertónico (caso 45).',
+  45: 'La misma hiponatremia con salino hipertónico a dosis baja: la natremia mejora y la célula del cerebro se hincha menos. Sin aviso de corrección rápida: es aguda, el cerebro no se había adaptado.',
+  46: 'Una maratón en fresco sin beber: se pierde agua por el sudor y la natremia sube algo. La sed y la ADH están muy altas. Compara nada, según la sed y de más: casos 46, 37 y 38.',
+  47: 'Una ultra bebiendo de más: la natremia baja más que en la maratón (caso 38), con aviso. Aquí la ADH sí está alta y la orina es escasa.',
+  48: 'La misma hiponatremia del caso 38 con restricción hídrica: sin el agua de más, la natremia vuelve a lo normal y no hay aviso. El agua sobrante era la causa.',
 };
 
 export const notaRetencion = '';

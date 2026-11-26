@@ -29,6 +29,6 @@ export function casoDelEnlace(modelo: Modelo, e: EstadoCompartido, conHoras: boo
       igual(c.ejercicio ?? {}, e.ejercicio) &&
       (c.momento ?? 'antes') === e.momento &&
       conVariantes.every((id) => !(e.causas[id] ?? 0) || varianteDe(modelo, id, c.variantes) === varianteDe(modelo, id, e.variantes)) &&
-      (!(conHoras && c.farmacos) || c.esperado.some((x) => x.escala === e.escala && (e.escala !== 'horas' || (x.partida ?? 'cronica') === partida))),
+      (!(conHoras && (c.farmacos || c.ejercicio)) || c.esperado.some((x) => x.escala === e.escala && (e.escala !== 'horas' || (x.partida ?? 'cronica') === partida))),
   );
 }

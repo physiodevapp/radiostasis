@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
 import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
-// Fase N6b: la interfaz usa el modelo sin tratamientos hasta la N6c.
-// Fase N7b: la vista es la de la interfaz, sin el ejercicio hasta la N7c.
-import { natremiaInterfaz as natremia } from '../src/temas/natremia';
+// Fase N7c: la interfaz usa el modelo completo (con tratamientos y ejercicio).
+import { natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 
 /**
@@ -19,11 +18,11 @@ const dibujo = (causas: Record<string, number>, escala: Escala) =>
   calcularDibujo(natremia, central, simular(natremia, causas, escala).valores, causas, escala);
 
 describe('bebida (corrección 1): sale de los aportes del modelo al agua corporal', () => {
-  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201 y 67), sin los sueros (por vena, N6c)', () => {
+  it('las relaciones de la bebida son las entradas positivas del agua corporal (13, 201, 67 y la 251 de la prueba), sin los sueros (por vena, N6c)', () => {
     const tratamiento = new Set(natremia.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
     const entradas = natremia.relaciones.filter((r): r is RelacionSuma => r.tipo === 'suma' && r.destino === 'agua' && r.signo === '+' && !tratamiento.has(r.origen)).map((r) => r.n);
     expect([...central.bebida].sort()).toEqual(entradas.sort());
-    expect(central.bebida).toEqual([13, 201, 67]);
+    expect(central.bebida).toEqual([13, 201, 67, 251]);
   });
 
   it('el aporte es el que el motor mete en el agua: la sed modulada por el acceso, la polidipsia y la falta de acceso', () => {
@@ -159,7 +158,7 @@ describe('datos de vista y textos del tema de natremia', () => {
   const nodos = new Map(natremia.nodos.map((n) => [n.id, n]));
   const deTipo = (t: string) => natremia.nodos.filter((n) => n.tipo === t).map((n) => n.id).sort();
 
-  it('los 11 mandos son las causas y los grupos contienen los 15 mecanismos una vez', () => {
+  it('los 11 mandos son las causas y los grupos contienen los 16 mecanismos una vez (el sudor, N7c)', () => {
     expect([...temaNatremia.mandos.causas].sort()).toEqual(deTipo('causa'));
     expect(vista.gruposMecanismos.flatMap((g) => g.nodos).sort()).toEqual(deTipo('mecanismo'));
   });

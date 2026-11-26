@@ -117,6 +117,8 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
   const oculta = (id: string, ctx: Contexto) => !!ctx.ocultarCausas && porId.get(id)?.tipo === 'causa';
   const nombreDe = (id: string) => porId.get(id)?.nombre ?? id;
   const cortoDe = (id: string) => op.nombreCorto[id] ?? nombreDe(id);
+  /** Fase N7c: rueda del día de la prueba (sus sumas solo actúan en «Horas»). */
+  const esDePrueba = (id: string) => porId.get(id)?.tipo === 'ejercicio' && modelo.relaciones.some((r) => r.origen === id && r.tipo === 'suma' && r.hasta === 'horas');
 
   const tipo = h('p', { class: 'ficha-tipo' });
   const titulo = h('h2', { id: 'ficha-titulo', tabindex: '-1' });
@@ -329,6 +331,13 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     }
     if (nodo.tipo === 'ejercicio') {
       const sesion = modeloActual().relaciones.some((r) => r.origen === nodo.id && r.momento);
+      // Fase N7c: ruedas del día de la prueba (natremia): solo actúan en «Horas», como los sueros.
+      if (esDePrueba(nodo.id)) {
+        const fuera = ctx.escala !== 'horas' ? ` Solo actúa en «${NOMBRE_ESCALA.horas}», el día de la prueba: en «${NOMBRE_ESCALA[ctx.escala]}» no hace nada.` : '';
+        return Math.abs(v) < 1e-9 && nodo.rango[0] >= 0
+          ? `Sin esta rueda. Gírala en la pestaña «Ejercicio» para ver qué cambia el día de la prueba.${fuera}`
+          : `El día de la prueba: ${textoMando(nodo, v)}.${fuera}`;
+      }
       if (Math.abs(v) < 1e-9) return 'Sin este ejercicio. Gira su rueda en la pestaña «Ejercicio» para ver qué cambia.';
       if (sesion && !enSesion(ctx)) return `Intensidad: ${textoMando(nodo, v)}. El momento está en «Antes»: elige «Durante» o «Al terminar» para ver la sesión.`;
       return sesion ? `Intensidad: ${textoMando(nodo, v)}, ${cuando(ctx)}.` : `Entrenamiento: ${textoMando(nodo, v)}. Actúa en el estado estable, como la edad.`;
@@ -391,7 +400,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
       nodo.tipo === 'farmaco'
         ? h('p', { class: 'ficha-valor' }, 'Dosis: ', h('strong', {}, textoAccesibleMando(nodo, v)))
         : nodo.tipo === 'ejercicio'
-        ? h('p', { class: 'ficha-valor' }, nodo.id.startsWith('entreno') ? 'Entrenamiento: ' : 'Intensidad: ', h('strong', {}, textoMando(nodo, v)))
+        ? h('p', { class: 'ficha-valor' }, nodo.id.startsWith('entreno') ? 'Entrenamiento: ' : esDePrueba(nodo.id) ? 'El día de la prueba: ' : 'Intensidad: ', h('strong', {}, textoMando(nodo, v)))
         : nodo.tipo === 'causa' && ctx.ocultarCausas
         ? h('p', { class: 'ficha-valor' }, 'Rueda: ', h('strong', {}, 'oculta en el reto'))
         : nodo.tipo === 'causa'

@@ -32,6 +32,12 @@ export interface Tema {
     sesion: string[];
     /** Mandos del entrenamiento (meses). */
     entrenamiento: string[];
+    /**
+     * Fase N7c: ruedas del día de la prueba (la natremia): ejercicio que solo
+     * actúa en «Horas», encima de la partida, como los sueros. Sin selector de
+     * momento: «Horas» con ellas es el día de la prueba (S3).
+     */
+    prueba?: string[];
   };
 }
 
@@ -126,5 +132,22 @@ export interface TextosTema {
     soloHoras: string;
     /** Nota del panel de tratamientos si hay uno de ellos puesto fuera de «Horas». */
     soloHorasFuera: string;
+  };
+  /**
+   * Fase N7c: textos de las ruedas del día de la prueba (`mandos.prueba`), solo
+   * en los temas que las tienen.
+   */
+  prueba?: {
+    /** Rótulo de la rejilla y su detalle. */
+    rotulo: string;
+    detalle: string;
+    /** Ayuda del panel en la pestaña «Ejercicio» (entre «Gira una rueda» y «toca la placa…»). */
+    ayuda: string;
+    /** Nota bajo la escala en «Horas» con una rueda de la prueba girada (S3). */
+    notaHoras: string;
+    /** Nombre del tiempo en «Horas» con la prueba («Horas · el día de la prueba»). */
+    tiempo: string;
+    /** Nota del panel si hay una rueda de la prueba girada fuera de «Horas». */
+    fuera: string;
   };
 }

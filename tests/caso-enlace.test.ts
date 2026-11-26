@@ -17,7 +17,7 @@ function preparar(id: string) {
   const mandos: MandosEnlace = {
     causas: tema.mandos.causas,
     farmacos: tema.mandos.farmacos,
-    ejercicio: [...tema.mandos.sesion, ...tema.mandos.entrenamiento],
+    ejercicio: [...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])],
     sesion: tema.mandos.sesion,
     rango: (x) => nodo(x).rango,
     variantes: Object.fromEntries(modelo.nodos.filter((n) => n.variantes).map((n) => [n.id, n.variantes!.map((v) => v.id)])),
@@ -47,6 +47,16 @@ describe('natremia', () => {
     expect(abrir('#c=adhAutonoma:1&f=salinoHipertonico:0.3&t=dias')).toBeUndefined();
     expect(abrir('#c=adhAutonoma:1&f=restriccionHidrica:1&t=horas')).toBeUndefined(); // el 15 es de estado estable
     expect(abrir('#c=adhAutonoma:1&f=restriccionHidrica:1')).toBe(15);
+  });
+
+  it('N7c: los casos de ejercicio 37–48, en «Horas», se reconocen por su enlace; en otra escala, no', () => {
+    const { modelo: m, mandos: md } = preparar('natremia');
+    for (const c of m.casos.filter((x) => x.ejercicio)) {
+      const e: EstadoCompartido = { causas: c.causas, farmacos: c.farmacos ?? {}, ejercicio: c.ejercicio!, momento: 'antes', escala: 'horas', variantes: {}, pregunta: '' };
+      expect(abrir(`#tema=natremia&${codificar(e, md)}`), `caso ${c.id}`).toBe(c.id);
+      expect(abrir(`#tema=natremia&${codificar({ ...e, escala: 'estable' }, md)}`), `caso ${c.id} en estado estable`).toBeUndefined();
+    }
+    expect(abrir('#tema=natremia&e=pruebaResistencia:0.6,bebidaPrueba:1&t=horas')).toBe(38);
   });
 
   it('con pregunta del profesor, o sin caso que coincida, sigue como enlace', () => {

@@ -5,7 +5,7 @@ import { flecha, relacionActiva, simular, tieneHoras, tratamientos } from '../sr
 import { filtrarReferencias } from '../src/fisiologia/importar';
 import type { Escala, Modelo, Partida, RelacionSuma } from '../src/motor/tipos';
 import { hipertension } from '../src/temas/hipertension';
-import { natremia, natremiaInterfaz } from '../src/temas/natremia';
+import { natremia, sinEjercicio } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 import { casos } from '../src/temas/natremia/casos';
 import { casosTratamiento } from '../src/temas/natremia/casos-tratamiento';
@@ -36,7 +36,7 @@ describe('tratamientos: datos (R5–R11)', () => {
   });
 
   it('88 relaciones sin el ejercicio: las 72 de la N3, la 82–85 y 12 nuevas (237–250 sin la 243 ni la 247); con el ejercicio (N7), 98', () => {
-    const ns = natremiaInterfaz.relaciones.map((r) => r.n);
+    const ns = sinEjercicio(natremia).relaciones.map((r) => r.n);
     expect(ns).toHaveLength(88);
     expect(natremia.relaciones).toHaveLength(98);
     for (const n of [82, 83, 84, 85, 237, 238, 239, 240, 241, 242, 244, 245, 246, 248, 249, 250]) expect(ns, `relación ${n}`).toContain(n);
@@ -128,12 +128,12 @@ describe('sin tratamientos nada cambia', () => {
       }
   });
 
-  it('N6c: la interfaz usa el modelo con los tratamientos, «horas», su aviso y los casos 15–36 (N7b: sin el ejercicio hasta la N7c)', () => {
-    expect(temaNatremia.modelo).toBe(natremiaInterfaz);
+  it('N6c: la interfaz usa el modelo con los tratamientos, «horas», su aviso y los casos 15–36 (N7c: y con el ejercicio)', () => {
+    expect(temaNatremia.modelo).toBe(natremia);
     expect(tieneHoras(temaNatremia.modelo)).toBe(true);
     expect(temaNatremia.modelo.avisos?.correccionRapida).toBeDefined();
     expect(temaNatremia.mandos.farmacos.sort()).toEqual([...TRATAMIENTOS].sort());
-    expect(temaNatremia.modelo.casos.filter((c) => c.farmacos).map((c) => c.id)).toEqual(casosTratamiento.map((c) => c.id));
+    expect(temaNatremia.modelo.casos.filter((c) => c.farmacos && !c.ejercicio).map((c) => c.id)).toEqual(casosTratamiento.map((c) => c.id));
   });
 
   it('la hipertensión no tiene «horas» y no la puede simular', () => {

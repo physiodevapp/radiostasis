@@ -7,7 +7,8 @@ import { avisoCorreccionRapida, avisoHiponatremiaEjercicio } from '../src/motor/
 import { encimaDeHoras, factorModula, flecha, relacionActiva, simular } from '../src/motor/motor';
 import type { Escala, Modelo, Partida, RelacionModula, RelacionSuma } from '../src/motor/tipos';
 import { hipertension } from '../src/temas/hipertension';
-import { natremia, natremiaInterfaz, sinEjercicio } from '../src/temas/natremia';
+import { natremia, sinEjercicio } from '../src/temas/natremia';
+import { temaNatremia } from '../src/temas/natremia/tema';
 import { casosEjercicio } from '../src/temas/natremia/casos-ejercicio';
 
 /**
@@ -148,11 +149,29 @@ describe('ejercicio: invariancia (S20)', () => {
     }
   }, 30000);
 
-  it('la interfaz usa el modelo sin el ejercicio hasta la N7c', () => {
-    expect(natremiaInterfaz.nodos.some((n) => n.tipo === 'ejercicio' || n.id === 'sudor')).toBe(false);
-    expect(natremiaInterfaz.casos.some((c) => c.ejercicio)).toBe(false);
-    expect(natremiaInterfaz.avisos?.hiponatremiaEjercicio).toBeUndefined();
-    expect(natremiaInterfaz.avisos?.correccionRapida).toBeDefined();
+  it('N7c: la interfaz usa el modelo completo, con las ruedas de la prueba en su pestaña y el sudor entre los mecanismos', () => {
+    expect(temaNatremia.modelo).toBe(natremia);
+    expect(temaNatremia.mandos.prueba).toEqual(EJERCICIO);
+    expect([...temaNatremia.mandos.sesion, ...temaNatremia.mandos.entrenamiento]).toEqual([]);
+    expect(temaNatremia.vista.gruposMecanismos.flatMap((g) => g.nodos)).toContain('sudor');
+    expect(temaNatremia.vista.textos.prueba).toBeDefined();
+    // La bebida del dibujo cuenta también lo que se bebe el día de la prueba (251).
+    if (temaNatremia.vista.central.tipo === 'agua-sodio') expect(temaNatremia.vista.central.bebida).toContain(251);
+  });
+
+  it('N7c: niveles de las ruedas con nombre; «de más» empieza donde la maratón en fresco da el aviso (K, apartado 4)', () => {
+    const niveles = (id: string) => natremia.nodos.find((n) => n.id === id)!.niveles!.map(([, t]) => t);
+    expect(niveles('pruebaResistencia')).toEqual(['sin prueba', 'corta', 'media maratón', 'maratón', 'ultra']);
+    expect(niveles('bebidaPrueba')).toEqual(['nada', 'poco', 'según la sed', 'algo de más', 'de más']);
+    expect(niveles('calor')).toEqual(['fresco', 'templado', 'calor', 'calor húmedo']);
+    expect(natremia.nodos.find((n) => n.id === 'bebidaPrueba')!.nombre).toBe('Bebida el día de la prueba');
+    const reglas = natremia.avisos!;
+    const aviso = (b: number) => {
+      const e = { pruebaResistencia: 0.6, bebidaPrueba: b };
+      const r = simular(natremia, e, 'horas');
+      return !!avisoHiponatremiaEjercicio(reglas, e, r.valores, r.base, 'horas');
+    };
+    expect([aviso(0.45), aviso(0.5)]).toEqual([false, true]);
   });
 });
 

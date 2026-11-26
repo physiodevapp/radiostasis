@@ -1,5 +1,4 @@
 import type { Modelo } from '../motor/tipos';
-import { natremia } from './natremia';
 import { temas } from './registro';
 
 /**
@@ -18,12 +17,11 @@ export interface ModeloDeTema {
 export const modelosEnConstruccion: readonly ModeloDeTema[] = [];
 
 /**
- * Fase N7b: modelos más completos que el que usa la interfaz de su tema. La
- * natremia ya tiene el ejercicio (relaciones 251–260), pero su interfaz no lo
- * enseña hasta la N7c (usa `natremiaInterfaz`). Los tests y los scripts usan
- * el modelo completo.
+ * Modelos más completos que el que usa la interfaz de su tema (los tests y los
+ * scripts usan el completo). La natremia estuvo aquí en la N6b (tratamientos) y
+ * en la N7b (ejercicio); desde la N7c la interfaz usa su modelo completo.
  */
-export const modelosAmpliados: Readonly<Record<string, Modelo>> = { natremia };
+export const modelosAmpliados: Readonly<Record<string, Modelo>> = {};
 
 /** Todos los modelos: los de los temas de la interfaz (ampliados, si lo están) y los que están en construcción. */
 export const todosLosModelos: readonly ModeloDeTema[] = [
