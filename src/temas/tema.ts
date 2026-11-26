@@ -66,7 +66,11 @@ export interface VistaTema {
   /** Grupos de las claves automáticas de un reto del profesor. */
   gruposClavesReto: string[][];
   /** «Cómo leerla»: lo que muestra el dibujo central y el nodo que lo mueve. */
-  propiedadesVaso: { propiedad: string; nodo: string; texto: string }[];
+  /**
+   * `deVista`: la flecha no sale del nodo sino de un valor que calcula el dibujo
+   * (N7c: «Gotas de la bebida» sigue a lo que se bebe, no a la sed; ver `VistaCentral.valorLista`).
+   */
+  propiedadesVaso: { propiedad: string; nodo: string; texto: string; deVista?: 'bebida' }[];
   /** «Qué mirar» de cada caso (por número de caso). */
   queMirar: Record<number, string>;
   /** Nota de los casos con fase de retención, y cuáles son. */

@@ -73,10 +73,13 @@ export function ingesta(modelo: Modelo, valores: Estado, config: ConfigBebida): 
  */
 export function rotulosBebida(ing: number, sinAgua: boolean, sed: number): { bebida: string; sed: string } {
   return {
-    bebida: sinAgua ? 'Bebida · sin agua' : `Bebida ${flecha(recorte((ing - 0.5) * 2))}`,
+    bebida: sinAgua ? 'Bebida · sin agua' : `Bebida ${flecha(valorBebida(ing))}`,
     sed: `sed ${flecha(recorte(sed))}`,
   };
 }
+
+/** Lo que se bebe como desviación de lo normal (−1 a +1): la que llevan «Bebida» del dibujo y su fila de «Cómo leerla». */
+export const valorBebida = (ing: number) => recorte((ing - 0.5) * 2);
 
 /** Mezcla dos colores #RRGGBB. */
 export function mezcla(c1: string, c2: string, t: number): string {

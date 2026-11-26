@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
-import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
+import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida, valorBebida } from '../src/app/natremia/calculo';
+import { flecha } from '../src/motor/motor';
 // Fase N7c: la interfaz usa el modelo completo (con tratamientos y ejercicio).
 import { natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
@@ -151,6 +152,37 @@ describe('la vista no se rompe con valores extremos', () => {
       expect(d.ingesta).toBeGreaterThanOrEqual(0);
       expect(d.ingesta).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('N7c: «Gotas de la bebida» y «Bebida» siguen a lo que se bebe, no a la sed', () => {
+  const deCaso = (id: number, escala: Escala) => {
+    const c = caso(id);
+    const e = { ...c.causas, ...c.farmacos, ...c.ejercicio };
+    return calcularDibujo(natremia, central, simular(natremia, e, escala, { partida: 'cronica' }).valores, e, escala);
+  };
+  const bebida = (id: number, escala: Escala) => {
+    const d = deCaso(id, escala);
+    return d.sinAgua ? 'sin agua' : flecha(valorBebida(d.ingesta));
+  };
+
+  it('la fila de «Cómo leerla» toma su valor del dibujo', () => {
+    expect(vista.propiedadesVaso.find((p) => p.propiedad === 'Gotas de la bebida')?.deVista).toBe('bebida');
+  });
+
+  it('caso 38 (bebe de más): ↑ aunque la sed baje; casos 40 y 46 (sin beber): ↓', () => {
+    expect(bebida(38, 'horas')).toBe('↑');
+    expect(flecha(simular(natremia, caso(38).ejercicio!, 'horas').valores.sed)).toBe('↓');
+    expect(bebida(40, 'horas')).toBe('↓');
+    expect(bebida(46, 'horas')).toBe('↓');
+  });
+
+  it('polidipsia (caso 4): ↑ con la sed ↓; sin agua (caso 10 en días): «sin agua»', () => {
+    expect(bebida(4, 'estable')).toBe('↑');
+    expect(bebida(10, 'dias')).toBe('sin agua');
+    // La misma flecha que el rótulo del móvil.
+    const d = deCaso(4, 'estable');
+    expect(rotulosBebida(d.ingesta, d.sinAgua, 0).bebida).toBe(`Bebida ${bebida(4, 'estable')}`);
   });
 });
 

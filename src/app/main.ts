@@ -1858,9 +1858,12 @@ function actualizar() {
   dial.poner(v, resultado.base);
   vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas() });
   for (const p of listaVaso) {
-    p.flechaVaso.textContent = flecha(v[p.nodo]);
-    p.flechaVaso.dataset.tono = tono(v[p.nodo]);
-    p.flechaVaso.setAttribute('aria-label', enPalabras(v[p.nodo]));
+    // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.
+    const deVista = p.deVista ? vasos.valorLista?.(p.deVista) : undefined;
+    const x = deVista?.valor ?? v[p.nodo];
+    p.flechaVaso.textContent = deVista?.texto ?? flecha(x);
+    p.flechaVaso.dataset.tono = tono(x);
+    p.flechaVaso.setAttribute('aria-label', deVista?.texto ?? enPalabras(x));
   }
   for (const c of celdasAnalitica) {
     c.valor.textContent = flecha(v[c.id]);

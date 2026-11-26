@@ -184,12 +184,13 @@ export const gruposClavesReto: string[][] = [
 ];
 
 /** «Cómo leerla»: lo que muestra el dibujo y el nodo que lo mueve. */
-export const propiedades: { propiedad: string; nodo: string; texto: string }[] = [
+export const propiedades: { propiedad: string; nodo: string; texto: string; deVista?: 'bebida' }[] = [
   { propiedad: 'Densidad del sodio', nodo: 'natremia', texto: 'natremia' },
   { propiedad: 'Intersticio y plasma', nodo: 'vec', texto: 'vol. extracelular' },
   { propiedad: 'Llenado del plasma', nodo: 'vce', texto: 'vol. circulante' },
   { propiedad: 'Célula del cerebro', nodo: 'volCerebro', texto: 'volumen' },
-  { propiedad: 'Gotas de la bebida', nodo: 'sed', texto: 'lo que se bebe' },
+  // N7c: la flecha es la de lo que se bebe (la del dibujo y la del móvil), no la de la sed.
+  { propiedad: 'Gotas de la bebida', nodo: 'sed', texto: 'lo que se bebe', deVista: 'bebida' },
   { propiedad: 'Gotas y color de la orina', nodo: 'diuresis', texto: 'diuresis' },
 ];
 
