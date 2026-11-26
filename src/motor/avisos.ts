@@ -1,5 +1,5 @@
 import { flecha } from './motor';
-import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, Interaccion, Modelo, Momento, Nodo, Partida, Variantes } from './tipos';
+import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, Nodo, Partida, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
 export function frecuenciaDe(nodo: Nodo, valor: number): Frecuencia | undefined {
@@ -100,4 +100,23 @@ export function avisoCorreccionRapida(
   if (!['↓', '↓↓'].includes(flecha(valores[a.celula] ?? 0))) return undefined;
   const inicial = flecha(base[a.natremia] ?? 0);
   return a.niveles.find((n) => n.natremiaPartida.includes(inicial));
+}
+
+/**
+ * Fase N7 (S15–S17): aviso de hiponatremia del ejercicio, de un nivel. Solo en
+ * «horas», con la prueba por encima de 0 (`entradas`), la natremia final en
+ * «↓» o menos y la natremia de partida (`base`) en «=». Con una partida ya
+ * baja (un SIADH que hace una prueba), no sale: el aviso es el de la N6.
+ */
+export function avisoHiponatremiaEjercicio(
+  reglas: AvisosTema,
+  entradas: Estado,
+  valores: Estado,
+  base: Estado | undefined,
+  escala: Escala,
+): HiponatremiaEjercicio | undefined {
+  const a = reglas.hiponatremiaEjercicio;
+  if (!a || escala !== 'horas' || !base || (entradas[a.prueba] ?? 0) <= 0) return undefined;
+  if (!['↓', '↓↓'].includes(flecha(valores[a.natremia] ?? 0))) return undefined;
+  return flecha(base[a.natremia] ?? 0) === '=' ? a : undefined;
 }

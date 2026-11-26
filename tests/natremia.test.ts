@@ -18,9 +18,9 @@ const simularCaso = (id: number, escala: 'minutos' | 'dias' | 'estable', ajustes
 };
 
 describe('modelo de natremia: datos', () => {
-  it('tiene 11 causas, 15 mecanismos, 4 salidas y 5 valores propios de analítica (la natremia es la S4 y el A1)', () => {
+  it('tiene 11 causas, 16 mecanismos (el sudor, de la N7), 4 salidas y 5 valores propios de analítica (la natremia es la S4 y el A1)', () => {
     const cuenta = (t: string) => natremia.nodos.filter((n) => n.tipo === t).length;
-    expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([11, 15, 4, 5]);
+    expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([11, 16, 4, 5]);
   });
 
   it('sin tratamientos tiene 72 relaciones: 36 de la hipertensión (10 con asterisco) y 36 nuevas, desde la 201 (las 233–236, de la revisión de la N3)', () => {
@@ -79,7 +79,7 @@ describe('modelo de natremia: datos', () => {
     const medio = { ...natremia, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
     for (const c of natremia.casos)
       for (const e of c.esperado) {
-        const causas = { ...c.causas, ...c.farmacos, ...e.ajustes };
+        const causas = { ...c.causas, ...c.farmacos, ...c.ejercicio, ...e.ajustes };
         const a = simular(natremia, causas, e.escala, { partida: e.partida }).valores;
         const b = simular(medio, causas, e.escala, { partida: e.partida }).valores;
         const tolerancia = e.escala === 'estable' ? 1e-4 : 0.1;

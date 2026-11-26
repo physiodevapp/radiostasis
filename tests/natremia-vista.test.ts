@@ -3,7 +3,8 @@ import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
 import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida } from '../src/app/natremia/calculo';
 // Fase N6b: la interfaz usa el modelo sin tratamientos hasta la N6c.
-import { natremia } from '../src/temas/natremia';
+// Fase N7b: la vista es la de la interfaz, sin el ejercicio hasta la N7c.
+import { natremiaInterfaz as natremia } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 
 /**

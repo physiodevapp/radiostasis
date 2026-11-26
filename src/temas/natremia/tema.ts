@@ -1,5 +1,5 @@
 import type { Tema } from '../tema';
-import { natremia, panelAnalitica } from './index';
+import { natremia, natremiaInterfaz, panelAnalitica } from './index';
 import { fichas } from './fichas';
 import { terminos } from './terminos';
 import {
@@ -12,12 +12,14 @@ import {
  * Sin ejercicio, valores orientativos ni retos todavía (fase N7): la interfaz
  * oculta lo que el tema no tiene. Fase N6c: el modelo completo, con la pestaña
  * «Tratamientos» (8 ruedas), la escala «Horas» con su partida y el aviso de
- * corrección rápida.
+ * corrección rápida. Fase N7b: el modelo ya tiene el ejercicio, pero la
+ * interfaz usa `natremiaInterfaz` (sin él) hasta la N7c.
  */
 export const temaNatremia: Tema = {
   id: 'natremia',
   nombre: natremia.nombre,
-  modelo: natremia,
+  // Fase N7b: sin el ejercicio hasta la N7c (pestaña «Ejercicio» y fichas).
+  modelo: natremiaInterfaz,
   fichas,
   vista: {
     fuentes, nombreCorto, farmacosVista, nombreAnalitica, gruposMecanismos, determinantes, evitaEnPista,

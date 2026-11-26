@@ -5,7 +5,7 @@ import { flecha, relacionActiva, simular, tieneHoras, tratamientos } from '../sr
 import { filtrarReferencias } from '../src/fisiologia/importar';
 import type { Escala, Modelo, Partida, RelacionSuma } from '../src/motor/tipos';
 import { hipertension } from '../src/temas/hipertension';
-import { natremia } from '../src/temas/natremia';
+import { natremia, natremiaInterfaz } from '../src/temas/natremia';
 import { temaNatremia } from '../src/temas/natremia/tema';
 import { casos } from '../src/temas/natremia/casos';
 import { casosTratamiento } from '../src/temas/natremia/casos-tratamiento';
@@ -35,9 +35,10 @@ describe('tratamientos: datos (R5–R11)', () => {
     for (const n of t) expect(n.rango, n.id).toEqual([0, 1]);
   });
 
-  it('88 relaciones: las 72 de la N3, la 82–85 y 12 nuevas (237–250 sin la 243 ni la 247)', () => {
-    const ns = natremia.relaciones.map((r) => r.n);
+  it('88 relaciones sin el ejercicio: las 72 de la N3, la 82–85 y 12 nuevas (237–250 sin la 243 ni la 247); con el ejercicio (N7), 98', () => {
+    const ns = natremiaInterfaz.relaciones.map((r) => r.n);
     expect(ns).toHaveLength(88);
+    expect(natremia.relaciones).toHaveLength(98);
     for (const n of [82, 83, 84, 85, 237, 238, 239, 240, 241, 242, 244, 245, 246, 248, 249, 250]) expect(ns, `relación ${n}`).toContain(n);
     for (const n of [243, 247]) expect(ns, `relación ${n}`).not.toContain(n);
   });
@@ -127,8 +128,8 @@ describe('sin tratamientos nada cambia', () => {
       }
   });
 
-  it('N6c: la interfaz usa el modelo completo, con «horas», su aviso y los casos 15–36', () => {
-    expect(temaNatremia.modelo).toBe(natremia);
+  it('N6c: la interfaz usa el modelo con los tratamientos, «horas», su aviso y los casos 15–36 (N7b: sin el ejercicio hasta la N7c)', () => {
+    expect(temaNatremia.modelo).toBe(natremiaInterfaz);
     expect(tieneHoras(temaNatremia.modelo)).toBe(true);
     expect(temaNatremia.modelo.avisos?.correccionRapida).toBeDefined();
     expect(temaNatremia.mandos.farmacos.sort()).toEqual([...TRATAMIENTOS].sort());

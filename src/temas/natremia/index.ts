@@ -1,9 +1,11 @@
 import { biblioteca } from '../../fisiologia';
 import { filtrarReferencias, importarNodos, importarRelaciones, type ImportacionRelacion } from '../../fisiologia/importar';
 import { aplicarAjustes } from '../../motor/ajustes';
+import { ejercicios } from '../../motor/motor';
 import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
 import { ajustes } from './calibracion';
 import { casos } from './casos';
+import { casosEjercicio } from './casos-ejercicio';
 import { casosTratamiento } from './casos-tratamiento';
 import { frasesNatremia } from './frases';
 
@@ -25,6 +27,13 @@ import { frasesNatremia } from './frases';
  * ni la 247) y la 82–85, la escala «horas» (`horizonteHoras`), el aviso de
  * corrección rápida y los casos 15–36 (`casos-tratamiento.ts`). Desde la N6c la
  * interfaz usa este mismo modelo, con la pestaña «Tratamientos».
+ *
+ * Fase N7b (docs/natremia/revision-n7-fable.md, S1–S24): 3 ruedas de ejercicio
+ * (prueba de resistencia, bebida durante la prueba y calor), el mecanismo
+ * «sudor», las relaciones 251–260, el aviso de hiponatremia del ejercicio y los
+ * casos 37–48 (`casos-ejercicio.ts`). Solo actúan en «horas», encima de la
+ * partida, como los tratamientos. Hasta la N7c la interfaz usa
+ * `natremiaInterfaz`: el mismo modelo sin el ejercicio.
  */
 
 /** Panel de analítica: los cuatro valores del diagnóstico (PMID 28174217) y los demás. */
@@ -60,6 +69,8 @@ export const nodos = importarNodos(biblioteca, [
   // Fase N6: 8 tratamientos (T1–T6 y los diuréticos de la fase 4)
   'salinoIsotonico', 'salinoHipertonico', 'restriccionHidrica', 'vaptan', 'desmopresina', 'urea',
   'tiazida', 'diureticoAsa',
+  // Fase N7: ejercicio (E6–E8) y el sudor (M16)
+  'pruebaResistencia', 'bebidaPrueba', 'calor', 'sudor',
 ]);
 
 const NO_OSMOTICA = 'ADH no osmótica: una pérdida importante de volumen circulante efectivo la libera aunque la osmolaridad sea baja; con volumen alto el efecto es pequeño';
@@ -112,6 +123,8 @@ const importadas: (number | ImportacionRelacion)[] = [
   237, 238, 239, 240, 241, 242, 244, 249, 250, 245,
   // Diuréticos (fase 4): la tiazida no deja diluir la orina (246); el asa no deja concentrarla (248).
   82, 83, 246, 84, 85, 248,
+  // Fase N7: ejercicio. Solo actúan en «horas» (S4); 259 es un supuesto validado por Edu (S9).
+  251, 252, 253, 254, 255, 256, 257, 258, 259, 260,
 ];
 
 /** Relaciones del tema con las intensidades de partida de la propuesta (sin calibrar). */
@@ -173,6 +186,22 @@ export const avisos: AvisosTema = {
       { pmid: '30948456', frase: 'We did not find any evidence that rapid correction of hypernatremia is associated with a higher risk for mortality, seizure, alteration of consciousness, and/or cerebral edema in critically ill adult patients' },
     ],
   },
+  // Fase N7 (S15–S17): un nivel; solo con la natremia de partida «=». Texto del apartado 4 de la revisión (se repasa en la N7c).
+  hiponatremiaEjercicio: {
+    prueba: 'pruebaResistencia',
+    natremia: 'natremia',
+    titulo: 'Hiponatremia del ejercicio',
+    texto: 'Ha entrado más agua de la que se pierde y, con la ADH del esfuerzo, el riñón no elimina el exceso: las células del cerebro se hinchan. Los síntomas son vagos (sensación de hinchazón, vómitos, dolor de cabeza, confusión) y solo un análisis la confirma. No se trata bebiendo: el agua, las bebidas deportivas y el suero salino 0,9 % aumentan la sobrecarga. Con confusión u otros síntomas del cerebro es una urgencia: salino al 3 % en bolos.',
+    fuentes: [
+      { pmid: '17465635', frase: 'Both excessive fluid intake and a concurrent decrease in urine formation contribute to this rapid-onset, predominantly dilutional, decrease in serum sodium, which can result in life-threatening pulmonary and cerebral oedema.' },
+      { pmid: '17465635', frase: 'cases occurring after only moderate fluid intake or presenting hours after races' },
+      { pmid: '32097926', frase: 'The signs and symptoms of EAH are vague, and include bloating, vomiting, headache, and altered mental status.' },
+      { pmid: '32097926', frase: 'A diagnosis of EAH can only be confirmed by a blood test, whereas signs/symptoms guide the most appropriate treatment strategy.' },
+      { pmid: '32097926', frase: 'Severe EAH (with encephalopathy) is a life-threatening emergency and should be urgently treated with intravenous 100 mL boluses of 3% saline until the resolution of encephalopathy symptoms.' },
+      { pmid: '16180947', frase: 'Administration of a sports drink to an athlete with fluid overload hyponatraemia further lowers [Na+]p and increases fluid overload.' },
+      { pmid: '16180947', frase: 'Administration of either a sports drink or normal (0.9%) saline increases fluid overload.' },
+    ],
+  },
   fueraDeRango: {
     etiqueta: 'tope de escala',
     texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',
@@ -187,7 +216,7 @@ const base: Omit<Modelo, 'relaciones'> = {
   id: 'natremia',
   nombre: 'Natremia',
   nodos,
-  casos: [...casos, ...casosTratamiento],
+  casos: [...casos, ...casosTratamiento, ...casosEjercicio],
   parametros,
   avisos,
   frases: frasesNatremia,
@@ -197,3 +226,28 @@ export const natremia: Modelo = { ...base, relaciones: aplicarAjustes(relaciones
 
 /** Modelo sin calibrar: punto de partida de `npm run calibrar -- natremia`. */
 export const natremiaSinCalibrar: Modelo = { ...base, relaciones: relacionesSinCalibrar };
+
+/**
+ * Fase N7b: el modelo sin el ejercicio (nodos `ejercicio`, el sudor, las
+ * relaciones 251–260, los casos con ejercicio y su aviso). Con las ruedas de
+ * ejercicio a 0 da exactamente lo mismo que el modelo completo (un test lo
+ * vigila). Lo usa la interfaz hasta la N7c, que pondrá la pestaña «Ejercicio»,
+ * la salida del sudor y sus fichas.
+ */
+export function sinEjercicio(m: Modelo): Modelo {
+  const e = ejercicios(m);
+  // El sudor solo lo mueve el ejercicio: sale con él.
+  const fuera = new Set([...e, ...m.nodos.filter((n) => n.id === 'sudor').map((n) => n.id)]);
+  const relaciones = m.relaciones.filter((r) => !fuera.has(r.origen) && !fuera.has(r.destino) && !(r.n >= 251 && r.n <= 260));
+  const avisosSin = m.avisos ? (({ hiponatremiaEjercicio: _h, ...resto }) => resto)(m.avisos) : undefined;
+  return {
+    ...m,
+    nodos: m.nodos.filter((n) => !fuera.has(n.id)),
+    relaciones: filtrarReferencias(relaciones),
+    casos: m.casos.filter((c) => !c.ejercicio),
+    ...(avisosSin ? { avisos: avisosSin } : {}),
+  };
+}
+
+/** Lo que ve la interfaz hasta la N7c. */
+export const natremiaInterfaz = sinEjercicio(natremia);

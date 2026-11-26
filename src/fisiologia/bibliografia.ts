@@ -248,6 +248,27 @@ export const articulos: Record<string, Articulo> = {
   '17913972': { cita: 'Mohmand HK, Issa D, Ahmad Z, Cappuccio JD, Kouides RW, Sterns RH. Hypertonic saline for hyponatremia: risk of inadvertent overcorrection. Clin J Am Soc Nephrol. 2007;2(6):1110-7.', comprobado: 'resumen' },
   '42812502': { cita: 'Kim GH. Overcorrection of Hyponatremia: A Complicated Story. Electrolyte Blood Press. 2026;24(3):166-174.', comprobado: 'resumen' },
   '38652561': { cita: 'Scalla PA, Palma SM, Dittmar E, Zamora FJ, Trimino E. Comparative Safety and Effectiveness of Urea and Tolvaptan for the Management of Hyponatremia. J Pharm Pract. 2024;37(6):1252-1257.', comprobado: 'resumen' },
+  // Fase N7 (natremia): ejercicio (relaciones 251–260), casos 37–48 y aviso de hiponatremia del ejercicio.
+  // Citas de PubMed (E-utilities, esummary) el 26 nov 2026; borrador de la N7 y revisión de Fable 5.2 (S12–S13).
+  '32097926': { cita: 'Hew-Butler T. Exercise-Associated Hyponatremia. Front Horm Res. 2019;52:178-189.', comprobado: 'resumen' },
+  '34867470': { cita: 'Schenk K, Rauch S, Procter E, Grasegger K, Mrakic-Sposta S, Gatterer H. Changes in Factors Regulating Serum Sodium Homeostasis During Two Ultra-Endurance Mountain Races of Different Distances: 69km vs. 121km. Front Physiol. 2021;12:764694.', comprobado: 'resumen' },
+  '23099986': { cita: 'Urso C, Brucculeri S, Caimi G. [Hyponatremia and physical exercise]. Clin Ter. 2012;163(5):e349-56.', comprobado: 'resumen' },
+  '15829535': { cita: 'Almond CS, Shin AY, Fortescue EB, Mannix RC, Wypij D, Binstadt BA, et al. Hyponatremia among runners in the Boston Marathon. N Engl J Med. 2005;352(15):1550-6.', comprobado: 'resumen' },
+  '28781178': { cita: 'Krabak BJ, Lipman GS, Waite BL, Rundell SD. Exercise-Associated Hyponatremia, Hypernatremia, and Hydration Status in Multistage Ultramarathons. Wilderness Environ Med. 2017;28(4):291-298.', comprobado: 'resumen' },
+  '29955376': { cita: 'Martinez-Cano JP, Cortes-Castillo V, Martinez-Villa J, Ramos JC, Uribe JP. Dysnatremia among runners in a half marathon performed under warm and humid conditions. BMJ Open Sport Exerc Med. 2018;4(1):e000351.', comprobado: 'resumen' },
+  '31608304': { cita: 'Baker LB. Physiology of sweat gland function: The roles of sweating and sweat composition in human health. Temperature (Austin). 2019;6(3):211-259.', comprobado: 'texto completo' },
+  '28332116': { cita: 'Baker LB. Sweating Rate and Sweat Sodium Concentration in Athletes: A Review of Methodology and Intra/Interindividual Variability. Sports Med. 2017;47(Suppl 1):111-128.', comprobado: 'texto completo' },
+  '32097177': { cita: 'Lipman GS, Burns P, Phillips C, Jensen J, Little C, Jurkiewicz C, et al. Effect of Sodium Supplements and Climate on Dysnatremia During Ultramarathon Running. Clin J Sport Med. 2021;31(6):e327-e334.', comprobado: 'resumen' },
+  '11560078': { cita: 'Melin B, Koulmann N, Jimenez C, Savourey G, Launay JC, Cottet-Emard JM, et al. Comparison of passive heat or exercise-induced dehydration on renal water and electrolyte excretion: the hormonal involvement. Eur J Appl Physiol. 2001;85(3-4):250-8.', comprobado: 'resumen' },
+  '18349067': { cita: 'Hew-Butler T, Jordaan E, Stuempfle KJ, Speedy DB, Siegel AJ, Noakes TD, et al. Osmotic and nonosmotic regulation of arginine vasopressin during prolonged endurance exercise. J Clin Endocrinol Metab. 2008;93(6):2072-8.', comprobado: 'resumen' },
+  '20524712': { cita: 'Hew-Butler T. Arginine vasopressin, fluid balance and exercise: is exercise-associated hyponatraemia a disorder of arginine vasopressin secretion? Sports Med. 2010;40(6):459-79.', comprobado: 'resumen' },
+  '16344476': { cita: 'Noakes TD, Sharwood K, Speedy D, Hew T, Reid S, Dugas J, et al. Three independent biological mechanisms cause exercise-associated hyponatremia: evidence from 2,135 weighed competitive athletic performances. Proc Natl Acad Sci U S A. 2005;102(51):18550-5.', comprobado: 'resumen' },
+  '17466660': { cita: 'Siegel AJ, Verbalis JG, Clement S, Mendelson JH, Mello NK, Adner M, et al. Hyponatremia in marathon runners due to inappropriate arginine vasopressin secretion. Am J Med. 2007;120(5):461.e11-7.', comprobado: 'resumen' },
+  '17465635': { cita: 'Siegel AJ. Hypertonic (3%) sodium chloride for emergent treatment of exercise-associated hypotonic encephalopathy. Sports Med. 2007;37(4-5):459-62.', comprobado: 'resumen' },
+  '26070030': { cita: 'Baker LB, Barnes KA, Anderson ML, Passe DH, Stofan JR. Normative data for regional sweat sodium concentration and whole-body sweating rate in athletes. J Sports Sci. 2016;34(4):358-68.', comprobado: 'resumen' },
+  '28363731': { cita: 'Mansour SG, Verma G, Pata RW, Martin TG, Perazella MA, Parikh CR. Kidney Injury and Repair Biomarkers in Marathon Runners. Am J Kidney Dis. 2017;70(2):252-261.', comprobado: 'resumen' },
+  '21346332': { cita: 'Noakes TD. Is drinking to thirst optimum? Ann Nutr Metab. 2010;57 Suppl 2:9-17.', comprobado: 'resumen' },
+  '21823061': { cita: 'Bürge J, Knechtle B, Knechtle P, Gnädinger M, Rüst CA, Rosemann T. Maintained serum sodium in male ultra-marathoners--the role of fluid intake, vasopressin, and aldosterone in fluid and electrolyte regulation. Horm Metab Res. 2011;43(9):646-52.', comprobado: 'resumen' },
 };
 
 /**
@@ -427,6 +448,54 @@ export const frases: Record<number, Frase[]> = {
   248: [{ pmid: '40328519', frase: 'Several drugs that promote a negative water balance such as loop diuretics, lithium and of sodium-glucose cotransporter-2 inhibitors appear to decrease the risk for hyponatremia.' }, { pmid: '11961000', frase: 'This effect could be related to the breakdown of the papillary osmotic gradient induced by loop diuretics.' }, { pmid: '24482024', frase: 'urine in nephrotic patients is typically highly concentrated (unless urinary concentrating ability is impaired by loop diuretics)' }],
   249: [{ pmid: '28967192', frase: 'nephrogenic DI caused by renal insensitivity to AVP action' }, { pmid: '41631218', frase: 'no response to desmopressin excluded central diabetes insipidus (CDI) and supported nephrogenic diabetes insipidus (NDI)' }],
   250: [{ pmid: '17105757', frase: 'tolvaptan, an orally active vasopressin V(2)-receptor antagonist' }, { pmid: '38693275', frase: 'desmopressin, a synthetic analogue of AVP specific for AVP receptor 2 (AVPR2)' }],
+  // Fase N7: ejercicio (251–260). Frases del borrador y de la revisión de Fable 5.2 (S12), cotejadas con `npm run cotejar -- natremia` (R = resumen; las de 31608304 y 28332116, del texto completo).
+  251: [
+    { pmid: '16180947', frase: '[Na+]p is very sensitive to DeltaTBW and moderately sensitive to DeltaE, and is modulated by TBW.' },
+    { pmid: '16180947', frase: 'Sports drinks will, if overconsumed, result in hyponatraemia.' },
+    { pmid: '16344476', frase: 'Weight gain consequent to excessive fluid consumption was the principal cause of a reduced serum [Na+] after exercise' },
+    { pmid: '15829535', frase: 'Considerable weight gain while running, a long racing time, and body-mass-index extremes were associated with hyponatremia, whereas female sex, composition of fluids ingested, and use of nonsteroidal antiinflammatory drugs were not.' },
+    { pmid: '28781178', frase: 'EAH was associated with increased weight gain (overhydration) in early stage nonfinishers and postrace finishers.' },
+    { pmid: '34867470', frase: 'Overdrinking and non-osmotic arginine vasopressin release are the main risk factors for exercise-associated hyponatremia (EAH) in ultra-marathon events.' },
+    { pmid: '23099986', frase: 'The pathophysiological mechanisms include increased loss of sodium through sweating and excessive intake of hypotonic fluids during and after the sporting event.' },
+  ],
+  252: [{ pmid: '29955376', frase: 'This hypernatremia had a statistically significant association with lower frequency (p=0.01) and volume of fluid intake during the race (water: p=0.02, Gatorade: p=0.04).' }],
+  253: [
+    { pmid: '28332116', frase: 'The primary means by which the body gains heat is from metabolism (which is directly proportional to exercise intensity) and the environment, therefore these factors are also the primary determinants of sudomotor activity' },
+    { pmid: '28332116', frase: 'In some situations, especially when exercise is prolonged, high-intensity, and/or in a hot environment, sweat losses can be sufficient to cause excessive water/electrolyte imbalances and impair performance' },
+  ],
+  254: [{ pmid: '28332116', frase: 'The primary means by which the body gains heat is from metabolism (which is directly proportional to exercise intensity) and the environment, therefore these factors are also the primary determinants of sudomotor activity' }],
+  255: [
+    { pmid: '31608304', frase: 'Furthermore, unlike the renal system, it seems that sweat glands do not conserve water loss or concentrate sweat fluid through vasopressin-mediated water reabsorption.' },
+    { pmid: '31608304', frase: 'The result is a hypotonic final sweat excreted onto the skin surface' },
+    { pmid: '28332116', frase: 'In some situations, especially when exercise is prolonged, high-intensity, and/or in a hot environment, sweat losses can be sufficient to cause excessive water/electrolyte imbalances and impair performance' },
+  ],
+  256: [
+    { pmid: '28332116', frase: 'The result is a hypotonic (with respect to Na+ and Cl−) final sweat excreted onto the skin surface' },
+    { pmid: '28332116', frase: 'whole-body sweat [Na+] is approximately 10-70 mmol/L' },
+    { pmid: '26070030', frase: 'Forearm sweat [Na+] and predicted whole-body sweat [Na+] were 43.6 ± 18.2 (12.6-104.8) mmol · L(-1) and 35.9 ± 10.4 (18.2-70.8) mmol · L(-1), respectively.' },
+    { pmid: '16180947', frase: 'The present review demonstrates why fluid overload predominates over electrolyte loss in the aetiology of exercise-associated hyponatraemia (EAH), and why the excretion of electrolyte-dilute urine is highly effective in correcting EAH (nonetheless, loss of sodium and potassium is significant in long events in warm weather).' },
+    { pmid: '23099986', frase: 'The pathophysiological mechanisms include increased loss of sodium through sweating and excessive intake of hypotonic fluids during and after the sporting event.' },
+  ],
+  257: [
+    { pmid: '20524712', frase: '(i) stimulatory effects of exercise intensity and duration on [AVP](p)' },
+    { pmid: '18349067', frase: '(AVP)(p) was markedly elevated after the ultramarathon despite unchanged plasma [Na(+)]' },
+    { pmid: '18349067', frase: 'Increases in the plasma (AVP)(p) (3.9-fold), oxytocin (1.9-fold), brain natriuretic peptide (4.5-fold), and IL-6 (12.5-fold) were highly significant (P < 0.0001).' },
+    { pmid: '32097926', frase: 'Non-osmotic arginine vasopressin (AVP) remains the unifying pathogenic stimulus to abnormal renal water retention in acute symptomatic EAH.' },
+    { pmid: '34867470', frase: 'Overdrinking and non-osmotic arginine vasopressin release are the main risk factors for exercise-associated hyponatremia (EAH) in ultra-marathon events.' },
+    { pmid: '23099986', frase: 'In the genesis of EAH seems to have a decisive role the inadequate secretion of AVP by non osmotic stimuli, including IL-6.' },
+  ],
+  258: [
+    { pmid: '11560078', frase: 'An increase in plasma catecholamines occurred only during exercise, together with a reduction in creatinine clearance and more marked increases in plasma renin and aldosterone than during passive heat exposure (P < 0.05).' },
+    { pmid: '11560078', frase: 'During the two dehydration procedures, the decreases in urine flow and sodium excretion were more marked during exercise (P < 0.05).' },
+    { pmid: '28363731', frase: '82% of runners developed an increase in creatinine level equivalent to AKIN-defined AKI stages 1 and 2.' },
+    { pmid: '29525855', frase: 'In Study 2, RBF showed no significant decrease until 80% LaBP, and showed a significant decrease (31%) at 100% LaBP compared with at rest (p < 0.01).' },
+  ],
+  // Supuesto validado por Edu (26 nov 2026, S9): respaldan el resultado (más duración, más hiponatremia), no el mecanismo (más bebida total).
+  259: [
+    { pmid: '23099986', frase: 'The incidence of hyponatremia, in fact, increases with duration, especially 4-8 hours after the start of the race.' },
+    { pmid: '15829535', frase: 'a racing time of >4:00 hours (odds ratio for the comparison with a time of <3:30 hours, 7.4; 95 percent confidence interval, 2.9 to 23.1)' },
+  ],
+  260: [{ pmid: '32097926', frase: 'Mild-to-moderate EAH (without encephalopathy) can be treated with either fluid restriction or an oral bolus of a hypertonic saline solution.' }],
 };
 
 /**
@@ -484,5 +553,6 @@ export function frasesDeCasosYAvisos(m: Modelo): { donde: string; f: Frase }[] {
   return [
     ...m.casos.flatMap((c) => (c.fuentes ?? []).map((f) => ({ donde: `caso ${c.id}`, f }))),
     ...(m.avisos?.correccionRapida?.fuentes ?? []).map((f) => ({ donde: 'aviso de corrección rápida', f })),
+    ...(m.avisos?.hiponatremiaEjercicio?.fuentes ?? []).map((f) => ({ donde: 'aviso de hiponatremia del ejercicio', f })),
   ];
 }

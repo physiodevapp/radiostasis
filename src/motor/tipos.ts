@@ -219,6 +219,11 @@ export interface Expectativa {
    * que salir («no»: ninguno). Sin él, no se comprueba (R17).
    */
   aviso?: NivelCorreccion | 'no';
+  /**
+   * Fase N7, solo en «horas»: ¿tiene que salir el aviso de hiponatremia del
+   * ejercicio (S15–S16)? Sin él, no se comprueba.
+   */
+  avisoEjercicio?: boolean;
   /** Causas que cambian respecto al caso base («sin acceso al agua»). */
   ajustes?: Record<string, number>;
   /** Texto de la condición, tal como aparece en la tabla. */
@@ -313,6 +318,8 @@ export interface AvisosTema {
   notas?: Interaccion[];
   /** Fase N6: aviso de corrección rápida de una hiponatremia crónica (solo en «horas»). */
   correccionRapida?: CorreccionRapida;
+  /** Fase N7: aviso de hiponatremia del ejercicio (solo en «horas», con la prueba encima). */
+  hiponatremiaEjercicio?: HiponatremiaEjercicio;
   fueraDeRango: {
     /** Texto del chip. */
     etiqueta: string;
@@ -351,6 +358,23 @@ export interface CorreccionRapida {
   natremia: string;
   /** Niveles, por la flecha de la natremia de partida. */
   niveles: { nivel: NivelCorreccion; natremiaPartida: Flecha[]; titulo: string; texto: string }[];
+  /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
+  fuentes: Frase[];
+}
+
+/**
+ * Fase N7 (S15–S17 de docs/natremia/revision-n7-fable.md): un solo nivel. Sale
+ * en «horas» con la prueba por encima de 0, si la natremia final es «↓» o
+ * menos y la de partida era «=». Con una partida ya baja, el aviso es el que
+ * toque de la N6.
+ */
+export interface HiponatremiaEjercicio {
+  /** Nodo de la prueba de resistencia. */
+  prueba: string;
+  /** Nodo de la natremia. */
+  natremia: string;
+  titulo: string;
+  texto: string;
   /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
   fuentes: Frase[];
 }

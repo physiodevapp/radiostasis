@@ -1,6 +1,7 @@
 import type { Nodo, Relacion } from '../motor/tipos';
 import { nodosAguaSodio, relacionesAguaSodio } from './agua-sodio';
 import { nodosEjercicio, relacionesEjercicio } from './ejercicio';
+import { nodosEjercicioAgua, relacionesEjercicioAgua } from './ejercicio-agua';
 import { nodosFarmacos, relacionesFarmacos } from './farmacos';
 import type { Biblioteca } from './importar';
 import { nodosBase } from './nodos';
@@ -13,11 +14,12 @@ import { nodosTratamientos, relacionesTratamientos } from './tratamientos';
  * su frase (`bibliografia.ts`). Cada tema importa lo que usa con `importar.ts`.
  * Sale de la hipertensión, el primer tema, y de la natremia (fase N3:
  * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–236; fase N6:
- * tratamientos, `tratamientos.ts`, relaciones 237–250).
+ * tratamientos, `tratamientos.ts`, relaciones 237–250; fase N7: ejercicio,
+ * `ejercicio-agua.ts`, relaciones 251–260).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));
