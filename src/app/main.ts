@@ -900,7 +900,8 @@ function ponerVistaPanel(v: VistaPanel, foco = false) {
     // Con el dedo, los mandos se giran manteniéndolos pulsados (mando.ts).
     : v === 'causas' ? (dedo() ? 'Mantén pulsado un mando y gíralo · toca su placa para ver la ficha' : 'Gira un mando · toca su placa para ver la ficha')
     : v === 'farmacos' ? `${dedo() ? 'Mantén pulsada la dosis y gírala' : 'Gira la dosis'} · toca la placa para ver la ficha del ${textosFarmacos.tipo.toLowerCase()}`
-    : textosPrueba ? `${dedo() ? 'Mantén pulsada una rueda y gírala' : 'Gira una rueda'} · ${textosPrueba.ayuda} · toca la placa para ver la ficha`
+    // V22 (revisión de la N7c): sin «actúan en Horas», que ya dicen el rótulo y la pastilla de cada rueda.
+    : textosPrueba ? `${dedo() ? 'Mantén pulsada una rueda y gírala' : 'Gira una rueda'} · toca la placa para ver la ficha`
     : 'Elige el momento y la intensidad · toca la placa para ver la ficha';
   pintarVariantes();
   movil?.elegirVista(v);

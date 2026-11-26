@@ -308,6 +308,29 @@ describe('aviso de hiponatremia del ejercicio (S15–S17)', () => {
     expect(aviso({ bebidaPrueba: 1 })).toBe(false);
   });
 
+  // D3 de la revisión de la N7c (docs/natremia/revision-n7c-fable.md), aprobada por Edu el 26 nov 2026.
+  it('D3: exige además beber por encima de «según la sed»: prueba corta y desmopresina plena dan «↓» sin aviso', () => {
+    const e = { pruebaResistencia: 0.2, desmopresina: 1 };
+    const r = simular(natremia, e, 'horas');
+    expect(['↓', '↓↓']).toContain(flecha(r.valores.natremia));
+    expect(flecha(r.base!.natremia)).toBe('=');
+    expect(aviso(e)).toBe(false);
+    // Sin la condición de la bebida, sí saldría (era el fallo).
+    const sinBebida = { ...reglas, hiponatremiaEjercicio: { ...reglas.hiponatremiaEjercicio!, bebida: undefined } };
+    expect(!!avisoHiponatremiaEjercicio(sinBebida, e, r.valores, r.base, 'horas')).toBe(true);
+  });
+
+  it('D3: la condición de la bebida no cambia el aviso de ningún caso de la natremia', () => {
+    const sinBebida = { ...reglas, hiponatremiaEjercicio: { ...reglas.hiponatremiaEjercicio!, bebida: undefined } };
+    for (const c of natremia.casos)
+      for (const partida of ['aguda', 'cronica'] as Partida[]) {
+        const e = { ...c.causas, ...c.farmacos, ...c.ejercicio };
+        const r = simular(natremia, e, 'horas', { partida });
+        expect(!!avisoHiponatremiaEjercicio(reglas, e, r.valores, r.base, 'horas'), `caso ${c.id} (${partida})`)
+          .toBe(!!avisoHiponatremiaEjercicio(sinBebida, e, r.valores, r.base, 'horas'));
+      }
+  }, 30000);
+
   it('S16: exige la natremia de partida «=» (un SIADH que hace una prueba no lo da: el aviso es el de la N6)', () => {
     const e = { adhAutonoma: 1, pruebaResistencia: 0.3 };
     const r = simular(natremia, e, 'horas');
@@ -321,6 +344,6 @@ describe('aviso de hiponatremia del ejercicio (S15–S17)', () => {
     expect(a.texto).toContain('solo un análisis la confirma');
     expect(a.texto).toContain('salino al 3 % en bolos');
     expect(a.texto).not.toMatch(/nunca/i);
-    expect(a.fuentes.map((f) => f.pmid).sort()).toEqual(['16180947', '16180947', '17465635', '17465635', '32097926', '32097926', '32097926']);
+    expect(a.fuentes.map((f) => f.pmid).sort()).toEqual(['16180947', '16180947', '17465635', '17465635', '29365179', '32097926', '32097926', '32097926', '32097926']);
   });
 });

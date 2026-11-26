@@ -48,7 +48,6 @@ export const textos: TextosTema = {
   prueba: {
     rotulo: 'El día de la prueba',
     detalle: 'solo en «Horas»',
-    ayuda: 'actúan en «Horas», el día de la prueba',
     notaHoras: 'El día de la prueba: la prueba y las horas siguientes. La persona parte de su estado habitual',
     tiempo: 'Horas · el día de la prueba',
     fuera: 'La prueba, la bebida y el calor solo actúan en «Horas»: el día de la prueba. En esta escala no hacen nada.',
@@ -233,19 +232,19 @@ export const queMirar: Record<number, string> = {
   34: 'Control: la desmopresina baja la natremia de una persona sana. La ADH propia y la sed se frenan.',
   35: 'Con la misma polidipsia que el caso 28, el asa apenas mueve la natremia, al contrario que la tiazida. Baja el volumen extracelular y la orina sale abundante.',
   36: 'La polidipsia crónica deja la natremia poco baja y el cerebro adaptado. El salino hipertónico la normaliza en 24 horas y la célula se encoge: el aviso es de precaución, porque la natremia de partida no era muy baja. Es un caso para ver el aviso: una hiponatremia leve sin síntomas no se trata con salino hipertónico.',
-  // Fase N7c: casos de ejercicio, en «Horas»: el día de la prueba (S3). Redactados por Opus 5.5 el 26 nov 2026; pendientes de Fable 5.2.
-  37: 'El día de una maratón en fresco, bebiendo según la sed. La ADH sube con el esfuerzo y se orina poco, pero lo que se bebe cubre el sudor: la natremia y la célula del cerebro quedan normales. Es la primera llave de la hiponatremia del ejercicio, sin la segunda. Gira la bebida hacia «de más» (caso 38).',
+  // Fase N7c: casos de ejercicio, en «Horas»: el día de la prueba (S3). Redactados por Opus 5.5 el 26 nov 2026; revisados por Fable 5.2 (docs/natremia/revision-n7c-fable.md, W1–W8).
+  37: 'El día de una maratón en fresco, bebiendo según la sed. La ADH sube con el esfuerzo y se orina poco, pero lo que se bebe cubre el sudor: la natremia y la célula del cerebro quedan normales. Es una de las dos llaves de la hiponatremia del ejercicio, el riñón que ahorra orina, sin la otra: beber de más. Gira la bebida hacia «de más» (caso 38).',
   38: 'La misma maratón bebiendo de más. Sobra agua: la natremia baja y la célula del cerebro se hincha. Sale el aviso. Mira la ADH: no está alta, pero tampoco frenada, como tendría que estar con la osmolaridad baja; por eso la orina no sale diluida. Compara con el caso 39, sin prueba.',
-  39: 'Control: el mismo hábito de bebida un día sin prueba. La ADH se frena y sale mucha orina diluida: la natremia apenas se mueve. No es la misma agua que en el caso 38: con la prueba, el mismo hábito suma más agua porque dura horas, y la ADH del esfuerzo no deja eliminarla.',
-  40: 'Calor sin beber: el otro extremo. Se suda mucho y no se repone: la natremia sube, la célula del cerebro se encoge y baja el volumen. La sed y la ADH están muy altas, la orina sale escasa y concentrada, y suben la renina y la creatinina.',
-  41: 'Con el mismo calor, bebiendo según la sed, la natremia sube mucho menos que sin beber (caso 40): la sed repone parte del sudor. El agua del cuerpo baja y la creatinina sube.',
-  42: 'El mismo día de calor en una persona mayor: nota menos la sed y la natremia sube más que en el joven (caso 41). La célula del cerebro se encoge.',
-  43: 'Control: una prueba corta en fresco, bebiendo según la sed, apenas mueve nada. La ADH del esfuerzo aparece en las pruebas largas.',
+  39: 'Control: el mismo hábito de bebida un día sin prueba. La ADH se frena y sale más orina, y diluida: la natremia apenas se mueve. En el caso 38 cambian dos cosas: entra más agua, porque con ese hábito se bebe de más durante todas las horas de la prueba, y la ADH del esfuerzo no deja eliminarla.',
+  40: 'Una maratón con calor y sin beber: el otro extremo. Se suda mucho y no se repone: la natremia sube, la célula del cerebro se encoge y baja el volumen. La sed y la ADH están muy altas, la orina sale escasa y concentrada, y suben la renina y la creatinina.',
+  41: 'Con el mismo calor, bebiendo según la sed, la natremia apenas sube (sale «=»), mucho menos que sin beber (caso 40): la sed repone casi todo el sudor. El agua del cuerpo baja y la creatinina sube.',
+  42: 'El mismo día de calor en una persona mayor: nota menos la sed y la natremia sube más que en el joven (caso 41): aquí ya sale «↑». La célula del cerebro se encoge.',
+  43: 'Control: una prueba corta en fresco, bebiendo según la sed, apenas mueve nada: solo sube un poco la sed, porque algo se suda. La ADH del esfuerzo aparece en las pruebas largas.',
   44: 'La hiponatremia del caso 38 con salino 0,9 %: llena el volumen, la ADH se frena y sale orina diluida y con sodio, pero la natremia no mejora en estas horas. No se aconseja: aumenta la sobrecarga. Compara con el hipertónico (caso 45).',
   45: 'La misma hiponatremia con salino hipertónico a dosis baja: la natremia mejora y la célula del cerebro se hincha menos. Sin aviso de corrección rápida: es aguda, el cerebro no se había adaptado.',
-  46: 'Una maratón en fresco sin beber: se pierde agua por el sudor y la natremia sube algo. La sed y la ADH están muy altas. Compara nada, según la sed y de más: casos 46, 37 y 38.',
+  46: 'Una maratón en fresco sin beber: se pierde agua por el sudor y la natremia sube algo. La sed y la ADH están muy altas. Compara las tres bebidas en la misma maratón: nada (este caso), según la sed (caso 37) y de más (caso 38).',
   47: 'Una ultra bebiendo de más: la natremia baja más que en la maratón (caso 38), con aviso. Aquí la ADH sí está alta y la orina es escasa.',
-  48: 'La misma hiponatremia del caso 38 con restricción hídrica: sin el agua de más, la natremia vuelve a lo normal y no hay aviso. El agua sobrante era la causa.',
+  48: 'La misma hiponatremia del caso 38 con restricción hídrica: sin el agua de más, la natremia vuelve a lo normal y no hay aviso. El agua sobrante era la causa. La sed y la ADH salen altas: la restricción a tope corta también lo que se bebe por sed.',
 };
 
 export const notaRetencion = '';

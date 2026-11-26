@@ -1,5 +1,7 @@
 # Natremia — Revisión de Fable 5.2 de los textos de la N7c (ejercicio)
 
+**Aprobada por Edu el 26 nov 2026: V1–V22, W1–W8, F1–F11 y D1–D8 con la recomendación de Fable.**
+
 26 nov 2026 · revisión fisiológica y docente de la sección «Fase N7c» de `docs/natremia/revision-fichas.md` (rama `n7-ejercicio`, commit `9857d03`): las 4 fichas nuevas (E6, E7, E8 y M16), los «En este caso» de los casos 37–48 en otras fichas, «Qué mirar» de los casos 37–48, los textos de la interfaz del día de la prueba, los niveles de las ruedas y el aviso de hiponatremia del ejercicio. También el encargo para el modo diseño (`docs/natremia/encargo-n7-diseno.md`). No se ha tocado código, datos, tests ni otros documentos: este archivo es lo único que cambia. **Lo marcado [MODELO], [VISTA] o [CONTENIDO NUEVO] necesita el visto bueno de Edu.**
 
 ## Resumen

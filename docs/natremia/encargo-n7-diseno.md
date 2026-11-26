@@ -2,6 +2,8 @@
 
 26 nov 2026 · Ronda corta para el modo diseño de claude.ai. Todo lo que va a partir de «Encargo» es el texto que hay que pegar. Las notas de este primer apartado son para Edu.
 
+Corregido el 26 nov 2026 con E1–E6 de la revisión de Fable 5.2 (`docs/natremia/revision-n7c-fable.md`, apartado 6; D8, aprobada por Edu): el sudor también sale con calor sin prueba, con el sudor las células también pierden agua, el sudor lleva algo de sodio, el caso 41 en la tabla, «con mucho sudor» y el balance entre lo que entra y lo que sale.
+
 ## Notas para Edu
 
 - **Dónde:** claude.ai, modo diseño, en el lienzo de la N4 («Radiostasis — Natremia», https://claude.ai/code/artifact/4bcfbe42-53d2-4443-bb04-3e1a166b3832) o en una conversación nueva con el sistema de diseño «Radiostasis» (https://claude.ai/code/artifact/66ea3313-e7c3-4521-a056-c74ba275394a). Copia el texto desde «Encargo» hasta el final.
@@ -23,10 +25,10 @@ Tu trabajo: **colocar en la vista una salida «sudor»** que se lea en el móvil
 
 ### Qué hay que colocar
 
-1. **Salida «sudor»**: agua que sale del cuerpo por la piel, con algo de sodio (mucho menos que el plasma: unas cuatro veces menos). Sale del **volumen extracelular** (como las pérdidas digestivas), no de las células.
-   - Solo existe en «Horas» con la prueba puesta (el día de la prueba). En las demás escalas, y sin prueba, no se dibuja.
-   - Lo mueve el mecanismo «sudor» del modelo (de 0 a +1; en reposo, 0). Tiene que leerse su intensidad (más o menos gotas, ritmo, grosor…) y, como siempre, una flecha («sudor ↑», «sudor ↑↑»): subir o bajar nunca solo por color.
-   - Distinguirlo de las pérdidas digestivas, que llevan agua y sodio a partes iguales: el sudor «lleva poco sodio». Valora si se dice con el dibujo (gotas claras, sin partículas de sodio o con muy pocas) o con el rótulo.
+1. **Salida «sudor»**: agua que sale del cuerpo por la piel, con algo de sodio (mucho menos que el plasma: unas cuatro veces menos). Sale del **volumen extracelular** (como las pérdidas digestivas), no de las células. Pero como lleva poco sodio, lo que queda fuera de las células se concentra y las células también pierden agua: la flecha blanca de las células al intersticio tiene que verse con el sudor (caso 40: natremia ↑, células ↓). Es la diferencia con las pérdidas digestivas, que solo vacían el extracelular.
+   - Solo existe en «Horas», cuando el sudor del modelo es mayor que 0: con la prueba, con el calor o con los dos (con calor a tope y sin prueba también se suda mucho y la natremia sube). En las demás escalas no se dibuja.
+   - Lo mueve el mecanismo «sudor» del modelo (de 0 a +1; sin prueba ni calor, 0). Tiene que leerse su intensidad (más o menos gotas, ritmo, grosor…) y, como siempre, una flecha («sudor ↑», «sudor ↑↑»): subir o bajar nunca solo por color.
+   - Distinguirlo de las pérdidas digestivas, que llevan agua y sodio a partes iguales: el sudor «lleva poco sodio». Valora si se dice con el dibujo (gotas claras, con muy pocas partículas de sodio: más o menos una por cada cuatro del plasma, no sin ninguna) o con el rótulo.
 2. **Opcional: un indicador de «el día de la prueba»** dentro de la vista (por ejemplo, una pequeña figura corriendo o un rótulo). Hoy lo dicen la nota bajo la escala de tiempo («El día de la prueba: la prueba y las horas siguientes») y el chip de ejercicio de la cabecera. Solo si no satura.
 
 ### Lo que no se puede mover (y los conflictos que he encontrado)
@@ -53,14 +55,19 @@ Todos en «Horas», el día de la prueba, con la persona en su estado habitual. 
 | 37 · Maratón en fresco, según la sed | +0,21 | 0,49 | +0,02 | −0,04 | −0,03 | −0,02 | −0,06 | +0,09 | +0,43 | −0,03 | −0,56 | +0,43 |
 | 38 · Maratón en fresco, bebiendo de más | +0,21 | 0,64 | +0,18 | −0,04 | +0,04 | +0,03 | **−0,25** | **+0,36** | −0,07 | −0,24 | +0,07 | −0,08 |
 | 40 · Maratón con calor, sin beber | **+0,65** | 0,31 | −0,47 | −0,12 | −0,35 | −0,26 | **+0,43** | **−0,38** | +0,82 | +0,92 | −0,77 | +0,61 |
+| 41 · Maratón con calor, bebiendo según la sed | **+0,65** | 0,63 | −0,21 | −0,12 | −0,24 | −0,18 | +0,13 | −0,13 | +0,64 | +0,54 | −0,71 | +0,55 |
 | 46 · Maratón en fresco, sin beber | +0,21 | 0,31 | −0,18 | −0,03 | −0,12 | −0,09 | +0,19 | −0,19 | +0,67 | +0,61 | −0,71 | +0,56 |
 | 47 · Ultra en fresco, bebiendo de más | +0,34 | 0,70 | +0,23 | −0,06 | +0,04 | +0,03 | **−0,33** | **+0,44** | +0,51 | −0,30 | −0,62 | +0,48 |
 
+En el caso 39 (el mismo hábito de bebida sin prueba ni calor) no hay sudor: sudor 0.
+
 Lo que el dibujo tiene que dejar ver de un vistazo:
+- **El balance:** el dibujo tiene que dejar comparar de un vistazo lo que entra (bebida) con lo que sale (sudor y orina): la natremia depende de ese balance, no del sudor solo.
 - **38 frente a 40:** en el 38 entra más agua (bebida) de la que sale (sudor y orina): la natremia baja y la célula del cerebro se hincha. En el 40 sale mucho sudor y apenas se bebe: la natremia sube y la célula se encoge.
+- **41:** el mismo sudor que el 40 con la bebida repuesta casi del todo: mucho sudor y natremia «=».
 - **46:** el mismo sudor que el 38 sin beber: la natremia sube algo.
 - **47:** más sudor que la maratón y aun así la natremia baja más: manda lo que se bebe.
-- Con el sudor al máximo (caso 40) el sodio corporal apenas baja (−0,12): se va sobre todo agua.
+- Con mucho sudor (caso 40) el sodio corporal apenas baja (−0,12): se va sobre todo agua.
 
 ### Dispositivos
 
@@ -70,7 +77,7 @@ Lo que el dibujo tiene que dejar ver de un vistazo:
 
 ### Entregables
 
-1. **`NatremiaVista.dc.html` actualizado** (o un archivo nuevo, `NatremiaSudor.dc.html`): la vista con el sudor en los casos 38, 40, 46 y 47, y el caso 6 (pérdidas digestivas) con la prueba puesta a la vez, para ver los dos tubos juntos. En Retro y en Clásico.
+1. **`NatremiaVista.dc.html` actualizado** (o un archivo nuevo, `NatremiaSudor.dc.html`): la vista con el sudor en los casos 38, 40, 41, 46 y 47, y el caso 6 (pérdidas digestivas) con la prueba puesta a la vez, para ver los dos tubos juntos. En Retro y en Clásico.
 2. **`NatremiaMovil.dc.html` actualizado:** el móvil con el caso 38 y con el 40.
 3. **Filas nuevas de la tabla «valor del modelo → propiedad visual»:** qué mueve el sudor (por ejemplo, «periodo de las gotas = 1,8 / (0,4 + sudor)», como las pérdidas digestivas), dónde va, cuándo se ve y qué rótulo lleva en escritorio y en el móvil. Si se mueve algún elemento existente, sus coordenadas nuevas.
 

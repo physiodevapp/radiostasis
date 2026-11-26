@@ -269,6 +269,9 @@ export const articulos: Record<string, Articulo> = {
   '28363731': { cita: 'Mansour SG, Verma G, Pata RW, Martin TG, Perazella MA, Parikh CR. Kidney Injury and Repair Biomarkers in Marathon Runners. Am J Kidney Dis. 2017;70(2):252-261.', comprobado: 'resumen' },
   '21346332': { cita: 'Noakes TD. Is drinking to thirst optimum? Ann Nutr Metab. 2010;57 Suppl 2:9-17.', comprobado: 'resumen' },
   '21823061': { cita: 'Bürge J, Knechtle B, Knechtle P, Gnädinger M, Rüst CA, Rosemann T. Maintained serum sodium in male ultra-marathoners--the role of fluid intake, vasopressin, and aldosterone in fluid and electrolyte regulation. Horm Metab Res. 2011;43(9):646-52.', comprobado: 'resumen' },
+  // Revisión de Fable de la N7c (D1), aprobada por Edu el 26 nov 2026: el golpe de calor (citas de PubMed el 26 nov 2026).
+  '29365179': { cita: 'Oh RC, Malave B, Chaltry JD. Collapse in the Heat - From Overhydration to the Emergency Room - Three Cases of Exercise-Associated Hyponatremia Associated with Exertional Heat Illness. Mil Med. 2018;183(3-4):e225-e228.', comprobado: 'resumen' },
+  '21948122': { cita: "Asplund CA, O'Connor FG, Noakes TD. Exercise-associated collapse: an evidence-based review and primer for clinicians. Br J Sports Med. 2011;45(14):1157-62.", comprobado: 'resumen' },
 };
 
 /**
@@ -542,6 +545,18 @@ export const fuentesDeTextos: FuenteTexto[] = [
   { pmid: '39009016', afirmacion: 'La restricción hídrica no siempre basta', fichas: ['natremia:restriccionHidrica'], frase: 'Almost half of the syndrome of inappropriate antidiuretic hormone (SIADH) patients do not respond to FR as first-line therapy.' },
   { pmid: '38652561', afirmacion: 'En la clínica el vaptán puede subir la natremia de más', fichas: ['natremia:vaptan'], frase: 'the associated risk of serum sodium overcorrection limits its use' },
   { pmid: '38652561', afirmacion: 'Sobrecorrección más frecuente con tolvaptán que con urea', fichas: ['natremia:vaptan'], frase: 'Overcorrection rates were significantly higher with tolvaptan compared with urea at 43% and 9%, respectively.' },
+  // Revisión de Fable de la N7c (docs/natremia/revision-n7c-fable.md, F1–F11; D5), aprobada por Edu el 26 nov 2026: fichas del ejercicio.
+  { pmid: '32097926', afirmacion: 'También en pruebas más cortas y en deportes de equipo', fichas: ['natremia:pruebaResistencia'], frase: 'Cases of hyponatremia are mostly reported after endurance sports, but are also observed after shorter duration events and in team sport athletes.' },
+  { pmid: '16180947', afirmacion: 'La cuenta del sudor: el sodio que falta baja la natremia como algo más de un litro de agua retenida', fichas: ['natremia:sudor'], frase: 'a loss of 159 mEq of sodium plus potassium (roughly equivalent to 1.5 teaspoons of table salt) would be required to produce the same effect as the net increase of 1 L water' },
+  { pmid: '32097177', afirmacion: 'Las pastillas de sal no la han prevenido', fichas: ['natremia:bebidaPrueba'], frase: 'Sodium supplementation did not prevent EAH nor cause hypernatremia.' },
+  { pmid: '32097177', afirmacion: 'En un estudio de ultras, el calor fue un factor de riesgo', fichas: ['natremia:calor'], frase: 'This was the first study to show that hot race climates are an independent risk factor for EAH and hypernatremia.' },
+  { pmid: '29955376', afirmacion: 'La hiponatremia también con frío, bebiendo mucho (Boston en primavera)', fichas: ['natremia:calor'], frase: 'Hyponatremia has been associated with high fluid intake in races performed under cool weather, such as the Boston Marathon during spring.' },
+  { pmid: '32097177', afirmacion: 'Sobre todo en corredores lentos', fichas: ['natremia:pruebaResistencia'], frase: 'averaged 5 to 6 hours longer to cover 50 miles (80 km) than the other participants' },
+  { pmid: '17465635', afirmacion: 'Pesar en la prueba: ganar peso avisa antes de la confusión', fichas: ['natremia:pruebaResistencia', 'natremia:bebidaPrueba'], frase: 'by monitoring weight changes during races to detect positive fluid balance before the onset of mental status changes' },
+  { pmid: '28781178', afirmacion: 'Ganar peso se asocia a la hiponatremia del ejercicio', fichas: ['natremia:pruebaResistencia', 'natremia:bebidaPrueba'], frase: 'Body weight gain correlated with EAH (r=-0.21, P = .02).' },
+  { pmid: '28363731', afirmacion: 'La creatinina subió en la mayoría «en un estudio»: 22 corredores', fichas: ['natremia:pruebaResistencia'], frase: '22 marathon runners were included.' },
+  { pmid: '29365179', afirmacion: 'La hiponatremia se confunde con el golpe de calor', fichas: ['natremia:calor'], frase: 'Symptoms of hyponatremia can be mistaken for heat exhaustion or heat stroke.' },
+  { pmid: '21948122', afirmacion: 'Ante un corredor desplomado, descartar primero lo grave: el golpe de calor o la hiponatremia', fichas: ['natremia:calor'], frase: 'providers must first maintain vigilance for other potential life-threatening aetiologies that cause collapse, such as cardiac arrest, exertional heat stroke or exercise-associated hyponatraemia' },
 ];
 
 /**

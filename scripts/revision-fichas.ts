@@ -190,7 +190,7 @@ if (tema.id !== 'hipertension') {
   }
   if (t.prueba) {
     l.push(
-      `- **Pestaña «Ejercicio» (fase N7c):** rótulo «${t.prueba.rotulo}» · ${t.prueba.detalle}; ayuda: «Gira una rueda · ${t.prueba.ayuda} · toca la placa para ver la ficha»`,
+      `- **Pestaña «Ejercicio» (fase N7c):** rótulo «${t.prueba.rotulo}» · ${t.prueba.detalle}; ayuda: «Gira una rueda · toca la placa para ver la ficha»`,
       `- **«Horas» el día de la prueba:** escala «${t.prueba.tiempo}»; nota: ${t.prueba.notaHoras}`,
       `- **Ruedas de la prueba fuera de «Horas»:** ${t.prueba.fuera}`,
       `- **Niveles de las ruedas:** ${modelo.nodos.filter((n) => n.tipo === 'ejercicio').map((n) => `${n.nombre}: ${(n.niveles ?? []).map(([, x]) => x).join(', ')}`).join(' · ')}`,

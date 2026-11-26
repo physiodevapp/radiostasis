@@ -371,6 +371,13 @@ export interface CorreccionRapida {
 export interface HiponatremiaEjercicio {
   /** Nodo de la prueba de resistencia. */
   prueba: string;
+  /**
+   * Revisión de la N7c (D3): nodo de la bebida de la prueba. Con él, el aviso
+   * exige además beber por encima de «según la sed» (0): sin beber de más, la
+   * prueba sola nunca da «↓», y una hiponatremia que no es del ejercicio (una
+   * desmopresina, por ejemplo) no debe dar este aviso.
+   */
+  bebida?: string;
   /** Nodo de la natremia. */
   natremia: string;
   titulo: string;

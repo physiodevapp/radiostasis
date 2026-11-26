@@ -107,6 +107,8 @@ export function avisoCorreccionRapida(
  * «horas», con la prueba por encima de 0 (`entradas`), la natremia final en
  * «↓» o menos y la natremia de partida (`base`) en «=». Con una partida ya
  * baja (un SIADH que hace una prueba), no sale: el aviso es el de la N6.
+ * Revisión de la N7c (D3): con `bebida`, exige además la bebida de la prueba
+ * por encima de 0 (más que según la sed).
  */
 export function avisoHiponatremiaEjercicio(
   reglas: AvisosTema,
@@ -117,6 +119,7 @@ export function avisoHiponatremiaEjercicio(
 ): HiponatremiaEjercicio | undefined {
   const a = reglas.hiponatremiaEjercicio;
   if (!a || escala !== 'horas' || !base || (entradas[a.prueba] ?? 0) <= 0) return undefined;
+  if (a.bebida && (entradas[a.bebida] ?? 0) <= 0) return undefined;
   if (!['↓', '↓↓'].includes(flecha(valores[a.natremia] ?? 0))) return undefined;
   return flecha(base[a.natremia] ?? 0) === '=' ? a : undefined;
 }

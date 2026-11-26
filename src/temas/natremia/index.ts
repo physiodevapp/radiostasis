@@ -186,12 +186,14 @@ export const avisos: AvisosTema = {
       { pmid: '30948456', frase: 'We did not find any evidence that rapid correction of hypernatremia is associated with a higher risk for mortality, seizure, alteration of consciousness, and/or cerebral edema in critically ill adult patients' },
     ],
   },
-  // Fase N7 (S15–S17): un nivel; solo con la natremia de partida «=». Texto del apartado 4 de la revisión; N7c: «pueden empezar horas después de la meta» (17465635, error 5 del apartado 6). Pendiente de Fable 5.2.
+  // Fase N7 (S15–S17): un nivel; solo con la natremia de partida «=». Texto del apartado 4 de la revisión; N7c: «pueden empezar horas después de la meta» (17465635, error 5 del apartado 6).
+  // Revisión de la N7c (docs/natremia/revision-n7c-fable.md): V21 (la ADH «no se frena del todo», el golpe de calor, D1, y la forma leve, D4) y D3 (exige la bebida por encima de «según la sed»).
   hiponatremiaEjercicio: {
     prueba: 'pruebaResistencia',
+    bebida: 'bebidaPrueba',
     natremia: 'natremia',
     titulo: 'Hiponatremia del ejercicio',
-    texto: 'Ha entrado más agua de la que se pierde y, con la ADH del esfuerzo, el riñón no elimina el exceso: las células del cerebro se hinchan. Los síntomas son vagos (sensación de hinchazón, vómitos, dolor de cabeza, confusión), pueden empezar horas después de la meta y solo un análisis la confirma. No se trata bebiendo: el agua, las bebidas deportivas y el suero salino 0,9 % aumentan la sobrecarga. Con confusión u otros síntomas del cerebro es una urgencia: salino al 3 % en bolos.',
+    texto: 'Ha entrado más agua de la que se pierde y el riñón no elimina el exceso, porque la ADH del esfuerzo no se frena del todo: las células del cerebro se hinchan. Los síntomas son vagos (sensación de hinchazón, vómitos, dolor de cabeza, confusión), pueden empezar horas después de la meta y se confunden con los del golpe de calor: solo un análisis la confirma. No se trata bebiendo: el agua, las bebidas deportivas y el suero salino 0,9 % aumentan la sobrecarga. Si es leve, se trata dejando de beber. Con confusión u otros síntomas del cerebro es una urgencia: salino al 3 % en bolos.',
     fuentes: [
       { pmid: '17465635', frase: 'Both excessive fluid intake and a concurrent decrease in urine formation contribute to this rapid-onset, predominantly dilutional, decrease in serum sodium, which can result in life-threatening pulmonary and cerebral oedema.' },
       { pmid: '17465635', frase: 'cases occurring after only moderate fluid intake or presenting hours after races' },
@@ -200,6 +202,10 @@ export const avisos: AvisosTema = {
       { pmid: '32097926', frase: 'Severe EAH (with encephalopathy) is a life-threatening emergency and should be urgently treated with intravenous 100 mL boluses of 3% saline until the resolution of encephalopathy symptoms.' },
       { pmid: '16180947', frase: 'Administration of a sports drink to an athlete with fluid overload hyponatraemia further lowers [Na+]p and increases fluid overload.' },
       { pmid: '16180947', frase: 'Administration of either a sports drink or normal (0.9%) saline increases fluid overload.' },
+      // V21 (D1): se confunde con el golpe de calor.
+      { pmid: '29365179', frase: 'Symptoms of hyponatremia can be mistaken for heat exhaustion or heat stroke.' },
+      // V21 (D4): la forma leve se trata dejando de beber.
+      { pmid: '32097926', frase: 'Mild-to-moderate EAH (without encephalopathy) can be treated with either fluid restriction or an oral bolus of a hypertonic saline solution.' },
     ],
   },
   fueraDeRango: {

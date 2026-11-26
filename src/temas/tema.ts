@@ -145,8 +145,6 @@ export interface TextosTema {
     /** Rótulo de la rejilla y su detalle. */
     rotulo: string;
     detalle: string;
-    /** Ayuda del panel en la pestaña «Ejercicio» (entre «Gira una rueda» y «toca la placa…»). */
-    ayuda: string;
     /** Nota bajo la escala en «Horas» con una rueda de la prueba girada (S3). */
     notaHoras: string;
     /** Nombre del tiempo en «Horas» con la prueba («Horas · el día de la prueba»). */
