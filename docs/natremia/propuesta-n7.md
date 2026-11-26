@@ -1,8 +1,8 @@
 # Natremia — Fase N7: ejercicio (propuesta v0.1, borrador)
 
-26 nov 2026 · Borrador de Opus 5.5, **pendiente de la revisión de Fable 5.2 y de las decisiones de Edu**. No hay código, datos ni tests: este documento es lo único que cambia. Entrada de la fase N7 (`propuesta-modelo.md`, «Alcance» y «Plan de fases»).
+26 nov 2026 · Borrador de Opus 5.5, revisado por Fable 5.2 (`docs/natremia/revision-n7-fable.md`). **Edu aprobó el 26 nov 2026 las decisiones S1–S24 de Fable, todas con la opción principal, que prevalecen sobre este borrador donde lo corrigen** (relaciones 251–260, umbral de la 257, sudor al 27 %, casos y aviso). No hay código, datos ni tests: este documento es lo único que cambia. Entrada de la fase N7 (`propuesta-modelo.md`, «Alcance» y «Plan de fases»).
 
-> **Depende de la N6**, que está completa en la rama `n6-tratamientos` y todavía no está en `main` (esta rama, `n7-ejercicio`, sale de `main`). Todo lo que se cita de la N6 (escala «Horas», `simularHoras`, `src/fisiologia/tratamientos.ts`, `casos-tratamiento.ts`, relaciones 237–250, casos 15–36) está en esa rama. La N7b tendrá que construirse sobre la N6 fusionada.
+> **Depende de la N6**, que está completa en la rama `n6-tratamientos` y todavía no está en `main` (la rama `n7-ejercicio` ya la incluye). Todo lo que se cita de la N6 (escala «Horas», `simularHoras`, `src/fisiologia/tratamientos.ts`, `casos-tratamiento.ts`, relaciones 237–250, casos 15–36) está en esa rama. La N7b tendrá que construirse sobre la N6 fusionada.
 
 ## Resumen
 

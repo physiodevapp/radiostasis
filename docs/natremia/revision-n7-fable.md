@@ -2,6 +2,8 @@
 
 26 nov 2026 · revisión fisiológica, de fuentes y de casos de `docs/natremia/propuesta-n7.md` (v0.1, borrador de Opus 5.5). No se ha tocado código, datos, tests ni el borrador: este documento es lo único que cambia. **Lo marcado [MODELO] necesita el visto bueno de Edu.**
 
+> **Aprobada por Edu el 26 nov 2026: S1–S24, todas con la opción principal.** Manda sobre el borrador (`propuesta-n7.md`) donde lo corrige. Se aplica en la N7b.
+
 ## Resumen
 
 - **La idea es buena y la opción A aguanta.** Reutilizar «Horas» da las cinco lecciones sin tocar la hipertensión ni los casos 1–36 (comprobado: diferencia 0).
