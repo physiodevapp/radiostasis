@@ -14,6 +14,10 @@ import type { Caso, Expectativa } from '../../motor/tipos';
  *   46 y 47 del borrador (hipertónico a dosis plena y sudor salado) quedan
  *   fuera (S21).
  *
+ * Revisión de la calibración (docs/natremia/revision-n7b-fable.md, K1–K11,
+ * opciones principales, N7b'): nombre del caso 39 (K2), renina del 40 «↑ o ↑↑»
+ * (K5) y célula del 41 «= o ↓», como su natremia (K10).
+ *
  * `avisoEjercicio`: aviso de hiponatremia del ejercicio (S15–S16). `aviso`: el
  * de corrección rápida de la N6.
  */
@@ -58,8 +62,12 @@ export const casosEjercicio: Caso[] = [
     ],
   },
   {
-    id: 39, nombre: 'Control: la misma bebida en reposo', causas: {}, ejercicio: { bebidaPrueba: 1 },
+    id: 39, nombre: 'Control: el mismo hábito de bebida, un día sin prueba', causas: {}, ejercicio: { bebidaPrueba: 1 },
     esperado: [horas({ natremia: '=', agua: ['=', '↑'], volCerebro: '=', adh: '↓', diuresis: '↑', osmU: '↓' }, { avisoEjercicio: false })],
+    // K2 (docs/natremia/revision-n7b-fable.md): no es «la misma bebida». Con la
+    // prueba, el mismo hábito suma más agua porque dura horas (259): el caso 38
+    // bebe unas 2,2 veces lo de este caso.
+    nota: 'No es la misma agua que en el caso 38: el mismo hábito de bebida suma menos agua un día sin prueba (en el 38, unas 2,2 veces más, por la relación 259). Límite del modelo: en reposo aguanta la rueda a tope, no el agua total de una maratón bebiendo de más (con esa agua en reposo la natremia también baja, −0,19).',
     fuentes: [
       { pmid: '16344476', frase: 'Of 231 (11%) athletes who gained weight during exercise, 70% were normonatremic or hypernatremic' },
     ],
@@ -69,7 +77,7 @@ export const casosEjercicio: Caso[] = [
     esperado: [horas(
       {
         natremia: '↑', agua: '↓', volCerebro: '↓', sodio: ['=', '↓'], vec: '↓', vce: '↓', adh: '↑↑', sed: '↑↑',
-        diuresis: '↓↓', osmU: '↑↑', creatinina: ['=', '↑'], renina: '↑',
+        diuresis: '↓↓', osmU: '↑↑', creatinina: ['=', '↑'], renina: ['↑', '↑↑'],
       },
       { avisoEjercicio: false, aviso: 'no' },
     )],
@@ -80,7 +88,7 @@ export const casosEjercicio: Caso[] = [
   },
   {
     id: 41, nombre: 'Calor bebiendo según la sed', causas: {}, ejercicio: { ...MARATON, calor: 1 },
-    esperado: [horas({ natremia: ['=', '↑'], agua: '↓', volCerebro: '=', sed: '↑↑', sodio: ['=', '↓'], creatinina: ['=', '↑'] }, { avisoEjercicio: false })],
+    esperado: [horas({ natremia: ['=', '↑'], agua: '↓', volCerebro: ['=', '↓'], sed: '↑↑', sodio: ['=', '↓'], creatinina: ['=', '↑'] }, { avisoEjercicio: false })],
   },
   {
     id: 42, nombre: 'Mayor en calor bebiendo según la sed', causas: { edad: 1 }, ejercicio: { ...MARATON, calor: 1 },

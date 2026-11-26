@@ -53,7 +53,7 @@ export const nodosEjercicioAgua: Nodo[] = [
   { id: 'pruebaResistencia', codigo: 'E6', nombre: 'Prueba de resistencia', tipo: 'ejercicio', calculo: 'entrada', rango: [0, 1],
     etiquetas: ['reposo', 'ultrarresistencia'], niveles: NIVELES_PRUEBA,
     explicacion: 'Una prueba larga: carrera, triatlón, marcha. La rueda es la carga del día: duración por intensidad.' },
-  { id: 'bebidaPrueba', codigo: 'E7', nombre: 'Bebida durante la prueba', tipo: 'ejercicio', calculo: 'entrada', rango: [-1, 1],
+  { id: 'bebidaPrueba', codigo: 'E7', nombre: 'Bebida el día de la prueba', tipo: 'ejercicio', calculo: 'entrada', rango: [-1, 1],
     etiquetas: ['nada', 'mucho más de lo que pide la sed'], niveles: NIVELES_BEBIDA,
     explicacion: 'Lo que se bebe el día de la prueba frente a lo que pide la sed: en 0, según la sed.' },
   { id: 'calor', codigo: 'E8', nombre: 'Calor', tipo: 'ejercicio', calculo: 'entrada', rango: [0, 1],

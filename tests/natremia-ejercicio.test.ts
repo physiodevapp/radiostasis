@@ -167,12 +167,48 @@ describe('las dos llaves (S7 y S20, PMID 16344476)', () => {
     expect(flecha(simular(sin257, MARATON_DE_MAS, 'horas').valores.natremia)).toBe('=');
     expect(flecha(deCaso(38).valores.natremia)).toBe('↓');
   });
+
+  // K8 (docs/natremia/revision-n7b-fable.md): margen de la llave y reparto entre las dos.
+  const sin257: Modelo = { ...natremia, relaciones: natremia.relaciones.filter((r) => r.n !== 257) };
+  const natremia38Sin257 = () => simular(sin257, MARATON_DE_MAS, 'horas').valores.natremia;
+
+  it('K8.1: la llave de la ADH con margen: el caso 38 sin la 257 queda por encima de −0,12', () => {
+    expect(natremia38Sin257()).toBeGreaterThan(-0.12);
+  });
+
+  it('K8.2: el reparto: la 257 aporta al menos 0,10 de natremia al caso 38 (la 259 no hace sola la hiponatremia)', () => {
+    expect(natremia38Sin257() - deCaso(38).valores.natremia).toBeGreaterThanOrEqual(0.1);
+  });
+});
+
+describe('la 258 se nota (K6 y K8.3)', () => {
+  // K6: el umbral 0,3 de la 258 queda pendiente de que Edu lo valide. Con él, la
+  // maratón en fresco no mueve la creatinina (caso 37), pero la ultra sí.
+  const ULTRA = { pruebaResistencia: 1 };
+  it('ultra en fresco según la sed: creatinina «↑»; sin la 258, «=»', () => {
+    expect(flecha(simular(natremia, ULTRA, 'horas').valores.creatinina)).toBe('↑');
+    const sin258: Modelo = { ...natremia, relaciones: natremia.relaciones.filter((r) => r.n !== 258) };
+    expect(flecha(simular(sin258, ULTRA, 'horas').valores.creatinina)).toBe('=');
+  });
+});
+
+describe('medio paso de integración (K9 y K8.4)', () => {
+  it('con medio paso, ninguna celda comprobada de los casos 37–48 cambia de flecha', () => {
+    const p = natremia.parametros;
+    const medio: Modelo = { ...natremia, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
+    for (const c of casosEjercicio)
+      for (const e of c.esperado) {
+        const a = simular(natremia, entradas(c.id), e.escala, { partida: e.partida }).valores;
+        const b = simular(medio, entradas(c.id), e.escala, { partida: e.partida }).valores;
+        for (const id of Object.keys(e.valores)) expect(flecha(b[id]), `caso ${c.id} ${id}: ${a[id].toFixed(3)} → ${b[id].toFixed(3)}`).toBe(flecha(a[id]));
+      }
+  }, 30000);
 });
 
 describe('comparaciones de la tabla de ejercicio', () => {
   const v = (id: number) => deCaso(id).valores;
 
-  it('38 frente a 39: la misma bebida; con la prueba, menos orina y menos diluida', () => {
+  it('38 frente a 39: el mismo hábito de bebida (K2: con la prueba suma más agua); con la prueba, menos orina y menos diluida', () => {
     expect(v(38).diuresis).toBeLessThan(v(39).diuresis);
     expect(v(38).osmU).toBeGreaterThan(v(39).osmU);
     expect(v(38).natremia).toBeLessThan(v(39).natremia);

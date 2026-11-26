@@ -11,6 +11,7 @@ import { ajustes } from '../src/temas/natremia/calibracion';
  * 14 casos son la batería de tests; los resultados que el modelo no puede
  * cumplir sin una decisión de Edu quedan como pendientes (omitidos).
  */
+const EXCEPCION_44 = ['adh', 'reabAgua', 'diuresis', 'osmU'];
 const NOMBRE_ESCALA = { minutos: 'minutos', horas: 'horas', dias: 'días', estable: 'estado estable' } as const;
 const simularCaso = (id: number, escala: 'minutos' | 'dias' | 'estable', ajustesCaso: Record<string, number> = {}) => {
   const c = natremia.casos.find((x) => x.id === id)!;
@@ -82,10 +83,14 @@ describe('modelo de natremia: datos', () => {
         const causas = { ...c.causas, ...c.farmacos, ...c.ejercicio, ...e.ajustes };
         const a = simular(natremia, causas, e.escala, { partida: e.partida }).valores;
         const b = simular(medio, causas, e.escala, { partida: e.partida }).valores;
-        // Fase N7b: en «horas», el caso 44 (hiponatremia del ejercicio con salino 0,9 %)
-        // mueve la ADH y la reabsorción de agua hasta 0,15 con medio paso; sus celdas no cambian de flecha.
-        const tolerancia = e.escala === 'estable' ? 1e-4 : e.escala === 'horas' ? 0.15 : 0.1;
-        for (const id of Object.keys(a)) expect(Math.abs(a[id] - b[id]), `caso ${c.id} ${e.escala} ${id}`).toBeLessThan(tolerancia);
+        // K9 (docs/natremia/revision-n7b-fable.md): 0,1 también en «horas», con una
+        // excepción por nombre: el caso 44 (hiponatremia del ejercicio con salino 0,9 %)
+        // mueve la ADH, la reabsorción de agua, la diuresis y la osmolaridad urinaria
+        // hasta 0,15 con medio paso, sin que sus celdas cambien de flecha
+        // (tests/natremia-ejercicio.test.ts lo vigila en los casos 37–48).
+        const excepcion = (id: string) => c.id === 44 && e.escala === 'horas' && EXCEPCION_44.includes(id);
+        const tolerancia = (id: string) => (e.escala === 'estable' ? 1e-4 : excepcion(id) ? 0.15 : 0.1);
+        for (const id of Object.keys(a)) expect(Math.abs(a[id] - b[id]), `caso ${c.id} ${e.escala} ${id}`).toBeLessThan(tolerancia(id));
       }
    }, 30000); // 36 casos con dos pasos: más de 5 s en un equipo lento.
 
