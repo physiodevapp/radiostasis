@@ -8,6 +8,7 @@ import type {
   ParametrosMotor,
   Partida,
   Relacion,
+  RelacionModula,
   RelacionSuma,
   Variantes,
 } from './tipos';
@@ -151,13 +152,30 @@ interface Compilado {
   entradas: Map<string, RelacionSuma[]>;
   fijas: Map<string, string[]>;
   /** Factor de modulación por número de relación: id del nodo que la modula. */
-  moduladores: Map<number, { origen: string; k: number }[]>;
+  moduladores: Map<number, Modulador[]>;
   /** Bloqueos por número de relación: fármaco y fracción con la dosis plena. */
   bloqueos: Map<number, Bloqueo[]>;
   /** Relaciones cuyo origen tiene tono normal (no es una causa). */
   basal: Set<number>;
   /** Solo en una sesión de ejercicio: cómo actúa cada relación (las que faltan, `normal`). */
   modo: Map<number, ModoSesion>;
+}
+
+/** Un `modula` compilado: origen, peso con signo y si solo actúa por debajo de 0 (fase N7). */
+interface Modulador {
+  origen: string;
+  k: number;
+  soloNegativo?: boolean;
+}
+
+/**
+ * Factor por el que un `modula` multiplica las relaciones que modula:
+ * máx(0, 1 + k × origen), con k = ± intensidad. Fase N7 (S5): con
+ * `soloNegativo`, el origen solo cuenta por debajo de 0.
+ */
+export function factorModula(r: RelacionModula, origen: number): number {
+  const k = (r.signo === '-' ? -1 : 1) * (r.intensidad ?? 1);
+  return Math.max(0, 1 + k * (r.soloNegativo ? Math.min(0, origen) : origen));
 }
 
 interface Bloqueo {
@@ -189,7 +207,7 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
   const ids = new Set(modelo.nodos.map((n) => n.id));
   const entradas = new Map<string, RelacionSuma[]>();
   const fijas = new Map<string, string[]>();
-  const moduladores = new Map<number, { origen: string; k: number }[]>();
+  const moduladores = new Map<number, Modulador[]>();
   const bloqueos = new Map<number, Bloqueo[]>();
   const tipoDe = new Map(modelo.nodos.map((n) => [n.id, n.tipo]));
   const basal = new Set<number>();
@@ -229,7 +247,8 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
       fijas.set(r.destino, [...(fijas.get(r.destino) ?? []), r.origen]);
     } else {
       const k = (r.signo === '-' ? -1 : 1) * (r.intensidad ?? 1);
-      for (const n of r.relaciones) moduladores.set(n, [...(moduladores.get(n) ?? []), { origen: r.origen, k }]);
+      const m: Modulador = { origen: r.origen, k, ...(r.soloNegativo ? { soloNegativo: true } : {}) };
+      for (const n of r.relaciones) moduladores.set(n, [...(moduladores.get(n) ?? []), m]);
     }
   }
   return { nodos: modelo.nodos, entradas, fijas, moduladores, bloqueos, basal, modo };
@@ -325,7 +344,7 @@ function sumaEntradas(c: Compilado, id: string, x: Estado, base?: Estado): numbe
     const origen = modo === 'congelada' ? base![r.origen] : x[r.origen];
     let e = entradaEfectiva(r, origenVisto(lista, origen, x, basal));
     if (modo === 'desviacion') e -= entradaEfectiva(r, origenVisto(lista, base![r.origen], x, basal));
-    for (const m of c.moduladores.get(r.n) ?? []) e *= Math.max(0, 1 + m.k * x[m.origen]);
+    for (const m of c.moduladores.get(r.n) ?? []) e *= Math.max(0, 1 + m.k * (m.soloNegativo ? Math.min(0, x[m.origen]) : x[m.origen]));
     s += e;
   }
   return s;
@@ -352,6 +371,8 @@ export function simular(
   const momento = opciones.momento ?? 'antes';
   if (momento !== 'antes') return simularSesion(modelo, causas, momento, opciones);
   if (escala === 'horas') return simularHoras(modelo, causas, opciones);
+  // Fase N7 (S4): en un tema con «horas», las ruedas de ejercicio solo actúan en «horas».
+  if (tieneHoras(modelo)) causas = sinEjercicio(modelo, causas);
   const p = { ...modelo.parametros, ...opciones.parametros };
   const c = compilar(modelo, escala);
   const x = estadoInicial(c, causas);
@@ -372,8 +393,24 @@ function estadoInicial(c: Compilado, entradas: Record<string, number>, desde?: E
   return x;
 }
 
-/** Ids de los tratamientos (nodos `farmaco`): lo que «horas» pone encima de la partida. */
+/** Ids de los tratamientos (nodos `farmaco`). */
 export const tratamientos = (modelo: Modelo): Set<string> => new Set(modelo.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
+
+/** Ids de los nodos de ejercicio. */
+export const ejercicios = (modelo: Modelo): Set<string> => new Set(modelo.nodos.filter((n) => n.tipo === 'ejercicio').map((n) => n.id));
+
+/**
+ * Lo que «horas» pone encima de la partida (fase N6; fase N7, S4): los
+ * tratamientos y, en un tema con «horas», el ejercicio (la prueba, la bebida
+ * durante la prueba y el calor). La partida no los lleva.
+ */
+export const encimaDeHoras = (modelo: Modelo): Set<string> => new Set([...tratamientos(modelo), ...ejercicios(modelo)]);
+
+/** Las entradas sin las ruedas de ejercicio (fase N7, S4: solo actúan en «horas»). */
+function sinEjercicio(modelo: Modelo, entradas: Record<string, number>): Record<string, number> {
+  const e = ejercicios(modelo);
+  return e.size ? Object.fromEntries(Object.entries(entradas).filter(([id]) => !e.has(id))) : entradas;
+}
 
 /** ¿Ofrece el tema la escala «horas»? (fase N6: solo con `horizonteHoras`). */
 export const tieneHoras = (modelo: Modelo): boolean => modelo.parametros.horizonteHoras !== undefined;
@@ -383,9 +420,11 @@ export const tieneHoras = (modelo: Modelo): boolean => modelo.parametros.horizon
  * primeras horas de un tratamiento puesto sobre un paciente que ya tiene su
  * trastorno, con el patrón de la sesión de ejercicio:
  *
- * 1. Partida: las causas sin tratamientos, en «días» (aguda: menos de 48 h, la
- *    célula del cerebro sin adaptar) o en estado estable (crónica: adaptada).
- * 2. Encima, los tratamientos: desde la partida se integran los acumuladores
+ * 1. Partida: las causas sin tratamientos ni ejercicio (`encimaDeHoras`), en
+ *    «días» (aguda: menos de 48 h, la célula del cerebro sin adaptar) o en
+ *    estado estable (crónica: adaptada).
+ * 2. Encima, los tratamientos y el ejercicio (fase N7: con ruedas de ejercicio,
+ *    «horas» es el día de la prueba, S3): desde la partida se integran los acumuladores
  *    (agua y sodio) durante `horizonteHoras` y después se relaja el resto.
  * 3. Lo lento no cambia en horas: las relaciones de estado estable (66, 75,
  *    228, 229) actúan con el valor de partida de su origen en la crónica y
@@ -399,7 +438,7 @@ function simularHoras(modelo: Modelo, entradas: Record<string, number>, opciones
   const p = { ...modelo.parametros, ...opciones.parametros };
   if (p.horizonteHoras === undefined) throw new Error(`El tema «${modelo.id}» no tiene la escala «horas»`);
   const partida = opciones.partida ?? 'cronica';
-  const t = tratamientos(modelo);
+  const t = encimaDeHoras(modelo);
   const causas = Object.fromEntries(Object.entries(entradas).filter(([id]) => !t.has(id)));
   const base = simular(modelo, causas, partida === 'aguda' ? 'dias' : 'estable', { parametros: opciones.parametros }).valores;
   const c = compilar(modelo, 'horas', 'antes', partida);

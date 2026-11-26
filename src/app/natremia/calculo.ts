@@ -1,4 +1,4 @@
-import { aporteRelacion, flecha } from '../../motor/motor';
+import { aporteRelacion, factorModula, flecha } from '../../motor/motor';
 import type { Escala, Estado, Modelo, RelacionSuma } from '../../motor/tipos';
 
 /**
@@ -46,8 +46,7 @@ export function aporteBebida(modelo: Modelo, valores: Estado, config: ConfigBebi
     let a = aporteRelacion(modelo, r, valores);
     for (const m of modelo.relaciones) {
       if (m.tipo !== 'modula' || !m.relaciones.includes(n)) continue;
-      const k = (m.signo === '-' ? -1 : 1) * (m.intensidad ?? 1);
-      a *= Math.max(0, 1 + k * (valores[m.origen] ?? 0));
+      a *= factorModula(m, valores[m.origen] ?? 0);
     }
     total += a;
   }

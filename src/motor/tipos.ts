@@ -164,6 +164,13 @@ export interface RelacionModula extends RelacionBase {
    */
   signo?: Signo;
   intensidad?: number;
+  /**
+   * Fase N7 (S5 de docs/natremia/revision-n7-fable.md): solo actúa con el origen
+   * por debajo de 0. Factor = máx(0, 1 ± intensidad × mín(0, origen)): con el
+   * origen por encima de 0 no cambia nada (la bebida «nada» corta la sed; «de
+   * más» no la toca, relación 252).
+   */
+  soloNegativo?: boolean;
 }
 
 /** Fuera de 0, el origen anula el valor del destino y lo sustituye. */
