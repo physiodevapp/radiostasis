@@ -1,4 +1,4 @@
-// Capturas de la fase N6c (tratamientos y escala «Horas» de la natremia; la hipertensión, sin cambios). Uso:
+// Capturas de las fases N6c y N6d (tratamientos y escala «Horas» de la natremia; la hipertensión, sin cambios). Uso:
 //   node scripts/capturas-n6c.mjs <carpeta> [url]
 // Necesita el servidor en marcha (npm run dev) y Playwright. Es una herramienta de revisión.
 import { createRequire } from 'node:module';
@@ -17,6 +17,10 @@ const ESCENAS = [
   ['n-c17-siadh-cronico-hipertonico-0_3-horas', 'tema=natremia&c=adhAutonoma:1&f=salinoHipertonico:0.3&t=horas'],
   ['n-c18-siadh-agudo-hipertonico-plena-horas', 'tema=natremia&c=adhAutonoma:1&f=salinoHipertonico:1&t=horas&pa=aguda'],
   ['n-c36-polidipsia-hipertonico-precaucion-horas', 'tema=natremia&c=polidipsia:1&f=salinoHipertonico:0.5&t=horas'],
+  // Fase N6d: Q5, sin el rótulo «edema» con un suero puesto (caso 31: persona sana con salino 0,9 %).
+  ['n-c31-sano-salino-isotonico-horas-sin-edema', 'tema=natremia&f=salinoIsotonico:1&t=horas'],
+  // Fase N6d: insuficiencia cardíaca, donde el rótulo «edema» sigue saliendo.
+  ['n-c7-insuficiencia-cardiaca-con-edema', 'tema=natremia&c=icCirrosis:1'],
   ['n-tratamientos-pestana', 'tema=natremia&c=adhAutonoma:1&f=salinoHipertonico:1&t=horas', 'farmacos'],
   ['n-suero-fuera-de-horas-dias', 'tema=natremia&c=perdidasDigestivas:1&f=salinoIsotonico:1&t=dias', 'farmacos'],
   ['h-hipertension-sin-cambios', 'c=hiperaldo:1&f=espironolactona:1'],

@@ -2,6 +2,10 @@
 
 25 nov 2026 · revisión fisiológica y docente de la sección «Fase N6c» de `docs/natremia/revision-fichas.md` (rama `n6-tratamientos`, commit `91c3d7f`): las 8 fichas de los tratamientos, «Qué mirar» de los casos 15–36, los textos de «Horas» y de la partida, el aviso de corrección rápida y las fuentes nuevas. No se ha tocado código, datos ni tests: este documento es lo único que cambia. **Lo marcado [MODELO], [VISTA] o [CONTENIDO NUEVO] necesita el visto bueno de Edu.**
 
+## Aprobación
+
+**Edu aprobó todas las recomendaciones el 26 nov 2026:** U1–U27 tal cual y Q1–Q7 con la opción recomendada. Q1 sí (40272897, con «en algunos hospitales» y la segunda frase); Q2 sí (34235046, con el aviso reescrito U16); Q3 principal («unos 10 mmol/L en las primeras 24 horas, y 8 si el riesgo es alto», con la fuente nueva 41219109); Q4 principal; Q5 opción (a): no rotular «edema» en el dibujo cuando hay un suero puesto; Q6 solo texto; Q7 sí (las dos frases de 38652561). Aplicadas el 26 nov 2026 en la fase N6d (rama `n6-tratamientos`); ver `docs/plan.md`.
+
 ## Resumen
 
 - **Los textos están bien.** Son cortos, cuadran casi todos con las flechas y recogen las cinco notas de H10. Las reglas de la D9 se cumplen. Solo el aviso lleva mmol/L.

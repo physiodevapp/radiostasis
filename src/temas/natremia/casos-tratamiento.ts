@@ -19,7 +19,7 @@ export const casosTratamiento: Caso[] = [
   {
     id: 15, nombre: 'SIADH con restricción hídrica', causas: { adhAutonoma: 1 }, farmacos: { restriccionHidrica: 1 },
     esperado: [estable({ natremia: '↓', volCerebro: '=', diuresis: ['↓', '↓↓'], osmU: ['↑', '↑↑'] })],
-    nota: 'Beber menos corrige el SIADH, pero despacio: la natremia sube de «↓↓» a «↓» en estado estable y apenas se mueve en horas.',
+    nota: 'Beber menos mejora el SIADH, pero despacio y no del todo: la natremia sube de «↓↓» a «↓» en estado estable y apenas se mueve en horas.',
   },
   {
     id: 16, nombre: 'SIADH crónico con salino hipertónico a dosis plena', causas: { adhAutonoma: 1 }, farmacos: { salinoHipertonico: 1 },

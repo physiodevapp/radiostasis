@@ -28,7 +28,7 @@ export const textos: TextosTema = {
     titular: 'Concentración no es cantidad.',
     texto: 'La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.',
   },
-  // Fase N6c: tratamientos y escala «Horas». TEXTOS PROVISIONALES (Opus 5.5, 25 nov 2026), pendientes de Fable 5.2.
+  // Fase N6c: tratamientos y escala «Horas». Revisados por Fable 5.2 (revision-n6c-fable.md; U1–U27 aplicados el 26 nov 2026).
   farmacos: { pestana: 'Tratamientos', grupoCasos: 'Tratamientos', rotuloNota: 'El tratamiento.', tipo: 'Tratamiento', quitar: 'Quitar tratamiento' },
   horas: {
     nota: {
@@ -186,29 +186,29 @@ export const queMirar: Record<number, string> = {
   12: 'La sal cambia el volumen, no la natremia: suben el sodio del cuerpo y el extracelular, y el sodio urinario sube mucho. Da sed, se bebe y se orina más: la natremia queda casi igual. La renina y la aldosterona bajan.',
   13: 'Con poca sal el riñón la conserva: suben la renina y la aldosterona y baja el sodio urinario. El volumen extracelular baja algo, pero la natremia no cambia.',
   14: 'La edad sola no mueve nada. Hace falta otra causa, como la falta de agua: compara con el caso 11.',
-  // Fase N6c: casos de tratamiento. TEXTOS PROVISIONALES (Opus 5.5, 25 nov 2026), pendientes de Fable 5.2.
-  15: 'Beber menos corrige el SIADH, pero despacio. En estado estable la natremia sube de muy baja a baja; la ADH sigue alta y la orina, concentrada. Cambia a «Horas»: en 24 horas apenas se mueve.',
-  16: 'Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia casi a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).',
+  // Fase N6c: casos de tratamiento. Revisados por Fable 5.2 (revision-n6c-fable.md; U1–U27 aplicados el 26 nov 2026).
+  15: 'Beber menos mejora el SIADH, pero despacio y no del todo. En estado estable la natremia sube de muy baja a baja; la ADH sigue alta y la orina, concentrada. Cambia a «Horas»: en 24 horas apenas se mueve.',
+  16: 'Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia casi a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. El agua, el sodio y el volumen extracelular salen «↑↑» porque la dosis plena es excesiva a propósito. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).',
   17: 'La misma enfermedad con un tercio de la dosis del caso 16: la natremia sube poco a poco y la célula del cerebro mantiene su tamaño. Sin aviso.',
   18: 'Partida aguda: la célula del cerebro está hinchada y aún no ha soltado osmolitos. La misma dosis que en el caso 16 la devuelve a su tamaño sin encogerla. Cambia la partida a «Crónica» y compara.',
   19: 'El mismo suero que en los vómitos (caso 20) no mejora el SIADH: la ADH sigue alta, la orina concentrada y el sodio sale por la orina. El agua se queda y la natremia no sube. Fíjate en la ADH y en la orina, no en los volúmenes: aquí el simulador llena de más el extracelular.',
   20: 'Faltaba volumen y la ADH estaba alta. El salino llena el volumen, la ADH se apaga y sale mucha orina diluida. En estas 24 horas la natremia sube poco: la subida fuerte llega después, con la orina diluida. Es el riesgo de sobrecorrección.',
-  21: 'La desmopresina frena la orina diluida del caso 20: compara la diuresis. Con la orina fija, el salino 0,9 % se comporta como en el SIADH y la natremia acaba más baja que al empezar.',
-  22: 'En «Horas» el vaptán sube la natremia sin encoger la célula del cerebro. Cambia a estado estable: la natremia se normaliza, con sed y más orina, aunque la ADH sigue alta.',
+  21: 'La desmopresina se usa para frenar una subida demasiado rápida. La desmopresina frena la orina diluida del caso 20: compara la diuresis. Con la orina fija, el salino 0,9 % se comporta como en el SIADH y la natremia acaba más baja que al empezar.',
+  22: 'En «Horas» el vaptán sube la natremia sin encoger la célula del cerebro. En la clínica el vaptán también puede subirla de más: se vigila igual. Cambia a estado estable: la natremia se normaliza, con sed y más orina, aunque la ADH sigue alta.',
   23: 'En «Horas» la urea sube la natremia menos que el vaptán (caso 22) y la orina aumenta. En estado estable la natremia queda baja, pero menos que sin tratamiento.',
-  24: 'La desmopresina a dosis plena sustituye a la ADH que falta: todo vuelve a lo normal. Solo la ADH propia queda al mínimo.',
+  24: 'La desmopresina a dosis plena sustituye a la ADH que falta: en estado estable todo vuelve a lo normal. Solo la ADH propia queda al mínimo. En «Horas» la célula del cerebro se hincha un poco: estaba adaptada a la natremia alta.',
   25: 'Todo igual que sin desmopresina (caso 3): el riñón no responde. Así se distingue de la diabetes insípida central (caso 24).',
   26: 'Míralo en «Días». Con desmopresina la orina no puede diluirse: el agua que se bebe se queda, la natremia baja mucho y la célula del cerebro se hincha.',
   27: 'En el mayor, la tiazida sola apenas baja la natremia. Bajan el volumen extracelular y el potasio, y sube la renina. En «Días» el sodio urinario sube: se pierde sodio.',
-  28: 'Con polidipsia, la tiazida baja la natremia bastante más que la polidipsia sola: no deja diluir la orina para eliminar el agua que entra. Compara con el caso 35 (asa).',
+  28: 'Con polidipsia, la tiazida baja la natremia bastante más que la polidipsia sola: el riñón elimina peor el agua que entra. Compara con el caso 35 (asa).',
   29: 'El asa saca sodio y agua: bajan el volumen extracelular y el potasio, y sube la renina. La natremia no cambia y la orina sale menos concentrada.',
-  30: 'Partida aguda, en «Horas». El asa baja el volumen extracelular, pero la natremia sigue baja: el volumen circulante sigue bajo y la renina, muy alta.',
+  30: 'Partida aguda, en «Horas». El asa baja algo el volumen extracelular, que sigue alto, pero la natremia sigue baja: el volumen circulante sigue bajo y la renina, muy alta.',
   31: 'Control: en una persona sana el salino 0,9 % no cambia la natremia. Sube el volumen extracelular y el sodio sale por la orina.',
   32: 'Control: el salino hipertónico sube la natremia de una persona sana y encoge la célula del cerebro. Suben la sed y la ADH. Sin aviso: la natremia no estaba baja.',
   33: 'Control: el vaptán sube algo la natremia de una persona sana; da sed y más orina.',
   34: 'Control: la desmopresina baja la natremia de una persona sana. La ADH propia y la sed se frenan.',
   35: 'Con la misma polidipsia que el caso 28, el asa apenas mueve la natremia, al contrario que la tiazida. Baja el volumen extracelular y la orina sale abundante.',
-  36: 'La polidipsia crónica deja la natremia poco baja y el cerebro adaptado. El salino hipertónico la normaliza en 24 horas y la célula se encoge: el aviso es de precaución, porque la natremia de partida no era muy baja.',
+  36: 'La polidipsia crónica deja la natremia poco baja y el cerebro adaptado. El salino hipertónico la normaliza en 24 horas y la célula se encoge: el aviso es de precaución, porque la natremia de partida no era muy baja. Es un caso para ver el aviso: una hiponatremia leve sin síntomas no se trata con salino hipertónico.',
 };
 
 export const notaRetencion = '';

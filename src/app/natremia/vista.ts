@@ -338,7 +338,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       ver(ondas, d.edema > 0.05);
       ondas.setAttribute('opacity', String(r1(d.edema)));
       ondas.setAttribute('transform', `translate(0 ${d.lvI})`);
-      ver(chipEdema, d.edema > 0.05);
+      ver(chipEdema, d.rotuloEdema); // sin rótulo con un suero puesto (Q5, ver SUEROS en calculo.ts)
       ver(fuga, d.edema > 0.05);
       // Partículas: el sodio por densidad; los 40 solutos de la célula, fijos.
       sodioI.setAttribute('d', circulos(rejilla(265, d.lvI + 3, 114, 244 - d.lvI, d.paso, 1), 2.6));

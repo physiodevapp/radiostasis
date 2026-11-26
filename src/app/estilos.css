@@ -5218,3 +5218,41 @@ button.analito .chip-fuera {
 .en-movil .nv-ranura-aviso .banda-interaccion p {
   display: none;
 }
+/* Fase N6d: con «Horas» (escala y partida a la vez) la fila de controles del
+   escritorio necesita unos 240 px más y partía en dos filas a 1366 y 1440 px.
+   Para que quepa en una: «Modo reto» y «Restablecer» se quedan con su icono (el
+   nombre sigue para el lector de pantalla y en el `title`), y el caso, el chip y
+   los botones de los dos interruptores se estrechan. Solo en escritorio y solo
+   mientras se ve la partida; el móvil no cambia. */
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) {
+  gap: 8px;
+}
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) :is(.boton-reto, .boton-restablecer) .texto-boton {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) .boton-restablecer .icono-movil {
+  display: block;
+}
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) .campo-caso {
+  flex-basis: 230px;
+  min-width: 170px;
+}
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) .chip-tratamiento {
+  max-width: 170px;
+}
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) :is(.interruptor-escala, .interruptor-partida) button {
+  padding: 0 10px;
+}
+#app:not(.en-movil) .controles:has(.grupo-partida:not([hidden])) .grupo-partida {
+  margin-left: 4px;
+}
+/* La nota de «Horas» cuelga bajo el interruptor: unos píxeles más bajo la
+   cabecera para que no toque las tarjetas. */
+#app:not(.en-movil) .cabecera:has(.grupo-partida:not([hidden])) {
+  padding-bottom: 10px;
+}

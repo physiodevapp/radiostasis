@@ -217,6 +217,8 @@ export const articulos: Record<string, Articulo> = {
   '41589540': { cita: 'Reis LAC, Guimarães MGM, Bastos AP, Mata DRD, Silva DHLE, Rocha PN. Overcorrection of severe hyponatremia, osmotic demyelination syndrome, and mortality: insights from two Brazilian centers. J Bras Nefrol. 2026;48(1):e20250161.', comprobado: 'resumen' },
   '34235046': { cita: 'Sohail MA, Hassanein M, Rincon-Choles H. Ifosfamide-induced nephrogenic diabetes insipidus responsive to supraphysiologic doses of intravenous desmopressin. Clin Nephrol Case Stud. 2021;9:87-92.', comprobado: 'resumen' },
   '40272897': { cita: 'AlShanableh Z, Woodall A, Chisdak M, Yabes JG, Sterns RH, Weisbord SD, et al. Plasma Sodium Correction Rates in Patients with Severe Hyponatremia Treated with Hypertonic Saline with and without Proactive Desmopressin. Kidney360. 2025;6(9):1462-1471.', comprobado: 'resumen' },
+  // Revisión de Fable de la N6c (Q3, U7 y U24), aprobada por Edu el 26 nov 2026.
+  '41219109': { cita: 'Beck J. Treatment of chronic hyponatremia and controversy about osmotic demyelination syndrome. Best Pract Res Clin Endocrinol Metab. 2026;40(1):102067.', comprobado: 'resumen' },
   '2485268': { cita: 'Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74.', comprobado: 'resumen' },
   // Fase N6 (natremia): tratamientos (relaciones 237–250), aviso de corrección rápida y casos 15–36.
   // Citas de PubMed (E-utilities, efetch) el 25 nov 2026; revisión de Fable 5.2 (R20) y borrador de la N6.
@@ -464,7 +466,13 @@ export const fuentesDeTextos: FuenteTexto[] = [
   { pmid: '40272897', afirmacion: 'Desmopresina desde el principio junto al salino hipertónico, para que no se corrija de más', fichas: ['natremia:desmopresina'], frase: 'Treating severe hyponatremia with HTS and proactive desmopressin was associated with lower rates of overcorrection without significant adverse events compared with HTS without proactive desmopressin.' },
   { pmid: '34235046', afirmacion: 'Algunas diabetes insípidas nefrogénicas adquiridas responden en parte a dosis altas de desmopresina', fichas: ['natremia:desmopresina'], frase: 'patients with non-hereditary nephrogenic DI may have partial rather than complete resistance to ADH' },
   { pmid: '41589540', afirmacion: 'Más salino 0,9 % en urgencias, más sobrecorrección', fichas: ['natremia:salinoIsotonico'], frase: 'higher volumes of 0.9% NaCl administered in the emergency room' },
-  { pmid: '41589540', afirmacion: 'Algunas guías limitan la subida a 8 en 24 horas', fichas: ['natremia:salinoHipertonico'], frase: 'Current guidelines recommend limiting sodium correction to ≤8 mmol/L per 24 hours to minimize ODS risk.' },
+  // Revisión de Fable de la N6c (docs/natremia/revision-n6c-fable.md), aprobada por Edu el 26 nov 2026.
+  { pmid: '40272897', afirmacion: 'Desmopresina desde el principio: se ha propuesto, pero su eficacia y seguridad no están claras (de ahí «en algunos hospitales»)', fichas: ['natremia:desmopresina'], frase: 'has been suggested to prevent inadvertent overcorrection of hyponatremia, but its effectiveness and safety remain uncertain' },
+  { pmid: '41219109', afirmacion: 'Las guías limitan la subida a unos 10 en 24 horas, y a 8 si el riesgo es alto', fichas: ['natremia:salinoHipertonico'], frase: 'Current guidelines recommend limiting sodium correction to ≤ 10-12 mmol/L per 24 h (≤8 mmol/L in high-risk patients).' },
+  { pmid: '41219109', afirmacion: 'Riesgo alto: natremia muy baja, potasio bajo, alcoholismo o desnutrición', fichas: ['natremia:salinoHipertonico'], frase: 'with highest risk in patients with severe hyponatremia (≤105 mmol/L), alcoholism, malnutrition, liver disease, or hypokalemia' },
+  { pmid: '39009016', afirmacion: 'La restricción hídrica no siempre basta', fichas: ['natremia:restriccionHidrica'], frase: 'Almost half of the syndrome of inappropriate antidiuretic hormone (SIADH) patients do not respond to FR as first-line therapy.' },
+  { pmid: '38652561', afirmacion: 'En la clínica el vaptán puede subir la natremia de más', fichas: ['natremia:vaptan'], frase: 'the associated risk of serum sodium overcorrection limits its use' },
+  { pmid: '38652561', afirmacion: 'Sobrecorrección más frecuente con tolvaptán que con urea', fichas: ['natremia:vaptan'], frase: 'Overcorrection rates were significantly higher with tolvaptan compared with urea at 43% and 9%, respectively.' },
 ];
 
 /**

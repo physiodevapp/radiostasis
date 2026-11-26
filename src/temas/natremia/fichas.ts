@@ -287,16 +287,16 @@ export const fichas: Fichas = {
   },
 
   // ─────────────────────────── Tratamientos (fase N6c) ───────────────────────────
-  // TEXTOS PROVISIONALES: redactados por Opus 5.5 el 25 nov 2026 a partir de las
-  // frases de las relaciones 237–250 y 82–85, de las fuentes de los casos 15–36 y
-  // de la revisión de «Horas» (docs/natremia/revision-horas-fable.md, H9 y H10).
-  // Pendientes de la revisión de Fable 5.2. Las fuentes de lo que no es una
-  // relación están en `fuentesDeTextos`.
+  // Redactados por Opus 5.5 el 25 nov 2026 a partir de las frases de las
+  // relaciones 237–250 y 82–85, de las fuentes de los casos 15–36 y de la revisión
+  // de «Horas» (H9 y H10). Revisados por Fable 5.2 (docs/natremia/revision-n6c-fable.md):
+  // U1–U27 y Q1–Q7, aprobados por Edu y aplicados el 26 nov 2026. Las fuentes de lo
+  // que no es una relación están en `fuentesDeTextos`.
 
   salinoIsotonico: {
-    queEs: 'Suero con el mismo sodio que el plasma, por vena. Es el suero de la falta de volumen.',
+    queEs: 'Suero con casi el mismo sodio que el plasma, por vena. Es el suero de la falta de volumen.',
     queHace:
-      'Entra sodio con su agua, en la proporción del plasma: por sí solo no cambia la natremia, pero llena el volumen extracelular. Cuando falta volumen, al llenarlo se apaga la ADH y el riñón elimina el agua que sobraba. En el SIADH no sirve: el riñón saca el sodio por la orina y se queda con el agua.',
+      'Entra sodio con su agua, en la proporción del plasma: por sí solo no cambia la natremia, pero llena el volumen extracelular. Cuando falta volumen, al llenarlo se apaga la ADH y el riñón elimina el agua que sobraba. En el SIADH no sirve: el riñón saca el sodio por la orina y se queda con el agua. En la clínica puede incluso bajarla más.',
     enCaso: {
       19: 'La natremia no mejora: la ADH sigue alta, la orina concentrada y el sodio sale por la orina. El agua se queda.',
       20: 'Llena el volumen que faltaba: la ADH se apaga y sale mucha orina diluida. En estas 24 horas la natremia sube poco. La subida fuerte llega después, si la orina diluida sigue saliendo: es una causa frecuente de sobrecorrección, más cuanto más salino se pone.',
@@ -304,28 +304,28 @@ export const fichas: Fichas = {
       31: 'En una persona sana no cambia la natremia: sube el volumen extracelular y el sodio sale por la orina.',
     },
     aviso:
-      'Solo actúa en «Horas»: un suero se pone unas horas. Mantenido días, el simulador llevaría el sodio al tope. A dosis plena repone en 24 horas una pérdida de volumen grande.',
+      'Solo actúa en «Horas»: un suero se pone unas horas. El simulador no sabe mantenerlo días: es un límite suyo. A dosis plena repone en 24 horas una pérdida de volumen grande.',
   },
 
   salinoHipertonico: {
-    queEs: 'Suero con más del triple de sodio que el plasma, por vena. Se usa en la hiponatremia con síntomas.',
+    queEs: 'Suero con más del triple de sodio que el plasma, por vena. Se usa en la hiponatremia con síntomas graves.',
     queHace:
-      'Mete mucho sodio con poca agua: la natremia sube deprisa. Si la hiponatremia es crónica, el cerebro había soltado osmolitos y no los recupera en horas: si la natremia sube de más, sus células se encogen por debajo de su tamaño. Es el riesgo de desmielinización osmótica.',
+      'Mete mucho sodio con poca agua: la natremia sube deprisa. También llena el volumen extracelular. Si la hiponatremia es crónica, el cerebro había soltado osmolitos y no los recupera en horas: si la natremia sube de más, sus células se encogen por debajo de su tamaño. Es el riesgo de desmielinización osmótica.',
     enCaso: {
       16: 'A dosis plena la natremia vuelve casi a lo normal en 24 horas. La célula del cerebro, adaptada, se encoge: salta el aviso de corrección demasiado rápida.',
       17: 'A dosis baja la natremia sube poco a poco y la célula del cerebro mantiene su tamaño. Es la corrección que se busca.',
       18: 'La misma dosis que en el caso 16, pero en una hiponatremia de menos de 48 horas: la célula aún no ha soltado osmolitos y vuelve a su tamaño sin encogerse. Aquí corregir deprisa es lo indicado.',
       32: 'En una persona sana sube la natremia y la célula del cerebro se encoge. Suben la sed y la ADH.',
-      36: 'La natremia de partida era poco baja: la misma subida encoge algo la célula del cerebro, y el aviso es de precaución.',
+      36: 'A media dosis la natremia se normaliza y la célula, adaptada, se encoge. Como la natremia de partida era poco baja, el aviso es de precaución.',
     },
     aviso:
-      'La dosis plena de la rueda es deliberadamente excesiva, para ver la sobrecorrección: la dosis habitual está en el primer tercio de la rueda. Las guías limitan cuánto puede subir la natremia en las primeras 24 horas, y algunas son más estrictas que otras. Solo actúa en «Horas».',
+      'La dosis plena de la rueda es deliberadamente excesiva, para ver la sobrecorrección: la dosis habitual está en el primer tercio de la rueda. A dosis plena el agua, el sodio y el volumen extracelular salen «↑↑»: es por la dosis. Las guías limitan cuánto puede subir la natremia en las primeras 24 horas, y más si el riesgo es alto: natremia muy baja, potasio bajo, alcoholismo o desnutrición. Solo actúa en «Horas».',
   },
 
   restriccionHidrica: {
     queEs: 'Beber menos de lo que pide la sed, por indicación médica.',
     queHace:
-      'Entra menos agua, también la que se bebe sin sed. Es el tratamiento de base de la hiponatremia leve sin síntomas, como la del SIADH o la de la tiazida. Corrige despacio.',
+      'Entra menos agua, también la que se bebe sin sed. Es el tratamiento de base de la hiponatremia leve sin síntomas, como la del SIADH. Sube la natremia despacio y no siempre basta.',
     enCaso: {
       15: 'En estado estable la natremia sube de muy baja a baja, pero no se normaliza: la ADH sigue alta y la orina, concentrada. En «Horas» apenas se mueve.',
     },
@@ -334,32 +334,32 @@ export const fichas: Fichas = {
   vaptan: {
     queEs: 'Fármaco que bloquea el receptor V2 de la ADH en el riñón (tolvaptán).',
     queHace:
-      'El colector deja de reabsorber agua aunque haya ADH: sale agua sin sodio (acuaresis) y la natremia sube. Da sed, boca seca y orina abundante.',
+      'El colector reabsorbe menos agua aunque haya ADH: sale agua sin sodio (acuaresis) y la natremia sube. Da sed, boca seca y orina abundante.',
     enCaso: {
-      22: 'En 24 horas la natremia sube más que con la urea, sin encoger la célula del cerebro. En estado estable se normaliza, con sed y más orina, aunque la ADH sigue alta.',
+      22: 'En 24 horas la natremia sube más que con la urea, sin encoger la célula del cerebro. En la clínica el vaptán también puede subirla de más: se vigila igual. En estado estable se normaliza, con sed y más orina, aunque la ADH sigue alta.',
       33: 'En una persona sana sube algo la natremia: se orina más agua y la sed la repone en parte.',
     },
     aviso: 'En el simulador bloquea como mucho el 60 % de la acción de la ADH. A la desmopresina le bloquea lo mismo: comparten el receptor.',
   },
 
   desmopresina: {
-    queEs: 'Copia sintética de la ADH que solo activa su receptor V2, el del riñón.',
+    queEs: 'Fármaco parecido a la ADH que solo activa su receptor V2, el del riñón.',
     queHace:
-      'Hace en el colector lo mismo que la ADH: el riñón reabsorbe agua y la orina se concentra. Es el tratamiento de la diabetes insípida central. Su efecto adverso principal es la hiponatremia por dilución. También se usa para frenar una corrección demasiado rápida: junto al salino hipertónico desde el principio, o para volver a bajar la natremia si se ha pasado.',
+      'Hace en el colector lo mismo que la ADH: el riñón reabsorbe agua y la orina se concentra. Es el tratamiento de la diabetes insípida central. Su efecto adverso principal es la hiponatremia por dilución. En algunos hospitales también se usa para que la natremia no suba de más: junto al salino hipertónico desde el principio o, si ya se ha pasado, para parar la orina diluida y volver a bajarla.',
     enCaso: {
       21: 'Frena la orina diluida que dejaba el salino y, con ella, la subida de la natremia. Aquí la natremia acaba más baja que al empezar: con la orina fija, el salino 0,9 % se comporta como en el SIADH. Para subirla sin pasarse, la desmopresina se combina con salino hipertónico.',
-      24: 'A dosis plena sustituye del todo a la ADH que falta: todo vuelve a lo normal. La ADH propia sigue al mínimo.',
+      24: 'A dosis plena sustituye del todo a la ADH que falta: en estado estable todo vuelve a lo normal. La ADH propia sigue al mínimo.',
       25: 'No hace nada: el riñón no responde ni a la ADH ni a la desmopresina. Así se distingue de la diabetes insípida central.',
       26: 'Con polidipsia, la orina ya no puede diluirse: el agua que se bebe se queda y la natremia baja mucho.',
       34: 'En una persona sana baja la natremia, y la ADH propia y la sed se frenan.',
     },
     aviso:
-      'La diabetes insípida nefrogénica con la rueda a tope es la forma completa. Algunas formas adquiridas responden en parte a dosis altas de desmopresina.',
+      'Con la rueda de la diabetes insípida nefrogénica a tope, el riñón no responde nada. Con la rueda a medias la forma es parcial y la desmopresina sí hace efecto: pasa en algunas formas adquiridas.',
   },
 
   urea: {
     queEs: 'Soluto que se toma por boca y sale por la orina arrastrando agua.',
-    queHace: 'Es un diurético osmótico: aumenta el agua que sale por la orina y la natremia sube. Se usa en la hiponatremia crónica.',
+    queHace: 'Es un diurético osmótico: aumenta el agua que sale por la orina y la natremia sube. Es lo contrario de la dieta pobre en solutos (caso 5): con más solutos que eliminar, sale más agua. Se usa en la hiponatremia crónica.',
     enCaso: {
       23: 'En 24 horas sube la natremia menos que el vaptán. En estado estable la deja baja, pero menos que sin tratamiento.',
     },
@@ -371,7 +371,7 @@ export const fichas: Fichas = {
       'Bloquea la reabsorción de sodio en el túbulo distal, el segmento que diluye la orina. Cuando sobra agua, la orina no sale tan abundante ni tan diluida; concentrarla, sí puede. Se pierden sodio y potasio.',
     enCaso: {
       27: 'En el mayor, sola, la natremia apenas baja: bajan el volumen extracelular y el potasio, y sube la renina.',
-      28: 'Con polidipsia, el riñón no puede eliminar el agua que entra: la natremia baja más que con la polidipsia sola. Es una de las situaciones en que se desaconseja.',
+      28: 'Con polidipsia, el riñón elimina peor el agua que entra: la natremia baja más que con la polidipsia sola. Es una de las situaciones en que se desaconseja.',
     },
     aviso:
       'Límite del simulador: en «Horas» la tiazida empieza ahora, como cualquier tratamiento, y no forma parte del paciente de partida. La hiponatremia por tiazida se ve en estado estable.',
@@ -380,14 +380,14 @@ export const fichas: Fichas = {
   diureticoAsa: {
     queEs: 'Diurético que actúa en el asa de Henle (furosemida, torasemida).',
     queHace:
-      'Bloquea la reabsorción de sodio en el asa de Henle. Además deshace el gradiente de la médula del riñón: la orina no se puede concentrar del todo, aunque haya ADH. Se pierde agua además de sodio: por eso no baja la natremia como la tiazida.',
+      'Bloquea la reabsorción de sodio en el asa de Henle. Además deshace el gradiente de la médula del riñón: la orina no se puede concentrar del todo, aunque haya ADH. Con el sodio se va también mucha agua: por eso no baja la natremia como la tiazida.',
     enCaso: {
-      29: 'Sola, bajan el volumen extracelular y el potasio, y sube la renina. La natremia no cambia y la orina sale menos concentrada.',
-      30: 'En las primeras horas baja el volumen extracelular. La natremia sigue baja: el volumen circulante sigue bajo y la renina, muy alta.',
+      29: 'Solo, bajan el volumen extracelular y el potasio, y sube la renina. La natremia no cambia y la orina sale menos concentrada.',
+      30: 'En las primeras horas baja algo el volumen extracelular, que sigue alto. La natremia sigue baja: el volumen circulante sigue bajo y la renina, muy alta.',
       35: 'Con la misma polidipsia que el caso 28, la natremia apenas cambia, al contrario que con la tiazida.',
     },
     aviso:
-      'Límite del simulador: con la polidipsia al máximo, el asa aún baja algo la natremia, por el sodio que pierde. En «Horas» empieza ahora, como cualquier tratamiento.',
+      'Límite del simulador: con la polidipsia al máximo, el asa sí baja la natremia, por el sodio que pierde. En «Horas» empieza ahora, como cualquier tratamiento.',
   },
 
   // ─────────────────────────── Analítica ───────────────────────────

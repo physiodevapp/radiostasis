@@ -78,6 +78,19 @@ describe('lo que el dibujo tiene que distinguir (encargo de la N4)', () => {
     for (const [id, escala] of [[12, 'estable'], [6, 'estable'], [1, 'dias'], [10, 'dias']] as const) expect(dibujo(caso(id).causas, escala).edema, `caso ${id}`).toBe(0);
   });
 
+  it('Q5 de la revisión de la N6c: sin rótulo «edema» con un suero puesto en «horas»; con la insuficiencia cardíaca, sí', () => {
+    for (const id of [16, 19, 31, 32]) {
+      const c = caso(id);
+      const entradas = { ...c.causas, ...c.farmacos };
+      const d = dibujo(entradas, 'horas');
+      expect(d.edema, `caso ${id}`).toBeGreaterThan(0.05); // el intersticio se sigue dibujando lleno
+      expect(d.rotuloEdema, `caso ${id}`).toBe(false);
+      expect(d.descripcion, `caso ${id}`).not.toContain('edema');
+    }
+    expect(dibujo(caso(7).causas, 'horas').rotuloEdema).toBe(true);
+    expect(dibujo(caso(7).causas, 'estable').rotuloEdema).toBe(true);
+  });
+
   it('SIADH en días: célula del cerebro hinchada y sin adaptar; en estado estable, adaptada y con osmolitos soltados', () => {
     const dias = dibujo(caso(1).causas, 'dias');
     const estable = dibujo(caso(1).causas, 'estable');
