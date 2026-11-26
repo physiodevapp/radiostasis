@@ -1,6 +1,79 @@
-# Calibración del tema de natremia (fases N3 y N6)
+# Calibración del tema de natremia (fases N3, N6 y N7)
 
-23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver su sección. **25 nov 2026: fase N6b** (tratamientos y escala «Horas»), ver su sección. **25 nov 2026: revisión de «Horas» aplicada (H6–H8, N6c)**, ver la primera sección.
+23 nov 2026 · modelo v0.2 de `docs/natremia/propuesta-modelo.md` como datos (`src/temas/natremia/`) · 14 casos como tests (`tests/natremia.test.ts`) · revisado por Fable 5.2 (`docs/natremia/revision-n3-fable.md`) · **24 nov 2026: aplicadas las decisiones D1–D8 y D10–D13 de Edu** (ver «Decisiones de la revisión aplicadas»). **24 nov 2026: recalibración D9** (y con ella la D14), ver «Recalibración D9». **24 nov 2026: revisión de Fable de la D9 aplicada (E1–E13)**, ver su sección. **25 nov 2026: fase N6b** (tratamientos y escala «Horas»), ver su sección. **25 nov 2026: revisión de «Horas» aplicada (H6–H8, N6c)**, ver su sección. **26 nov 2026: fase N7b** (ejercicio), ver la primera sección.
+
+## Fase N7b: ejercicio (26 nov 2026)
+
+`docs/natremia/propuesta-n7.md` (borrador) con la revisión de Fable 5.2 (`docs/natremia/revision-n7-fable.md`). Edu aprobó el 26 nov 2026 las decisiones S1–S24 con la opción principal; donde la revisión corrige el borrador, manda la revisión. Sin interfaz ni fichas (N7c).
+
+### Resultado
+
+- **Tests:** 446 en verde (`npm test`), con dos archivos nuevos: `tests/natremia-ejercicio.test.ts` (45: datos, motor, invariancia, las dos llaves, comparaciones y aviso) y `tests/instantanea-natremia.test.ts`. Los casos 37–48 son 12 expectativas y 57 celdas, todas en verde; cinco con margen por debajo de 0,03 (abajo).
+- **Casos 1–36, idénticos en valor:** `tests/instantaneas/natremia.json` se guardó con el código de la N6, antes de tocar nada (`npm run instantanea -- natremia`), con cada caso en sus expectativas y en las cuatro escalas (las «Horas» con las dos partidas): 230 simulaciones. Diferencia máxima 0 (el test exige 1e-12), mismas iteraciones y los nodos nuevos en 0. Además, el test de invariancia (S20): con las ruedas de ejercicio a 0, los casos 1–36 dan exactamente lo mismo con y sin las relaciones 251–260.
+- **Hipertensión idéntica:** la instantánea pasa sin regenerar. No tiene «Horas» ni importa nada de `ejercicio-agua.ts`.
+- **Cotejo:** `NODE_USE_ENV_PROXY=1 npm run cotejar -- natremia`: **232 de 232 frases** literales en PubMed (133 artículos). 19 artículos nuevos en la bibliografía común (los 9 de S13 y los 10 del borrador que no estaban), con la cita de PubMed (E-utilities); 31608304 y 28332116 se cotejan en el texto completo de PubMed Central.
+- **Celdas pendientes:** ninguna.
+
+### Motor
+
+- **«Horas» pone encima también el ejercicio** (S4): `encimaDeHoras(modelo)` = tratamientos y nodos `ejercicio`. La partida no los lleva: es la persona en su estado habitual. Con ruedas de ejercicio, «Horas» es el día de la prueba (S3).
+- **Las ruedas de ejercicio solo actúan en «Horas»** en un tema con «Horas»: en las demás escalas el motor las quita (test). Las sumas 251, 253–258 llevan además `tiempo` y `hasta` en «horas», como los sueros. La hipertensión no tiene «Horas»: su ejercicio (fase 5) no cambia.
+- **`soloNegativo` en `modula`** (S5): factor máx(0, 1 ± k × mín(0, origen)). Solo lo usa la 252. `factorModula` lo aplica también en el cálculo de la bebida de la vista.
+- **Aviso de hiponatremia del ejercicio** (S15–S17, `avisoHiponatremiaEjercicio`, datos en `avisos.hiponatremiaEjercicio`): un nivel; en «Horas», con la prueba por encima de 0, la natremia final «↓» o menos y la de partida «=». Texto del apartado 4 de la revisión (se repasa en la N7c).
+- **Interfaz hasta la N7c:** el registro usa `natremiaInterfaz`, el modelo sin el ejercicio, el sudor, las relaciones 251–260, los casos 37–48 ni su aviso.
+
+### Datos
+
+- `src/fisiologia/ejercicio-agua.ts`: E6 «Prueba de resistencia» (0–1), E7 «Bebida durante la prueba» (−1 a 1; 0 = según la sed), E8 «Calor» (0–1) y el mecanismo «Sudor» (M16). Los niveles de las ruedas son provisionales (N7c).
+- **Relaciones 251–260** con las correcciones de la revisión: 251 también por debajo de 0 (S6); 252 `modula` la 13 solo por debajo de 0 (S5); 253 y 254 con la frase directa de 28332116 (S12); **256 = 255 × 1,21 × 0,27** (S10, un test lo ata); 257 con umbral 0,3 (S7); 258 para la analítica (S8) con el mismo umbral que la 257 (apartado 2.3: el flujo renal no baja hasta esfuerzos altos, PMID 29525855; está en la biblioteca, no como ajuste); **259 supuesto validado por Edu** (S9, lo dice su explicación y un test); 260 `modula` la 251 (−, 1) (S11).
+- **Casos 37–48** en `src/temas/natremia/casos-ejercicio.ts`, con las celdas del apartado 5 (S18, S19, S22). 46, 47 y 48 son los casos nuevos B, C y D (S20); los 46 y 47 del borrador quedan fuera (S21). Frases de los casos en `Caso.fuentes`.
+
+### Ajustes (relación, antes, después, motivo)
+
+Búsqueda por coordenadas solo sobre las intensidades de 251–259 (252 y 260 fijas en 1, como dice la revisión), con margen 0,03 en los dos bordes de cada celda y en las comparaciones, y una penalización pequeña por alejarse del valor de partida. La 255 (y con ella la 256) y la 257 se quedan en su valor de partida. Ninguna relación fuera de 251–260 cambia.
+
+| # | Relación | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- |
+| 259 | Prueba modula la 251 (+) | 1 | 2 | S9: la duración tiene que alargar lo bebido de más. Con 1, el caso 38 no gana agua «↑» (+0,14) y la maratón sin beber (caso 46) apenas pierde agua (−0,13). Con 2, +0,18 y −0,18, y el 38 sin la 257 sigue «=» (−0,09) |
+| 254 | Calor → Sudor (+) | 0,80 | 0,57 | Con 0,8 el calor sin beber (caso 40) vacía demasiado: agua −0,55 «↓↓» y renina +0,57 «↑↑» (la tabla pide «↓» y «↑»). Con 0,57, −0,47 y +0,48; natremia +0,43 «↑» |
+| 253 | Prueba → Sudor (+) | 0,40 | 0,35 | Cuánto se suda en una maratón en fresco (riesgo 7 de la revisión): con 0,4 el agua del caso 38 queda en +0,17 y la natremia con restricción (caso 48) en +0,12. Con 0,35, +0,18 y +0,11 |
+| 251 | Bebida → Agua corporal (+) | 0,50 | 0,48 | Ajuste fino del control (caso 39): célula +0,131 → +0,126 |
+| 251 | Bebida → Agua corporal, por debajo de 0 | 0,50 | 0,47 | Ajuste fino de «nada» (S6): agua y renina del caso 40 a 0,01 y 0,02 de «↓↓» y «↑↑» → −0,47 y +0,48 |
+
+Con las intensidades de partida (y el umbral de la 258) fallaban 3 celdas: agua del 38 (+0,13 «=»), agua y renina del 40 (−0,51 «↓↓», +0,55 «↑↑») y célula del 41 (−0,19 «↓»); y quedaban sin margen la célula del 39 (+0,13), el agua del 46 (−0,16) y la natremia del 48 (+0,12). Las dos llaves daban −0,04.
+
+### Valores de los casos 37–48
+
+Todos en «Horas» con partida crónica (valores del modelo, −1 a +1).
+
+| Caso | Celdas |
+| --- | --- |
+| 37. Maratón en fresco según la sed | natremia −0,06 = · agua +0,02 = · célula +0,09 = · ADH +0,43 ↑ · diuresis −0,56 ↓↓ · creatinina +0,00 = |
+| 38. Maratón en fresco bebiendo de más | natremia −0,25 ↓ · agua +0,18 ↑ · célula +0,36 ↑ · ADH −0,07 = · diuresis +0,07 = · osm. urinaria −0,08 = · aviso |
+| 39. Control: la misma bebida en reposo | natremia −0,08 = · agua +0,07 = · célula +0,13 = · ADH −0,22 ↓ · diuresis +0,24 ↑ · osm. urinaria −0,25 ↓ |
+| 40. Calor sin beber | natremia +0,43 ↑ · agua −0,47 ↓ · célula −0,38 ↓ · sodio −0,12 = · vol. extracelular −0,35 ↓ · vol. circulante −0,26 ↓ · ADH +0,82 ↑↑ · sed +0,92 ↑↑ · diuresis −0,77 ↓↓ · osm. urinaria +0,61 ↑↑ · creatinina +0,32 ↑ · renina +0,48 ↑ |
+| 41. Calor según la sed | natremia +0,13 = · agua −0,21 ↓ · célula −0,13 = · sed +0,54 ↑↑ · sodio −0,12 = · creatinina +0,24 ↑ |
+| 42. Mayor en calor según la sed | natremia +0,18 ↑ · agua −0,25 ↓ · célula −0,18 ↓ |
+| 43. Control: prueba corta | natremia +0,04 = · agua −0,05 = · célula −0,04 = · ADH +0,04 = · diuresis −0,08 = |
+| 44. Con salino 0,9 % | natremia −0,24 ↓ · agua +0,64 ↑↑ · célula +0,34 ↑ · vol. extracelular +0,73 ↑↑ · sodio urinario +0,70 ↑↑ · aviso |
+| 45. Con hipertónico a dosis baja | natremia −0,12 = · agua +0,27 ↑ · célula +0,17 ↑ · sin aviso de corrección rápida |
+| 46. Maratón en fresco sin beber (B) | agua −0,18 ↓ · natremia +0,19 ↑ · sed +0,61 ↑↑ |
+| 47. Ultra en fresco bebiendo de más (C) | natremia −0,33 ↓ · aviso |
+| 48. Con restricción hídrica (D) | natremia +0,11 = · sin aviso |
+
+**Comparaciones** (tests): diuresis 38 < 39 (+0,07 frente a +0,24) y orina 38 > 39 (−0,08 frente a −0,25); ADH 38 > 39; 41 < 40 en natremia; **42 − 41 = +0,05** (pedido: 0,03); 44 − 38 = +0,01 (el salino 0,9 % no corrige; pedido: menos de 0,05); 45 y 48 más altos que el 38; ultra (47) −0,33, por debajo de la maratón (−0,25); nada, según la sed y de más ordenan el agua y la natremia (46, 37, 38). **Dos llaves:** el 37 deja natremia y célula en «=»; el 38 sin la 257, natremia −0,09 «=».
+
+**Celdas con margen por debajo de 0,03:** renina del 40 (+0,48, a 0,016 de «↑↑»), célula del 41 (−0,13, a 0,016 de «↓»), célula del 39 (+0,13, a 0,024), agua del 40 (−0,47, a 0,027) y célula del 42 (−0,18, a 0,030). La célula del 41 tira contra la natremia del 42: la célula sigue a la natremia y el mayor solo sube 0,05 más que el joven (233), así que no caben a la vez la natremia del 42 «↑» con margen y la célula del 41 «=» con margen.
+
+**El caso 38 ya no es el estrecho** que temía la revisión: natremia −0,25 (a 0,10 de «=»), agua +0,18 (a 0,03 de «=»).
+
+### Para Edu y para Fable
+
+- **ADH del caso 38: −0,07 «=».** La celda es «= o ↑» (S19). Sale «inadecuadamente normal»: con la osmolaridad baja, en reposo (caso 39) está −0,22 «↓». La diuresis del 38 sale +0,07 «=» (en el 39, +0,24 «↑»).
+- **Creatinina del caso 37: +0,00.** Con el umbral de la 258 (2.3), una maratón en fresco no llega a bajar la filtración lo bastante para mover la creatinina; con calor sí (40: +0,32; 41: +0,24). La celda es «= o ↑» (S22).
+- **259 en 2:** con la prueba de maratón (0,6), lo bebido de más se multiplica por 2,2; en la ultra, por 3. Es el supuesto de S9; sin él la ultra bajaría menos que la maratón.
+- **Medio paso de integración:** en «Horas», el caso 44 mueve la ADH y la reabsorción de agua hasta 0,15 con medio paso (sin cambiar la flecha de sus celdas). El test del paso (`tests/natremia.test.ts`) admite ahora 0,15 en «Horas» (antes, 0,1 en todas las escalas salvo el estado estable).
+- Fable pidió ver la tabla de la calibración (casos 38 y 39 y las dos llaves) en una sesión corta.
 
 ## Revisión de «Horas» aplicada: H6–H8 (N6c, 25 nov 2026)
 

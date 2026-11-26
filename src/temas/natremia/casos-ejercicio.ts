@@ -80,7 +80,7 @@ export const casosEjercicio: Caso[] = [
   },
   {
     id: 41, nombre: 'Calor bebiendo según la sed', causas: {}, ejercicio: { ...MARATON, calor: 1 },
-    esperado: [horas({ natremia: ['=', '↑'], agua: '↓', volCerebro: ['=', '↓'], sed: '↑↑', sodio: ['=', '↓'], creatinina: ['=', '↑'] }, { avisoEjercicio: false })],
+    esperado: [horas({ natremia: ['=', '↑'], agua: '↓', volCerebro: '=', sed: '↑↑', sodio: ['=', '↓'], creatinina: ['=', '↑'] }, { avisoEjercicio: false })],
   },
   {
     id: 42, nombre: 'Mayor en calor bebiendo según la sed', causas: { edad: 1 }, ejercicio: { ...MARATON, calor: 1 },
