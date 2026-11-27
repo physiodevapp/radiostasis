@@ -220,7 +220,9 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     textoLeer.hidden = !abrir;
     botonLeer.setAttribute('aria-expanded', String(abrir));
   });
-  const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-corazon' }, svg));
+  // Fase IC6c: ranura del aviso junto al dibujo (el de potasio alto), como la de la célula del cerebro en la natremia.
+  const ranuraAviso = h('div', { class: 'nv-ranura-aviso', role: 'status', 'aria-live': 'polite' });
+  const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-corazon' }, svg), ranuraAviso);
   const notaVasos = h('p', { class: 'nota-vasos' }, h('strong', {}, `${op.nota.titular} `), op.nota.texto);
   const raiz = h('div', { class: 'tarjeta vasos vista-corazon' },
     h('div', { class: 'tarjeta-cabecera' }, h('h2', { id: 't-vasos' }, 'Corazón'), h('div', { class: 'botones-vasos' }, botonLeer, botonPausa)),
@@ -297,6 +299,10 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     tituloLectura: 'Cómo leer la vista',
     etiquetaLista: 'Qué muestra la vista',
     resumen: '',
+    ponerAviso(aviso) {
+      ranuraAviso.replaceChildren(...(aviso ? [aviso] : []));
+      raiz.classList.toggle('con-aviso', !!aviso);
+    },
     poner(valores, ctx) {
       const d = calcularDibujo(valores, ctx.entradas, ctx.escala);
       ultimo = d;

@@ -1,4 +1,4 @@
-import type { Frase, Modelo, Reto } from '../motor/tipos';
+import type { Frase, Modelo, Partida, Reto } from '../motor/tipos';
 import type { ValorOrientativo } from '../motor/valores';
 import type { Fichas } from './fichas';
 
@@ -163,6 +163,13 @@ export interface TextosTema {
     soloHoras: string;
     /** Nota del panel de tratamientos si hay uno de ellos puesto fuera de «Horas». */
     soloHorasFuera: string;
+    /** Fase IC6c (J1): partida con la que se abre «Horas» (sin ella, la crónica). */
+    porDefecto?: Partida;
+    /**
+     * Fase IC6c (J1): nota si la partida tiene alguno de `nodos` en el tope y hay
+     * girado un tratamiento que solo actúa en «Horas» (desde el tope no se ve).
+     */
+    notaTope?: { titulo: string; texto: string; nodos: string[] };
   };
   /**
    * Fase N7c: textos de las ruedas del día de la prueba (`mandos.prueba`), solo

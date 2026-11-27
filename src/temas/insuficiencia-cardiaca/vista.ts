@@ -11,6 +11,12 @@
  * que el modelo no da y sin atribuir al modelo lo que no hace. Revisados por
  * Fable 5.2 (docs/insuficiencia-cardiaca/revision-ic5-fable.md), aprobada por
  * Edu el 27 nov 2026 con las opciones principales.
+ *
+ * Fase IC6c: los tratamientos (pestaña «Tratamientos»), «Horas» y los «Qué
+ * mirar» de los casos 16–40, provisionales (Opus 5.5, 27 nov 2026) para la
+ * revisión de Fable 5.2, con las reglas de redacción de J23 («frena el
+ * remodelado que sigue al daño», «devuelve parte de la contractilidad
+ * perdida»; nunca «bloquea el daño»).
  */
 import type { TextosTema, VistaCentralTema } from '../tema';
 import { panelAnalitica } from './index';
@@ -26,7 +32,7 @@ export const textos: TextosTema = {
   salidasEnFrase: 'bomba y congestión',
   sonido: 'Sonido: sintonía al girar los mandos',
   comoEmpezar:
-    'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera respuesta: el simpático sostiene la presión. «Días», lo que retiene el riñón. «Estado estable», el remodelado del ventrículo. Mira dónde cae el punto en el perfil hemodinámico: húmedo o seco, caliente o frío.',
+    'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera respuesta: el simpático sostiene la presión. «Días», lo que retiene el riñón. «Estado estable», el remodelado del ventrículo. «Horas», las primeras horas de una descompensación en urgencias, con los tratamientos de la pestaña «Tratamientos». Mira dónde cae el punto en el perfil hemodinámico: húmedo o seco, caliente o frío.',
   comoLeer:
     'El ventrículo izquierdo, en corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. ' +
     'La presión de llenado se ve en la aurícula, que se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. El chorro de la válvula aórtica: su largo es el gasto; su ancho, lo que abre la válvula. ' +
@@ -36,6 +42,29 @@ export const textos: TextosTema = {
     texto: 'El tamaño del ventrículo es su volumen; la congestión es su presión. Un ventrículo rígido puede tener la presión alta sin ser grande (casos 5 y 6). Las flechas son cualitativas: no son cifras de la ecografía ni de un catéter.',
   },
   // P1 de la revisión de la IC5 (apartado 5): la ficha propia del perfil. La abren el plano y «perfil hemodinámico».
+  // Fase IC6c: tratamientos y escala «Horas» (J1: la partida por defecto es la descompensación reciente).
+  // TEXTOS PROVISIONALES (Opus 5.5, 27 nov 2026), para la revisión de Fable 5.2.
+  farmacos: { pestana: 'Tratamientos', grupoCasos: 'Tratamientos', rotuloNota: 'El tratamiento.', tipo: 'Tratamiento', quitar: 'Quitar tratamiento' },
+  horas: {
+    nota: {
+      aguda: 'Las primeras horas en urgencias: los tratamientos empiezan ahora; sin tratamiento, la descompensación sigue su curso. La fibrilación, aquí, es la que empieza',
+      cronica: 'Las primeras horas en urgencias: los tratamientos empiezan ahora; sin tratamiento no cambia nada. La fibrilación, aquí, es la que empieza',
+    },
+    partida: {
+      titulo: 'Partida',
+      aguda: 'Descompensación reciente (días)',
+      cronica: 'Estado estable',
+      ayuda: 'De dónde parte el paciente: la descompensación reciente es la de «Días» (el riñón está reteniendo); el estado estable, la del remodelado hecho. Lo lento, el remodelado, no cambia en horas',
+    },
+    soloHoras: 'solo en Horas',
+    soloHorasFuera: 'El asa y la nitroglicerina intravenosas solo actúan en «Horas»: se ponen unas horas en la descompensación. En esta escala no hacen nada.',
+    porDefecto: 'aguda',
+    notaTope: {
+      titulo: 'Desde el tope no se ve',
+      texto: 'La partida está en el tope de la escala: el simulador no distingue cuánto líquido sobra y aquí el diurético no se ve. Prueba con la descompensación reciente.',
+      nodos: ['sodio', 'vec'],
+    },
+  },
   fichaIndicador: {
     id: 'perfil',
     tipo: 'Indicador principal · se lee solo',
@@ -117,14 +146,52 @@ export const nombreCorto: Record<string, string> = {
   creatinina: 'Creatinina',
   potasio: 'Potasio',
   sodioU: 'Sodio urinario',
+
+  // Fase IC6c: tratamientos.
+  arni: 'ARNI',
+  ieca: 'IECA',
+  ara2: 'ARA-II',
+  betabloqueante: 'Beta\u00ADblo\u00ADqueante',
+  espironolactona: 'Antag. mineralo\u00ADcorticoides',
+  isglt2: 'iSGLT2',
+  diureticoAsa: 'Diurético de asa',
+  tiazida: 'Tiazida',
+  asaIntravenosa: 'Asa intra\u00ADvenosa',
+  nitroglicerina: 'Nitro\u00ADglicerina IV',
 };
 
 /** Nombre en el panel de analítica, si difiere del corto. */
 export const nombreAnalitica: Record<string, string> = {};
 
-/** Sin tratamientos todavía (IC6). */
-export const farmacosVista: Record<string, { pastilla: string; insignia: string }> = {};
-export const ordenFarmacos: string[] = [];
+/**
+ * Fase IC6c: pastilla («dónde actúa») e insignia de cada tratamiento. Los dos
+ * intravenosos, «solo en Horas» (la pone la interfaz: todas sus relaciones
+ * acaban en «horas»).
+ */
+export const farmacosVista: Record<string, { pastilla: string; insignia: string }> = {
+  arni: { pastilla: 'AT1 · NEP', insignia: 'ARNI' },
+  ieca: { pastilla: 'ECA', insignia: 'IECA' },
+  ara2: { pastilla: 'receptor AT1', insignia: 'ARA-II' },
+  betabloqueante: { pastilla: 'receptor β', insignia: 'β-bloq.' },
+  espironolactona: { pastilla: 'receptor MR', insignia: 'ARM' },
+  isglt2: { pastilla: 'túbulo proximal', insignia: 'iSGLT2' },
+  diureticoAsa: { pastilla: 'asa de Henle', insignia: 'asa' },
+  tiazida: { pastilla: 'túbulo distal', insignia: 'tiazida' },
+  asaIntravenosa: { pastilla: 'vena', insignia: 'asa IV' },
+  nitroglicerina: { pastilla: 'vena', insignia: 'NTG IV' },
+};
+
+/**
+ * Fase IC6c: los 10 tratamientos en la rejilla de 3, en el orden de la clínica:
+ * los pilares (el ARNI, o el IECA o el ARA-II si no se da; betabloqueante,
+ * antagonista e iSGLT2), los diuréticos y los dos intravenosos.
+ */
+export const ordenFarmacos = [
+  'arni', 'ieca', 'ara2',
+  'betabloqueante', 'espironolactona', 'isglt2',
+  'diureticoAsa', 'tiazida',
+  'asaIntravenosa', 'nitroglicerina',
+];
 
 /** Orden de las 7 causas en la rejilla de 3: el corazón, la válvula y el ritmo; después, lo que lo agrava. */
 export const ordenCausas = [
@@ -184,6 +251,32 @@ export const queMirar: Record<number, string> = {
   13: 'Control: la sal alta en un corazón sano. Sube algo el volumen, el ventrículo se llena un poco más y el gasto sube: las arterias se llenan y el riñón excreta la sal (sodio urinario ↑↑). La renina y la aldosterona bajan. El sodio del cuerpo sube poco y la presión de llenado casi no cambia: seco y caliente.',
   14: 'Control: la enfermedad renal sola. La TFG baja mucho y la creatinina y el potasio suben. El NT-proBNP sube aunque el corazón esté bien: se elimina por el riñón. Antes de leerlo, mira la creatinina.',
   15: 'Control: la edad sola. El ventrículo es algo más rígido, pero la presión de llenado se queda en «=», cerca de húmedo. La edad sola no da insuficiencia cardíaca.',
+  // Fase IC6c: casos de tratamiento (provisionales, para la revisión de Fable 5.2).
+  16: 'El corazón del caso 38 con los cuatro pilares. Mira el sodio: ya no llega al tope, y el volumen extracelular vuelve a «=». La trama de fibrosis es más fina (remodelado «=»), la banda ámbar algo más ancha (contractilidad de «↓↓» a «↓») y la aurícula se destensa: presión de llenado y NT-proBNP «↑», no «↑↑». No curan el daño: el perfil sigue húmedo y frío, cerca de los cortes. El potasio sube con el antagonista. Compara con el caso 38.',
+  17: 'Los pilares del caso 16 y, encima, el diurético de asa. La presión de llenado baja a «=» y el perfil pasa a seco, pero el gasto cae más y la renina y la angiotensina II vuelven a subir: el riñón defiende un volumen que ya falta. Con los pilares, el diurético se baja.',
+  18: 'Con el daño a tope, los pilares frenan el remodelado (de «↑↑» a «↑») y el sodio sale del tope, pero la aurícula sigue tensa y el pulmón mojado: presión de llenado y NT-proBNP «↑↑». Sale el aviso de potasio: con el antagonista y el riñón que filtra peor, el potasio llega a «↑↑». Compara con el caso 19.',
+  19: 'El caso 18 con el diurético de asa: sale el líquido que sobraba, el volumen extracelular vuelve a «=» y la presión de llenado baja a «↑». El gasto se mantiene. La natremia no baja más: con los pilares, el diurético no la empeora.',
+  20: 'Con el asa sola el corazón descompensado sigue en el tope: el sodio que el asa deja pasar lo recupera el túbulo distal. Con la tiazida (segunda situación) el sodio sale del tope, pero la natremia y el potasio bajan. La presión de llenado sigue «↑↑»: el ventrículo es el mismo.',
+  21: 'Cada pilar solo, sobre el corazón del caso 38. Con el IECA, el ARA-II, el ARNI o el betabloqueante el sodio sale del tope; con el antagonista o el iSGLT2 solos, no. El IECA y el ARA-II dan lo mismo; el ARNI algo más (los péptidos que protege eliminan sodio). Con el ARA-II la angiotensina II sube; con el IECA, baja. El remodelado baja poco con cada uno: los pilares se suman (caso 16).',
+  22: 'La trampa del BNP. Con el ARNI los péptidos (el BNP) están más altos que con el IECA en su lugar (segunda situación): la neprilisina los degradaba. El NT-proBNP, que no es su sustrato, está más bajo: sigue a la congestión, que es menor. En una persona sana con el ARNI (tercera situación) suben los péptidos y el NT-proBNP no se mueve.',
+  23: 'El betabloqueante recién empezado, en minutos, sobre el corazón del caso 1: baja la frecuencia y la contractilidad, y el gasto cae más que sin él (compara con el caso 1). La banda ámbar se estrecha. Cambia a «Estado estable» y mira el caso 24.',
+  24: 'El mismo betabloqueante, mantenido. Frena el remodelado que daba el simpático y devuelve parte de la contractilidad perdida (de «↓↓» a «↓»). El sodio sale del tope y el gasto no empeora. Compara con el caso 38 y con el 23.',
+  25: 'En «Horas», desde la descompensación reciente. El betabloqueante empezado aquí resta gasto frente a las mismas horas sin tratar y no tiene tiempo de hacer nada bueno: lo bueno es de meses. Por eso no se empieza en la descompensación.',
+  26: 'En «Horas» desde el estado estable del caso 3: los pilares recién puestos no cambian el remodelado, la contractilidad ni la congestión, que siguen como la partida. El betabloqueante resta algo de gasto y el antagonista sube el potasio. Lo que hacen los pilares es de meses.',
+  27: 'En «Horas», desde la descompensación reciente. Mira el sodio urinario y la diuresis: «↑↑» y «↑». Baja el volumen extracelular y la presión de llenado frente a las mismas horas sin tratar, y se pierde potasio. El ventrículo es el mismo: el perfil sigue húmedo y frío, menos húmedo. Compara con el caso 40, desde el tope.',
+  28: 'La nitroglicerina dilata las venas: el ventrículo se llena menos (precarga de «↑↑» a «↑») y la presión de llenado baja mucho más que solo con el asa (caso 27). La presión arterial se sostiene. Compara con el caso 39: sin congestión, vaciar el ventrículo solo resta gasto.',
+  29: 'Un corazón compensado con el diurético de asa de más. La presión de llenado baja a «=» y el gasto cae: seco y frío, el perfil que faltaba. La renina y la angiotensina II suben: el riñón defiende el volumen que se le quita. El remodelado sigue igual: el diurético no cambia el ventrículo.',
+  30: 'La FE conservada del caso 6 con los cuatro pilares. La pared sigue igual de gruesa (rigidez como en el caso 6) y la aurícula, tensa: sigue húmeda. No hay remodelado que frenar ni contractilidad que devolver. Baja algo la congestión, a costa del gasto, y el potasio sube con el antagonista: sale el aviso.',
+  31: 'La FE conservada con el diurético de asa: la presión de llenado baja de «↑↑» a «↑», pero el ventrículo rígido se llena menos (precarga «↓») y el gasto baja. Con cuidado: este ventrículo depende de la precarga.',
+  32: 'La FE conservada con el iSGLT2. En los ensayos reduce los ingresos; en el simulador apenas cambia nada: la natriuresis del modelo es pequeña y aquí no hay remodelado que frenar. Es un límite del simulador.',
+  33: 'Un corazón con daño leve, el riñón enfermo, un IECA y el antagonista. Mira el potasio: «↑↑», y sale el aviso. Quita el antagonista (segunda situación): el potasio baja a «↑». La creatinina «↑↑» es del riñón. En el simulador el potasio lo sube el antagonista; el IECA no le suma.',
+  34: 'La fibrilación mantenida (caso 10) con el betabloqueante. Frena la frecuencia del ventrículo (de «↑↑» a «↑») y, con ella, devuelve al ventrículo parte de lo que la taquicardia le había quitado: la contractilidad vuelve a «=». La FEVI mejora.',
+  35: 'En «Horas», el ventrículo rígido del caso 6 y la fibrilación que empieza. La aurícula deja de contraerse y la diástole se acorta: en horas la presión de llenado sube mucho más que la partida y el gasto baja. El remodelado y la contractilidad no cambian: una fibrilación de horas no ha debilitado el ventrículo.',
+  36: 'Control: los cuatro pilares en una persona sana. Baja algo el volumen y el gasto, y sube el potasio. La contractilidad no mejora: no hay nada que devolver.',
+  37: 'Control: el diurético de asa en una persona sana. Bajan el volumen extracelular y el potasio, y la renina sube para defender el volumen.',
+  38: 'El abandono: el corazón del caso 16 sin los pilares. Vuelve el tope del sodio, el remodelado sube a «↑» y la congestión a «↑↑». Dejar el tratamiento es una causa frecuente de ingreso. Compara con el caso 16.',
+  39: 'Control: la nitroglicerina en «Horas» sin congestión. Baja la precarga y, con ella, el gasto; la presión de llenado no tenía de qué bajar. Compara con el caso 28.',
+  40: 'El asa intravenosa desde el estado estable del caso 3, en el tope. Sale sodio por la orina (sodio urinario «↑↑»), pero la presión de llenado no se mueve: desde el tope el simulador no distingue cuánto líquido sobra. Por eso «Horas» se abre con la descompensación reciente (caso 27).',
 };
 
 export const notaRetencion = '';

@@ -52,6 +52,11 @@ export interface MandosEnlace {
   variantes: Record<string, readonly string[]>;
   /** Fase N6c: escalas del tema (sin ellas, `ESCALAS`: minutos, días y estado estable). */
   escalas?: readonly Escala[];
+  /**
+   * Fase IC6c (J1): partida con la que el tema abre «Horas» (sin ella, la
+   * crónica). El enlace solo lleva `pa=` si la partida no es esa.
+   */
+  partidaPorDefecto?: Partida;
 }
 
 /** Longitud máxima de la pregunta del profesor. */
@@ -129,7 +134,7 @@ export function codificar(e: EstadoCompartido, m: MandosEnlace): string {
     .join(',');
   if (v) partes.push(`v=${v}`);
   if (e.escala !== 'estable' && (m.escalas ?? ESCALAS).includes(e.escala)) partes.push(`t=${e.escala}`);
-  if (e.escala === 'horas' && e.partida === 'aguda' && (m.escalas ?? ESCALAS).includes('horas')) partes.push('pa=aguda');
+  if (e.escala === 'horas' && e.partida && e.partida !== (m.partidaPorDefecto ?? 'cronica') && (m.escalas ?? ESCALAS).includes('horas')) partes.push(`pa=${e.partida}`);
   const p = limpiarPregunta(e.pregunta);
   if (p) partes.push(`p=${encodeURIComponent(p)}`);
   // Sin nada, el enlace lo dice igualmente (abre la persona sana como caso compartido).

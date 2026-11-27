@@ -1,5 +1,5 @@
 import { varianteDe } from '../motor/motor';
-import type { Caso, Modelo } from '../motor/tipos';
+import type { Caso, Modelo, Partida } from '../motor/tipos';
 import type { EstadoCompartido } from './enlace-caso';
 
 /**
@@ -16,12 +16,12 @@ import type { EstadoCompartido } from './enlace-caso';
  *
  * Con pregunta del profesor (`p=`) no hay caso: el enlace sigue como antes.
  */
-export function casoDelEnlace(modelo: Modelo, e: EstadoCompartido, conHoras: boolean): Caso | undefined {
+export function casoDelEnlace(modelo: Modelo, e: EstadoCompartido, conHoras: boolean, partidaPorDefecto: Partida = 'cronica'): Caso | undefined {
   if (e.pregunta) return undefined;
   const igual = (a: Record<string, number>, b: Record<string, number>) =>
     [...new Set([...Object.keys(a), ...Object.keys(b)])].every((id) => Math.abs((a[id] ?? 0) - (b[id] ?? 0)) < 1e-9);
   const conVariantes = modelo.nodos.filter((n) => n.variantes?.length).map((n) => n.id);
-  const partida = e.partida ?? 'cronica';
+  const partida = e.partida ?? partidaPorDefecto;
   return modelo.casos.find(
     (c) =>
       igual(c.causas, e.causas) &&

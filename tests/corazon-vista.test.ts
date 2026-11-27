@@ -141,8 +141,12 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
     expect(tema.vista.indicador).toBe('perfil');
   });
 
-  it('sin tratamientos, ejercicio, retos ni valores orientativos todavía (IC6–IC8)', () => {
-    expect(tema.mandos.farmacos).toEqual([]);
+  it('IC6c: los 10 tratamientos en la pestaña «Tratamientos», con «Horas» (partida por defecto, la descompensación reciente); sin ejercicio, retos ni valores orientativos todavía (IC7–IC8)', () => {
+    expect([...tema.mandos.farmacos].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id).sort());
+    for (const id of tema.mandos.farmacos) expect(vista.farmacosVista[id], id).toBeTruthy();
+    expect(vista.textos.farmacos?.pestana).toBe('Tratamientos');
+    expect(vista.textos.horas?.porDefecto).toBe('aguda');
+    expect(vista.textos.horas?.notaTope?.nodos).toEqual(['sodio', 'vec']);
     expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual([]);
     expect(tema.retos).toEqual([]);
     expect(Object.keys(tema.valores.orientativos)).toEqual([]);
@@ -168,9 +172,13 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
     expect(Object.keys(vista.queMirar).map(Number).sort((a, b) => a - b)).toEqual(m.casos.map((c) => c.id).sort((a, b) => a - b));
   });
 
-  it('cada causa tiene texto para sus casos y los «En este caso» son de casos que existen', () => {
+  it('cada causa tiene texto para sus casos (en los de tratamiento, alguno de sus tratamientos; IC6c) y los «En este caso» son de casos que existen', () => {
     const casos = new Set(m.casos.map((c) => c.id));
-    for (const c of m.casos) for (const id of Object.keys(c.causas)) expect(fichas[id].enCaso?.[c.id], `${id} · caso ${c.id}`).toBeTruthy();
+    for (const c of m.casos) {
+      // En los de tratamiento basta uno de sus tratamientos (con los cuatro pilares, el texto va en el que cambia el caso).
+      if (c.farmacos) expect(Object.keys(c.farmacos).some((id) => fichas[id].enCaso?.[c.id]), `caso ${c.id}`).toBe(true);
+      else for (const id of Object.keys(c.causas)) expect(fichas[id].enCaso?.[c.id], `${id} · caso ${c.id}`).toBeTruthy();
+    }
     for (const [id, f] of Object.entries(fichas)) for (const c of Object.keys(f.enCaso ?? {})) expect(casos, `${id} · caso ${c}`).toContain(Number(c));
   });
 

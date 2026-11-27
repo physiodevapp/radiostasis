@@ -23,6 +23,7 @@ export const fichas: Fichas = {
     queHace:
       'Baja la contractilidad: el ventrículo se vacía peor, cae el gasto y lo que no sale sube la presión de llenado. El simpático lo sostiene en minutos, el riñón retiene en días y, mantenidas, esas mismas hormonas remodelan el ventrículo: se dilata, se vuelve fibroso y se contrae aún peor.',
     enCaso: {
+      38: "El daño del caso 16 sin los pilares: vuelve el tope del sodio.",
       1: 'En minutos: cae el gasto, sube la presión de llenado y el simpático cierra las arterias y las venas. La presión arterial media se sostiene («=»). El volumen aún no ha cambiado.',
       2: 'En días: el riñón ha retenido sodio y agua. El ventrículo se llena más, pero el gasto apenas se recupera: el precio es la congestión.',
       3: 'En estado estable: el remodelado dilata el ventrículo y lo vuelve fibroso. No equilibra: el agua y el sodio llegan al tope del simulador.',
@@ -38,6 +39,7 @@ export const fichas: Fichas = {
     queHace:
       'Sube la poscarga: el ventrículo tiene que apretar más para sacar la sangre. Con los años la pared se engrosa y se vuelve rígida. Se contrae bien, pero para llenarse necesita más presión: es la insuficiencia con FE conservada.',
     enCaso: {
+      35: "El ventrículo rígido de la partida (caso 6).",
       5: 'Pared gruesa y rígida, ventrículo de tamaño normal y FEVI normal. La presión de llenado y el NT-proBNP están muy altos. El gasto baja poco, pero el perfil sale frío.',
       6: 'Con la edad, la rigidez se suma: la misma lección con menos hipertensión.',
       9: 'Prepara el ventrículo rígido sobre el que la fibrilación dispara la presión de llenado.',
@@ -59,6 +61,7 @@ export const fichas: Fichas = {
     queHace:
       'El ventrículo pierde el empujón de la aurícula, que en un corazón sano puede dar hasta un 30 % del gasto, y la frecuencia alta acorta el llenado. La presión de llenado sube. Un corazón sano lo tolera. En un ventrículo rígido, que ya tiene la presión de llenado alta y depende más de la aurícula, se suma y puede descompensarlo. Mantenida semanas, la frecuencia alta debilita el ventrículo.',
     enCaso: {
+      35: "En «Horas» es la fibrilación que empieza: sube en horas la presión de llenado del ventrículo rígido.",
       8: 'En minutos, en un corazón sano: la presión de llenado sube algo y el gasto apenas baja.',
       9: 'Se suma a la rigidez: la presión de llenado pasa de «↑» (caso 8) a «↑↑» y el gasto baja. Compara con el caso 8 y con el 6, que es el mismo ventrículo sin fibrilación.',
       10: 'Mantenida, baja la contractilidad y la FEVI: es la taquimiocardiopatía. Al controlar la frecuencia o el ritmo, se recupera.',
@@ -81,6 +84,7 @@ export const fichas: Fichas = {
     queEs: 'Hacia la derecha, persona mayor.',
     queHace: 'Con los años el ventrículo se vuelve algo más rígido. Sola no da insuficiencia, pero suma su rigidez a la de la hipertensión y hace que la fibrilación auricular se tolere peor.',
     enCaso: {
+      35: "Suma rigidez a la de la hipertensión (caso 6).",
       6: 'Suma rigidez a la de la hipertensión: la mayoría de los mayores con insuficiencia tienen la FE conservada.',
       9: 'Junto a la hipertensión, deja el ventrículo rígido sobre el que actúa la fibrilación.',
       15: 'Sola, la presión de llenado se queda en «=», cerca de «↑»: la edad no es una enfermedad, pero deja menos margen.',
@@ -411,5 +415,164 @@ export const fichas: Fichas = {
       11: '«↑↑», como en el caso 13: la sal sale. Lo que cambia es el sodio que ha tenido que acumular el cuerpo.',
       13: 'Muy alto: el corazón sano excreta la sal.',
     },
+  },
+
+  // ─────────────────────────── Tratamientos (fase IC6c) ───────────────────────────
+  // TEXTOS PROVISIONALES: redactados por Opus 5.5 el 27 nov 2026 a partir de
+  // docs/insuficiencia-cardiaca/propuesta-ic6.md (v0.2: lecciones, «Límites
+  // conocidos» y frases de las relaciones 350–369) y de lo que muestra el modelo
+  // calibrado de la IC6b. Reglas de J23: «frena el remodelado que sigue al daño»
+  // y «devuelve parte de la contractilidad perdida»; nunca «bloquea el daño».
+  // Para la revisión de Fable 5.2.
+
+  arni: {
+    queEs: 'Sacubitrilo con valsartán. El valsartán bloquea el receptor de la angiotensina II, como un ARA-II. El sacubitrilo inhibe la neprilisina, la enzima que degrada los péptidos natriuréticos.',
+    queHace:
+      'Hace lo que un ARA-II y algo más: con la neprilisina inhibida, los péptidos natriuréticos duran más y eliminan sodio, frenan la renina y dilatan. Frena el remodelado que sigue al daño. Es uno de los cuatro pilares de la insuficiencia con FE reducida, en lugar del IECA.',
+    enCaso: {
+      16: "Junto a los otros pilares, el sodio sale del tope y los péptidos suben algo más que la congestión: protege el BNP.",
+      18: "Con el daño a tope, junto a los otros pilares, frena el remodelado, pero la congestión sigue.",
+      19: "Con los otros pilares y el asa: la congestión baja a «↑».",
+      21: "Solo, frena algo el remodelado y saca al sodio del tope: hace lo que el IECA y algo más.",
+      22: "Péptidos más altos que con el IECA y NT-proBNP más bajo: la trampa del BNP.",
+      26: "En horas no cambia nada de lo lento: el remodelado sigue como la partida.",
+      30: "En la FE conservada no hay remodelado que frenar.",
+      36: "En el sano: suben algo los péptidos y baja algo el volumen.",
+    },
+    aviso:
+      'Un error frecuente es leer que la insuficiencia empeora porque sube el BNP. La neprilisina degrada el BNP: con el ARNI el BNP sube por el fármaco. El NT-proBNP no es su sustrato y sigue a la congestión: es el que se mira. No se da con un IECA (angioedema) ni con otro ARA-II. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.',
+  },
+
+  ieca: {
+    queEs: 'Inhibidor de la enzima convertidora de angiotensina (enalapril, ramipril). En la insuficiencia con FE reducida, si no se da el ARNI.',
+    queHace:
+      'Se forma menos angiotensina II: baja la aldosterona, el riñón retiene menos sodio y las arterias se abren algo. Frena el remodelado que sigue al daño. En el simulador corta también el tono normal de la vía: ese corte es su acción natriurética.',
+    enCaso: {
+      21: "Solo, frena algo el remodelado y saca al sodio del tope. La angiotensina II baja.",
+      22: "En lugar del ARNI: los péptidos, más bajos; el NT-proBNP, algo más alto.",
+      33: "Junto al antagonista y el riñón enfermo, el potasio llega a «↑↑». En el simulador el IECA no le suma: lo sube el antagonista.",
+    },
+    aviso:
+      'En el simulador el IECA y el ARA-II hacen lo mismo: bloquean el mismo eje con la misma fracción. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene. Con el ARNI no se da: los dos suben la bradicinina y el riesgo de angioedema.',
+  },
+
+  ara2: {
+    queEs: 'Antagonista del receptor AT1 de la angiotensina II (candesartán, valsartán, losartán). Si no se toleran el IECA ni el ARNI.',
+    queHace:
+      'La angiotensina II se forma y sube, pero no actúa: no cierra las arterias, no estimula la aldosterona y no remodela. Frena el remodelado que sigue al daño.',
+    enCaso: {
+      21: "Hace lo mismo que el IECA, pero la angiotensina II sube: el bloqueo está en el receptor.",
+    },
+    aviso: 'La angiotensina II sube con el ARA-II, al contrario que con el IECA: el bloqueo está en el receptor. El ARNI ya lleva un ARA-II: juntos doblan el bloqueo.',
+  },
+
+  betabloqueante: {
+    queEs: 'Los de la insuficiencia: bisoprolol, carvedilol, metoprolol de liberación prolongada y nebivolol. Se empiezan a dosis baja y se suben despacio.',
+    queHace:
+      'Bloquea el receptor β del corazón y del riñón: baja la frecuencia, la renina y, de entrada, la contractilidad. Mantenido durante meses, frena el remodelado que daba el simpático y devuelve parte de la contractilidad que el corazón dañado había perdido. En la fibrilación, frena la frecuencia del ventrículo.',
+    enCaso: {
+      16: "Junto a los otros pilares, frena el remodelado y devuelve parte de la contractilidad.",
+      18: "Con el daño a tope, junto a los otros pilares, la contractilidad mejora poco.",
+      19: "Con los otros pilares y el asa.",
+      21: "Solo, ya saca al sodio del tope: frena el remodelado y devuelve parte de la contractilidad.",
+      22: "Uno de los pilares de las tres situaciones (en el sano, solo el ARNI).",
+      23: "Recién empezado, en minutos: baja la frecuencia y la contractilidad, y el gasto cae más que sin él.",
+      24: "Mantenido: la contractilidad pasa de «↓↓» a «↓» y el remodelado baja.",
+      25: "Empezado en la descompensación: resta gasto frente a las mismas horas sin tratar.",
+      26: "En horas, resta algo de gasto y no cambia el remodelado.",
+      30: "En la FE conservada no hay contractilidad que devolver.",
+      34: "Frena la frecuencia de la fibrilación y devuelve contractilidad.",
+      36: "En el sano, la contractilidad no mejora.",
+    },
+    aviso:
+      'Un error frecuente es creer que está contraindicado en la insuficiencia cardíaca: con FE reducida es uno de los pilares. Lo que no se hace es empezarlo en plena descompensación; el que ya se tomaba no se retira si el paciente lo tolera. Límite del simulador: la rueda va de 0 a la dosis plena; no hay «empezar bajo y subir despacio».',
+  },
+
+  espironolactona: {
+    queEs: 'Antagonista de mineralocorticoides (espironolactona, eplerenona): ocupa el receptor de la aldosterona.',
+    queHace:
+      'La aldosterona alta deja de retener sodio en el colector. Fuera del riñón, limita la fibrosis: frena el remodelado que sigue al daño. Retiene potasio.',
+    enCaso: {
+      16: "Junto a los otros pilares, el potasio sube a «↑».",
+      18: "El potasio llega a «↑↑»: sale el aviso.",
+      19: "El potasio sigue en «↑↑»: sale el aviso.",
+      21: "Solo no saca al sodio del tope; sube el potasio.",
+      22: "Uno de los pilares de las dos primeras situaciones.",
+      26: "En horas el potasio ya sube.",
+      30: "El potasio sube a «↑↑»: sale el aviso.",
+      33: "Con el riñón enfermo, el potasio llega a «↑↑». Sin él, se queda en «↑».",
+      36: "En el sano, sube el potasio.",
+    },
+    aviso:
+      'Hay que medir el potasio, sobre todo con un IECA, un ARA-II o un ARNI y con el riñón que filtra poco. Límite del simulador: el potasio lo sube una relación directa del fármaco, y el IECA no le suma.',
+  },
+
+  isglt2: {
+    queEs: 'Inhibidor del cotransportador de sodio y glucosa del túbulo proximal (dapagliflozina, empagliflozina). Sirve también sin diabetes.',
+    queHace: 'Elimina algo de sodio sin activar las neurohormonas y frena el remodelado que sigue al daño. Cómo protege el corazón no está claro.',
+    enCaso: {
+      16: "Junto a los otros pilares. Solo hace poco: elimina algo de sodio y frena algo el remodelado.",
+      18: "Uno de los pilares.",
+      19: "Uno de los pilares.",
+      21: "Solo no saca al sodio del tope: frena algo el remodelado.",
+      22: "Uno de los pilares de las dos primeras situaciones.",
+      26: "En horas no cambia nada.",
+      30: "Uno de los pilares.",
+      32: "En la FE conservada apenas cambia la presión de llenado: es un límite del simulador.",
+      36: "En el sano, uno de los pilares.",
+    },
+    aviso:
+      'En los ensayos reduce los ingresos con la FE reducida y con la conservada. En el simulador hace menos que en la clínica: solo tiene una natriuresis pequeña y el freno del remodelado.',
+  },
+
+  diureticoAsa: {
+    queEs: 'Furosemida o torasemida por boca, a diario.',
+    queHace:
+      'Bloquea la reabsorción de sodio en el asa de Henle: sale sodio y agua, baja el volumen y, con él, la presión de llenado. No cambia el ventrículo: ni el remodelado ni la contractilidad.',
+    enCaso: {
+      17: "Con los pilares seca de más: presión de llenado «=» y el gasto cae.",
+      19: "Con los pilares, baja la congestión sin que caiga más el gasto.",
+      20: "Solo no saca al sodio del tope: resistencia al diurético.",
+      29: "De más en un corazón compensado: seco y frío.",
+      31: "En la FE conservada baja la congestión y el gasto.",
+      37: "En el sano bajan el volumen y el potasio.",
+    },
+    aviso:
+      'Un error frecuente es pensar que el diurético mejora el pronóstico como los pilares. Alivia la congestión; su efecto sobre la supervivencia no está claro. Con más de la cuenta seca de más y el gasto cae: cuando entran los pilares, el diurético se baja.',
+  },
+
+  tiazida: {
+    queEs: 'Diurético tiazídico. En la insuficiencia se añade al asa cuando no basta (bloqueo secuencial de la nefrona).',
+    queHace:
+      'Bloquea la reabsorción de sodio en el túbulo distal, el tramo que recupera lo que el asa deja pasar. Junto al asa, el sodio sale aunque el asa sola no baste. Baja el potasio y la natremia.',
+    enCaso: {
+      20: "Añadida al asa, el sodio sale del tope; bajan la natremia y el potasio.",
+    },
+    aviso: 'Se usa poco tiempo y midiendo el potasio y la natremia.',
+  },
+
+  asaIntravenosa: {
+    queEs: 'Furosemida por vena en la descompensación aguda.',
+    queHace:
+      'En unas horas sale mucha orina, poco concentrada: bajan el volumen extracelular y la presión de llenado. Pierde potasio. Solo actúa en «Horas».',
+    enCaso: {
+      27: "En horas: mucha orina, baja el volumen y la presión de llenado. Se pierde potasio.",
+      28: "Con la nitroglicerina.",
+      40: "Desde el tope: sale sodio, pero la presión de llenado no se mueve.",
+    },
+    aviso:
+      'Desde el tope de la escala (la partida «Estado estable» de un corazón descompensado) el simulador no distingue cuánto líquido sobra y el diurético no se ve: se enseña desde la descompensación reciente. Límite: en los primeros minutos la furosemida por vena empeora algo la bomba (cierra las arterias); el simulador no lo ve.',
+  },
+
+  nitroglicerina: {
+    queEs: 'Vasodilatador por vena en la descompensación aguda.',
+    queHace:
+      'Dilata sobre todo las venas: el ventrículo se llena menos y baja la presión de llenado, más deprisa que con el diurético. A dosis altas dilata también las arteriolas: con la contractilidad baja, el gasto sube algo. Solo actúa en «Horas».',
+    enCaso: {
+      28: "Con el asa, la presión de llenado baja de «↑↑» a «↑»; la presión arterial se sostiene.",
+      39: "Sin congestión: baja la precarga y el gasto.",
+    },
+    aviso:
+      'Se usa mucho en la insuficiencia aguda con poca evidencia: está en el simulador porque enseña la precarga y la poscarga, no porque sea un pilar. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.',
   },
 };

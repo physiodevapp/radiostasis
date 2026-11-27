@@ -1,5 +1,5 @@
 import { casoDelEnlace } from './caso-enlace';
-import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
+import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoPotasioAlto, combinacionHipotetica, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
@@ -145,8 +145,13 @@ const nombreTiempo = () =>
   : escala === 'horas' ? `${NOMBRE_ESCALA.horas} · partida ${partida === 'aguda' ? 'aguda' : 'crónica'}`
   : NOMBRE_ESCALA[escala];
 let escala: Escala = 'estable';
-/** Fase N6c: de dónde parte «Horas» (por defecto, la hiponatremia crónica). */
-let partida: Partida = 'cronica';
+/**
+ * Fase N6c: de dónde parte «Horas» (en la natremia, por defecto, la hiponatremia
+ * crónica). Fase IC6c (J1): el tema puede abrirla con otra (la insuficiencia
+ * cardíaca, con la descompensación reciente).
+ */
+const PARTIDA_POR_DEFECTO: Partida = textosTema.horas?.porDefecto ?? 'cronica';
+let partida: Partida = PARTIDA_POR_DEFECTO;
 /**
  * Fase N7c: el día de la prueba la persona parte siempre de su estado habitual
  * (partida crónica, S3 y S4): el interruptor de la partida no se ofrece.
@@ -485,6 +490,7 @@ const mandosEnlace: MandosEnlace = {
   rango: (id) => nodo(id).rango,
   variantes: Object.fromEntries(causasConVariantes.map((n) => [n.id, n.variantes!.map((v) => v.id)])),
   escalas: ESCALAS_TEMA,
+  partidaPorDefecto: PARTIDA_POR_DEFECTO,
 };
 const estadoActual = (pregunta = ''): EstadoCompartido => ({ causas: { ...causas }, farmacos: { ...farmacos }, ejercicio: { ...ejercicio }, momento, escala, variantes: { ...variantes }, pregunta, ...(escala === 'horas' ? { partida: partidaEfectiva() } : {}) });
 /** «Aeróbica intensa», «Entreno isométrico regular»: lo que dice el chip del ejercicio. */
@@ -544,6 +550,11 @@ function datosFicha(pregunta: string): DatosFicha {
   // Fase N6c: el aviso de corrección rápida, también en la ficha de estudio.
   const correccion = enSesion() ? undefined : avisoCorreccionRapida(reglasAvisos, v, resultado.base, escala, partidaEfectiva());
   if (correccion) avisos.unshift({ titulo: correccion.titulo, texto: correccion.texto, nivel: correccion.nivel === 'riesgo' ? 'contraindicado' : 'precaucion' });
+  // Fase IC6c: el aviso de potasio alto y la nota de tope de «Horas», también en la ficha de estudio.
+  const potasio = avisoPotasioAlto(reglasAvisos, entradas(), v);
+  if (potasio) avisos.unshift({ titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' });
+  const tope = notaTopeHoras();
+  if (tope) avisos.push({ titulo: tope.titulo, texto: tope.texto, nivel: 'nota' });
   const queMirarFicha: DatosFicha['queMirar'] = caso
     ? [
         ...(queMirar[caso.id] ? [{ texto: queMirar[caso.id] }] : []),
@@ -695,6 +706,19 @@ for (const id of ordenFarmacos) {
 const quitarTratamiento = h('button', { type: 'button', class: 'boton quitar-tratamiento' }, textosFarmacos.quitar);
 /** Fase N6c: nota del panel de tratamientos si hay un suero puesto fuera de «Horas». */
 const notaSoloHoras = h('p', { class: 'nota-solo-horas', hidden: true }, textosTema.horas?.soloHorasFuera ?? '');
+/**
+ * Fase IC6c (J1): en «Horas», si la partida tiene alguno de los nodos del tema en
+ * el tope y hay girado un tratamiento que solo actúa en «Horas», la nota de tope
+ * (desde el tope el simulador no distingue cuánto líquido sobra).
+ */
+function notaTopeHoras(): Interaccion | undefined {
+  const n = textosTema.horas?.notaTope;
+  if (!n || escala !== 'horas' || enSesion() || !resultado.base) return undefined;
+  if (![...soloHoras].some((id) => farmacos[id] > 0)) return undefined;
+  const base = resultado.base;
+  const enElTope = enTope(base, reglasAvisos).filter((id) => n.nodos.includes(id));
+  return enElTope.length ? { id: 'notaTopeHoras', todas: [], titulo: n.titulo, texto: n.texto, nivel: 'nota' } : undefined;
+}
 function pintarSoloHoras() {
   const fuera = escala !== 'horas' || enSesion();
   let alguno = false;
@@ -1266,7 +1290,7 @@ botonRestablecer.addEventListener('click', () => {
   for (const m of mandosEjercicio.values()) m.poner(0);
   momento = 'antes';
   escala = 'estable';
-  partida = 'cronica';
+  partida = PARTIDA_POR_DEFECTO;
   // Restablecer también quita el caso compartido y su enlace.
   compartido = null;
   if (fragmento()) quitarFragmento();
@@ -1281,14 +1305,14 @@ function leerEnlace(): boolean {
   for (const id of ordenEjercicio) ejercicio[id] = e.ejercicio[id] ?? 0;
   momento = e.momento;
   escala = e.escala;
-  partida = e.partida ?? 'cronica';
+  partida = e.partida ?? PARTIDA_POR_DEFECTO;
   ponerVariantes(e.variantes);
   for (const [id, m] of mandos) m.poner(causas[id]);
   for (const [id, m] of mandosFarmaco) m.poner(farmacos[id]);
   for (const [id, m] of mandosEjercicio) m.poner(ejercicio[id]);
   // Fase N6d: si el enlace reproduce exactamente un caso y no trae pregunta, se ve como
   // si se hubiera elegido en el selector: su «Qué mirar», sin la banda del enlace.
-  compartido = casoDelEnlace(modelo, e, conHoras) ? null : { pregunta: e.pregunta };
+  compartido = casoDelEnlace(modelo, e, conHoras, PARTIDA_POR_DEFECTO) ? null : { pregunta: e.pregunta };
   return true;
 }
 /** Abre el reto de un enlace (#reto=3 o el reto de un profesor), si lo es. */
@@ -1356,7 +1380,7 @@ function terminarReto() {
   }
   momento = 'antes';
   escala = 'estable';
-  partida = 'cronica';
+  partida = PARTIDA_POR_DEFECTO;
 }
 function salirReto() {
   terminarReto();
@@ -1984,9 +2008,14 @@ function actualizar() {
   // Fase N7c: aviso de hiponatremia del ejercicio (S15–S17), en el mismo sitio. Los dos no coinciden:
   // este exige la natremia de partida «=» y el de corrección rápida, «↓» o «↓↓».
   const ejercicioHipo = enReto() || enSesion() || avisoRapido ? undefined : avisoHiponatremiaEjercicio(reglasAvisos, entradas(), v, resultado.base, escala);
+  // Fase IC6c (J8): aviso de potasio alto, junto al dibujo del corazón.
+  const potasio = enReto() || avisoRapido || ejercicioHipo ? undefined : avisoPotasioAlto(reglasAvisos, entradas(), v);
   const avisoCelula: Interaccion | undefined = avisoRapido ?? (ejercicioHipo && {
     id: 'hiponatremiaEjercicio', todas: [], titulo: ejercicioHipo.titulo, texto: ejercicioHipo.texto, nivel: 'contraindicado',
-  });
+  }) ?? (potasio && { id: 'potasioAlto', todas: [], titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' });
+  // Fase IC6c (J1): en «Horas», desde el tope el tratamiento intravenoso no se ve; la nota lo dice.
+  const tope = enReto() ? undefined : notaTopeHoras();
+  if (tope) interacciones.unshift(tope);
   vasos.ponerAviso?.(avisoCelula ? bandaInteraccion(avisoCelula) : null);
   pintarReto();
   pintarHipotetica(hipotetica);

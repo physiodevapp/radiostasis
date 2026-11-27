@@ -124,6 +124,12 @@ if (tema.id === 'hipertension') {
           '',
           '**Revisados por Fable 5.2** (`docs/insuficiencia-cardiaca/revision-ic5-fable.md`): F1–F3, V1–V14 y T1–T52, con la ficha del perfil hemodinámico (apartado 5) y las decisiones P1–P10. Aprobada por Edu el 27 nov 2026 con las opciones principales y aplicada ese día (fase IC5b). Fuentes nuevas: 29206701, 19781426, 28602367, 38704338 y una frase más de 12767667, cotejadas.',
           '',
+          '### Fase IC6c: tratamientos (SIN REVISAR)',
+          '',
+          '**Estado:** redactados por Opus 5.5 el 27 nov 2026, pendientes de Fable 5.2: las 10 fichas de los tratamientos (sección «Tratamientos»), los «En este caso» de los casos 16–40, el «Qué mirar» de los casos 16–40, los textos de «Horas» (partida, nota y nota de tope), el aviso de potasio alto y los de combinación (IECA o ARA-II con ARNI). Sin fuentes nuevas: las frases ya están cotejadas en las relaciones 350–369, en los casos 16–40 y en los avisos.',
+          '',
+          'Qué revisar: las reglas de J23 (`docs/insuficiencia-cardiaca/revision-ic6-fable.md`): «frena el remodelado que sigue al daño», «devuelve parte de la contractilidad perdida», nunca «bloquea el daño»; los errores frecuentes nuevos (el diurético y el pronóstico, el BNP con el ARNI, el betabloqueante «contraindicado», la FE conservada); los límites (sin pronóstico, la presión se sostiene, la dosis plena sin titulación, el iSGLT2 hace poco, el potasio del antagonista por una relación directa, desde el tope no se ve); el pendiente J13 (caso 32) en la ficha del iSGLT2.',
+          '',
         ]
       : []),
   );
@@ -175,7 +181,7 @@ for (const c of conEjercicio) {
 const interacciones = modelo.avisos?.interacciones ?? [];
 const condiciones = (i: (typeof interacciones)[number]) =>
   [...i.todas, ...(i.alguna ? [`alguno de ${i.alguna.join(' o ')}`] : []), ...(i.requiere ? [`alguno de ${i.requiere.join(' o ')}`] : []), ...(i.ninguna ? [`sin ${i.ninguna.join(', ')}`] : []), ...(i.momentos ? [`solo ${i.momentos.join(' o ')}`] : []), ...(i.escalas ? [`solo en ${i.escalas.join(' o ')}`] : [])].join(' + ');
-if (interacciones.length) l.push(tema.id === 'hipertension' ? '## Avisos de interacción (fases 4 y 5)' : '## Interacciones de los tratamientos (fase N8)', '');
+if (interacciones.length) l.push(tema.id === 'hipertension' ? '## Avisos de interacción (fases 4 y 5)' : tema.id === 'natremia' ? '## Interacciones de los tratamientos (fase N8)' : '## Combinaciones de tratamientos (fase IC6c)', '');
 for (const i of interacciones) l.push(`- **${i.titulo}** (${i.nivel}; ${condiciones(i)}): ${i.texto}`);
 if (interacciones.length) l.push('');
 // Fase N8: en la natremia, también las notas entre causas (en la hipertensión están en docs/notas-interaccion.md).
@@ -209,6 +215,7 @@ if (tema.id !== 'hipertension') {
       `- **Interruptor de la partida:** ${t.horas.partida.titulo}: ${t.horas.partida.aguda} · ${t.horas.partida.cronica}. Ayuda: ${t.horas.partida.ayuda}`,
       `- **Sueros fuera de «Horas»:** pastilla «${t.horas.soloHoras}»; nota del panel: ${t.horas.soloHorasFuera}`,
     );
+    if (t.horas.notaTope) l.push(`- **Nota de tope en «Horas» (fase IC6c):** **${t.horas.notaTope.titulo}.** ${t.horas.notaTope.texto}`);
   }
   if (t.prueba) {
     l.push(
@@ -225,6 +232,8 @@ if (tema.id !== 'hipertension') {
     for (const n of cr.niveles) l.push(`- **${n.titulo}** (${n.nivel}; natremia de partida ${n.natremiaPartida.join(' o ')}${n.subidaMinima !== undefined ? ` y subida de ${String(n.subidaMinima).replace('.', ',')} o más` : ''}): ${n.texto}`);
     l.push('');
   }
+  const pa = modelo.avisos?.potasioAlto;
+  if (pa) l.push('## Aviso de potasio alto (fase IC6c)', '', `- **${pa.titulo}** (con el potasio desde ${String(pa.umbral).replace('.', ',')} y ${pa.farmaco} desde ${String(pa.dosisMinima).replace('.', ',')}): ${pa.texto}`, '');
   const he = modelo.avisos?.hiponatremiaEjercicio;
   if (he) l.push('## Aviso de hiponatremia del ejercicio (fase N7c)', '', `- **${he.titulo}** (en «Horas», con la prueba y la natremia de partida «=», si la natremia sale «↓» o menos): ${he.texto}`, '');
 }
