@@ -233,6 +233,13 @@ export interface Expectativa {
    * ejercicio (S15–S16)? Sin él, no se comprueba.
    */
   avisoEjercicio?: boolean;
+  /**
+   * Fase IC7b (X17, X18): qué aviso de «sesión no indicada» tiene que salir
+   * («no»: ninguno). Sin él, no se comprueba.
+   */
+  avisoSesion?: MotivoSesionNoIndicada | 'no';
+  /** Fase IC7b (X19): ¿tiene que salir el aviso «la presión no sube con el esfuerzo»? Sin él, no se comprueba. */
+  avisoPresion?: boolean;
   /** Causas que cambian respecto al caso base («sin acceso al agua»). */
   ajustes?: Record<string, number>;
   /** Texto de la condición, tal como aparece en la tabla. */
@@ -338,6 +345,10 @@ export interface AvisosTema {
   hiponatremiaEjercicio?: HiponatremiaEjercicio;
   /** Fase IC6b: aviso de potasio alto con el antagonista de mineralocorticoides (J8). */
   potasioAlto?: PotasioAlto;
+  /** Fase IC7b: aviso de sesión no indicada (descompensado o estenosis aórtica grave con congestión; X17, X18). */
+  sesionNoIndicada?: SesionNoIndicada;
+  /** Fase IC7b: aviso de presión que no sube con el esfuerzo (X19). */
+  presionNoSube?: PresionNoSube;
   fueraDeRango: {
     /** Texto del chip. */
     etiqueta: string;
@@ -426,6 +437,48 @@ export interface PotasioAlto {
   titulo: string;
   texto: string;
   /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
+  fuentes: Frase[];
+}
+
+/** Fase IC7b: por qué no está indicada la sesión (o el programa de entrenamiento). */
+export type MotivoSesionNoIndicada = 'tope' | 'entrenamiento' | 'estenosis';
+
+/**
+ * Fase IC7b (X17 y X18 de docs/insuficiencia-cardiaca/revision-ic7-fable.md):
+ * la sesión no está indicada. Mira el paciente en reposo (con la sesión, el
+ * `base` del resultado):
+ * - `tope`: con la sesión («durante» o «al terminar»), si en reposo algún nodo
+ *   de `nodosTope` (el sodio o el agua) está en el tope del tema, lo declare el
+ *   caso o no. Es el paciente descompensado: no llega a un equilibrio.
+ * - `entrenamiento`: con la rueda de entrenamiento por encima de 0 y el mismo tope.
+ * - `estenosis`: con la sesión, la estenosis aórtica desde `estenosis.minimo` y
+ *   la presión de llenado de reposo desde `estenosis.umbral` («↑» o más).
+ */
+export interface SesionNoIndicada {
+  sesion: string;
+  entrenamiento: string;
+  nodosTope: string[];
+  estenosis: { causa: string; minimo: number; presionLlenado: string; umbral: number };
+  textos: Record<MotivoSesionNoIndicada, { titulo: string; texto: string }>;
+  /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
+  fuentes: Frase[];
+}
+
+/**
+ * Fase IC7b (X19): la presión no sube con el esfuerzo. Solo «durante», con
+ * tres condiciones: la sesión desde `sesionMinima` («moderada»); la sistólica
+ * sube menos de `subidaMaxima` desde el reposo, o baja; y el gasto de la sesión
+ * no llega a `gastoMaximo` («↑»).
+ */
+export interface PresionNoSube {
+  sesion: string;
+  pas: string;
+  gc: string;
+  sesionMinima: number;
+  subidaMaxima: number;
+  gastoMaximo: number;
+  titulo: string;
+  texto: string;
   fuentes: Frase[];
 }
 

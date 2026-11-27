@@ -262,7 +262,7 @@ export const casosTratamiento: Caso[] = [
 /** Una situación que se compara: un caso en una de sus expectativas, o unas entradas en una escala. */
 export type Situacion =
   | { caso: number; expectativa?: number; partidaDe?: false }
-  /** La partida de una expectativa de «horas» del caso (sus causas, sin tratamientos). */
+  /** La partida de una expectativa de «horas» del caso (sus causas, sin tratamientos); en la sesión de ejercicio, el reposo. */
   | { caso: number; expectativa?: number; partidaDe: true }
   | { entradas: Record<string, number>; escala: Escala; partida?: Partida; nombre: string };
 
@@ -282,6 +282,11 @@ export interface Comparacion {
   nodo: string;
   tipo: 'menor' | 'mayor' | 'noMenor' | 'noMayor' | 'igual';
   dif: number;
+  /**
+   * Fase IC7b: compara lo que sube cada situación desde su reposo (valor de la
+   * sesión menos el del paciente antes de moverse), no el valor.
+   */
+  subida?: boolean;
   /** Lo que no cabe con ninguna intensidad, hasta que Edu decida (no cuenta como fallo). */
   pendiente?: string;
 }

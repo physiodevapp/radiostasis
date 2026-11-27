@@ -21,19 +21,21 @@ const casosModelo = m.casos.filter((c) => c.id <= 15);
 const valoresDe = (id: number) => simular(m, caso(id).causas, caso(id).esperado[0].escala).valores;
 
 describe('modelo de insuficiencia cardíaca: datos', () => {
-  it('tiene 7 causas, 21 mecanismos, 10 salidas y 6 valores propios de analítica (la diuresis es el M21)', () => {
+  it('tiene 7 causas, 21 mecanismos, 10 salidas y 6 valores propios de analítica (la diuresis es el M21); con el ejercicio (IC7b), el músculo (M22) y la capacidad (S11)', () => {
     const cuenta = (t: string) => m.nodos.filter((n) => n.tipo === t).length;
-    expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 21, 10, 6]);
+    expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 22, 11, 6]);
   });
 
-  it('tiene 101 relaciones del modelo: 56 reutilizadas (8 con asterisco) y 45 nuevas, de la 301 a la 345 (con los moduladores 321, 343 y 344); con los tratamientos (IC6b), 130', () => {
+  it('tiene 101 relaciones del modelo: 56 reutilizadas (8 con asterisco) y 45 nuevas, de la 301 a la 345 (con los moduladores 321, 343 y 344); con los tratamientos (IC6b), 130; con el ejercicio (IC7b), 157', () => {
     const tratamiento = new Set(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
-    const ns = m.relaciones.filter((r) => !tratamiento.has(r.origen)).map((r) => r.n);
+    // IC7b: las 8 reutilizadas de la fase 5 y las 19 nuevas (370–388; la 388 sale del betabloqueante).
+    const ejercicio = (n: number) => [94, 95, 97, 98, 104, 105, 108, 109].includes(n) || (n >= 370 && n <= 389);
+    const ns = m.relaciones.filter((r) => !tratamiento.has(r.origen) && !ejercicio(r.n)).map((r) => r.n);
     expect(new Set(ns).size).toBe(101);
-    expect(m.relaciones).toHaveLength(130);
+    expect(m.relaciones).toHaveLength(157);
     expect(ns.filter((n) => n < 300)).toHaveLength(56);
     expect(ns.filter((n) => n > 300).sort((a, b) => a - b)).toEqual(Array.from({ length: 45 }, (_, i) => 301 + i));
-    expect(m.relaciones.filter((r) => r.n > 300 && r.tipo === 'modula').map((r) => r.n)).toEqual([321, 343, 344]);
+    expect(m.relaciones.filter((r) => r.n > 300 && r.n < 350 && r.tipo === 'modula').map((r) => r.n)).toEqual([321, 343, 344]);
     expect(m.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([13, 19, 56, 63, 64, 69, 76, 77]);
   });
 

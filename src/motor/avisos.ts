@@ -1,5 +1,5 @@
 import { flecha } from './motor';
-import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, Nodo, Partida, PotasioAlto, Variantes } from './tipos';
+import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, MotivoSesionNoIndicada, Nodo, Partida, PotasioAlto, PresionNoSube, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
 export function frecuenciaDe(nodo: Nodo, valor: number): Frecuencia | undefined {
@@ -138,4 +138,42 @@ export function avisoPotasioAlto(reglas: AvisosTema, entradas: Estado, valores: 
   const a = reglas.potasioAlto;
   if (!a || (entradas[a.farmaco] ?? 0) < a.dosisMinima - 1e-9) return undefined;
   return (valores[a.potasio] ?? 0) >= a.umbral - 1e-9 ? a : undefined;
+}
+
+/**
+ * Fase IC7b (X17, X18): aviso de sesión no indicada. `valores` y `base` son los
+ * del resultado: con la sesión, el reposo es `base`; sin ella, los propios
+ * valores. Devuelve el motivo (el tope, con la sesión, antes que la estenosis;
+ * sin sesión, el entrenamiento) o nada.
+ */
+export function avisoSesionNoIndicada(
+  reglas: AvisosTema,
+  entradas: Estado,
+  momento: Momento,
+  valores: Estado,
+  base?: Estado,
+): { motivo: MotivoSesionNoIndicada; titulo: string; texto: string } | undefined {
+  const a = reglas.sesionNoIndicada;
+  if (!a) return undefined;
+  const conSesion = momento !== 'antes' && (entradas[a.sesion] ?? 0) > 0;
+  const reposo = conSesion && base ? base : valores;
+  const tope = a.nodosTope.some((id) => Math.abs(reposo[id] ?? 0) >= umbralTope(reglas, id) - 1e-9);
+  const con = (motivo: MotivoSesionNoIndicada) => ({ motivo, ...a.textos[motivo] });
+  if (conSesion && tope) return con('tope');
+  if (conSesion && (entradas[a.estenosis.causa] ?? 0) >= a.estenosis.minimo - 1e-9 && (reposo[a.estenosis.presionLlenado] ?? 0) >= a.estenosis.umbral - 1e-9)
+    return con('estenosis');
+  if ((entradas[a.entrenamiento] ?? 0) > 0 && tope) return con('entrenamiento');
+  return undefined;
+}
+
+/**
+ * Fase IC7b (X19): aviso «la presión no sube con el esfuerzo». Solo «durante»,
+ * con la sesión desde su mínimo, la sistólica que sube menos de lo dicho desde el
+ * reposo (`base`) y el gasto por debajo de «↑».
+ */
+export function avisoPresionNoSube(reglas: AvisosTema, entradas: Estado, momento: Momento, valores: Estado, base?: Estado): PresionNoSube | undefined {
+  const a = reglas.presionNoSube;
+  if (!a || momento !== 'durante' || !base || (entradas[a.sesion] ?? 0) < a.sesionMinima - 1e-9) return undefined;
+  if ((valores[a.pas] ?? 0) - (base[a.pas] ?? 0) >= a.subidaMaxima) return undefined;
+  return (valores[a.gc] ?? 0) < a.gastoMaximo ? a : undefined;
 }

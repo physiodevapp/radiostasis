@@ -15,7 +15,7 @@
  */
 import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase } from '../src/motor/tipos';
-import { esta, normalizarXml } from './cotejo';
+import { cuerpoPmc, esta, normalizarXml } from './cotejo';
 import { temas } from '../src/temas/registro';
 import { modeloDelScript } from './temas';
 
@@ -58,7 +58,7 @@ async function textoCompleto(pmid: string): Promise<string | undefined> {
   if (!pmc) return undefined;
   const xml = await traer(`${EUTILS}?db=pmc&retmode=xml&id=${pmc}`);
   await espera(400);
-  const cuerpo = /<body>([\s\S]*)<\/body>/.exec(xml)?.[1];
+  const cuerpo = cuerpoPmc(xml);
   return cuerpo ? normalizarXml(cuerpo) : undefined;
 }
 

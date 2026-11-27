@@ -5,6 +5,7 @@ import { aplicarAjustes } from '../../motor/ajustes';
 import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
 import { ajustes } from './calibracion';
 import { casos } from './casos';
+import { casosEjercicio } from './casos-ejercicio';
 import { casosTratamiento } from './casos-tratamiento';
 import { frasesInsuficienciaCardiaca } from './frases';
 
@@ -82,6 +83,10 @@ export const nodos = importarNodos(biblioteca, [
   { id: 'diureticoAsa', explicacion: 'Furosemida o torasemida por boca, a diario.' },
   { id: 'tiazida', explicacion: 'Diurético tiazídico. En la insuficiencia se añade al asa cuando no basta (bloqueo secuencial de la nefrona).' },
   'asaIntravenosa', 'nitroglicerina',
+  // Fase IC7b: la sesión aeróbica y el entrenamiento aeróbico de la fase 5 (X1), el músculo (M22) y la capacidad (S11).
+  { id: 'sesionAerobica', explicacion: 'Ejercicio dinámico con grandes grupos musculares: andar rápido, bicicleta, nadar. La rueda es la intensidad de la sesión.' },
+  { id: 'entrenoAerobico', explicacion: 'Programa de ejercicio aeróbico regular durante meses, como la rehabilitación cardíaca. Solo se ve en estado estable.' },
+  'musculo', 'capacidad',
 ]);
 
 /**
@@ -192,6 +197,17 @@ const importadas: (number | ImportacionRelacion)[] = [
   360, 361, 362, 363, 364,
   // Solo en «horas»: la descompensación aguda.
   365, 366, 367, 368, 369,
+
+  // Fase IC7b: ejercicio y rehabilitación cardíaca (docs/insuficiencia-cardiaca/propuesta-ic7.md, v0.2, X1–X28).
+  // De la fase 5, la sesión sin la 96 (X4) ni la 99 y la 106 (la 65 no está, X10), y el entrenamiento sin la 107
+  // (la sustituye la 385) ni las 110, 111, 116 y 117. La 109 con peso del tema (X11): el que deja neutro al sano entrenado.
+  94, 95, 97, 98, 104, 105, 108,
+  { n: 109, cambios: { intensidad: 0.2 } },
+  370, 371, 372, 373, 374, 375, 376, 377,
+  378, 379, 380, 381, 387,
+  382, 383, 384,
+  385, 386,
+  388,
 ];
 
 /** Relaciones del tema con las intensidades de partida de la propuesta (sin calibrar). */
@@ -256,6 +272,47 @@ export const avisos: AvisosTema = {
       frases: [{ pmid: '25176015', frase: 'We compared the angiotensin receptor-neprilysin inhibitor LCZ696 with enalapril in patients who had heart failure with a reduced ejection fraction.' }],
     },
   ],
+  // Fase IC7b (X17–X20): los dos avisos de la sesión de ejercicio. Textos provisionales hasta la revisión de Fable 5.2 (IC7c).
+  sesionNoIndicada: {
+    sesion: 'sesionAerobica',
+    entrenamiento: 'entrenoAerobico',
+    nodosTope: ['sodio', 'agua'],
+    estenosis: { causa: 'estenosisAortica', minimo: 0.5, presionLlenado: 'presionLlenado', umbral: 0.15 },
+    textos: {
+      tope: {
+        titulo: 'Sesión no indicada: paciente descompensado',
+        texto: 'Este paciente está descompensado: retiene sodio y agua sin llegar a un equilibrio. No es momento de una sesión de entrenamiento. Primero hay que tratar la congestión; el entrenamiento es para el paciente estable.',
+      },
+      entrenamiento: {
+        titulo: 'Programa no indicado: paciente descompensado',
+        texto: 'El entrenamiento es para el paciente estable. Lo que dibuja aquí el simulador no vale para un paciente descompensado.',
+      },
+      estenosis: {
+        titulo: 'Sesión no indicada: estenosis aórtica grave',
+        texto: 'Estenosis aórtica grave con síntomas: el esfuerzo está contraindicado hasta que se trate la válvula. El simulador no dibuja bien esta sesión.',
+      },
+    },
+    fuentes: [
+      { pmid: '19351941', frase: 'Guidelines recommend that exercise training be considered for medically stable outpatients with heart failure.' },
+      { pmid: '24524744', frase: 'Exercise stress testing with or without imaging is strictly contraindicated in symptomatic patients with severe aortic stenosis.' },
+    ],
+  },
+  presionNoSube: {
+    sesion: 'sesionAerobica',
+    pas: 'pas',
+    gc: 'gc',
+    sesionMinima: 0.35,
+    subidaMaxima: 0.1,
+    gastoMaximo: 0.15,
+    titulo: 'La presión no sube con el esfuerzo',
+    texto: 'La presión sistólica casi no sube y el gasto tampoco: el corazón no responde al esfuerzo. Es un signo de alarma. Si la sistólica baja por debajo de la de reposo, hay que parar la sesión y avisar.',
+    fuentes: [
+      { pmid: '20379044', frase: 'SBP response to exercise, HR recovery after exercise, and METs obtained from the routine exercise test predicted mortality in patients with CHF irrespective of the use of beta-adrenergic blocking agents.' },
+      { pmid: '29470280', frase: 'changes in SBP during CPX testing provide additional prognostic information above standard clinical variables.' },
+      { pmid: '3191592', frase: 'a drop in systolic blood pressure below standing preexercise values during treadmill testing indicates an increased risk for cardiac events' },
+      { pmid: '24778550', frase: 'Some subjects exhibited clinical symptoms (e.g. fall of systolic blood pressure, ST depression/elevation) despite relatively low RPE.' },
+    ],
+  },
   fueraDeRango: {
     etiqueta: 'tope de escala',
     texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',
@@ -270,7 +327,7 @@ const base: Omit<Modelo, 'relaciones'> = {
   id: 'insuficiencia-cardiaca',
   nombre: 'Insuficiencia cardíaca',
   nodos,
-  casos: [...casos, ...casosTratamiento],
+  casos: [...casos, ...casosTratamiento, ...casosEjercicio],
   parametros,
   avisos,
   frases: frasesInsuficienciaCardiaca,

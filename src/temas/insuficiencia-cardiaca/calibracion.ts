@@ -27,6 +27,11 @@ import type { Ajuste } from '../../motor/ajustes';
  * v0.2, J1–J24). Solo relaciones cuyo origen es un tratamiento: los casos 1–15
  * no cambian de valor (tests/instantanea-insuficiencia-cardiaca.test.ts). Las
  * fracciones de los bloqueos (`maximo`) también son ajustes desde la IC6b.
+ *
+ * IC7b (27 nov 2026): el ejercicio (docs/insuficiencia-cardiaca/propuesta-ic7.md,
+ * v0.2, X1–X28). Ajustes a mano desde los pesos de partida de la v0.2, con el
+ * informe de márgenes de los casos 41–55; solo relaciones del ejercicio, del
+ * músculo y de la capacidad (los casos 1–40 no cambian: instantáneas).
  */
 export const ajustes: Ajuste[] = [
   { n: 21, campo: 'intensidad', antes: 0.21, despues: 0.19, motivo: 'Ajuste fino de márgenes: sin él no falla ninguna celda, pero varias se acercan a su frontera' },
@@ -106,4 +111,13 @@ export const ajustes: Ajuste[] = [
   { n: 363, campo: 'maximo', antes: 0.1, despues: 0.11, motivo: 'J5: freno del remodelado del antagonista; con 0,1 su remodelado del caso 21 quedaba en el límite. Por debajo de la 360' },
   { n: 365, campo: 'intensidad', antes: 2.5, despues: 4.3, motivo: 'Caso 27: el asa intravenosa baja la presión de llenado al menos 0,1 frente a las mismas horas sin tratar (con 2,5 el margen era 0,01). En «Horas» hay pocos pasos: hace falta una dosis de ataque fuerte' },
   { n: 367, campo: 'intensidad', antes: 0.6, despues: 0.87, motivo: 'Caso 27: lo mismo que la 365, por el agua (sin el gradiente de la médula sale mucha orina poco concentrada) y sin bajar la natremia' },
+
+  // Fase IC7b (27 nov 2026): ejercicio y rehabilitación cardíaca (370–388 y la 109 del tema), con la revisión de Fable 5.2 (X1–X28).
+  // Solo relaciones de la sesión, del entrenamiento, del músculo y de la capacidad: los casos 1–40 no cambian de valor.
+  { n: 371, campo: 'intensidad', antes: 0.8, despues: 1, motivo: 'Reserva contráctil perdida: con 0,8 la contractilidad del caso 42 subía solo 0,006 menos de lo pedido frente al sano (0,1 menos que en el 41). Con 1 el margen es 0,017 y el gasto del 42 queda 0,13 por debajo del sano. Respaldo débil (esfuerzo isométrico, X7): conviene que Fable lo mire' },
+  { n: 373, campo: 'intensidad', antes: 0.25, despues: 0.23, motivo: 'X6 y caso 53: con 0,25 la presión de llenado del sano a tope (sesión vigorosa) quedaba en 0,16, «↑» y «húmedo». Con 0,23, 0,13 («=», seco y caliente). El caso 42 sigue subiendo la presión de llenado 0,13 y el 43 apenas mueve la precarga' },
+  { n: 375, campo: 'intensidad', antes: 1, despues: 1.9, motivo: 'Caso 44 (riesgo 3 de la propuesta): con 1 la presión de llenado de la edad sola subía 0,06 con la sesión moderada (se pide 0,1 más que el sano, que no sube). Con 1,9 sube 0,11 sin que el caso 6 llegue al tope con la sesión vigorosa (0,94). El margen sigue siendo estrecho (0,011): cuelga de una rigidez de 0,16' },
+  { n: 383, campo: 'intensidad', antes: 0.4, despues: 0.2, motivo: 'X14: en el caso 4 el músculo tiene que aportar a la capacidad al menos tanto como la contractilidad (la capacidad no es la FEVI). Con 0,4 la contractilidad aportaba −0,16 y el músculo −0,09. Con 0,2 (y la 387 en 0,5), −0,08 y −0,09' },
+  { n: 386, campo: 'maximo', antes: 0.2, despues: 0.16, motivo: 'X16 y la celda del caso 48 no caben juntas: con el bloqueo lineal, lo que baja el remodelado del caso 4 es 0,4 veces lo que baja con el daño a tope y los cuatro pilares. Con 0,2, el caso 48 bajaba 0,046 (pide 0,05) y el daño a tope con los pilares, 0,116 (X16 pide como mucho 0,1). Se cumple X16 (0,092) y la celda del 48 baja a 0,03 (0,037): el corazón cambia poco con el entrenamiento (la FEVI, unos 2,6 puntos)' },
+  { n: 387, campo: 'intensidad', antes: 0.4, despues: 0.5, motivo: 'X14 (con la 383): el desuso pesa algo más y el músculo del caso 4 baja a −0,15. El bucle del músculo (382 × 387) queda en 0,3, por debajo del 0,4 de la revisión, y converge con la amortiguación 0,1, 0,15 y 0,3 (test)' },
 ];

@@ -56,3 +56,10 @@ function estaLiteral(frase: string, texto: string): boolean {
   }
   return true;
 }
+
+/**
+ * Cuerpo del artículo en el XML de PubMed Central. Revisión de la IC7 (X27): la
+ * etiqueta puede llevar atributos (35775383 trae `<body id="…">`); antes se
+ * buscaba `<body>` y ese texto completo no se leía.
+ */
+export const cuerpoPmc = (xml: string): string | undefined => /<body\b[^>]*>([\s\S]*)<\/body>/.exec(xml)?.[1];

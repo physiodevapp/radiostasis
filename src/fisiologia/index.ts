@@ -3,6 +3,7 @@ import { nodosAguaSodio, relacionesAguaSodio } from './agua-sodio';
 import { nodosCorazon, relacionesCorazon } from './corazon';
 import { nodosEjercicio, relacionesEjercicio } from './ejercicio';
 import { nodosEjercicioAgua, relacionesEjercicioAgua } from './ejercicio-agua';
+import { nodosEjercicioCorazon, relacionesEjercicioCorazon } from './ejercicio-corazon';
 import { nodosFarmacos, relacionesFarmacos } from './farmacos';
 import type { Biblioteca } from './importar';
 import { nodosBase } from './nodos';
@@ -20,11 +21,12 @@ import { nodosTratamientosCorazon, relacionesTratamientosCorazon } from './trata
  * `ejercicio-agua.ts`, relaciones 251–260) y de la insuficiencia cardíaca (fase
  * IC2: la bomba, la congestión, el remodelado y los péptidos, `corazon.ts`,
  * relaciones 301–345; fase IC6b: tratamientos, `tratamientos-corazon.ts`,
- * relaciones 350–369).
+ * relaciones 350–369; fase IC7b: ejercicio, `ejercicio-corazon.ts`, relaciones
+ * 370–388).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon, ...nodosTratamientosCorazon],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon, ...relacionesTratamientosCorazon],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon, ...nodosTratamientosCorazon, ...nodosEjercicioCorazon],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon, ...relacionesTratamientosCorazon, ...relacionesEjercicioCorazon],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esta, normalizarFrase, normalizarXml } from '../scripts/cotejo';
+import { cuerpoPmc, esta, normalizarFrase, normalizarXml } from '../scripts/cotejo';
 
 // Revisión de la N8 (apartado 5.1 de docs/natremia/revision-n8-fable.md): los dos
 // fallos de normalización de scripts/cotejar.ts y la cita de la relación 79.
@@ -41,5 +41,11 @@ describe('normalización del cotejo con PubMed', () => {
   it('una frase que no está sigue sin encontrarse', () => {
     expect(esta('hypotension and shock.', normalizarXml('<p>hypotension (<xref ref-type="bibr" rid="B1">1</xref>).</p>'))).toBe(false);
     expect(esta('(Na+ <135', normalizarXml('<AbstractText>(Na+ 135</AbstractText>'))).toBe(false);
+  });
+
+  it('el cuerpo del texto completo se lee también con atributos en <body> (X27 de la revisión de la IC7)', () => {
+    expect(cuerpoPmc('<article><front>x</front><body id="s1"><p>Texto</p></body></article>')).toBe('<p>Texto</p>');
+    expect(cuerpoPmc('<article><body><p>Otro</p></body></article>')).toBe('<p>Otro</p>');
+    expect(cuerpoPmc('<article><bodytext>no</bodytext></article>')).toBeUndefined();
   });
 });
