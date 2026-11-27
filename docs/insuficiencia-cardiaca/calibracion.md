@@ -1,4 +1,4 @@
-# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c e IC6b)
+# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c, IC6b e IC7b)
 
 27 nov 2026 · modelo v0.2 de `docs/insuficiencia-cardiaca/propuesta-modelo.md` (con las decisiones C1–C44 de `docs/insuficiencia-cardiaca/revision-ic1-fable.md`) como datos en `src/temas/insuficiencia-cardiaca/` · 15 casos como tests (`tests/insuficiencia-cardiaca.test.ts`) · ajustes en `src/temas/insuficiencia-cardiaca/calibracion.ts` · revisada por Fable 5.2 (`docs/insuficiencia-cardiaca/revision-ic3-fable.md`, G1–G24) y **recalibrada en la IC3c** con sus opciones principales.
 
@@ -241,3 +241,58 @@ Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decision
 | 363 | Antagonista ⊘ 302 | fracción | 0,1 | 0,11 | J5: freno del remodelado del antagonista; con 0,1 su remodelado del caso 21 quedaba en el límite. Por debajo de la 360 |
 | 365 | Asa intravenosa → Reabsorción de Na (−) | única | 2,5 | 4,3 | Caso 27: el asa intravenosa baja la presión de llenado al menos 0,1 frente a las mismas horas sin tratar (con 2,5 el margen era 0,01). En «Horas» hay pocos pasos: hace falta una dosis de ataque fuerte |
 | 367 | Asa intravenosa → Reabsorción de agua (−) | única | 0,6 | 0,87 | Caso 27: lo mismo que la 365, por el agua (sin el gradiente de la médula sale mucha orina poco concentrada) y sin bajar la natremia |
+
+## IC7b: ejercicio y rehabilitación cardíaca (27 nov 2026)
+
+Propuesta `propuesta-ic7.md` v0.2 con las opciones principales de la revisión de Fable 5.2 (X1–X28). Pesos de partida de la v0.2 («Pesos de partida»), ajustados a mano con un informe de márgenes de los casos 41–55; ajustes en `src/temas/insuficiencia-cardiaca/calibracion.ts`.
+
+### Resumen
+
+- **Motor (D1, X2):** `ejerciciosSoloEnHoras` (alguna relación de suma y todas con `hasta: 'horas'`) en `sinEjercicio` y en `encimaDeHoras`. La natremia no cambia (su instantánea pasa sin regenerar); en este tema el entrenamiento actúa en estado estable, la partida de «Horas» lo lleva y la sesión en «Horas» no hace nada (tests).
+- **Casos 1–40 sin cambiar de valor:** la instantánea de los casos 1–15 sin regenerar y una nueva de los casos 16–40 (`tests/instantaneas/insuficiencia-cardiaca-tratamientos.json`), guardada antes de tocar nada. Coinciden también las iteraciones. El músculo y la capacidad son nodos nuevos que no valen 0 en esos casos (salen del simpático, la edad, la contractilidad y la rigidez en estado estable), pero no vuelven al resto del modelo fuera de la sesión: las instantáneas los exceptúan (`NODOS_SIN_VUELTA`) y un test vigila que solo salgan de ellos la 378 (que modula la 94, solo «durante»), la 382 y la 387.
+- **Los 15 casos (41–55) y sus 29 comparaciones pasan**, con los avisos de cada caso. Sin celdas pendientes.
+- **Aviso 2 en matriz (X19): cabe con las tres condiciones y el umbral de 0,35.** No salta en ningún paciente estable (sano y casos 4, 6, 7, 8 y 15 × sedentario y entrenado × sin y con betabloqueante a dosis plena × sesión 0,35, 0,5, 0,65 y 1) y salta en el caso 3 sin entrenar con 0,35, 0,5 y 0,65. No hizo falta ninguna de las reglas 2 y 3.
+- **Restricción de la 388 (caso 52):** con la 388 en la mitad del 89 (0,12), el caso 4 con betabloqueante y sesión moderada tiene el gasto en «↑↑» (0,51) y la sistólica sube 0,29.
+- **La 109 neutra (X11):** 0,2 en el tema; el sano entrenado deja el sodio en −0,003 (caso 51).
+- **La frase de 26001845 (X12)** va en el caso 51 (`Caso.fuentes`) y no en la 108 y la 109: sus PMID son de la biblioteca y los usa la hipertensión (su instantánea compara también el modelo como datos).
+- **Bucle del músculo:** 382 × 387 = 0,3 (≤ 0,4); las sesiones y los entrenamientos convergen con la amortiguación 0,1, 0,15 y 0,3 (test).
+- **D4:** al terminar con los cuatro pilares la sistólica no pasa a «↓↓» (test). **D5:** el gasto del sano a tope, 0,945.
+
+### Decisión de calibración: el remodelado del caso 48 y X16
+
+La celda del caso 48 («remodelado al menos 0,05 menor que en el 4») y X16 («con el daño a tope, los cuatro pilares y el entrenamiento, el remodelado no baja más de 0,1») no caben juntas. El bloqueo de la 302 es lineal: lo que baja el caso 4 (daño 0,4) es 0,4 veces lo que baja el daño a tope con los pilares. Con la 386 en 0,2 bajaban 0,046 y 0,116; con 0,16, 0,037 y 0,092. Se cumple X16 (la guarda frente a los pilares) y la celda del caso 48 pasa a 0,03: el corazón cambia poco con el entrenamiento (la FEVI sube unos 2,6 puntos, PMID 17572248). **Para la revisión de Fable (IC7b').**
+
+### Márgenes estrechos (menos de 0,03)
+
+| Caso | Qué | Valor | Margen |
+| --- | --- | --- | --- |
+| 44 | La presión de llenado sube más que en el 41 (0,1) | +0,111 frente a 0 | 0,011 (cuelga de la 375 sobre una rigidez de 0,16, riesgo 3) |
+| 48 | NT-proBNP al menos 0,03 más bajo que en el 4 | 0,437 frente a 0,472 | 0,005 |
+| 48 | Remodelado al menos 0,03 menor que en el 4 | 0,199 frente a 0,235 | 0,007 |
+| 51 | Sodio como en el sano (±0,01) | −0,003 | 0,007 |
+| 42 | La contractilidad sube 0,1 menos que en el 41 | +0,151 frente a +0,268 | 0,017 |
+| 52 | Frecuencia al menos 0,1 más baja que en el 42 | 0,441 frente a 0,562 | 0,021 |
+| 50 | Presión de llenado al menos 0,05 más baja que en el 42 | 0,528 frente a 0,601 | 0,023 |
+| 53 | Presión de llenado del sano a tope «=» | 0,130 | 0,020 |
+| 45 | La sistólica sube menos de 0,1 | +0,075 | 0,025 |
+| Aviso 2 | Caso 9 entrenado sin betabloqueante, sesión 0,35 (fuera de la matriz) | sistólica +0,11, gasto 0,02 | 0,01: no salta por poco |
+
+**Topes con la sesión:** el caso 45 (el 3 con la sesión moderada) lleva la presión de llenado a 0,95 y lo declara. Con la sesión vigorosa, la presión de llenado llega al tope en la fibrilación sobre el ventrículo rígido (caso 9: 0,99) y casi en el caso 6 (0,94): no son casos de la tabla.
+
+### Ajustes de la IC7b
+
+| Relación | Campo | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- |
+| 371 (daño ⊗ 370) | intensidad | 0,8 | 1 | La contractilidad del caso 42 subía solo 0,006 menos de lo pedido frente al sano; con 1, 0,017. Respaldo débil (X7) |
+| 373 (sesión → precarga) | intensidad | 0,25 | 0,23 | Caso 53: la presión de llenado del sano a tope bajaba de 0,16 («↑», húmedo) a 0,13 («=») |
+| 375 (sesión ⊗ 318) | intensidad | 1 | 1,9 | Caso 44: la edad sola subía 0,06 con la sesión; con 1,9, 0,11, sin que el caso 6 llegue al tope con la sesión vigorosa (0,94) |
+| 383 (contractilidad → capacidad) | intensidad | 0,4 | 0,2 | X14: en el caso 4 el músculo aporta a la capacidad al menos tanto como la contractilidad (−0,09 frente a −0,08) |
+| 386 (entrenamiento ⊘ 302) | máximo | 0,2 | 0,16 | X16 frente a la celda del caso 48 (arriba) |
+| 387 (capacidad → músculo) | intensidad | 0,4 | 0,5 | X14, con la 383; bucle 382 × 387 = 0,3 |
+
+Sin ajustar (pesos de partida de la v0.2): 370 (0,4), 372 (0,8), 374 (1), 376 (máx. 1), 377 (máx. 0,4), 378 (1), 379 (0,5), 380 (0,2), 381 (0,6), 382 (0,6), 384 (0,6), 385 (máx. 0,4), 388 (máx. 0,12, la mitad del 89) y la 109 del tema (0,2). Las reutilizadas de la fase 5, con su peso de la biblioteca.
+
+### Lo que queda para la revisión (IC7b')
+
+El remodelado del caso 48 (arriba); el caso 44 con margen 0,011; la 371 en 1 con respaldo débil; las tres cosas que la revisión pidió que Edu mirase (la 387, el aviso con la estenosis y la 109 neutra). Cotejo el 27 nov 2026: 354 de 354 (insuficiencia cardíaca, con las dos frases del texto completo de 35775383), 313 de 313 (natremia) y 156 de 156 (hipertensión).
+

@@ -322,6 +322,21 @@ Qué revisar: las reglas de J23 (`docs/insuficiencia-cardiaca/revision-ic6-fable
 
 > ⚠ En estado estable, si el cuerpo equilibra, sale tanta agua como entra: una diuresis «=» no dice que el riñón esté bien. Mira el volumen extracelular y la natremia. En el caso 3 no equilibra y la diuresis sigue en «↓».
 
+### M22 · Músculo periférico
+
+**Qué es.** Lo bien que el músculo esquelético usa el oxígeno: fibras oxidativas, mitocondrias y capilares. Por debajo de lo normal, el músculo de la insuficiencia o del mayor; por encima, el entrenado.
+
+**Qué hace.** Es la otra mitad de la capacidad: el corazón trae el oxígeno y el músculo lo usa. El de la insuficiencia pierde fibras oxidativas por el ambiente hormonal, la edad y el desuso: quien puede menos se mueve menos y pierde más músculo. Durante el esfuerzo, además, manda más señal al tronco cerebral (ergorreflejo) y el mismo esfuerzo sube más el simpático. El entrenamiento rompe el círculo.
+
+**En este caso**
+
+- Caso 42 (FE reducida compensada: la reserva): El músculo de este paciente está por debajo de lo normal: con la misma sesión, el simpático sube más que en el sano.
+- Caso 48 (Rehabilitación en la FE reducida): Entrenado, el músculo pasa a «↑»: es lo que más sube la capacidad.
+- Caso 49 (Rehabilitación en la FE conservada): En la FE conservada el músculo parte más bajo (la edad y el desuso) y el entrenamiento lo sube.
+- Caso 50 (El entrenado en la sesión): El músculo entrenado manda menos señal durante la sesión: el simpático sube menos que en el caso 42.
+
+> ⚠ Es la «hipótesis del músculo»: la fatiga y la disnea no salen solo del corazón. Límites del simulador: el ergorreflejo solo sube el simpático (el modelo no tiene la ventilación); el músculo es un rasgo de reposo y no cambia durante la sesión. Respaldo débil: que el simpático y la capacidad baja mermen el músculo es una lectura del modelo, no una medida.
+
 ## Salidas
 
 ### S1 · Agua corporal total
@@ -424,6 +439,20 @@ Qué revisar: las reglas de J23 (`docs/insuficiencia-cardiaca/revision-ic6-fable
 - Caso 7 (Estenosis aórtica): Normal: el obstáculo está antes de las arterias.
 
 > ⚠ Un error frecuente es pensar que bajo gasto es presión baja. La vasoconstricción sostiene la presión, y la hipotensión es tardía: una presión normal no descarta un gasto bajo.
+
+### S11 · Capacidad funcional (VO₂ pico)
+
+**Qué es.** El esfuerzo máximo que se puede hacer: lo que mide la prueba de esfuerzo con gases (el VO₂ pico) y, de forma indirecta, la marcha de 6 minutos.
+
+**Qué hace.** Sale del corazón, que aporta el oxígeno (la contractilidad), del ventrículo rígido, que no deja subir el gasto, y del músculo, que lo usa. Es un rasgo del paciente en reposo: no cambia durante la sesión, y el entrenamiento la sube.
+
+**En este caso**
+
+- Caso 48 (Rehabilitación en la FE reducida): Sube de «↓» a «↑» con la contractilidad casi igual: la mejora es del músculo.
+- Caso 49 (Rehabilitación en la FE conservada): Sube mucho, aunque sigue por debajo de lo normal: el ventrículo rígido limita el gasto.
+- Caso 51 (Control: el sano entrenado): En el sano entrenado, «↑».
+
+> ⚠ Un error frecuente: «con la FEVI baja, la capacidad es baja». La función del ventrículo en reposo no predice la tolerancia al esfuerzo: la capacidad se mide (prueba de esfuerzo, marcha de 6 minutos), no se adivina con la ecografía (caso 48). Límites del simulador: es una flecha, no mL/kg/min; no cambia con los fármacos salvo por la contractilidad y el remodelado; y no ve la reserva de la frecuencia (la incompetencia cronotrópica de la FE conservada).
 
 ## Analítica
 
@@ -665,6 +694,50 @@ Qué revisar: las reglas de J23 (`docs/insuficiencia-cardiaca/revision-ic6-fable
 - Caso 39 (Control: sano con nitroglicerina): Sin congestión: baja la precarga y el gasto.
 
 > ⚠ Se usa mucho en la insuficiencia aguda con poca evidencia: está en el simulador porque enseña la precarga y la poscarga, no porque sea un pilar. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.
+
+## Ejercicio (fase N7c)
+
+### E1 · Sesión aeróbica
+
+**Qué es.** Una sesión de ejercicio dinámico con grandes grupos musculares: andar rápido, bicicleta o nadar. La rueda es la intensidad: moderada a media rueda, vigorosa al final. El selector elige el momento: antes, durante o al terminar.
+
+**Qué hace.** Durante el esfuerzo la frecuencia sube, el ventrículo se contrae más y vuelve más sangre al corazón: el gasto sube. El músculo que trabaja se dilata (la resistencia baja) y el riñón recibe menos sangre. En el corazón sano la presión de llenado no se mueve; en el que falla sube, y más en el ventrículo rígido, que se vuelve aún más rígido con el esfuerzo: es la disnea de esfuerzo. Al terminar, la presión queda un rato por debajo de la de reposo.
+
+**En este caso**
+
+- Caso 41 (El corazón sano se mueve): El corazón sano: frecuencia y gasto «↑↑», contractilidad «↑» y la presión de llenado en «=». Es la referencia de los casos 42 a 44.
+- Caso 42 (FE reducida compensada: la reserva): La misma sesión que el caso 41: la contractilidad sube menos (no hay reserva) y el gasto también. La presión de llenado, ya alta, sube más.
+- Caso 43 (FE conservada: presión sin volumen): El ventrículo rígido no se llena más, pero la presión de llenado sube mucho más que en el sano. El gasto sube, y por eso el perfil pasa a «caliente».
+- Caso 44 (La disnea de esfuerzo «inexplicada»): En reposo, la presión de llenado está en «=». Con la sesión sube más que en el sano: la FE conservada que solo se ve al moverse.
+- Caso 45 (Sesión en la insuficiencia descompensada): El gasto no sube y la sistólica casi tampoco, mientras el simpático se dispara: salen los dos avisos. Este paciente no debería estar haciendo la sesión.
+- Caso 46 (Descompensación por sal): La presión responde y el gasto sube, pero el paciente sigue descompensado por la sal: sale el aviso de sesión no indicada.
+- Caso 47 (Al terminar): Al terminar: la sistólica, la media y la resistencia quedan por debajo de las de reposo. Vuelta a la calma.
+- Caso 50 (El entrenado en la sesión): Entrenado, la misma sesión le cuesta menos: el simpático, la frecuencia y la presión de llenado suben menos que en el caso 42.
+- Caso 52 (Con betabloqueante): Con el betabloqueante la frecuencia es más baja durante la sesión, aunque sube lo mismo desde el reposo; la contractilidad sube menos. La sistólica y el gasto sí suben.
+- Caso 53 (El sano a tope): El sano a tope: el gasto casi al máximo y la presión de llenado en «=». El corazón sano se llena deprisa sin congestionarse.
+- Caso 55 (Estenosis aórtica: no se hace la sesión): La estenosis aórtica grave con síntomas: sale el aviso. Lo que dibuja la sesión (el gasto sube como en un corazón sano) no es fiable: el modelo no tiene el obstáculo fijo de la válvula.
+
+**En la consulta de fisioterapia.** Con betabloqueante, frecuencia y esfuerzo percibido (Borg) juntos: la frecuencia es más baja en reposo y en el esfuerzo, y una frecuencia objetivo sacada de una fórmula queda demasiado alta. El Borg solo tampoco basta: hay pacientes con caída de la sistólica o cambios del ST con un Borg bajo. La respuesta de la sistólica al esfuerzo tiene valor pronóstico, con o sin betabloqueante; que baje por debajo de la de reposo es un signo de riesgo: se para. Cuándo no: el paciente descompensado y la estenosis aórtica grave con síntomas, en la que la prueba de esfuerzo está contraindicada. En la FE conservada la incompetencia cronotrópica es frecuente y se asocia con peor capacidad; retirar el betabloqueante en esos pacientes subió el VO₂ pico 2,1 mL/kg/min, pero es una decisión del médico, no de la sesión.
+
+> ⚠ Un error frecuente es pensar que lo importante es que la presión no suba demasiado. En la insuficiencia, la alarma es que la sistólica no suba con el esfuerzo; si baja por debajo de la de reposo, se para. Otro: «al acabar, se para y ya está»; al terminar la presión baja, y con vasodilatadores puede bajar más. Límites del simulador: la sesión no tiene escala (parte del estado estable) y no cambia el sodio ni el agua; la sistólica no llega a bajar en ningún caso (enseña «no sube», no «cae»); no ve la isquemia, las arritmias ni la fibrilación rápida sin controlar; y en la estenosis aórtica dibuja una respuesta de corazón sano que no es real.
+
+### E3 · Entrenamiento aeróbico
+
+**Qué es.** Un programa de ejercicio aeróbico regular durante meses, como la rehabilitación cardíaca. La rueda va de sedentario a entrenado. Solo se ve en estado estable.
+
+**Qué hace.** El músculo usa mejor el oxígeno y la capacidad sube. Baja el exceso de simpático, también el que el músculo provoca al moverse (ergorreflejo): la misma sesión cuesta menos. En reposo el corazón late más despacio y llena más en cada latido, sin cambiar el gasto. En la FE reducida frena algo el remodelado; en la conservada la mejora es del músculo, no del corazón. No descongestiona.
+
+**En este caso**
+
+- Caso 48 (Rehabilitación en la FE reducida): El músculo pasa de «↓» a «↑» y la capacidad sube mucho, con la contractilidad casi igual. El remodelado y el NT-proBNP bajan algo: el corazón cambia poco.
+- Caso 49 (Rehabilitación en la FE conservada): La capacidad sube por el músculo: la rigidez y la presión de llenado no cambian.
+- Caso 50 (El entrenado en la sesión): El entrenamiento del caso 48, en la sesión del caso 42: la misma sesión cuesta menos.
+- Caso 51 (Control: el sano entrenado): En el sano: bradicardia de reposo y más capacidad; el gasto, la presión de llenado y el sodio no cambian.
+- Caso 54 (El entrenamiento no compensa la sal): Con la sal, la capacidad sube, pero el sodio y la congestión siguen altos: el entrenamiento no compensa la sal.
+
+**En la consulta de fisioterapia.** Tras un programa de entrenamiento, el VO₂ pico sube unos 3 mL/kg/min en la FE reducida y 2,3 en la conservada, y la marcha de 6 minutos, unos 37 y 35 m. En la conservada es un 17 % respecto al inicio. La fracción de eyección sube unos 2,6 puntos de media en la FE reducida; en la conservada mejora la función diastólica, no la FEVI ni el NT-proBNP. Menos ingresos el primer año: hay que tratar a 14 pacientes para evitar uno; la mortalidad a corto plazo apenas cambia. En HF-ACTION el resultado principal no fue significativo; al ajustar por los factores de pronóstico, hubo una reducción modesta de muerte o ingreso. La adherencia cae: de 95 minutos a la semana (meses 4–6) a 74 (meses 10–12); la sesión supervisada es el principio, no el programa. En los ensayos de la FE conservada no hubo ninguna muerte atribuible al ejercicio en 3222 horas de entrenamiento. El candidato es el paciente estable.
+
+> ⚠ Un error frecuente: «si el corazón no mejora, el entrenamiento no sirve». La capacidad sube por el músculo aunque la FEVI apenas cambie (casos 48 y 49). Otro: «la rehabilitación descongestiona»; la congestión se trata con los fármacos y con la sal (caso 54). Y otro: «el paciente con insuficiencia no debe hacer esfuerzo»; el estable entrena con beneficio. Límites del simulador: la rueda es «sedentario → entrenado», sin semanas, intensidad del programa ni intervalos; solo actúa en estado estable; y en el paciente descompensado dibuja una mejora que no vale (sale el aviso).
 
 ## Ficha del indicador principal
 
@@ -928,6 +1001,96 @@ Qué revisar: las reglas de J23 (`docs/insuficiencia-cardiaca/revision-ic6-fable
 **Qué mirar.** El asa intravenosa desde el estado estable del caso 3, en el tope. Sale sodio por la orina (sodio urinario «↑↑»), pero la presión de llenado no se mueve: desde el tope el simulador no distingue cuánto líquido sobra. Por eso «Horas» se abre con la descompensación reciente (caso 27).
 
 **El tratamiento.** Desde el tope de la escala el simulador no distingue cuánto líquido sobra: el diurético saca sodio, pero la presión de llenado no se mueve. Por eso se enseña desde la descompensación reciente (caso 27).
+
+### 41 · El corazón sano se mueve
+
+**Qué mirar.** Un corazón sano en una sesión moderada. Mira la tira de ritmo y el chorro: la frecuencia y el gasto suben mucho («↑↑») y la banda ámbar se ensancha (contractilidad «↑»). La aurícula no se tensa: la presión de llenado sigue en «=», seco y caliente. Las arterias se abren (resistencia «↓») y la sistólica sube. Es la referencia: compara con los casos 42, 43 y 44.
+
+**La fisiología.** Con el esfuerzo vuelve más sangre al corazón, late más deprisa y se contrae más: el gasto sube mucho y la presión de llenado no se mueve. El músculo que trabaja se dilata (la resistencia baja) y el riñón recibe menos sangre.
+
+### 42 · FE reducida compensada: la reserva
+
+**Qué mirar.** El corazón compensado del caso 4 en la misma sesión que el 41. La banda ámbar apenas se ensancha: el miocardio dañado no tiene reserva y el gasto sube menos que en el sano. La presión de llenado, ya alta, sube más: la aurícula se tensa y el pulmón se moja. Es la disnea de esfuerzo. El simpático sube más que en el sano: el músculo de este paciente pide más (ergorreflejo).
+
+**La fisiología.** La misma sesión que el caso 41: el gasto sube menos, porque el miocardio dañado apenas puede contraerse más (reserva contráctil) y la curva de Frank-Starling es plana. La presión de llenado, ya alta, sube más: es la disnea de esfuerzo.
+
+### 43 · FE conservada: presión sin volumen
+
+**Qué mirar.** La FE conservada del caso 6 en la misma sesión. El ventrículo no se agranda (precarga casi igual), pero la presión de llenado sube mucho más que en el sano: el ventrículo rígido se vuelve aún más rígido con el esfuerzo. El gasto sube, y por eso el perfil pasa de «frío» a «caliente»: lo que se compara es cuánto sube, con el caso 41. No sale ningún aviso: este paciente puede entrenar.
+
+**La fisiología.** El ventrículo rígido no se llena más con el esfuerzo (la precarga casi no cambia), pero se vuelve aún más rígido: la presión de llenado sube mucho más que en el sano. El gasto sube, y por eso el perfil pasa a «caliente»: lo que se compara es cuánto sube, con el caso 41.
+
+### 44 · La disnea de esfuerzo «inexplicada»
+
+**Qué mirar.** La edad sola. En reposo (primera situación) la presión de llenado está en «=»: nada en la exploración. En la sesión (segunda) sube más que en el sano: es la disnea de esfuerzo «inexplicada» de la FE conservada, la que solo se ve al moverse. Mira el Borg y la disnea, no solo la frecuencia.
+
+**La fisiología.** En reposo, nada: la presión de llenado está normal y la ecografía puede no enseñar nada claro. Con el esfuerzo sube más que en el sano: es la FE conservada que solo se ve al moverse.
+
+### 45 · Sesión en la insuficiencia descompensada
+
+**Qué mirar.** El corazón descompensado del caso 3 en la sesión. El gasto no sube («↓»), la sistólica casi no se mueve y el simpático se dispara: salen los dos avisos. Primero, que este paciente no debería entrenar: retiene sodio y agua sin equilibrio. Segundo, que la presión no sube con el esfuerzo: es un signo de alarma. Compara con el caso 42 (cuándo sí) y con el 46.
+
+**La fisiología.** El corazón no responde: el gasto sigue bajo y la sistólica casi no sube, mientras el simpático se dispara. Son las dos señales de alarma juntas. Este paciente no debería estar haciendo la sesión: está descompensado.
+
+### 46 · Descompensación por sal
+
+**Qué mirar.** La descompensación por sal del caso 11 en la sesión. Aquí la presión sí responde y el gasto sube («↑↑»): el aviso de la presión no sale. Pero el sodio sigue en el tope y sale el aviso de sesión no indicada: tampoco se entrena hasta tratar la congestión. Compara con el caso 45.
+
+**La fisiología.** Aquí la presión sí responde y el gasto sube, pero el paciente sigue descompensado por la sal: tampoco se entrena hasta tratar la congestión.
+
+### 47 · Al terminar
+
+**Qué mirar.** Al terminar la sesión del caso 42. La sistólica, la media y la resistencia quedan por debajo de las de reposo («↓»): el músculo ejercitado sigue dilatado y el simpático baja. Por eso la vuelta a la calma importa, y más con vasodilatadores. Cambia a «Antes» y a «Durante» para comparar.
+
+**La fisiología.** Al parar, el músculo ejercitado sigue dilatado y el simpático baja: la presión queda por debajo de la de reposo durante un rato. Por eso la vuelta a la calma importa.
+
+### 48 · Rehabilitación en la FE reducida
+
+**Qué mirar.** El corazón del caso 4 tras meses de rehabilitación. Mira la capacidad: de «↓» a «↑». Sale sobre todo del músculo, que pasa de «↓» a «↑»; la contractilidad casi no cambia. El remodelado y el NT-proBNP bajan algo y la frecuencia de reposo baja («↓»). El corazón cambia poco y la capacidad mucho: no se adivina con la FEVI.
+
+**La fisiología.** Tras meses de entrenamiento el músculo usa mejor el oxígeno y la capacidad sube mucho, con la contractilidad casi igual. El corazón cambia poco: algo menos de remodelado y de NT-proBNP. La capacidad no se adivina con la fracción de eyección.
+
+### 49 · Rehabilitación en la FE conservada
+
+**Qué mirar.** La FE conservada del caso 6, entrenada. La capacidad sube casi tanto como en el caso 48, pero por el músculo: la pared sigue igual de gruesa (rigidez como en el 6) y la aurícula igual de tensa (presión de llenado igual). El entrenamiento no descongestiona. Compara con el caso 43.
+
+**La fisiología.** La capacidad mejora casi tanto como en la FE reducida, pero por el músculo, no por el corazón: la rigidez del ventrículo y la presión de llenado no cambian. El entrenamiento no descongestiona.
+
+### 50 · El entrenado en la sesión
+
+**Qué mirar.** El paciente del caso 48 en la sesión del caso 42. La misma sesión le cuesta menos: el simpático, la frecuencia y la presión de llenado suben menos. La sistólica sigue subiendo: el aviso de la presión no sale.
+
+**La fisiología.** La misma sesión que el caso 42 le cuesta menos: el músculo entrenado manda menos señal (ergorreflejo) y el simpático, la frecuencia y la presión de llenado suben menos.
+
+### 51 · Control: el sano entrenado
+
+**Qué mirar.** Control: el sano entrenado. Bradicardia de reposo («↓») y más capacidad («↑»); el gasto, la presión de llenado y el sodio no cambian: el corazón entrenado llena más en cada latido.
+
+**La fisiología.** El corazón entrenado late más despacio en reposo y llena más en cada latido: el gasto no cambia. Sube la capacidad.
+
+### 52 · Con betabloqueante
+
+**Qué mirar.** El caso 42 con el betabloqueante. La frecuencia es más baja durante la sesión (sigue «↑»), aunque sube lo mismo desde el reposo; la banda ámbar se ensancha menos (la contractilidad sube menos). El gasto y la sistólica sí suben: el aviso no sale. Con betabloqueante, la frecuencia no sirve sola para dosificar: frecuencia y Borg juntos.
+
+**El tratamiento.** Con el betabloqueante la frecuencia es más baja en reposo y durante la sesión, aunque sube lo mismo: una frecuencia objetivo sacada de una fórmula queda demasiado alta. La contractilidad sube menos. Frecuencia y esfuerzo percibido (Borg), juntos.
+
+### 53 · El sano a tope
+
+**Qué mirar.** El sano a tope (sesión vigorosa). El gasto casi al máximo y la frecuencia «↑↑», pero la aurícula no se tensa: la presión de llenado en «=», seco y caliente. El corazón sano se llena deprisa en el esfuerzo sin que suba la presión.
+
+**La fisiología.** Incluso a tope, el corazón sano se llena deprisa sin que suba la presión de la aurícula: no sale «húmedo».
+
+### 54 · El entrenamiento no compensa la sal
+
+**Qué mirar.** La descompensación por sal del caso 11 con el entrenamiento a tope. La capacidad sube, pero el sodio y la presión de llenado siguen en «↑↑»: el entrenamiento no compensa la sal. La congestión se trata con los fármacos y con la sal.
+
+**La fisiología.** El entrenamiento mejora la capacidad, pero el sodio y la congestión siguen ahí: la congestión se trata con los fármacos y con la sal, no con el ejercicio.
+
+### 55 · Estenosis aórtica: no se hace la sesión
+
+**Qué mirar.** La estenosis aórtica grave del caso 7 en la sesión. Sale el aviso: con síntomas, el esfuerzo está contraindicado hasta que se trate la válvula. Lo que dibuja el simulador (el gasto y la sistólica suben como en el sano) no es fiable: el modelo no tiene el obstáculo fijo de la válvula.
+
+**La fisiología.** La estenosis aórtica grave con síntomas es una contraindicación del esfuerzo. Lo que dibuja aquí el simulador (el gasto sube como en un corazón sano) no es fiable: el modelo no tiene el obstáculo fijo de la válvula.
 
 ## Textos de la vista y de la interfaz
 
