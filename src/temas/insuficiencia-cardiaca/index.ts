@@ -306,7 +306,8 @@ export const avisos: AvisosTema = {
     subidaMaxima: 0.1,
     gastoMaximo: 0.15,
     titulo: 'La presión no sube con el esfuerzo',
-    texto: 'La presión sistólica casi no sube y el gasto tampoco: el corazón no responde al esfuerzo. Es un signo de alarma. Si la sistólica baja por debajo de la de reposo, hay que parar la sesión y avisar.',
+    // Z30 (revision-ic7b-fable.md): es la condición del gasto tal como es (por debajo de «↑»); «antes de empezar», como la fuente.
+    texto: 'La presión sistólica casi no sube y el gasto no llega ni al de una persona sana en reposo: el corazón no responde al esfuerzo. Es un signo de alarma. Si la sistólica baja por debajo de la de antes de empezar, hay que parar la sesión y avisar.',
     fuentes: [
       { pmid: '20379044', frase: 'SBP response to exercise, HR recovery after exercise, and METs obtained from the routine exercise test predicted mortality in patients with CHF irrespective of the use of beta-adrenergic blocking agents.' },
       { pmid: '29470280', frase: 'changes in SBP during CPX testing provide additional prognostic information above standard clinical variables.' },

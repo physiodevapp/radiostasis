@@ -38,7 +38,7 @@ export const casosEjercicio: Caso[] = [
   {
     id: 42, nombre: 'FE reducida compensada: la reserva', causas: { ...CASO_4 }, ejercicio: { sesionAerobica: MODERADA }, momento: 'durante',
     esperado: [durante({ presionLlenado: '↑↑', pas: '↑' }, { avisoSesion: 'no', avisoPresion: false })],
-    nota: 'La misma sesión que el caso 41: el gasto sube menos, porque el miocardio dañado apenas puede contraerse más (reserva contráctil) y la curva de Frank-Starling es plana. La presión de llenado, ya alta, sube más: es la disnea de esfuerzo.',
+    nota: 'La misma sesión que el caso 41: el gasto sube menos, porque al miocardio dañado le queda poca reserva para contraerse más y su curva de Frank-Starling es plana. La presión de llenado, ya alta, sube todavía: es la disnea de esfuerzo.',
     fuentes: [
       { pmid: '37348013', frase: 'These findings suggest an impaired contractility reserve in response to increased TPR during MMA in HFrEF.' },
       { pmid: '35290092', frase: 'However, in heart failure, since filling pressures may be elevated at rest due to decreased venous capacitance, incremental recruitment of preload to enhance cardiac output may exacerbate congestion and limit exercise capacity.' },
@@ -97,7 +97,7 @@ export const casosEjercicio: Caso[] = [
   {
     id: 48, nombre: 'Rehabilitación en la FE reducida', causas: { ...CASO_4 }, ejercicio: { entrenoAerobico: ENTRENADO },
     esperado: [estable({ fc: '↓', musculo: SUBE })],
-    nota: 'Tras meses de entrenamiento el músculo usa mejor el oxígeno y la capacidad sube mucho, con la contractilidad casi igual. El corazón cambia poco: algo menos de remodelado y de NT-proBNP. La capacidad no se adivina con la fracción de eyección.',
+    nota: 'Tras meses de entrenamiento el músculo usa mejor el oxígeno y la capacidad sube mucho, con la contractilidad casi igual. El corazón cambia poco: muy poco menos de remodelado y de NT-proBNP. La capacidad no se adivina con la fracción de eyección.',
     fuentes: [
       { pmid: '7457405', frase: 'Thus, measures of left ventricular performance obtained at rest do not accurately reflect exercise tolerance and symptomatic status of patients with congestive heart failure.' },
       { pmid: '35674912', frase: 'In HFpEF patients, ET significantly improved an important index of diastolic function, with significant improvements in LVEF and NTproBNP/BNP seen in HFrEF patients only.' },
@@ -106,7 +106,7 @@ export const casosEjercicio: Caso[] = [
   {
     id: 49, nombre: 'Rehabilitación en la FE conservada', causas: { ...CASO_6 }, ejercicio: { entrenoAerobico: ENTRENADO },
     esperado: [estable({ contractilidad: '=' })],
-    nota: 'La capacidad mejora casi tanto como en la FE reducida, pero por el músculo, no por el corazón: la rigidez del ventrículo y la presión de llenado no cambian. El entrenamiento no descongestiona.',
+    nota: 'La capacidad mejora, algo menos que en la FE reducida, y por el músculo, no por el corazón: la rigidez del ventrículo y la presión de llenado no cambian. El entrenamiento no descongestiona.',
     fuentes: [
       { pmid: '35353269', frase: 'Improvements in exercise tolerance following aerobic ET are largely mediated through peripheral SM adaptations with minimal change in central hemodynamics' },
     ],
@@ -114,7 +114,7 @@ export const casosEjercicio: Caso[] = [
   {
     id: 50, nombre: 'El entrenado en la sesión', causas: { ...CASO_4 }, ejercicio: { entrenoAerobico: ENTRENADO, sesionAerobica: MODERADA }, momento: 'durante',
     esperado: [durante({}, { avisoSesion: 'no', avisoPresion: false })],
-    nota: 'La misma sesión que el caso 42 le cuesta menos: el músculo entrenado manda menos señal (ergorreflejo) y el simpático, la frecuencia y la presión de llenado suben menos.',
+    nota: 'La misma sesión que el caso 42 le cuesta menos: el músculo entrenado ya no manda señal de más (ergorreflejo) y el corazón parte de una frecuencia más baja: hace el mismo gasto con menos frecuencia y algo menos de simpático.',
     fuentes: [
       { pmid: '31365304', frase: 'In HFrEF patients, exercise training lowers MSNA at rest, desensitizes the sympathoexcitatory metaboreflex, and diminishes MSNA elicited by mild but not moderate cycling.' },
     ],
@@ -122,7 +122,7 @@ export const casosEjercicio: Caso[] = [
   {
     id: 51, nombre: 'Control: el sano entrenado', causas: {}, ejercicio: { entrenoAerobico: ENTRENADO },
     esperado: [estable({ fc: '↓', capacidad: '↑', gc: '=', presionLlenado: '=' })],
-    nota: 'El corazón entrenado late más despacio en reposo y llena más en cada latido: el gasto no cambia. Sube la capacidad.',
+    nota: 'El corazón entrenado late más despacio en reposo y saca más en cada latido, porque se llena más: el gasto no cambia. Sube la capacidad.',
     fuentes: [
       { pmid: '26001845', frase: 'Normal adaptations in the trained heart include resting bradycardia, increased LV end-diastolic volume and augmented early diastolic suction on exercise.' },
     ],
@@ -147,7 +147,7 @@ export const casosEjercicio: Caso[] = [
   {
     id: 54, nombre: 'El entrenamiento no compensa la sal', causas: { danoMiocardio: 0.4, sal: 1 }, ejercicio: { entrenoAerobico: ENTRENADO },
     esperado: [estable({ sodio: '↑↑', presionLlenado: '↑↑' }, { avisoSesion: 'entrenamiento' })],
-    nota: 'El entrenamiento mejora la capacidad, pero el sodio y la congestión siguen ahí: la congestión se trata con los fármacos y con la sal, no con el ejercicio.',
+    nota: 'El entrenamiento mejora la capacidad, pero el sodio y la congestión siguen ahí: la congestión se trata con los fármacos y quitando sal, no con el ejercicio.',
     fuentes: [
       { pmid: '19351941', frase: 'In the protocol-specified primary analysis, exercise training resulted in nonsignificant reductions in the primary end point of all-cause mortality or hospitalization and in key secondary clinical end points.' },
     ],
