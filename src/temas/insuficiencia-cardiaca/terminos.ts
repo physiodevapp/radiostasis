@@ -29,11 +29,11 @@ export const terminos: Record<string, string[]> = {
   mineralo: ['actividad mineralocorticoide', 'receptor de la aldosterona'],
   adh: ['ADH no osmótica', 'hormona antidiurética', 'vasopresina', 'ADH'],
   sed: ['sed'],
-  osmP: ['osmolaridad'],
+  osmP: ['osmolaridad', 'tonicidad'],
   // Riñón y agua
   vce: ['volumen circulante efectivo', 'arterias poco llenas'],
   perfRenal: ['perfusión renal'],
-  tfg: ['filtración glomerular', 'TFG'],
+  tfg: ['filtración glomerular', 'filtración', 'TFG'],
   reabNa: ['reabsorción de sodio'],
   reabAgua: ['reabsorción de agua'],
   diuresis: ['diuresis'],
@@ -42,8 +42,9 @@ export const terminos: Record<string, string[]> = {
   sodio: ['sodio del cuerpo', 'sodio corporal'],
   vec: ['volumen extracelular', 'edemas', 'edema'],
   gc: ['gasto cardíaco', 'bajo gasto', 'gasto bajo', 'gasto'],
-  presionLlenado: ['presión de llenado', 'perfil hemodinámico', 'congestión'],
-  presionVenosa: ['presión venosa', 'yugular'],
+  // T52 de la revisión de la IC5: «perfil hemodinámico» abre la ficha del perfil (`vista.textos.fichaIndicador`).
+  presionLlenado: ['presión de llenado', 'congestión'],
+  presionVenosa: ['presión venosa', 'congestión de las venas', 'congestión sistémica', 'yugular'],
   rvp: ['resistencia vascular', 'resistencia'],
   pam: ['presión arterial'],
   // Analítica

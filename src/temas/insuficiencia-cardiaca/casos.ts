@@ -74,7 +74,7 @@ export const casos: Caso[] = [
     esperado: [fila('estable',
       ['↓', '=', '↑', '↑', s, b, '=', '↓', '↑', '↑'],
       [s, s, s, s, s, '↑', '=', '=', '=', '='])],
-    nota: 'Con poco daño, un poco más de volumen basta para que el corazón recupere el gasto. La presión de llenado y el NT-proBNP quedan algo altos: la insuficiencia está compensada, no curada.',
+    nota: 'Con poco daño, un poco más de volumen basta para que el corazón recupere el gasto. La presión de llenado y el NT-proBNP quedan altos: la insuficiencia está compensada, no curada.',
     fuentes: [
       { pmid: '128034', frase: 'When there is mild depression of myocardial inotropic state, with or without accompanying mechanical overload, enhanced preload may allow full compensation' },
       { pmid: '22227365', frase: 'These include increasing cardiac output via the Frank-Starling mechanism, increasing ventricular volume and wall thickness through ventricular remodeling, and maintaining tissue perfusion with augmented mean arterial pressure through activation of neurohormonal systems.' },
@@ -96,7 +96,10 @@ export const casos: Caso[] = [
     esperado: [fila('estable',
       ['=', '↑↑', b, '↑↑', '↑', b, '↑', '=', s, s],
       ['=', s, s, s, '=', '↑↑', '=', '=', '=', '='])],
-    nota: 'La edad añade rigidez a la de la hipertensión. El ventrículo se contrae bien y no es mayor de lo normal, pero para llenarse necesita más presión: la FEVI es normal y aun así hay congestión. Es la forma más frecuente en mayores.',
+    nota: 'La edad añade rigidez a la de la hipertensión. El ventrículo se contrae bien y no es mayor de lo normal, pero para llenarse necesita más presión: la FEVI es normal y aun así hay congestión. La mayoría de los mayores con insuficiencia cardíaca tienen la FE conservada.',
+    fuentes: [
+      { pmid: '28602367', frase: 'Most elderly patients, particularly women, who have heart failure, have a preserved ejection fraction.' },
+    ],
   },
   {
     id: 7, nombre: 'Estenosis aórtica', causas: { estenosisAortica: 1 },
@@ -122,7 +125,7 @@ export const casos: Caso[] = [
       // G20: precarga «= o ↓».
       [b, '↑↑', b, '↑↑', '↑', b, s, b, s, '↑'],
       ['↑↑', s, s, s, s, '↑↑', '=', s, '=', b])],
-    nota: 'Un ventrículo rígido necesita la contracción de la aurícula y tiempo para llenarse. La fibrilación le quita las dos cosas: el gasto cae y la presión de llenado se dispara. Una fibrilación puede descompensar a quien estaba estable.',
+    nota: 'Un ventrículo rígido necesita la contracción de la aurícula y tiempo para llenarse. La fibrilación le quita las dos cosas: el gasto baja y la presión de llenado sube aún más. Una fibrilación puede descompensar a quien estaba estable.',
   },
   {
     id: 10, nombre: 'Taquimiocardiopatía', causas: { fibrilacionAuricular: 1 },
@@ -136,15 +139,19 @@ export const casos: Caso[] = [
     esperado: [fila('estable',
       ['↓', '=', '↑↑', '↑↑', '↑↑', b, '=', '↓', '↑', '↑↑'],
       [s, s, b, b, s, '↑↑', b, s, '=', s])],
-    nota: 'Con el corazón enfermo, la sal de más no se excreta: se queda como volumen, sube la presión de llenado y aparece la congestión. Es una causa frecuente de ingreso.',
-    topes: { sodio: 'Con el corazón enfermo, la sal de más no se excreta: el sodio sigue subiendo (descompensación)' },
+    nota: 'Con el corazón enfermo, la sal de más solo se excreta cuando el cuerpo ha acumulado mucho sodio y volumen: sube la presión de llenado y aparece la congestión. Saltarse la dieta o la medicación es un desencadenante frecuente de ingreso.',
+    topes: { sodio: 'Con el corazón enfermo, la sal de más solo se excreta con mucho sodio acumulado: llega al tope (descompensación)' },
+    fuentes: [
+      { pmid: '19781426', frase: 'Medication and dietary nonadherence are precipitating factors for heart failure (HF) hospitalization' },
+      { pmid: '19781426', frase: 'Nonadherence is a common precipitant for HF admission.' },
+    ],
   },
   {
     id: 12, nombre: 'Síndrome cardiorrenal', causas: { danoMiocardio: 0.4, caidaFiltracion: 1 },
     esperado: [fila('estable',
       ['↓', '=', '↑↑', '↑↑', '↑', b, '=', '↓', '↑', ['↑', '↑↑']],
       [s, s, s, s, s, '↑↑', b, '↑↑', '↑', b])],
-    nota: 'El riñón enfermo retiene más sodio y agua, y la congestión de las venas lo empeora a su vez. La creatinina sube por las dos cosas, y el NT-proBNP también por el riñón.',
+    nota: 'El riñón enfermo retiene más sodio y agua, y la congestión de las venas lo empeora a su vez. La creatinina sube sobre todo por el riñón enfermo, y el NT-proBNP, por el corazón y por el riñón.',
   },
   {
     id: 13, nombre: 'Control: sal alta en un corazón sano', causas: { sal: 1 },

@@ -33,7 +33,8 @@ export const nodos = importarNodos(biblioteca, [
   'danoMiocardio', 'hipertensionCronica', 'estenosisAortica', 'fibrilacionAuricular',
   { id: 'sal', codigo: 'C5' },
   { id: 'edad', codigo: 'C6' },
-  { id: 'caidaFiltracion', codigo: 'C7', nombre: 'Enfermedad renal',
+  // P7 de la revisión de la IC5: aquí no es poco frecuente, acompaña a menudo a la insuficiencia (PMID 38704338).
+  { id: 'caidaFiltracion', codigo: 'C7', nombre: 'Enfermedad renal', frecuencia: 'comun',
     explicacion: 'Enfermedad renal crónica: menos filtración. Retiene sodio y agua y sube el NT-proBNP, que se elimina por el riñón.' },
   // 21 mecanismos
   { id: 'contractilidad', codigo: 'M1' },
