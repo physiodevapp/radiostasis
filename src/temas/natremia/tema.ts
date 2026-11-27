@@ -3,6 +3,7 @@ import { fichas } from './fichas';
 import { natremia, panelAnalitica } from './index';
 import { retos } from './retos';
 import { terminos } from './terminos';
+import { fuentesValores, notaValores, valoresOrientativos } from './valores';
 import {
   casosConRetencion, central, determinantes, evitaEnPista, farmacosVista, fuentes, gruposClavesReto, gruposMecanismos,
   nombreAnalitica, nombreCorto, notaRetencion, ordenCausas, ordenFarmacos, ordenPrueba, propiedades, queMirar, textos,
@@ -31,7 +32,7 @@ export const temaNatremia: Tema = {
     textos,
   },
   panelAnalitica,
-  valores: { orientativos: {}, nota: '' },
+  valores: { orientativos: valoresOrientativos, nota: notaValores, fuentes: fuentesValores },
   retos,
   terminos,
   mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: [], entrenamiento: [], prueba: ordenPrueba },

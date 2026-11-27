@@ -16,6 +16,7 @@
 import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase } from '../src/motor/tipos';
 import { esta, normalizarXml } from './cotejo';
+import { temas } from '../src/temas/registro';
 import { modeloDelScript } from './temas';
 
 const { tema } = modeloDelScript();
@@ -70,8 +71,10 @@ for (const f of fuentesDeTextos) {
   const fichas = f.fichas.filter((d) => d.startsWith(`${tema.id}:`)).map((d) => d.split(':')[1]);
   if (fichas.length) lista.push({ etiqueta: `ficha ${fichas.join(', ')}`, f });
 }
-// Fase N6: las frases de los casos y del aviso de corrección rápida.
+// Fase N6: las frases de los casos y del aviso de corrección rápida (N8: y de las notas y las interacciones).
 for (const { donde, f } of frasesDeCasosYAvisos(m)) lista.push({ etiqueta: donde, f });
+// Fase N8: las frases de los valores orientativos del tema, si las tiene.
+for (const f of temas.find((t) => t.id === tema.id)?.valores.fuentes ?? []) lista.push({ etiqueta: `valores: ${f.para}`, f });
 const pmids = [...new Set(lista.map((x) => x.f.pmid))];
 const abs = await resumenes(pmids);
 const completos = new Map<string, string | undefined>();

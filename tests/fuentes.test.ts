@@ -31,6 +31,8 @@ describe('fuentes de las relaciones', () => {
       ...fuentesDeTextos.map((f) => f.pmid),
       // Fase N6: las frases de los casos y del aviso de corrección rápida.
       ...todosLosModelos.flatMap((t) => frasesDeCasosYAvisos(t.modelo).map((x) => x.f.pmid)),
+      // Fase N8: las frases de los valores orientativos.
+      ...temas.flatMap((t) => (t.valores.fuentes ?? []).map((f) => f.pmid)),
     ]);
     for (const p of Object.keys(articulos)) expect(enAlgunTema, `PMID ${p} sin usar`).toContain(p);
   });
@@ -44,6 +46,10 @@ describe('fuentes de las relaciones', () => {
         expect(articulos, `PMID ${f.pmid}`).toHaveProperty(f.pmid);
       }
     }
+  });
+
+  it('fase N8: las frases de los valores orientativos citan artículos de la bibliografía', () => {
+    for (const t of temas) for (const f of t.valores.fuentes ?? []) expect(articulos, `${t.id}: ${f.para}`).toHaveProperty(f.pmid);
   });
 
   it('los PMID son números', () => {

@@ -1,4 +1,4 @@
-import type { Modelo, Reto } from '../motor/tipos';
+import type { Frase, Modelo, Reto } from '../motor/tipos';
 import type { ValorOrientativo } from '../motor/valores';
 import type { Fichas } from './fichas';
 
@@ -19,8 +19,8 @@ export interface Tema {
   vista: VistaTema;
   /** Valores del panel de analítica, en el orden de la interfaz. */
   panelAnalitica: string[];
-  /** Valores orientativos (fase 6, punto 5) y su nota. */
-  valores: { orientativos: Record<string, ValorOrientativo>; nota: string };
+  /** Valores orientativos (fase 6, punto 5) y su nota; fase N8: con las frases que los respaldan (se cotejan). */
+  valores: { orientativos: Record<string, ValorOrientativo>; nota: string; fuentes?: (Frase & { para: string })[] };
   retos: Reto[];
   /** Enlaces internos de las fichas: nodo → palabras que lo enlazan. */
   terminos: Record<string, string[]>;

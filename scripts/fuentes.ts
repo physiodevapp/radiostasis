@@ -10,6 +10,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase, Relacion } from '../src/motor/tipos';
+import { temas } from '../src/temas/registro';
 import { rutaRepositorio, modeloDelScript } from './temas';
 
 const { tema, documentos, relacionesDocumento } = modeloDelScript();
@@ -119,6 +120,28 @@ if (deTextos.length) {
     '### Artículos de los textos',
     '',
     ...pmidsTextos
+      .map((p) => [p, articulos[p]] as const)
+      .sort((a, b) => a[1].cita.localeCompare(b[1].cita, 'es'))
+      .map(([p, a]) => `- ${a.cita} PMID ${enlace(p)}. *Comprobado: ${a.comprobado}.*`),
+  );
+}
+// Fase N8: las frases de los valores orientativos (solo los temas que las tienen).
+const deValores = temas.find((t) => t.id === tema.id)?.valores.fuentes ?? [];
+if (deValores.length) {
+  const pmidsValores = [...new Set(deValores.map((f) => f.pmid))];
+  L.push(
+    '',
+    '## Fuentes de los valores orientativos',
+    '',
+    'Respaldan las anclas, las bandas y las aclaraciones de los valores orientativos (fase N8, `docs/natremia/valores-orientativos.md`). No cambian el modelo. La frase se coteja igual que las de las relaciones (`npm run cotejar`).',
+    '',
+    '| Para qué | PMID | Frase literal |',
+    '| --- | --- | --- |',
+    ...deValores.map((f) => `| ${f.para} | ${enlace(f.pmid)} | «${f.frase}» |`),
+    '',
+    '### Artículos de los valores orientativos',
+    '',
+    ...pmidsValores
       .map((p) => [p, articulos[p]] as const)
       .sort((a, b) => a[1].cita.localeCompare(b[1].cita, 'es'))
       .map(([p, a]) => `- ${a.cita} PMID ${enlace(p)}. *Comprobado: ${a.comprobado}.*`),

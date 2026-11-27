@@ -4,7 +4,7 @@ import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resulta
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
-import { traducir } from '../motor/valores';
+import { traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
 import { iniciarAmpliarIA } from './ampliar-ia';
@@ -1840,8 +1840,27 @@ const enFuerza = () => momento === 'durante' && (ejercicio.sesionFuerza ?? 0) > 
 function textoOrientativo(id: string, valores: Record<string, number>): string | null {
   const d = valoresOrientativos[id];
   if (!d) return null;
-  const texto = d.enSesionFuerza && enFuerza() ? d.enSesionFuerza : traducir(valores[id] ?? 0, d, reglasAvisos.fueraDeRango.umbral).texto;
+  const t = orientativo(id, valores);
+  // Fase N8 (U7): en «Horas», la diuresis solo con la palabra (sin el rango en mL/día).
+  if (enHorasSinCifra(d)) return t!.texto;
+  const texto = d.enSesionFuerza && enFuerza() ? d.enSesionFuerza : t!.diferencia ? `${t!.texto}, ${t!.diferencia}` : t!.texto;
   return `${texto} · normal ${d.normal} ${d.unidad}${d.aclaracion ? ` (${d.aclaracion})` : ''}`;
+}
+const enHorasSinCifra = (d: ValorOrientativo) => !!d.bandasHoras && escala === 'horas' && !enSesion();
+/**
+ * Traducción de un valor a la escala actual. Fase N8: en «Horas», las bandas
+ * propias (U7) y, con `conPartida`, la partida y el final con la diferencia (U9).
+ */
+function orientativo(id: string, valores: Record<string, number>): (Traduccion & { diferencia?: string }) | null {
+  const d = valoresOrientativos[id];
+  if (!d) return null;
+  const tope = reglasAvisos.fueraDeRango.umbral;
+  const horas = escala === 'horas' && !enSesion();
+  if (horas && d.conPartida && resultado.base) {
+    const p = traducirConPartida(valores[id] ?? 0, resultado.base[id] ?? 0, d, tope);
+    return { ...traducir(valores[id] ?? 0, d, tope), texto: p.texto, diferencia: p.diferencia };
+  }
+  return traducir(valores[id] ?? 0, d, tope, horas ? 'horas' : undefined);
 }
 function pintarValores(v: Record<string, number>) {
   app.classList.toggle('con-valores', verValores);
@@ -1853,12 +1872,13 @@ function pintarValores(v: Record<string, number>) {
       c.boton.removeAttribute('title');
       continue;
     }
-    const t = traducir(v[c.id] ?? 0, d, reglasAvisos.fueraDeRango.umbral);
+    const t = orientativo(c.id, v)!;
     c.cifra.textContent = t.texto;
-    // Si la banda ya es la normal, la línea gris repetiría lo mismo.
-    c.rango.textContent = t.banda === 'normal' || t.texto === 'normal' ? '' : `normal ${d.normal}`;
-    c.boton.setAttribute('aria-description', `Orientativo: ${t.texto}. Normal: ${d.normal} ${d.unidad}`);
-    c.boton.title = `Orientativo. Normal: ${d.normal} ${d.unidad}${d.aclaracion ? ` (${d.aclaracion})` : ''}`;
+    const sinCifra = enHorasSinCifra(d);
+    // Si la banda ya es la normal, la línea gris repetiría lo mismo. Fase N8: en «Horas», la diferencia (U9) o nada (U7).
+    c.rango.textContent = sinCifra ? '' : t.diferencia ? `${t.diferencia} · normal ${d.normal}` : t.banda === 'normal' || t.texto === 'normal' ? '' : `normal ${d.normal}`;
+    c.boton.setAttribute('aria-description', `Orientativo: ${t.texto}${t.diferencia ? `, ${t.diferencia}` : ''}.${sinCifra ? '' : ` Normal: ${d.normal} ${d.unidad}`}`);
+    c.boton.title = sinCifra ? 'Orientativo' : `Orientativo. Normal: ${d.normal} ${d.unidad}${d.aclaracion ? ` (${d.aclaracion})` : ''}`;
   }
   presionOrientativa.hidden = !verValores || !conPresion;
   if (verValores && conPresion) {

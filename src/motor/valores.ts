@@ -26,6 +26,13 @@ export interface ValorOrientativo {
   minimo?: number;
   /** Texto en lugar de la cifra en una sesión de fuerza (la presión se sale de la escala). */
   enSesionFuerza?: string;
+  /**
+   * Fase N8 (U7 de la natremia): en «horas», solo el nombre de la banda (de «muy
+   * baja» a «muy alta»), sin intervalo: la diuresis de unas horas no se lee en mL/día.
+   */
+  bandasHoras?: [string, string, string, string, string];
+  /** Fase N8 (U9): en «horas», la cifra de la partida, la final y la diferencia («≈ 128 → ≈ 138», «sube ≈ 10»). */
+  conPartida?: boolean;
 }
 
 const XS = [-1, -0.5, 0, 0.5, 1];
@@ -59,8 +66,13 @@ export interface Traduccion {
  * Traduce un valor del modelo. En el tope de escala (|v| ≥ 0,95) la cifra va con
  * «≥» o «≤»: el simulador no distingue más allá.
  */
-export function traducir(v: number, def: ValorOrientativo, tope = 0.95): Traduccion {
+export function traducir(v: number, def: ValorOrientativo, tope = 0.95, escala?: string): Traduccion {
   if (def.minimo !== undefined && v < def.minimo) return { texto: 'normal' };
+  if (escala === 'horas' && def.bandasHoras) {
+    const i = [-0.5, -0.15, 0.15, 0.5].findIndex((hasta) => v <= hasta);
+    const texto = def.bandasHoras[i < 0 ? 4 : i];
+    return { texto, banda: texto };
+  }
   // En el tope de escala, siempre el ancla del extremo: la cifra es única y es la documentada.
   const enTope = Math.abs(v) >= tope - 1e-9;
   const x = interpolar(enTope ? Math.sign(v) : v, def.anclas);
@@ -71,4 +83,17 @@ export function traducir(v: number, def: ValorOrientativo, tope = 0.95): Traducc
     return { texto: b.intervalo ? `${b.texto} (${b.intervalo} ${def.unidad})` : b.texto, valor: x, banda: b.texto };
   }
   return { texto: cifra, valor: x };
+}
+
+/**
+ * Fase N8 (U9): en «horas», la partida y el final con la diferencia redondeada
+ * al paso: «≈ 128 → ≈ 138 mmol/L» y «sube ≈ 10». Sin cambio, «sin cambios».
+ */
+export function traducirConPartida(v: number, base: number, def: ValorOrientativo, tope = 0.95): { texto: string; diferencia: string } {
+  const de = traducir(base, def, tope);
+  const a = traducir(v, def, tope);
+  const sinUnidad = (t: string) => t.replace(` ${def.unidad}`, '');
+  const d = Math.round(((a.valor ?? 0) - (de.valor ?? 0)) / def.paso) * def.paso;
+  const diferencia = d === 0 ? 'sin cambios' : `${d > 0 ? 'sube' : 'baja'} ≈ ${formatear(Math.abs(d), def.paso)}`;
+  return { texto: `${sinUnidad(de.texto)} → ${a.texto}`, diferencia };
 }
