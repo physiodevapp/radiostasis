@@ -1,7 +1,7 @@
 import { casoDelEnlace } from './caso-enlace';
 import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
-import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
+import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
@@ -897,12 +897,15 @@ function ponerVistaPanel(v: VistaPanel, foco = false) {
   rejillaFarmacos.toggleAttribute('inert', v !== 'farmacos');
   rejillaEjercicio.toggleAttribute('inert', v !== 'ejercicio');
   ayudaPanel.textContent =
-    v === 'causas' && enReto() ? `Toca las causas que creas que explican el caso (${retoActual()?.profesor ? 'hasta tres' : 'una o dos'})`
+    v === 'causas' && enReto() && ocultasReto().length && textosTema.reto ? textosTema.reto.respuesta
+    : v === 'causas' && enReto() ? `Toca las causas que creas que explican el caso (${retoActual()?.profesor ? 'hasta tres' : 'una o dos'})`
     : v === 'causas' && reto ? 'Solución: los mandos muestran el paciente · toca una placa para ver su ficha'
     // Con el dedo, los mandos se giran manteniéndolos pulsados (mando.ts).
     : v === 'causas' ? (dedo() ? 'Mantén pulsado un mando y gíralo · toca su placa para ver la ficha' : 'Gira un mando · toca su placa para ver la ficha')
     : v === 'farmacos' ? `${dedo() ? 'Mantén pulsada la dosis y gírala' : 'Gira la dosis'} · toca la placa para ver la ficha del ${textosFarmacos.tipo.toLowerCase()}`
     // V22 (revisión de la N7c): sin «actúan en Horas», que ya dicen el rótulo y la pastilla de cada rueda.
+    // Y16 (revisión de la N8c): durante el reto las ruedas no se giran y la placa oculta es la respuesta.
+    : v === 'ejercicio' && ocultasReto().length && textosTema.reto ? textosTema.reto.ayudaOcultas
     : textosPrueba ? `${dedo() ? 'Mantén pulsada una rueda y gírala' : 'Gira una rueda'} · toca la placa para ver la ficha`
     : 'Elige el momento y la intensidad · toca la placa para ver la ficha';
   pintarVariantes();
@@ -1516,7 +1519,7 @@ const bandaInteraccion = (i: Interaccion) =>
 /** Nombre de una causa del reto: el extremo si es bipolar («Hipertiroidismo»). */
 /** Fase N8: ruedas de ejercicio ocultas del reto sin corregir (la bebida del día de la prueba). */
 function ocultasReto(): string[] {
-  return enReto() ? retoActual()?.ocultas ?? [] : [];
+  return ocultasSinCorregir(retoActual(), enReto());
 }
 /**
  * Nombre de una respuesta del reto, con su extremo (fase N8, T1): «SIADH» o
@@ -1560,10 +1563,14 @@ function pintarNotaReto(interacciones: Interaccion[]) {
     const titular =
       c.resultado === 'acierto' ? `Correcto: ${lista(c.aciertos)}`
       : c.resultado === 'parcial' ? `A medias: aciertas ${lista(c.aciertos)}`
+      // Y14 (revisión de la N8c): con una rueda oculta, «la respuesta era «…»».
+      : r.ocultas?.length ? `No: la respuesta era ${enumerar(causasDeReto(r).map((x) => `«${nombreRespuesta(x)}»`))}`
       : `No: ${causasDeReto(r).length > 1 ? 'eran' : 'era'} ${lista(causasDeReto(r))}`;
+    // Y14: el extremo equivocado de una rueda oculta no «sobra» (solo hay dos opciones); una causa de más, sí.
+    const sobran = c.sobran.filter((x) => !r.ocultas?.includes(ruedaDeRespuesta(x).id));
     const detalle = [
       c.resultado !== 'fallo' && c.faltan.length ? `Te falta ${lista(c.faltan)}.` : '',
-      c.sobran.length ? `${c.sobran.length === 1 ? 'Sobra' : 'Sobran'} ${enumerar(c.sobran.map(nombreRespuesta))}.` : '',
+      sobran.length ? `${sobran.length === 1 ? 'Sobra' : 'Sobran'} ${enumerar(sobran.map(nombreRespuesta))}.` : '',
     ].filter(Boolean).join(' ');
     notaTitulo.textContent = `${n} · solución`;
     notaCuerpo.replaceChildren(
@@ -1594,11 +1601,11 @@ function pintarNotaReto(interacciones: Interaccion[]) {
     ...[
       h('p', { class: 'reto-enunciado' }, r.enunciado || SIN_ENUNCIADO),
       h('p', { class: 'reto-pregunta' }, r.ocultas?.length && textosTema.reto
-        ? `¿Qué explica lo que ves? Mira ${textosTema.dondeMirar}. ${textosTema.reto.ocultas} Si crees que hay además una causa, elígela en «Respuesta».`
+        ? `¿Qué explica lo que ves? Mira ${textosTema.dondeMirar}. ${textosTema.reto.ocultas}`
         : `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : 'una o dos'} en «Respuesta».`),
       notaOtraEscalaReto(r),
       st.pistas ? h('ol', { class: 'reto-pistas', 'aria-label': 'Pistas' }, ...r.pistas.slice(0, st.pistas).map((p) => h('li', {}, ...enlazarNota(p, undefined, new Set())))) : null,
-      h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(nombreRespuesta))}.` : 'Todavía no has elegido ninguna causa.'),
+      h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(nombreRespuesta))}.` : `Todavía no has elegido ${r.ocultas?.length ? 'nada' : 'ninguna causa'}.`),
       h('div', { class: 'reto-acciones' },
         botonAccion('pista', !r.pistas.length ? 'No hay pistas' : !quedan ? 'Sin más pistas' : r.pistas.length > 1 ? `Pista ${st.pistas + 1} de ${r.pistas.length}` : 'Pista', () => {
           st.pistas = Math.min(r.pistas.length, st.pistas + 1);
@@ -1916,7 +1923,8 @@ function actualizar() {
   for (const [id, ind] of ventanasMecanismo) ind.poner(v[id]);
   for (const [id, ind] of ventanasSalida) ind.poner(v[id]);
   dial.poner(v, resultado.base);
-  vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas() });
+  // Y18 (revisión de la N8c): con la bebida oculta del reto sin corregir, el dibujo no la enseña.
+  vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0 });
   for (const p of listaVaso) {
     // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.
     const deVista = p.deVista ? vasos.valorLista?.(p.deVista) : undefined;
@@ -1924,7 +1932,8 @@ function actualizar() {
     p.li.hidden = !!deVista?.oculta;
     p.flechaVaso.textContent = deVista?.texto ?? flecha(x);
     p.flechaVaso.dataset.tono = tono(x);
-    p.flechaVaso.setAttribute('aria-label', deVista?.texto ?? enPalabras(x));
+    p.flechaVaso.setAttribute('aria-label', deVista?.retoOculta ? 'oculta en el reto' : deVista?.texto ?? enPalabras(x));
+    p.flechaVaso.toggleAttribute('data-reto-oculta', !!deVista?.retoOculta);
   }
   for (const c of celdasAnalitica) {
     c.valor.textContent = flecha(v[c.id]);

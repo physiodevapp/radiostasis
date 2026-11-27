@@ -5366,3 +5366,7 @@ button.analito .chip-fuera {
     max-width: calc(118px * var(--escala-letra));
   }
 }
+
+/* Y18 (revisión de la N8c): la bebida oculta del reto, en el dibujo y en su fila de «Qué muestra la vista». */
+.nv-reto-oculta { fill: var(--reto); font-weight: 600; }
+.lista-vaso [data-reto-oculta] { color: var(--reto); }

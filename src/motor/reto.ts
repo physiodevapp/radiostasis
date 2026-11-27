@@ -24,6 +24,13 @@ export const causasDeReto = (r: Reto): string[] => [
 ];
 
 /**
+ * Ruedas ocultas mientras el reto está sin corregir (la bebida del día de la
+ * prueba); corregido, o fuera del modo reto, ninguna. Con alguna, el dibujo
+ * neutraliza la bebida (Y18 de la revisión de la N8c).
+ */
+export const ocultasSinCorregir = (r: Reto | undefined, sinCorregir: boolean): string[] => (r && sinCorregir ? r.ocultas ?? [] : []);
+
+/**
  * Lo que se pone en el simulador al abrir un reto: sus entradas, el momento, la
  * escala y la partida (en el de un profesor, las suyas; sin ellas, estado
  * estable y partida crónica). Revisión de la N8 (5.2): la partida también, para

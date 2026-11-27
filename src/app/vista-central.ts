@@ -28,10 +28,11 @@ export interface VistaCentral {
   /**
    * Fase N7c: valor que el dibujo calcula para una fila de «Cómo leerla» con
    * `deVista` (la bebida: lo que se bebe, de −1 a +1), tras el último `poner`.
-   * `texto` sustituye a la flecha («sin agua»). Con `oculta`, la fila no se
-   * enseña (el sudor, cuando no se dibuja).
+   * `texto` sustituye a la flecha («sin agua», o «?» con la bebida oculta del
+   * reto, Y18 de la N8c). Con `oculta`, la fila no se enseña (el sudor, cuando
+   * no se dibuja).
    */
-  valorLista?(de: 'bebida' | 'sudor'): { valor: number; texto?: string; oculta?: boolean } | undefined;
+  valorLista?(de: 'bebida' | 'sudor'): { valor: number; texto?: string; oculta?: boolean; retoOculta?: boolean } | undefined;
   /** Fase N6c: aviso junto al dibujo (corrección rápida, junto a la célula del cerebro); null lo quita. */
   ponerAviso?(aviso: HTMLElement | null): void;
 }
@@ -40,6 +41,12 @@ export interface VistaCentral {
 export interface ContextoVista {
   escala: Escala;
   entradas: Record<string, number>;
+  /**
+   * Y18 de la revisión de la N8c: en un reto sin corregir con una rueda oculta
+   * (la bebida del día de la prueba), el dibujo no enseña lo que se bebe:
+   * «Bebida ?», gotas al ritmo normal y «?» en su fila. La sed se queda.
+   */
+  bebidaOculta?: boolean;
 }
 
 /**

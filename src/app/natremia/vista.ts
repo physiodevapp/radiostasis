@@ -3,7 +3,7 @@ import type { Modelo } from '../../motor/tipos';
 import { h, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
-import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, conductoSudor, NIVEL_NORMAL, POROS_SUDOR, rejilla, SUDOR_SIN_FLECHA, rotulosBebida, valorBebida, type ConfigBebida } from './calculo';
+import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, conductoSudor, NIVEL_NORMAL, neutralizarBebida, POROS_SUDOR, rejilla, SUDOR_SIN_FLECHA, rotulosBebida, valorBebida, type ConfigBebida } from './calculo';
 
 /**
  * Vista de la natremia (fase N5, diseño de la N4: docs/natremia/vista-n4.md y
@@ -345,7 +345,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
   const ritmo = (gotas: Element[], periodo: number) =>
     gotas.forEach((g, i) => g.setAttribute('style', `animation-duration: ${periodo}s; animation-delay: -${r1((periodo * i) / gotas.length)}s`));
 
-  let ultimaBebida: { valor: number; texto?: string } | undefined;
+  let ultimaBebida: { valor: number; texto?: string; retoOculta?: boolean } | undefined;
   let ultimoSudor: { valor: number; oculta?: boolean } | undefined;
   const vista: VistaCentral = {
     raiz,
@@ -363,7 +363,10 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       raiz.classList.toggle('con-aviso', !!aviso);
     },
     poner(valores, ctx) {
-      const d = calcularDibujo(op.modelo, op.bebida, valores, ctx.entradas, ctx.escala);
+      const calculado = calcularDibujo(op.modelo, op.bebida, valores, ctx.entradas, ctx.escala);
+      // Y18 (revisión de la N8c): con la bebida oculta del reto, el grifo no da la respuesta.
+      const oculta = !!ctx.bebidaOculta;
+      const d = oculta ? neutralizarBebida(calculado) : calculado;
       // Depósitos.
       liquidoC.setAttribute('y', String(d.lvC));
       liquidoC.setAttribute('height', String(r1(247 - d.lvC)));
@@ -460,9 +463,11 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       fVec.textContent = flecha(valores.vec ?? 0);
       sedTexto.textContent = `sed ${flecha(valores.sed ?? 0)}`;
       const rb = rotulosBebida(d.ingesta, d.sinAgua, valores.sed ?? 0);
-      fBebida.textContent = d.sinAgua ? '' : ` ${flecha(valorBebida(d.ingesta))}`;
-      ultimaBebida = d.sinAgua ? { valor: -1, texto: 'sin agua' } : { valor: valorBebida(d.ingesta) };
-      bebidaMovil.textContent = rb.bebida;
+      fBebida.textContent = oculta ? ' ?' : d.sinAgua ? '' : ` ${flecha(valorBebida(d.ingesta))}`;
+      fBebida.classList.toggle('nv-reto-oculta', oculta);
+      ultimaBebida = oculta ? { valor: 0, texto: '?', retoOculta: true } : d.sinAgua ? { valor: -1, texto: 'sin agua' } : { valor: valorBebida(d.ingesta) };
+      if (oculta) bebidaMovil.replaceChildren('Bebida ', s('tspan', { class: 'nv-reto-oculta' }, '?'));
+      else bebidaMovil.textContent = rb.bebida;
       sedMovil.textContent = rb.sed;
       orinaMovil.textContent = `Orina ${flecha(valores.diuresis ?? 0)}`;
       diuresisTexto.textContent = `diuresis ${flecha(valores.diuresis ?? 0)}`;

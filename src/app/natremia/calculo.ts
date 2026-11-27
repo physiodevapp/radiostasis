@@ -78,6 +78,20 @@ export function rotulosBebida(ing: number, sinAgua: boolean, sed: number): { beb
   };
 }
 
+/** Periodo de las gotas del grifo (s) para una ingesta de 0 a 1. */
+const periodoDeBebida = (ing: number) => f1(3.2 / (0.3 + 1.4 * ing));
+
+/**
+ * Y18 de la revisión de la N8c: la bebida del dibujo, neutralizada en un reto
+ * sin corregir con la bebida oculta. Las gotas caen al ritmo de lo normal
+ * (ingesta 0,5, la de «=»): no mienten ni informan. Lo demás (la sed, el agua,
+ * la célula, la orina y el sudor) es efecto y se queda.
+ */
+export function neutralizarBebida(d: Dibujo): Dibujo {
+  const ing = 0.5;
+  return { ...d, ingesta: ing, sinAgua: false, periodoBebida: periodoDeBebida(ing), descripcion: d.descripcion.replace('Sin agua para beber. ', '') };
+}
+
 /** Lo que se bebe como desviación de lo normal (−1 a +1): la que llevan «Bebida» del dibujo y su fila de «Cómo leerla». */
 export const valorBebida = (ing: number) => recorte((ing - 0.5) * 2);
 
@@ -216,7 +230,7 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
     aguaCerebro: estable ? 0 : sentido(cer),
     ingesta: ing,
     sinAgua: ing < 0.05,
-    periodoBebida: f1(3.2 / (0.3 + 1.4 * ing)),
+    periodoBebida: periodoDeBebida(ing),
     periodoOrina: f1(recorte(2.4 / (1 + 0.8 * v('diuresis')), 0.9, 8)),
     colorOrina: mezcla('#F5EFCF', '#C47F1E', concentracion),
     concentracion,

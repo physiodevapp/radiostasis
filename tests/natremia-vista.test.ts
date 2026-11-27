@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
-import { aporteBebida, calcularDibujo, conductoSudor, ingesta, nivel, POROS_SUDOR, rotulosBebida, SUDOR_SIN_FLECHA, valorBebida } from '../src/app/natremia/calculo';
+import { aporteBebida, calcularDibujo, conductoSudor, ingesta, neutralizarBebida, nivel, POROS_SUDOR, rotulosBebida, SUDOR_SIN_FLECHA, valorBebida } from '../src/app/natremia/calculo';
+import { entradasDelReto, ocultasSinCorregir } from '../src/motor/reto';
+import { retos } from '../src/temas/natremia/retos';
 import { flecha } from '../src/motor/motor';
 // Fase N7c: la interfaz usa el modelo completo (con tratamientos y ejercicio).
 import { natremia } from '../src/temas/natremia';
@@ -284,5 +286,52 @@ describe('datos de vista y textos del tema de natremia', () => {
         expect(frase, id).not.toMatch(/angiotensina II.*\bsed\b|\bsed\b.*angiotensina II/i);
       }
     }
+  });
+});
+
+describe('Y18 (revisión de la N8c): la bebida neutralizada en los retos con la bebida oculta', () => {
+  const dibujoReto = (id: number) => {
+    const r = retos.find((x) => x.id === id)!;
+    const e = entradasDelReto(r);
+    const todas = { ...e.causas, ...e.farmacos, ...e.ejercicio };
+    return calcularDibujo(natremia, central, simular(natremia, todas, e.escala, { partida: e.partida }).valores, todas, e.escala);
+  };
+  const normal = dibujo({}, 'horas');
+
+  it('solo los retos 12 y 13 sin corregir ocultan algo; corregidos o en los retos 1–11, nada', () => {
+    for (const r of retos) {
+      expect(ocultasSinCorregir(r, true)).toEqual(r.id === 12 || r.id === 13 ? ['bebidaPrueba'] : []);
+      expect(ocultasSinCorregir(r, false)).toEqual([]);
+    }
+    expect(ocultasSinCorregir(undefined, true)).toEqual([]);
+  });
+
+  it('sin neutralizar, el grifo daba la respuesta (reto 12 «↑», reto 13 «↓»)', () => {
+    expect(flecha(valorBebida(dibujoReto(12).ingesta))).toBe('↑');
+    expect(flecha(valorBebida(dibujoReto(13).ingesta))).toBe('↓');
+  });
+
+  it('neutralizada: la ingesta y el ritmo de las gotas son los de lo normal («=»); lo demás no cambia', () => {
+    for (const id of [12, 13]) {
+      const d = dibujoReto(id);
+      const n = neutralizarBebida(d);
+      expect(n.ingesta).toBe(0.5);
+      expect(flecha(valorBebida(n.ingesta))).toBe('=');
+      expect(n.sinAgua).toBe(false);
+      expect(n.periodoBebida).toBe(normal.periodoBebida);
+      const { ingesta: _a, periodoBebida: _b, sinAgua: _c, ...resto } = n;
+      const { ingesta: _d, periodoBebida: _e, sinAgua: _f, ...restoCalculado } = d;
+      expect(resto).toEqual(restoCalculado);
+    }
+  });
+
+  it('la sed se queda: es la pista (reto 12 «↓», reto 13 «↑↑»)', () => {
+    const sed = (id: number) => {
+      const r = retos.find((x) => x.id === id)!;
+      const e = entradasDelReto(r);
+      return flecha(simular(natremia, { ...e.causas, ...e.ejercicio }, e.escala, { partida: e.partida }).valores.sed);
+    };
+    expect(sed(12)).toBe('↓');
+    expect(sed(13)).toBe('↑↑');
   });
 });
