@@ -395,7 +395,7 @@ export function simular(
   const momento = opciones.momento ?? 'antes';
   if (momento !== 'antes') return simularSesion(modelo, causas, momento, opciones);
   if (escala === 'horas') return simularHoras(modelo, causas, opciones);
-  // Fase N7 (S4): en un tema con «horas», las ruedas de ejercicio solo actúan en «horas».
+  // Fase N7 (S4): en un tema con «horas», las ruedas de ejercicio «solo en horas» solo actúan ahí (IC7b, D1).
   if (tieneHoras(modelo)) causas = sinEjercicio(modelo, causas);
   const p = { ...modelo.parametros, ...opciones.parametros };
   const c = compilar(modelo, escala);
@@ -424,20 +424,39 @@ export const tratamientos = (modelo: Modelo): Set<string> => new Set(modelo.nodo
 export const ejercicios = (modelo: Modelo): Set<string> => new Set(modelo.nodos.filter((n) => n.tipo === 'ejercicio').map((n) => n.id));
 
 /**
+ * Fase IC7b (D1 de docs/insuficiencia-cardiaca/propuesta-ic7.md, X2): ruedas de
+ * ejercicio que solo actúan en «horas». Sale del dato, como los sueros: una
+ * rueda lo es si tiene alguna relación de suma y todas llevan `hasta: 'horas'`
+ * (los `modula` y los `bloquea` no cuentan). Las tres de la natremia lo cumplen
+ * (la prueba, la bebida y el calor); la sesión y el entrenamiento de la fase 5,
+ * no: actúan como en la hipertensión.
+ */
+export function ejerciciosSoloEnHoras(modelo: Modelo): Set<string> {
+  const e = ejercicios(modelo);
+  const sumas = new Map<string, RelacionSuma[]>();
+  for (const r of modelo.relaciones) if (r.tipo === 'suma' && e.has(r.origen)) sumas.set(r.origen, [...(sumas.get(r.origen) ?? []), r]);
+  return new Set([...e].filter((id) => {
+    const l = sumas.get(id);
+    return !!l?.length && l.every((r) => r.hasta === 'horas');
+  }));
+}
+
+/**
  * Lo que «horas» pone encima de la partida (fase N6; fase N7, S4): los
- * tratamientos y, en un tema con «horas», el ejercicio (la prueba, la bebida
- * durante la prueba y el calor). Fase IC6b (J3): y los desencadenantes del tema
- * (`Modelo.horas.desencadenantes`). La partida no los lleva.
+ * tratamientos y, en un tema con «horas», el ejercicio que solo actúa ahí (la
+ * prueba, la bebida durante la prueba y el calor; IC7b, D1: no la sesión ni el
+ * entrenamiento, que van en la partida). Fase IC6b (J3): y los desencadenantes
+ * del tema (`Modelo.horas.desencadenantes`). La partida no los lleva.
  */
 export const encimaDeHoras = (modelo: Modelo): Set<string> =>
-  new Set([...tratamientos(modelo), ...ejercicios(modelo), ...(modelo.horas?.desencadenantes ?? [])]);
+  new Set([...tratamientos(modelo), ...ejerciciosSoloEnHoras(modelo), ...(modelo.horas?.desencadenantes ?? [])]);
 
 /** Fase IC6b (J3): causas del tema que en «horas» se ponen encima de la partida (la fibrilación que empieza). */
 export const desencadenantes = (modelo: Modelo): Set<string> => new Set(modelo.horas?.desencadenantes ?? []);
 
-/** Las entradas sin las ruedas de ejercicio (fase N7, S4: solo actúan en «horas»). */
+/** Las entradas sin las ruedas de ejercicio que solo actúan en «horas» (fase N7, S4; IC7b, D1). */
 function sinEjercicio(modelo: Modelo, entradas: Record<string, number>): Record<string, number> {
-  const e = ejercicios(modelo);
+  const e = ejerciciosSoloEnHoras(modelo);
   return e.size ? Object.fromEntries(Object.entries(entradas).filter(([id]) => !e.has(id))) : entradas;
 }
 
