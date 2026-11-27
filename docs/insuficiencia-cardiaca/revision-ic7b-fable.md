@@ -1,5 +1,7 @@
 # Insuficiencia cardíaca — Revisión de Fable 5.2 de la calibración del ejercicio (IC7b) y de sus textos (IC7c)
 
+**Aprobada por Edu el 27 nov 2026 con las opciones principales.** Aplicada en la IC7d (`calibracion.md`, sección IC7d).
+
 27 nov 2026 · revisión de la sección «IC7b» de `calibracion.md`, de `src/fisiologia/ejercicio-corazon.ts`, de los casos 41–55 y de los textos de la IC7c (`revision-fichas.md`: fichas de la sesión, del entrenamiento, del músculo y de la capacidad, «En la consulta de fisioterapia», «Qué mirar» de los casos 41–55 y los dos avisos). No se ha tocado código, datos ni otros documentos. **Lo marcado [MODELO] cambia contenido docente: conviene que Edu lo mire aunque se aplique.**
 
 ## Resumen

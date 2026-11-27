@@ -1,4 +1,4 @@
-# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c, IC6b, IC6d e IC7b)
+# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c, IC6b, IC6d, IC7b e IC7d)
 
 27 nov 2026 · modelo v0.2 de `docs/insuficiencia-cardiaca/propuesta-modelo.md` (con las decisiones C1–C44 de `docs/insuficiencia-cardiaca/revision-ic1-fable.md`) como datos en `src/temas/insuficiencia-cardiaca/` · 15 casos como tests (`tests/insuficiencia-cardiaca.test.ts`) · ajustes en `src/temas/insuficiencia-cardiaca/calibracion.ts` · revisada por Fable 5.2 (`docs/insuficiencia-cardiaca/revision-ic3-fable.md`, G1–G24) y **recalibrada en la IC3c** con sus opciones principales.
 
@@ -348,3 +348,56 @@ Sin ajustar (pesos de partida de la v0.2): 370 (0,4), 372 (0,8), 374 (1), 376 (m
 
 El remodelado del caso 48 (arriba); el caso 44 con margen 0,011; la 371 en 1 con respaldo débil; las tres cosas que la revisión pidió que Edu mirase (la 387, el aviso con la estenosis y la 109 neutra). Cotejo el 27 nov 2026: 354 de 354 (insuficiencia cardíaca, con las dos frases del texto completo de 35775383), 313 de 313 (natremia) y 156 de 156 (hipertensión).
 
+Cerrado en la IC7d (abajo).
+
+## IC7d: revisión de la calibración del ejercicio (27 nov 2026)
+
+Aplicación de `docs/insuficiencia-cardiaca/revision-ic7b-fable.md` (L1–L11 y Z1–Z30), aprobada por Edu el 27 nov 2026 con las opciones principales. Un cambio de modelo (L2, la 378), uno de aviso (L5) y una comparación nueva (L8); el resto son celdas, tests, textos y documentación. L1, L3, L4, L6, L7 y L9 se quedan como estaban.
+
+### Ajustes
+
+| # | Qué | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- |
+| 378 | Músculo ⊗ 94 (−), forma (L2) | el músculo cuenta en los dos sentidos | `soloNegativo: true` (peso 1, sin cambiar) | Con el músculo entrenado (0,58–0,66) la 378 dejaba la orden simpática de la sesión en el 34–42 %: el simpático del sano entrenado no subía con la sesión moderada (0,00 → 0,05) y la presión media del caso 50 bajaba («↓», −0,22). La fuente (31365304) dice que el entrenamiento baja el simpático del esfuerzo suave «but not moderate» y desensibiliza el reflejo exagerado; ninguna lo lleva por debajo de lo normal. Ahora solo el músculo por debajo de lo normal exagera la orden; el entrenado, como el sano. Sano entrenado: simpático 0,00 → 0,27 (sano: 0,27); caso 50: 0,10 → 0,31, presión media −0,10 |
+| Caso 50 | Simpático frente al 42 (L2) | al menos 0,05 más bajo | al menos 0,03 más bajo | 0,305 frente a 0,356: margen 0,021 |
+| Caso 50 | Presión de llenado frente al 42 (L2) | al menos 0,05 más baja | al menos 0,03 más baja | 0,554 frente a 0,601: margen 0,017 |
+| Caso 42 | Músculo frente al sano (L8) | sin comparación | al menos 0,1 más bajo | El músculo del caso 4 es «↓» por 0,004 (−0,154) y ningún test lo vigilaba; los textos ya no nombran la flecha («por debajo de lo normal»). Margen 0,054 |
+| Aviso 1 | `avisoSesionNoIndicada` (L5) | el tope, en el reposo del resultado | el tope, en el reposo con la rueda de entrenamiento en 0 (`reposoSinEntrenamiento`, una simulación más solo con la rueda por encima de 0) | En el caso 11 el sodio bajaba del tope al girar el entrenamiento (1,00 → 0,94 con media rueda; 0,83 con la rueda entera) y el aviso se apagaba con la misma rueda que lo provoca. «Descompensado» es cómo llega el paciente, antes del programa (X17, precisado). La estenosis mira el reposo del resultado, como antes |
+| Caso 54 | `avisoSesion` (L5) | sin declarar | `'entrenamiento'` | Con L5, el aviso sale; la ficha y «Qué mirar» lo dicen (Z11, Z29) |
+
+**Tests nuevos:** el sano entrenado tiene en la sesión moderada el simpático del sano (±0,02; L2); caso 11 con el entrenamiento en 0,5 y en 1 → «entrenamiento», con una sesión además → «tope», y el caso 4 entrenado sin aviso (L5); el músculo del caso 42 (L8, en `comparacionesEjercicio`).
+
+**Lo que no cambia:** los casos 41–49 y 51–55 dan los mismos números (en ellos el músculo no está por encima de 0, o no hay sesión). Las cuatro instantáneas (hipertensión, natremia 1–36, insuficiencia cardíaca 1–15 y 16–40) pasan sin regenerar: la 378 solo modula la 94, que solo actúa «durante». Los números de las tablas de L2 salen como en la revisión (diferencias por debajo de 0,01).
+
+### Márgenes estrechos (menos de 0,03), regenerados tras L2, L5 y L8 (L10)
+
+| Caso | Qué | Valor | Margen |
+| --- | --- | --- | --- |
+| 48 | NT-proBNP al menos 0,03 más bajo que en el 4 | 0,437 frente a 0,472 | 0,005 |
+| 48 | Remodelado al menos 0,03 menor que en el 4 | 0,199 frente a 0,235 | 0,007 |
+| 51 | Sodio como en el sano (±0,01) | −0,003 | 0,007 |
+| 44 | La presión de llenado sube más que en el 41 (0,1) | +0,111 frente a 0 | 0,011 |
+| 42 | La contractilidad sube 0,1 menos que en el 41 | +0,151 frente a +0,268 | 0,017 |
+| 50 | Presión de llenado al menos 0,03 más baja que en el 42 | 0,554 frente a 0,601 | 0,017 |
+| 53 | Presión de llenado del sano a tope «=» | 0,130 | 0,020 |
+| 52 | Frecuencia al menos 0,1 más baja que en el 42 | 0,441 frente a 0,562 | 0,021 |
+| 50 | Simpático al menos 0,03 más bajo que en el 42 | 0,305 frente a 0,356 | 0,021 |
+| 45 | La sistólica sube menos de 0,1 | +0,075 | 0,025 |
+| 42 | Gasto al menos 0,1 más bajo que en el 41 | 0,569 frente a 0,699 | 0,030 |
+| Aviso 2 | Caso 9 entrenado sin betabloqueante, sesión 0,35 (fuera de la matriz) | sistólica +0,12, gasto 0,03 | 0,02: no salta por poco (L6: si saltara, no sería un falso aviso grave) |
+
+Sale de la tabla la presión de llenado del caso 50 a 0,05. **Matriz del aviso 2:** margen mínimo 0,065 (antes 0,042), en el caso 6 entrenado con betabloqueante y sesión 0,35 (sistólica +0,165, gasto 0,10).
+
+### Límites que se documentan (L2, L3, L7 y L11)
+
+- **La presión media del caso 50 baja algo en la sesión** (−0,05 en reposo → −0,10, sin cambiar de flecha), aun con L2. Sale de la 385, que recorta el 40 % de la vasoconstricción simpática también durante el esfuerzo. Es el mismo comportamiento que la 107 en la hipertensión; se deja.
+- **La presión media en la sesión del descompensado baja** (caso 45: 0,10 → −0,09; a tope, −0,39) mientras la sistólica sube +0,07. «La sistólica no llega a bajar» es exacto; la media sí baja.
+- **La capacidad del caso 3 entrenado llega a «=»** (−0,09): lo cubre el aviso «Programa no indicado».
+- **La capacidad de la fibrilación rápida sola (caso 8) sale «=»** (−0,12): la capacidad no ve la frecuencia. Lo dice la ficha de la capacidad (Z18).
+- **Con los cuatro pilares el músculo del caso 4 baja un poco** (−0,15 → −0,18): el betabloqueante sube el nodo del simpático (barorreflejo) y la 379 lo lee. Artefacto de 0,03; no se corrige.
+- **Topes con la sesión vigorosa (L3):** además del caso 9 (0,99) y casi el 6 (0,94), llegan al tope de la presión de llenado los casos 5 (0,97) y 7 (0,97). No son casos de la tabla. La 375 se queda en 1,9.
+- **La 109 en 0,2 es neutra en el sano (L7)** (sodio −0,003, gasto y presión de llenado 0,000), no del todo en los enfermos: en el caso 4 la presión de llenado baja 0,05 (0,47 → 0,41, misma flecha) y en el caso 11 baja el sodio (por eso L5).
+
+### Cotejo
+
+27 nov 2026, tras la IC7d: 383 de 383 (insuficiencia cardíaca, 216 artículos, con las dos frases nuevas de «En la consulta» del entrenamiento: 19351941, las 36 sesiones de HF-ACTION, y 27748473, los 174 pacientes entrenados), 313 de 313 (natremia) y 156 de 156 (hipertensión).

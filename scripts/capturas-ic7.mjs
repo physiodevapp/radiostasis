@@ -43,6 +43,8 @@ const ESCENAS = [
   ['ic-c50-entrenado-en-la-sesion', `${IC}&c=danoMiocardio:0.4&e=entrenoAerobico:1,sesionAerobica:0.5&m=durante`],
   ['ic-c52-betabloqueante-sesion', `${IC}&c=danoMiocardio:0.4&f=betabloqueante:1&e=sesionAerobica:0.5&m=durante`],
   ['ic-c53-sano-a-tope', `${IC}&e=sesionAerobica:1&m=durante`],
+  // IC7d (L5): el entrenamiento a tope con la sal; el aviso sale aunque el sodio baje del tope.
+  ['ic-c54-sal-entrenado-aviso', `${IC}&c=danoMiocardio:0.4,sal:1&e=entrenoAerobico:1`],
   ['ic-c55-estenosis-aviso', `${IC}&c=estenosisAortica:1&e=sesionAerobica:0.5&m=durante`],
   ['ic-c3-entrenamiento-aviso', `${IC}&c=danoMiocardio:1&e=entrenoAerobico:1`],
   ['ic-ficha-entrenamiento', `${IC}&c=danoMiocardio:0.4&e=entrenoAerobico:1`, 'ficha:entrenoAerobico'],
