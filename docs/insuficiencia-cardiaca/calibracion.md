@@ -1,4 +1,4 @@
-# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c, IC6b e IC7b)
+# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c, IC6b, IC6d e IC7b)
 
 27 nov 2026 · modelo v0.2 de `docs/insuficiencia-cardiaca/propuesta-modelo.md` (con las decisiones C1–C44 de `docs/insuficiencia-cardiaca/revision-ic1-fable.md`) como datos en `src/temas/insuficiencia-cardiaca/` · 15 casos como tests (`tests/insuficiencia-cardiaca.test.ts`) · ajustes en `src/temas/insuficiencia-cardiaca/calibracion.ts` · revisada por Fable 5.2 (`docs/insuficiencia-cardiaca/revision-ic3-fable.md`, G1–G24) y **recalibrada en la IC3c** con sus opciones principales.
 
@@ -180,7 +180,7 @@ Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decision
 
 ### Resumen
 
-- **Todas las celdas y comparaciones pasan salvo una pendiente: J13** (caso 32, el iSGLT2 en la FE conservada). Abajo, el motivo.
+- **Todas las celdas y comparaciones pasan salvo una pendiente: J13** (caso 32, el iSGLT2 en la FE conservada). Abajo, el motivo. **IC6d:** se cierra como límite conocido (K5), con un test de límite.
 - **J14 cabe sin tocar la 27 ni la 53 (G8).** Con la fracción del eje en 0,1 y el antagonista en 0,1, los pilares ya no secan de más: caso 16, natremia −0,06 (38: −0,06) y gasto −0,20 (38: −0,16); caso 18, natremia −0,14 (3: −0,21); caso 30, gasto −0,33 (6: −0,19, margen 0,002) y natremia −0,11 (6: −0,03). Se probó repartir la 27 y la 53 (0,5 y 0,75; 0,75 y 0,75; 1 y 0,5): J14 apenas mejora (0,01 como mucho) y la PAM de los casos 1–3 pasa a «↑». **La 27 y la 53 no cambian**, y así los casos 1–15 quedan idénticos (requisito duro de la IC6, `tests/instantanea-insuficiencia-cardiaca.test.ts`).
 - **Restricciones de J24**, con test: 87 = 88 = 350 = 352 (0,1); 354 = 353 × 336; los bloqueos de la 302 que van juntos suman 0,60 (0,18 + 0,20 + 0,11 + 0,11), con 364 ≥ 362 ≥ 360 = 361 > 363 y 357; suelo de 0,1 en la acción principal de cada pilar (la fracción del eje y el antagonista quedan en el suelo); el sano con cada pilar, volumen extracelular «=».
 - **«Horas»** (G3, J11): horizonte 0,2, paso 0,005 y amortiguación 0,15. Las flechas de los casos en «Horas» no cambian con la amortiguación 0,1 ni 0,2 (test).
@@ -194,7 +194,7 @@ Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decision
 2. Búsqueda: estrategia evolutiva 1+1 en escala logarítmica, tres semillas y una segunda ronda desde las mejores con la fracción del eje en su suelo (0,1). Objetivo: margen 0,03 en las celdas, las comparaciones, los topes (declarados, no declarados, `sinTope` y `conTope`), los perfiles (27, 29 y 35), el sano con cada pilar y las restricciones de J5 como penalización. Solo relaciones cuyo origen es un tratamiento.
 3. Poda: redondeo a centésimas y se devuelve a la partida todo ajuste cuya ausencia no baja ningún margen de 0,03 (salieron la 351, la 366, la 368 y la 369).
 
-### Pendiente
+### Límites conocidos (en la IC6b, «Pendiente»; cerrado en la IC6d, K5)
 
 | Caso | Qué | Motivo |
 | --- | --- | --- |
@@ -215,7 +215,7 @@ Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decision
 | Caso 16: potasio «↑» (no «↑↑») | 0,48 | 0,020 |
 | Caso 30: rigidez igual que en el caso 6 | 0,675 frente a 0,675 | 0,020 |
 
-**Aviso de potasio** (≥ 0,5 con el antagonista ≥ 0,15): sale en los casos 18 (0,57), 19 (0,51), 26 (0,64, en «Horas») y 30 (0,54), además del 33 (0,70). No en el 16 (0,48). Es coherente con la clínica (pilares con el riñón que filtra peor), pero conviene que Fable lo mire.
+**Aviso de potasio** (≥ 0,5 con el antagonista ≥ 0,15): en la IC6b salía en los casos 18 (0,57), 19 (0,51), 21 con el antagonista solo (0,53), 26 (0,64, en «Horas») y 30 (0,54), además del 33 (0,70). No en el 16 (0,48). **IC6d (K3, K4):** solo sale en el caso 33; no en el 16, 18, 19, 21, 26 ni 30 (ver la sección IC6d).
 
 ### Ajustes de la IC6b
 
@@ -231,7 +231,7 @@ Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decision
 | 91 | Antagonista de mineralocorticoides ⊘ 34 | fracción | 0,25 | 0,1 | El antagonista con 0,25 secaba de más con los otros pilares (natremia y gasto del caso 30, J14). Queda en el suelo de J24 (0,1): su acción principal en el modelo es el potasio (356) y el freno del remodelado (363) |
 | 353 | ARNI → Péptidos natriuréticos (+) | única | 0,15 | 0,17 | J7: péptidos al menos 0,08 más altos con el ARNI que con el IECA (caso 22). Con 0,15 faltaba 0,01 |
 | 354 | ARNI → NT-proBNP (−) | única | 0,15 | 0,17 | J7: 354 = 353 × 336 (la 336 vale 1), atadas con un test |
-| 356 | Antagonista → Potasio (+) | única | 0,25 | 0,45 | Con el antagonista a 0,1 (la 91) el potasio de la vía de la aldosterona no se mueve (F4): la 356 sube para que el caso 33 dé potasio «↑↑» con margen (y sin el antagonista, «↑») |
+| 356 | Antagonista → Potasio (+) | única | 0,25 | 0,45 (IC6d: **0,3**) | Con el antagonista a 0,1 (la 91) el potasio de la vía de la aldosterona no se mueve (F4): la 356 sube para que el caso 33 dé potasio «↑↑» con margen (y sin el antagonista, «↑») |
 | 357 | iSGLT2 ⊘ 302 | fracción | 0,1 | 0,11 | J5: freno del remodelado del iSGLT2; con 0,1 su remodelado del caso 21 quedaba en el límite (0,03 menos que sin él). Por debajo de la 360 y dentro de la suma de 0,6 |
 | 358 | Betabloqueante ⊘ 308, 310 | fracción | 0,6 | 0,68 | Caso 34: la contractilidad con el betabloqueante, al menos 0,1 mejor que sin él (con 0,6 el margen era 0,01) |
 | 359 | Betabloqueante ⊘ 301 (desde el estado estable) | fracción | 0,3 | 0,47 | J9: con el betabloqueante en estado estable la contractilidad del caso 24 tiene que mejorar 0,1 frente al 38 (con 0,3 le faltaba 0,02). Además saca del tope al caso 18 con los pilares y baja la presión de llenado del 19. Solo actúa donde hay daño y en estado estable |
@@ -241,6 +241,58 @@ Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decision
 | 363 | Antagonista ⊘ 302 | fracción | 0,1 | 0,11 | J5: freno del remodelado del antagonista; con 0,1 su remodelado del caso 21 quedaba en el límite. Por debajo de la 360 |
 | 365 | Asa intravenosa → Reabsorción de Na (−) | única | 2,5 | 4,3 | Caso 27: el asa intravenosa baja la presión de llenado al menos 0,1 frente a las mismas horas sin tratar (con 2,5 el margen era 0,01). En «Horas» hay pocos pasos: hace falta una dosis de ataque fuerte |
 | 367 | Asa intravenosa → Reabsorción de agua (−) | única | 0,6 | 0,87 | Caso 27: lo mismo que la 365, por el agua (sin el gradiente de la médula sale mucha orina poco concentrada) y sin bajar la natremia |
+
+## IC6d: revisión de la calibración de los tratamientos (27 nov 2026)
+
+Aplicación de `docs/insuficiencia-cardiaca/revision-ic6b-fable.md` (K1–K11 y W1–W48), aprobada por Edu el 27 nov 2026 con las opciones principales. Dos cambios de modelo (K3 y K4, el potasio del antagonista) y uno de caso (K8, la dosis del caso 31); el resto son guardas, tests y textos.
+
+### Ajustes
+
+| # | Qué | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- |
+| 356 | Antagonista → Potasio (+), intensidad (K3) | 0,45 | 0,3 | Con 0,45 el potasio llegaba a «↑↑», con aviso, en los casos 18, 19, 21 (antagonista solo), 26 y 30, y a 0,42 en el sano con el antagonista: un aviso que sale en casi todos los casos con pilares deja de avisar. Con 0,3 el antagonista sube el potasio a «↑» y solo llega a «↑↑» con el riñón enfermo (caso 33), que es su lección. En la tabla de ajustes: 0,25 → 0,3 |
+| 356 | Antagonista → Potasio (+), escala (K4) | `dias` | `estable` (en los `cambios` del tema) | El potasio del antagonista tarda días o semanas: en «Horas» queda congelado con las dosis de la partida, como el remodelado (J2). Caso 26: potasio 0,64 → 0,32, sin aviso. Coste: en «Días» el antagonista tampoco sube el potasio; lo dice la ficha (W14) |
+| Caso 31 | Dosis del asa en la FE conservada (K8, `DOSIS_ASA_FE_CONSERVADA`) | 1 | 0,8 | A dosis plena la angiotensina II pasa el umbral de la 329 y el ventrículo de FE conservada se remodela (0,17, «↑») y queda seco (volumen −0,21): dos lecciones en un caso que quiere una. Con 0,8: presión de llenado 0,41 (6: 0,54), gasto −0,34, precarga −0,28, remodelado 0,08 y volumen −0,09. La expectativa añade remodelado «=» y volumen «=» |
+| Caso 23 | Comparación del gasto frente al caso 1 (K6) | al menos 0,1 más bajo | al menos 0,07 más bajo | Margen de 0,002 con 0,1; con 0,07, 0,032 (−0,633 frente a −0,531). La 89 no se toca: la usa la IC7 |
+| Caso 30 | Guardas de J14 (K7) | gasto 0,15; natremia 0,1 | gasto 0,19; natremia 0,13 | Con K3 el gasto cruzaba la guarda por 0,007. Gasto −0,343 frente a −0,187 (margen 0,034); natremia −0,120 frente a −0,027 (margen 0,037), que sigue en «=». La caída del gasto es del betabloqueante y del ARNI en un ventrículo que depende de la frecuencia |
+| Caso 32 | J13 (K5) | comparación pendiente | test de límite | «Caso 32: la presión de llenado no es más alta que en el 6 y cambia menos de 0,03» (0,530 frente a 0,539). Sin `pendiente` en `comparaciones` |
+
+No cambian la 89, la 359 ni ninguna relación de los casos 1–15. K1 (suelo del eje en 0,1), K2 (suelo del antagonista en 0,1) y K9 (casos 29, 34 y 36 y los márgenes cortos atados) se quedan como estaban y se dicen en los textos.
+
+### Qué cambia en los casos 16–40
+
+Instantánea de los casos 16–40 (`tests/instantaneas/insuficiencia-cardiaca-tratamientos.json`) **regenerada solo por estos cambios** (K3, K4 y K8). Todas las celdas y comparaciones pasan. Flechas que cambian en nodos sin celda en la tabla:
+
+| Caso | Nodo | Antes | Después |
+| --- | --- | --- | --- |
+| 17 | Sodio | = (−0,145) | ↓ (−0,161) |
+| 18 | Natremia | = (−0,142) | ↓ (−0,154; la guarda frente al caso 3 se cumple) |
+| 18 | Potasio | ↑↑ (0,574) | ↑ (0,465) |
+| 19 | Osmolaridad plasmática | = (−0,149) | ↓ (−0,164) |
+| 19 | Presión venosa | ↑ (0,161) | = (0,148) |
+| 19 | Potasio | ↑↑ (0,512) | ↑ (0,392) |
+| 21 (antagonista) | Potasio | ↑↑ (0,531) | ↑ (0,415) |
+| 21 (antagonista) | Sodio urinario | ↓ (−0,157) | = (−0,137) |
+| 22 (con el IECA) | Presión venosa | ↑ (0,155) | = (0,144) |
+| 26 | Aldosterona | ↑↑ (0,514) | ↑ (0,437) |
+| 26 | Potasio | ↑↑ (0,644) | ↑ (0,320) |
+| 30 | Potasio | ↑↑ (0,540) | ↑ (0,429) |
+| 31 | Frecuencia | ↑ (0,161) | = (0,138) |
+| 31 | Remodelado | ↑ (0,172) | = (0,076) |
+| 31 | Volumen extracelular | ↓ (−0,206) | = (−0,088) |
+| 31 | Presión venosa | = (0,144) | ↑ (0,197) |
+
+Potasio con el antagonista: caso 16, 0,36; 17, 0,32; 18, 0,47; 19, 0,39; 21, 0,42; 26, 0,32; 30, 0,43; 33, 0,62 (sin el antagonista, 0,40); sano con los pilares (36), 0,29. **El aviso de potasio sale solo en el caso 33**, también con media dosis del antagonista. Lo vigilan tests nuevos, con el de la angiotensina II del caso 21 (con el IECA, al menos 0,08 más baja que con el ARA-II; K1).
+
+### La IC7 no cambia
+
+Los casos 41–55 (el ejercicio) dan **los mismos valores** que antes de la IC6d (diferencia máxima 0, todos los nodos de todas sus expectativas): ninguno lleva el antagonista ni el asa del caso 31. No ha hecho falta tocar las 370–388.
+
+### Lo demás
+
+- La hipertensión, la natremia y los casos 1–15 de la insuficiencia cardíaca, idénticos: sus instantáneas pasan sin regenerar.
+- Test estricto de «En este caso» (K10): en un caso de tratamiento, cada tratamiento de `farmacos` tiene su texto. Test de `consulta`: cada tratamiento tiene «En la consulta de fisioterapia» (W39–W48).
+- Cotejo: hipertensión 156 de 156, natremia 313 de 313 e insuficiencia cardíaca 381 de 381 frases literales. Fuente nueva: 17846286 (Chaudhry 2007); frases nuevas de 34449189 y 10471456; la de 24778550 (W42) es la de la sesión de ejercicio, ahora también en la ficha del betabloqueante.
 
 ## IC7b: ejercicio y rehabilitación cardíaca (27 nov 2026)
 

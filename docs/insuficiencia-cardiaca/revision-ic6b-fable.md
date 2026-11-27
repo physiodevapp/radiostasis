@@ -1,5 +1,7 @@
 # Insuficiencia cardíaca — Revisión de Fable 5.2 de la IC6b (calibración) y de la IC6c (textos)
 
+**Aprobada por Edu el 27 nov 2026 con las opciones principales** (K1–K11 y W1–W48, también los 10 apartados «En la consulta de fisioterapia») y aplicada ese día en la IC6d (`docs/insuficiencia-cardiaca/calibracion.md`, sección IC6d).
+
 27 nov 2026 · revisión de la calibración de los tratamientos (`docs/insuficiencia-cardiaca/calibracion.md`, sección IC6b) y de los textos de la IC6c (`docs/insuficiencia-cardiaca/revision-fichas.md`, «Fase IC6c (SIN REVISAR)»). No se ha tocado código, datos ni otros documentos. **Lo marcado [MODELO] cambia contenido docente** (un peso, una escala o una celda de la tabla). Edu pidió completar el tema siguiendo las recomendaciones: la coordinadora aplica las opciones principales.
 
 ## Resumen
