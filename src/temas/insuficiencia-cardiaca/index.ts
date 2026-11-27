@@ -191,7 +191,8 @@ const importadas: (number | ImportacionRelacion)[] = [
   { n: 89, cambios: { maximo: 0.26 } },
   351, 358, 359,
   { n: 91, cambios: { maximo: 0.25 } },
-  356,
+  // IC6d (K4): el potasio del antagonista tarda días o semanas: solo en estado estable (en «Horas», congelada con la partida).
+  { n: 356, cambios: { tiempo: 'estable' } },
   355, 357,
   // Freno del remodelado que sigue al daño: los que van juntos, como mucho 0,6 (J5).
   360, 361, 362, 363, 364,

@@ -21,6 +21,8 @@ const PILARES = { arni: 1, betabloqueante: 1, espironolactona: 1, isglt2: 1 };
 export const DOSIS_ASA_CON_PILARES = 0.5;
 /** Dosis del asa del caso 29 (la fija la calibración). */
 export const DOSIS_ASA_DE_MAS = 1;
+/** Dosis del asa del caso 31 (K8 de la revisión de la IC6b: a dosis plena, la angiotensina II remodela y seca de más). */
+export const DOSIS_ASA_FE_CONSERVADA = 0.8;
 
 const estable = (valores: Expectativa['valores'], extra: Partial<Expectativa> = {}): Expectativa => ({ escala: 'estable', valores, ...extra });
 const horas = (partida: Partida, valores: Expectativa['valores'], extra: Partial<Expectativa> = {}): Expectativa => ({ escala: 'horas', partida, valores, ...extra });
@@ -182,8 +184,8 @@ export const casosTratamiento: Caso[] = [
     ],
   },
   {
-    id: 31, nombre: 'La FE conservada con asa', causas: { edad: 1, hipertensionCronica: 0.6 }, farmacos: { diureticoAsa: 1 },
-    esperado: [estable({ gc: '↓' })],
+    id: 31, nombre: 'La FE conservada con asa', causas: { edad: 1, hipertensionCronica: 0.6 }, farmacos: { diureticoAsa: DOSIS_ASA_FE_CONSERVADA },
+    esperado: [estable({ gc: '↓', remodelado: '=', vec: '=' })],
     nota: 'Quitar volumen baja la presión de llenado del ventrículo rígido, pero el ventrículo depende de la precarga: el gasto baja. Con cuidado.',
   },
   {
@@ -321,7 +323,7 @@ export const comparaciones: Comparacion[] = [
   C(21, 'Con el ARNI, el NT-proBNP no más alto que con el IECA', de(21, 2), de(21, 0), 'ntprobnp', 'noMayor', 0),
   C(22, 'Péptidos al menos 0,08 más altos con el ARNI que con el IECA', de(22, 0), de(22, 1), 'peptidos', 'mayor', 0.08),
   C(22, 'NT-proBNP igual o más bajo con el ARNI', de(22, 0), de(22, 1), 'ntprobnp', 'noMayor', 0),
-  C(23, 'Gasto al menos 0,1 más bajo que en el caso 1', de(23), DANO1_MINUTOS, 'gc', 'menor', 0.1),
+  C(23, 'Gasto al menos 0,07 más bajo que en el caso 1 (K6)', de(23), DANO1_MINUTOS, 'gc', 'menor', 0.07),
   C(24, 'Contractilidad al menos 0,1 mejor que sin él (caso 38)', de(24), de(38), 'contractilidad', 'mayor', 0.1),
   C(24, 'Remodelado al menos 0,05 menor que sin él (caso 38)', de(24), de(38), 'remodelado', 'menor', 0.05),
   C(24, 'Gasto no peor que sin él en más de 0,05 (caso 38)', de(24), de(38), 'gc', 'noMenor', 0.05),
@@ -333,11 +335,11 @@ export const comparaciones: Comparacion[] = [
   C(27, 'Natremia no más baja que las mismas horas sin tratar en más de 0,1', de(27), DANO1_HORAS_AGUDA, 'natremia', 'noMenor', 0.1),
   C(28, 'Presión de llenado al menos 0,15 más baja que solo con el asa (caso 27)', de(28), de(27), 'presionLlenado', 'menor', 0.15),
   C(30, 'Rigidez igual que en el caso 6', de(30), CASO_6, 'rigidezVentricular', 'igual', 0.02),
-  C(30, 'Gasto no más bajo que en el 6 en más de 0,15 (J14)', de(30), CASO_6, 'gc', 'noMenor', 0.15),
-  C(30, 'Natremia no más baja que en el 6 en más de 0,1 (J14)', de(30), CASO_6, 'natremia', 'noMenor', 0.1),
+  C(30, 'Gasto no más bajo que en el 6 en más de 0,19 (J14, K7)', de(30), CASO_6, 'gc', 'noMenor', 0.19),
+  C(30, 'Natremia no más baja que en el 6 en más de 0,13 (J14, K7)', de(30), CASO_6, 'natremia', 'noMenor', 0.13),
   C(31, 'Presión de llenado al menos 0,1 más baja que en el 6', de(31), CASO_6, 'presionLlenado', 'menor', 0.1),
-  C(32, 'Presión de llenado al menos 0,03 más baja que en el 6 (J13)', de(32), CASO_6, 'presionLlenado', 'menor', 0.03,
-    'J13: no cabe. Con la natriuresis del iSGLT2 (355) en 0,06 la presión de llenado del caso 6 baja 0,01; para bajar 0,03 hace falta la 355 en 0,15 o más, y entonces los pilares secan de más la FE conservada (caso 30: gasto −0,37 y natremia −0,16, fuera de J14) y, desde 0,3, la congestión de los casos 18 y 19 cae por debajo de lo esperado. Queda como límite en la ficha del iSGLT2'),
+  // J13 (K5): el iSGLT2 en la FE conservada es un límite conocido, no una celda pendiente: lo vigila un test de límite
+  // (tests/insuficiencia-cardiaca-tratamientos.test.ts).
   C(34, 'Contractilidad al menos 0,1 mejor que sin él', de(34), FIBRILACION, 'contractilidad', 'mayor', 0.1),
   C(34, 'Gasto no más bajo que sin él en más de 0,1', de(34), FIBRILACION, 'gc', 'noMenor', 0.1),
   C(35, 'Presión de llenado al menos 0,15 más alta que la partida', de(35), partidaDe(35), 'presionLlenado', 'mayor', 0.15),

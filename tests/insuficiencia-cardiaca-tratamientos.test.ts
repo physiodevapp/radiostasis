@@ -139,6 +139,21 @@ describe('los casos de tratamiento (16–40)', () => {
       expect([perfil].flat()).toContain(perfilHemodinamico(simularSituacion(m, { caso: Number(id) }).valores).perfil));
 });
 
+describe('límites conocidos (K1, K5)', () => {
+  it('K1: en el caso 21, la angiotensina II con el IECA queda al menos 0,08 más baja que con el ARA-II (con el suelo del eje en 0,1, las dos son «=»)', () => {
+    const ieca = simularSituacion(m, { caso: 21, expectativa: 0 }).valores.angII;
+    const ara2 = simularSituacion(m, { caso: 21, expectativa: 1 }).valores.angII;
+    expect(ara2 - ieca).toBeGreaterThanOrEqual(0.08);
+  });
+
+  it('K5 (J13): con el iSGLT2, la presión de llenado de la FE conservada (caso 32) no es más alta que en el 6 y cambia menos de 0,03', () => {
+    const c32 = simularSituacion(m, { caso: 32 }).valores.presionLlenado;
+    const c6 = simular(m, { edad: 1, hipertensionCronica: 0.6 }, 'estable').valores.presionLlenado;
+    expect(c32).toBeLessThanOrEqual(c6);
+    expect(c6 - c32).toBeLessThan(0.03);
+  });
+});
+
 describe('el sano con los tratamientos (J24)', () => {
   it('con cada pilar solo, el volumen extracelular se queda en «=»', () => {
     for (const f of ['ieca', 'ara2', 'arni', 'betabloqueante', 'espironolactona', 'isglt2'])
@@ -159,6 +174,24 @@ describe('avisos (J8, J21)', () => {
     expect(potasio({ ...c33.causas, ...c33.farmacos })).toBeDefined();
     expect(potasio({ ...c33.causas, ...c33.farmacos, espironolactona: 0 })).toBeUndefined();
     expect(potasio({ danoMiocardio: 0.6, ...PILARES })).toBeUndefined();
+  });
+
+  it('K3: el aviso de potasio solo con el riñón enfermo: no en los casos 18, 19 y 30 ni con el antagonista solo en el 21; sí en el 33 con media dosis', () => {
+    const entradas = (id: number, i = 0) => {
+      const c = casosTratamiento.find((x) => x.id === id)!;
+      return { ...c.causas, ...c.farmacos, ...(c.esperado[i].ajustes ?? {}) };
+    };
+    for (const [id, i] of [[18, 0], [19, 0], [30, 0], [21, 4]] as const)
+      expect(potasio(entradas(id, i)), `caso ${id} [${i}]`).toBeUndefined();
+    expect(potasio({ ...entradas(33), espironolactona: 0.5 })).toBeDefined();
+  });
+
+  it('K4: el potasio del antagonista (356) solo en estado estable: en «Horas» queda congelado con la partida y no sale el aviso (caso 26)', () => {
+    expect(suma(356).tiempo).toBe('estable');
+    const c26 = casosTratamiento.find((c) => c.id === 26)!;
+    const r = simularSituacion(m, { caso: 26 });
+    expect(r.valores.potasio).toBeLessThan(0.5);
+    expect(avisoPotasioAlto(m.avisos!, { ...c26.causas, ...c26.farmacos }, r.valores)).toBeUndefined();
   });
 
   it('mira el potasio y el antagonista: con el mismo potasio alto y sin el antagonista no sale', () => {
