@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corazón — vista en doce estados</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#1C1916;--sup:#26221E;--linea:#3A342E;--texto:#EDE6D6;--sec:#CFC6B6;--tenue:#A89F91;--sube:#F2B544;--baja:#6FA8DC}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+main{box-sizing:border-box;padding:32px;display:flex;flex-direction:column;gap:24px;max-width:2400px}
+h1{margin:0;font-size:30px;font-weight:600}h2{margin:0;font-size:20px;font-weight:600;text-transform:uppercase;letter-spacing:.08em}
+p{margin:0}.sec{color:var(--sec)}
+.cab{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+button{min-height:44px;padding:0 16px;background:transparent;color:var(--texto);border:1px solid #4A423A;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}
+.parejas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.pareja{padding:14px 16px;background:var(--sup);border:1px solid var(--linea);border-radius:12px;display:flex;flex-direction:column;gap:4px;font-size:15px;line-height:1.4}
+.pareja strong{font-size:16px}.pareja span{color:var(--sec)}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:20px}
+figure{margin:0;padding:14px;background:var(--sup);border:1px solid var(--linea);border-radius:16px;display:flex;flex-direction:column;gap:10px}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px}
+figcaption b{font-size:17px;font-weight:600}
+.chip{padding:2px 10px;border:1px solid #4A423A;border-radius:999px;font-size:13px;color:var(--sec);white-space:nowrap}
+.pie{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:center}
+.perfil-et{display:flex;flex-direction:column;gap:2px}
+.perfil-et .nom{font-size:18px;font-weight:600}
+.perfil-et .cerca{font-size:14px;color:var(--sube)}
+.lista{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px;font-size:14px;color:var(--sec)}
+.lista .m{font-family:'IBM Plex Mono',monospace}
+.up{color:var(--sube)}.dn{color:var(--baja)}
+section.clasico figure{background:#1E1B18}
+</style>
+</head>
+<body>
+<main>
+  <div class="cab">
+    <div>
+      <h1>Insuficiencia cardíaca · la vista en doce estados</h1>
+      <p class="sec">Valores del modelo recalibrado (IC3c). Línea blanca continua: la cavidad llena. Línea ámbar discontinua: hasta dónde se vacía. Punteada fina: el tamaño normal.</p>
+    </div>
+    <button id="pausa" aria-pressed="false">Pausar</button>
+  </div>
+  <section class="parejas" aria-label="Cómo se leen las parejas">
+    <div class="pareja"><strong>1 → 2 → 3: compensa y después daña</strong><span>El ventrículo crece de minutos a estable y se vacía igual de poco; el pulmón se moja más; en el 3 aparecen la fibrosis y los edemas.</span></div>
+    <div class="pareja"><strong>3 frente a 5: FE reducida y conservada</strong><span>Las dos con la aurícula tensa y el pulmón mojado. La reducida, grande, pared fina con fibrosis y poca banda ámbar; la conservada, algo pequeña, pared gruesa y banda ancha.</span></div>
+    <div class="pareja"><strong>5 frente a 7: arterias o válvula</strong><span>Pared gruesa en los dos. En la hipertensión se estrechan las arterias; en la estenosis, la válvula, y el chorro sale fino.</span></div>
+    <div class="pareja"><strong>8 frente a 9: la misma fibrilación</strong><span>La aurícula tiembla y la tira del ritmo es irregular, sin onda P. En el sano el pulmón apenas se moja; en el rígido, mucho.</span></div>
+    <div class="pareja"><strong>13 frente a 11: la misma sal</strong><span>En el sano, algo de volumen y el pulmón seco. En el enfermo, edemas a tope y el pulmón muy mojado con el gasto conservado.</span></div>
+  </section>
+  <div id="temas"></div>
+</main>
+<script src="./datos.js"></script>
+<script src="./corazon.js"></script>
+<script>
+const ESTADOS = [
+  ['normal', null, 'estable', 'Normal'],
+  ['1', '1', 'minutos', '1 · Falla de golpe'],
+  ['2', '2', 'dias', '2 · Compensación'],
+  ['3', '3', 'estable', '3 · Remodelado'],
+  ['4', '4', 'estable', '4 · FE reducida compensada'],
+  ['5', '5', 'estable', '5 · Hipertensión mantenida'],
+  ['7', '7', 'estable', '7 · Estenosis aórtica'],
+  ['8', '8', 'minutos', '8 · Fibrilación, corazón sano'],
+  ['9', '9', 'estable', '9 · Fibrilación, ventrículo rígido'],
+  ['11', '11', 'estable', '11 · Descompensación por sal'],
+  ['13', '13', 'estable', '13 · Sal alta, corazón sano'],
+  ['salBaja', 'salBaja', 'estable', 'Sal muy baja, corazón sano'],
+];
+const FASE = { minutos: 'Minutos', dias: 'Días', estable: 'Estado estable' };
+const C = window.Corazon;
+let pausa = false;
+const cls = (v) => v >= 0.15 ? 'up' : v <= -0.15 ? 'dn' : '';
+function valores(caso, esc) {
+  if (!caso) return {};
+  const c = DATOS_IC[caso];
+  return { ...c.valores[esc], ...c.causas };
+}
+function pintar() {
+  let html = '', css = '';
+  for (const [tema, nota] of [['Retro', 'Por defecto. El dibujo es fisiología: igual en los dos temas.'], ['Clásico', 'Sin madera ni cristal ámbar: el dibujo no cambia; solo el marco de la tarjeta.']]) {
+    html += `<section class="${tema.toLowerCase()}" style="display:flex;flex-direction:column;gap:14px;margin-top:12px"><div style="display:flex;gap:16px;align-items:baseline"><h2>Tema ${tema}</h2><span class="sec">${nota}</span></div><div class="rejilla">`;
+    for (const [id, caso, esc, titulo] of ESTADOS) {
+      const s = valores(caso, esc);
+      const v = C.svgVista(s, esc, { pausa });
+      css += v.css;
+      const p = v.d.perfil;
+      const pl = C.svgPerfil([{ c: s.presionLlenado ?? 0, p: s.gc ?? 0, actual: true }], { aria: 'Perfil ' + p.nombre, etiquetasCuadrante: false });
+      const fila = [['Precarga', s.precarga], ['FEVI', s.fevi], ['P. llenado', s.presionLlenado], ['Gasto', s.gc], ['PAM', s.pam], ['Vol. extrac.', s.vec]]
+        .map(([n, x]) => `<span>${n} <span class="m ${cls(x ?? 0)}">${C.flecha(x ?? 0)}</span></span>`).join('');
+      html += `<figure><figcaption><b>${titulo}</b><span class="chip">${FASE[esc]}</span></figcaption>${v.svg}
+        <div class="pie"><div>${pl}</div><div style="display:flex;flex-direction:column;gap:8px"><div class="perfil-et"><span class="nom">${p.nombre}</span>${p.cerca ? `<span class="cerca">${p.cerca}</span>` : ''}</div><div class="lista">${fila}</div></div></div></figure>`;
+    }
+    html += '</div></section>';
+  }
+  document.getElementById('temas').innerHTML = `<style>${css}</style>` + html;
+}
+document.getElementById('pausa').onclick = (e) => { pausa = !pausa; e.currentTarget.textContent = pausa ? 'Reanudar' : 'Pausar'; e.currentTarget.setAttribute('aria-pressed', pausa); pintar(); };
+pintar();
+</script>
+</body>
+</html>

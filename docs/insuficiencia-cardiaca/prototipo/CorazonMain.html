@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insuficiencia cardíaca — pantalla horizontal</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style id="base">
+body{margin:0;background:#1C1916;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+.pagina{box-sizing:border-box;width:100%;max-width:1920px;margin:0 auto;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{margin:0;font-size:24px;font-weight:600;margin-right:auto}
+.hueco{min-height:40px;min-width:120px;border:1px dashed #3A342E;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#6E665B;font-size:13px}
+.cols{display:grid;grid-template-columns:minmax(230px,270px) minmax(0,1fr) minmax(260px,320px);gap:16px;align-items:start}
+.causas{padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px 8px;justify-items:center}
+.centro{display:flex;flex-direction:column;gap:12px}
+.marco{padding:12px;background:#26221E;border:1px solid #3A342E;border-radius:14px;display:flex;flex-direction:column;gap:10px}
+.fila-vista{display:flex;justify-content:space-between;align-items:center}
+.fila-vista h2,.h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#CFC6B6}
+.bajo{display:grid;grid-template-columns:minmax(250px,320px) minmax(0,1fr);gap:14px;align-items:start}
+.perfil-et .nom{font-size:22px;font-weight:600}.perfil-et .cerca{font-size:15px;color:#F2B544}
+.salidas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.salidas .peq{display:grid;grid-template-columns:1fr 1fr;gap:8px;grid-column:1/-1}
+.pie{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,420px);gap:16px}
+.mirar{padding:14px 16px;background:#26221E;border:1px solid #3A342E;border-radius:14px;font-size:15px;line-height:1.45;color:#CFC6B6}
+.mirar b{color:#EDE6D6}
+details{font-size:14px;color:#CFC6B6}summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.lv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:6px 0}.lv .m{font-family:'IBM Plex Mono',monospace}
+.nota{font-size:13px;color:#A89F91}
+.marco > svg{max-width:880px;margin:0 auto}
+html[data-letra-grande] .cols{grid-template-columns:minmax(250px,300px) minmax(0,1fr) minmax(280px,360px)}
+</style>
+</head>
+<body>
+<div class="pagina" id="app"></div>
+<script src="./datos.js"></script>
+<script src="./corazon.js"></script>
+<script src="./comun.js"></script>
+<script>
+const C = window.Corazon, K = window.Comun;
+const caso = DATOS_IC['2'], esc = 'dias';
+const v = { ...caso.valores[esc], ...caso.causas };
+let pausa = false;
+function pintar() {
+  const vista = C.svgVista(v, esc, { pausa });
+  const pf = vista.d.perfil;
+  document.getElementById('estilos').textContent = K.CSS + vista.css;
+  document.getElementById('app').innerHTML = K.DEFS + `
+  <header>
+    <h1>Insuficiencia cardíaca</h1>
+    <div class="sel">Caso: <b>2 · La compensación</b> ▾</div>
+    <div class="seg" role="radiogroup" aria-label="Escala de tiempo"><span>Minutos</span><span class="on">Días</span><span>Estado estable</span></div>
+    <button class="boton">Restablecer</button>
+    <div class="hueco" title="Reservado">modo reto (fase posterior)</div>
+    <button class="boton">Ajustes</button>
+  </header>
+  <div class="cols">
+    <section class="madera causas" aria-label="Causas">${K.CAUSAS.map(([id, n, ex]) => K.mando(n, caso.causas[id] ?? 0, ex, { tam: 78 })).join('')}
+      <div class="hueco" style="grid-column:1/-1;width:100%">pestañas «Fármacos» y «Ejercicio» (fases posteriores)</div></section>
+    <section class="centro">
+      <div class="marco">
+        <div class="fila-vista"><h2>El corazón</h2><button class="boton" id="pausa" aria-pressed="${pausa}">${pausa ? '▶ Reanudar' : '❚❚ Pausar'}</button></div>
+        ${vista.svg}
+        <details><summary>Qué muestra la vista</summary><div class="lv">
+          <span>Tamaño del ventrículo · precarga</span><span class="m">${C.flecha(v.precarga)}</span>
+          <span>Cuánto se vacía (banda ámbar) · FEVI</span><span class="m">${C.flecha(v.fevi)}</span>
+          <span>Grosor de la pared · rigidez sin remodelado</span><span class="m">${C.flecha(Math.max(0, v.rigidezVentricular - 0.3 * v.remodelado))}</span>
+          <span>Trama de la pared · remodelado</span><span class="m">${C.flecha(v.remodelado)}</span>
+          <span>Aurícula y líquido en el pulmón · presión de llenado</span><span class="m">${C.flecha(v.presionLlenado)}</span>
+          <span>Chorro de la válvula · gasto cardíaco</span><span class="m">${C.flecha(v.gc)}</span>
+          <span>Calibre de las arterias · resistencia</span><span class="m">${C.flecha(v.rvp)}</span>
+          <span>Columna de la yugular · presión venosa</span><span class="m">${C.flecha(v.presionVenosa)}</span>
+          <span>Edema de los tobillos · volumen extracelular</span><span class="m">${C.flecha(v.vec)}</span>
+          <span>Ritmo · frecuencia cardíaca</span><span class="m">${C.flecha(v.fc)}</span></div></details>
+      </div>
+      <div class="bajo">
+        <div class="marco">
+          <span class="h2">Perfil hemodinámico</span>
+          ${C.svgPerfil([{ c: v.presionLlenado, p: v.gc, actual: true, letra: 'D', estela: ['minutos', 'dias'].map((e, i) => ({ c: caso.valores[e].presionLlenado, p: caso.valores[e].gc, letra: 'MD'[i] })) }], { aria: 'Perfil ' + pf.nombre })}
+          <div class="perfil-et"><div class="nom">${pf.nombre}</div>${pf.cerca ? `<div class="cerca">${pf.cerca}</div>` : ''}</div>
+          <span class="nota">Toca el plano: ficha del perfil. Estela: de minutos (M) a días (D).</span>
+        </div>
+        <div class="salidas">${K.SALIDAS.map(([id, n]) => K.ventana(n, v[id])).join('')}
+          <div class="peq">${K.ventana('Agua corporal total', v.agua, { peque: true })}${K.ventana('Sodio corporal', v.sodio, { peque: true })}</div>
+          <span class="nota" style="grid-column:1/-1">PAM con la sistólica ${C.flecha(v.pas)} y la diastólica ${C.flecha(v.pad)}, como en la hipertensión.</span>
+        </div>
+      </div>
+    </section>
+    <section aria-label="Mecanismos" style="display:flex;flex-direction:column;gap:6px">
+      ${K.GRUPOS.map(([g, l]) => `<div class="grupo"><h3>${g}</h3>${l.map(([id, n]) => K.ventana(n, v[id], { peque: true })).join('')}</div>`).join('')}
+    </section>
+  </div>
+  <div class="pie">
+    <div style="display:flex;flex-direction:column;gap:8px"><span class="h2">Analítica</span>${K.analitica(K.ANALITICA.map(([n, id]) => [n, v[id]]))}</div>
+    <div class="mirar"><span class="h2">Qué mirar en este caso</span><p style="margin:6px 0 0"><b>El riñón ya ha retenido.</b> El ventrículo se ha llenado más que en minutos, pero se sigue vaciando igual de poco: el gasto apenas se recupera. Lo retenido se queda en la aurícula y el pulmón (húmedo y frío) y empiezan los edemas. La presión arterial se sostiene con las arterias cerradas.</p><p class="nota" style="margin:6px 0 0">Texto provisional, para Fable 5.2.</p></div>
+  </div>`;
+  document.getElementById('pausa').onclick = () => { pausa = !pausa; pintar(); };
+}
+document.head.insertAdjacentHTML('beforeend', '<style id="estilos"></style>');
+pintar();
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de la precarga</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#141210;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+.lienzo{display:flex;gap:40px;padding:32px;align-items:flex-start;flex-wrap:wrap}
+.hoja{width:520px;box-sizing:border-box;padding:22px 24px;background:#26221E;border:1px solid #3A342E;border-radius:16px;display:flex;flex-direction:column;gap:14px}
+.hoja.movil{width:412px;padding:16px}
+.cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+h1{margin:0;font-size:24px;font-weight:600}.cod{font-family:'IBM Plex Mono',monospace;color:#A89F91;font-size:14px}
+h2{margin:0;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:#CFC6B6}
+p{margin:0;font-size:16px;line-height:1.45;color:#CFC6B6}
+ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+li{display:grid;grid-template-columns:auto 1fr;gap:10px;font-size:15px;line-height:1.35;color:#CFC6B6}
+li .s{font-family:'IBM Plex Mono',monospace;color:#EDE6D6;min-width:22px}
+li b{color:#EDE6D6;font-weight:500}
+.anim{background:#211A17;border-radius:10px;padding:8px;position:relative}
+.anim button{position:absolute;right:8px;top:8px;min-width:44px;min-height:44px;border:1px solid #4A423A;border-radius:10px;background:#1C1916;color:#EDE6D6;font:inherit}
+.prov{font-size:13px;color:#A89F91}
+@keyframes llenar{0%,10%{transform:scale(0.8)}55%,70%{transform:scale(1.25)}100%{transform:scale(0.8)}}
+@keyframes subir{0%,10%{offset-distance:12%}55%,70%{offset-distance:78%}100%{offset-distance:12%}}
+@keyframes subirD{0%,10%{offset-distance:12%}55%,70%{offset-distance:78%}100%{offset-distance:12%}}
+.cav{transform-box:fill-box;transform-origin:center;animation:llenar 4s ease-in-out infinite}
+.pt{offset-rotate:0deg;animation:subir 4s ease-in-out infinite}
+.pausado .cav,.pausado .pt{animation-play-state:paused}
+@media (prefers-reduced-motion: reduce){.cav,.pt{animation:none}.pt{offset-distance:78%}}
+</style>
+</head>
+<body>
+<div class="lienzo" id="l"></div>
+<script>
+const anim = (movil) => `<svg viewBox="0 0 460 200" role="img" aria-label="Más llenado, más volumen por latido: la curva de Frank-Starling. En el corazón dañado la curva es más plana." style="width:100%;display:block">
+  <g transform="translate(90 104) rotate(24)">
+    <ellipse rx="56" ry="84" fill="#8E3A34" stroke="#C98C80" stroke-width="1.5"/>
+    <ellipse class="cav" rx="34" ry="56" fill="#3A1214" stroke="#EDE6D6" stroke-width="1.4"/>
+    <ellipse rx="34" ry="56" fill="none" stroke="#EDE6D6" stroke-dasharray="2 4" opacity="0.6"/>
+  </g>
+  <text x="90" y="196" text-anchor="middle" fill="#CFC6B6" font-size="${movil ? 16 : 13}" font-family="IBM Plex Sans Condensed">se llena más</text>
+  <g transform="translate(200 20)">
+    <path d="M0 0V150H240" fill="none" stroke="#A89F91" stroke-width="1.2"/>
+    <path id="sano" d="M6 140C60 90 110 40 230 22" fill="none" stroke="#F2B544" stroke-width="2.4"/>
+    <path id="danado" d="M6 144C70 124 130 100 230 92" fill="none" stroke="#6FA8DC" stroke-width="2.4" stroke-dasharray="6 4"/>
+    <circle class="pt" r="6" fill="#F2B544" style="offset-path:path('M6 140C60 90 110 40 230 22')"/>
+    <circle class="pt" r="6" fill="#1C1916" stroke="#6FA8DC" stroke-width="2.4" style="offset-path:path('M6 144C70 124 130 100 230 92')"/>
+    <text x="70" y="40" text-anchor="end" fill="#F2B544" font-size="${movil ? 15 : 12}" font-family="IBM Plex Sans Condensed">sano</text>
+    <text x="236" y="86" text-anchor="end" fill="#6FA8DC" font-size="${movil ? 15 : 12}" font-family="IBM Plex Sans Condensed">dañado (plana)</text>
+    <text x="236" y="168" text-anchor="end" fill="#CFC6B6" font-size="${movil ? 15 : 12}" font-family="IBM Plex Sans Condensed">llenado (precarga) →</text>
+    <text transform="translate(-8 0) rotate(-90)" text-anchor="end" fill="#CFC6B6" font-size="${movil ? 15 : 12}" font-family="IBM Plex Sans Condensed">sale por latido →</text>
+  </g></svg>`;
+const hoja = (movil) => `<article class="hoja${movil ? ' movil' : ''}">
+  <div class="cab"><h1>Precarga</h1><span class="cod">M3</span></div>
+  <p class="prov">Textos provisionales, para revisarlos con Fable 5.2.</p>
+  <section><h2>Qué es</h2><p>Lo lleno que está el ventrículo cuando empieza a contraerse. Estira el músculo: más llenado, más fuerza en el latido (Frank-Starling). En la vista, es el tamaño de la cavidad.</p></section>
+  <div class="anim" id="a${movil ? 'm' : 'e'}"><button type="button" aria-pressed="false" onclick="this.parentNode.classList.toggle('pausado');this.textContent=this.parentNode.classList.contains('pausado')?'▶':'❚❚'">❚❚</button>${anim(movil)}</div>
+  <p>Con el corazón sano, llenarse más devuelve mucho gasto. Con el dañado la curva es plana: se llena mucho para sacar poco, y lo que no sale sube la presión de llenado.</p>
+  <section><h2>La mueven</h2><ul>
+    <li><span class="s">↑</span><span><b>Volumen extracelular</b> · más volumen en los vasos, más retorno</span></li>
+    <li><span class="s">↑</span><span><b>Actividad simpática</b> · cierra las venas: llena sin ganar líquido</span></li>
+    <li><span class="s">↑</span><span><b>Remodelado</b> · el ventrículo dilatado (estado estable)</span></li>
+    <li><span class="s">↓</span><span><b>Contractilidad</b> · si se vacía peor, queda más lleno</span></li>
+    <li><span class="s">↓</span><span><b>Rigidez del ventrículo</b> · el rígido se llena menos</span></li>
+    <li><span class="s">↓</span><span><b>Frecuencia cardíaca</b> · la taquicardia acorta el llenado</span></li>
+    <li><span class="s">↓</span><span><b>Fibrilación auricular</b> · se pierde el empujón de la aurícula</span></li></ul></section>
+  <section><h2>Mueve a</h2><ul>
+    <li><span class="s">↑</span><span><b>Gasto cardíaco</b> · Frank-Starling</span></li>
+    <li><span class="s">↑</span><span><b>Presión de llenado</b> · solo desde «↑» (0,15): con poco volumen de más, la presión casi no sube</span></li></ul></section>
+</article>`;
+document.getElementById('l').innerHTML = hoja(false) + hoja(true);
+</script>
+</body>
+</html>

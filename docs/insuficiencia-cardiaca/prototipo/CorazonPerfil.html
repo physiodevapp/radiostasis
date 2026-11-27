@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfil hemodinámico</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+:root{--fondo:#1C1916;--sup:#26221E;--linea:#3A342E;--texto:#EDE6D6;--sec:#CFC6B6;--tenue:#A89F91;--sube:#F2B544;--baja:#6FA8DC}
+body{margin:0;background:var(--fondo);color:var(--texto);font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+main{box-sizing:border-box;padding:32px;display:grid;grid-template-columns:minmax(0,760px) minmax(0,1fr);gap:28px;max-width:1500px}
+h1{margin:0 0 6px;font-size:30px;font-weight:600}h2{margin:0;font-size:16px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sec)}
+p{margin:0;line-height:1.45}.sec{color:var(--sec)}
+.tarjeta{padding:18px;background:var(--sup);border:1px solid var(--linea);border-radius:16px;display:flex;flex-direction:column;gap:12px}
+table{border-collapse:collapse;font-size:14px;width:100%}
+td,th{padding:5px 8px;border-bottom:1px solid var(--linea);text-align:left}
+th{color:var(--sec);font-weight:600}.m{font-family:'IBM Plex Mono',monospace}
+.ind{display:grid;grid-template-columns:1fr;gap:10px}
+.etq{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.etq .nom{font-size:24px;font-weight:600}.etq .cerca{font-size:16px;color:var(--sube);border:1px dashed var(--sube);border-radius:999px;padding:1px 10px}
+.etq .ej{font-size:15px;color:var(--sec)}
+.movil{width:412px;box-sizing:border-box;padding:12px 16px;background:#211A17;border:1px solid var(--linea);border-radius:14px;display:grid;grid-template-columns:160px 1fr;gap:12px;align-items:center}
+.movil .nom{font-size:20px;font-weight:600;line-height:1.15}.movil .cerca{font-size:15px;color:var(--sube)}
+.salidas{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--sec)}
+.up{color:var(--sube)}.dn{color:var(--baja)}
+ul{margin:0;padding-left:18px;line-height:1.5;color:var(--sec)}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div>
+      <h1>Perfil hemodinámico</h1>
+      <p class="sec">Congestión (presión de llenado izquierda) en horizontal; perfusión (gasto cardíaco) en vertical. Cortes en 0,15 y −0,15, los de la flecha «↑» y «↓»; franja rayada de ±0,03 alrededor de cada corte. Los 15 casos y la sal muy baja (S), cada uno en su escala.</p>
+    </div>
+    <div class="tarjeta" id="grande"></div>
+    <div class="tarjeta">
+      <h2>El indicador en la pantalla: la etiqueta va fuera del dibujo</h2>
+      <div id="ejemplos" class="ind"></div>
+    </div>
+    <div class="tarjeta">
+      <h2>Estela al cambiar de escala (caso 1, daño 1)</h2>
+      <p class="sec">Minutos (M) → días (D) → estado estable (E). Los puntos huecos son las otras escalas de las mismas causas; el lleno, la escala elegida. Enseña que el corazón dañado se moja cada vez más sin recuperar el gasto.</p>
+      <div id="estela" style="max-width:560px"></div>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:20px">
+    <div class="tarjeta">
+      <h2>Versión del móvil (412 px)</h2>
+      <div id="moviles" style="display:flex;flex-direction:column;gap:12px"></div>
+      <p class="sec">Sin texto dentro del plano (a 160 px no se leería): las líneas de los cortes, la cruz de lo normal y el punto grande. El nombre del cuadrante, «cerca de…» y las flechas de congestión y gasto van al lado, fuera del SVG, así que crecen con la letra del navegador. Ejes fijos: congestión a la derecha, gasto arriba (lo explica la ficha del indicador).</p>
+    </div>
+    <div class="tarjeta">
+      <h2>Los puntos</h2>
+      <table id="tabla"><thead><tr><th>Caso</th><th>Escala</th><th>Congestión</th><th>Gasto</th><th>Perfil</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="tarjeta">
+      <h2>Qué enseña además del cuadrante</h2>
+      <ul>
+        <li><b>Cuánto húmedo:</b> el eje de congestión lleva las bandas «=», «↑» y «↑↑» (corte en 0,5): 0,3, 0,5 y 0,8 caen en sitios distintos.</li>
+        <li><b>Lo normal:</b> una cruz en el origen. El punto se lee como «lejos o cerca de lo normal».</li>
+        <li><b>La estela</b> de minutos a días y a estado estable, con las mismas causas (se calcula al soltar la rueda, nunca al arrastrar).</li>
+        <li><b>El tope:</b> si un valor se sale del plano, el punto se queda en el borde con una muesca «›».</li>
+        <li><b>La franja:</b> dentro de ella, la etiqueta añade «cerca de frío», «cerca de húmedo»… y no cambia sola por una centésima.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+<script src="./datos.js"></script>
+<script src="./corazon.js"></script>
+<script>
+const C = window.Corazon;
+const ESC = { minutos: 'Minutos', dias: 'Días', estable: 'Estable' };
+const ids = [...Array(15)].map((_, i) => String(i + 1)).concat('salBaja');
+const puntos = ids.map((id) => { const c = DATOS_IC[id]; const v = c.valores[c.escala]; return { id, c: v.presionLlenado, p: v.gc, etiqueta: id === 'salBaja' ? 'S' : id, esc: c.escala, nombre: c.nombre }; });
+document.getElementById('grande').innerHTML = C.svgPerfil(puntos, { aria: 'Los 15 casos y la sal muy baja en el plano congestión por perfusión' });
+const cls = (v) => v >= 0.15 ? 'up' : v <= -0.15 ? 'dn' : '';
+document.querySelector('#tabla tbody').innerHTML = puntos.map((p) => { const pf = C.perfilDe(p.c, p.p); return `<tr><td>${p.etiqueta}</td><td>${ESC[p.esc]}</td><td class="m ${cls(p.c)}">${p.c.toFixed(2)} ${C.flecha(p.c)}</td><td class="m ${cls(p.p)}">${p.p.toFixed(2)} ${C.flecha(p.p)}</td><td>${pf.nombre}${pf.cerca ? ` · <span class="up">${pf.cerca}</span>` : ''}</td></tr>`; }).join('');
+// ejemplos del indicador de escritorio
+const ej = [['2', 'Caso 2'], ['11', 'Caso 11'], ['8', 'Caso 8'], ['salBaja', 'Sal muy baja']];
+document.getElementById('ejemplos').innerHTML = ej.map(([id, t]) => {
+  const c = DATOS_IC[id], v = c.valores[c.escala], pf = C.perfilDe(v.presionLlenado, v.gc);
+  return `<div style="display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:center"><div>${C.svgPerfil([{ c: v.presionLlenado, p: v.gc, actual: true }], { aria: 'Perfil ' + pf.nombre })}</div>
+    <div style="display:flex;flex-direction:column;gap:6px"><span class="ej">${t}</span><div class="etq"><span class="nom">${pf.nombre}</span>${pf.cerca ? `<span class="cerca">${pf.cerca}</span>` : ''}</div>
+    <span class="sec">Congestión <span class="m ${cls(v.presionLlenado)}">${C.flecha(v.presionLlenado)}</span> · Gasto <span class="m ${cls(v.gc)}">${C.flecha(v.gc)}</span></span></div></div>`;
+}).join('');
+// estela
+const c1 = DATOS_IC['1'];
+const est = ['minutos', 'dias', 'estable'].map((e, i) => ({ c: c1.valores[e].presionLlenado, p: c1.valores[e].gc, letra: 'MDE'[i] }));
+document.getElementById('estela').innerHTML = C.svgPerfil([{ c: est[2].c, p: est[2].p, actual: true, letra: 'E', estela: est }], { aria: 'Estela del caso 1' });
+// móvil
+document.getElementById('moviles').innerHTML = [['3', 'Caso 3'], ['8', 'Caso 8'], ['13', 'Caso 13']].map(([id]) => {
+  const c = DATOS_IC[id], v = c.valores[c.escala], pf = C.perfilDe(v.presionLlenado, v.gc);
+  return `<div class="movil"><div>${C.svgPerfil([{ c: v.presionLlenado, p: v.gc, actual: true }], { movil: true, aria: 'Perfil ' + pf.nombre })}</div>
+  <div style="display:flex;flex-direction:column;gap:4px"><span class="nom">${pf.nombre}</span>${pf.cerca ? `<span class="cerca">${pf.cerca}</span>` : ''}
+  <div class="salidas"><span>Congestión <span class="m ${cls(v.presionLlenado)}">${C.flecha(v.presionLlenado)}</span></span><span>Gasto <span class="m ${cls(v.gc)}">${C.flecha(v.gc)}</span></span></div></div></div>`;
+}).join('');
+</script>
+</body>
+</html>

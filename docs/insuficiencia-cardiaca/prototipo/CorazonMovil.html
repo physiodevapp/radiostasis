@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insuficiencia cardíaca — móvil</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#141210;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow',sans-serif}
+.lienzo{display:flex;gap:40px;padding:32px;flex-wrap:wrap;align-items:flex-start}
+.tel{--k:1;width:412px;height:915px;box-sizing:border-box;background:#1C1916;border:1px solid #3A342E;border-radius:22px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.tel.lg{--k:1.3}
+.cap{font-size:15px;color:#CFC6B6;margin:0 0 10px}
+.cab{padding:10px 16px 6px;display:flex;flex-direction:column;gap:8px}
+.cab .t{display:flex;align-items:center;justify-content:space-between}
+.cab h1{margin:0;font-size:calc(19px*var(--k));font-weight:600}
+.ico{width:44px;height:44px;border:1px solid #4A423A;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:calc(15px*var(--k))}
+.sel{min-height:44px;display:flex;align-items:center;padding:0 12px;border:1px solid #4A423A;border-radius:10px;font-size:calc(15px*var(--k))}
+.seg{display:grid;grid-template-columns:1fr 1fr 1.4fr;border:1px solid #4A423A;border-radius:10px;overflow:hidden}
+.seg span{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:calc(14px*var(--k));color:#CFC6B6}.seg .on{background:#F2B544;color:#1C1916;font-weight:600}
+.fijo{position:relative;padding:6px 16px 8px;background:#1C1916;border-bottom:1px solid #3A342E;display:flex;flex-direction:column;gap:8px}
+.vista{position:relative}
+.vista .pausa{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:10px;border:1px solid #4A423A;background:#1C1916cc;color:#EDE6D6;font-size:16px}
+.ind{display:grid;grid-template-columns:120px 1fr;gap:10px;align-items:center}
+.ind .nom{font-size:calc(18px*var(--k));font-weight:600;line-height:1.1}.ind .cerca{font-size:calc(14px*var(--k));color:#F2B544}
+.sal{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:calc(14px*var(--k));color:#CFC6B6}.sal b{font-family:'IBM Plex Mono',monospace;font-weight:500}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid #3A342E}
+.tabs span{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:calc(15px*var(--k));color:#CFC6B6}.tabs .on{color:#F2B544;box-shadow:inset 0 -3px #F2B544}
+.panel{flex:1;overflow:hidden;padding:12px 10px}
+.causas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;justify-items:center}
+.causas .mando{width:92px!important}.causas .placa{font-size:calc(11px*var(--k));flex-direction:column;align-items:center;text-align:center;gap:0}
+.mirar{position:absolute;left:0;right:0;bottom:0;min-height:52px;padding:8px 16px;background:#26221E;border-top:1px solid #4A423A;display:flex;align-items:center;justify-content:space-between;font-size:calc(15px*var(--k))}
+</style>
+</head>
+<body>
+<div class="lienzo" id="lienzo"></div>
+<script src="./datos.js"></script>
+<script src="./corazon.js"></script>
+<script src="./comun.js"></script>
+<script>
+const C = window.Corazon, K = window.Comun;
+function tel(id, esc, lg, titulo) {
+  const c = DATOS_IC[id], v = { ...c.valores[esc], ...c.causas };
+  const vista = C.svgVista(v, esc, { movil: true });
+  const pf = vista.d.perfil;
+  const fase = { minutos: 'Minutos', dias: 'Días', estable: 'Estable' };
+  const css = vista.css;
+  return { css, html: `<div><p class="cap">${titulo}</p><div class="tel${lg ? ' lg' : ''}">
+    <div class="cab"><div class="t"><h1>Insuficiencia cardíaca</h1><div style="display:flex;gap:6px"><span class="ico">↺</span><span class="ico">⚙</span></div></div>
+      <div class="sel">${c.nombre.length > 34 ? c.nombre.slice(0, 32) + '…' : c.nombre} ▾</div>
+      <div class="seg">${['minutos', 'dias', 'estable'].map((e) => `<span class="${e === esc ? 'on' : ''}">${fase[e]}</span>`).join('')}</div></div>
+    <div class="fijo">
+      <div class="vista">${vista.svg}<button class="pausa" aria-label="Pausar">❚❚</button></div>
+      <div class="ind"><div>${C.svgPerfil([{ c: v.presionLlenado, p: v.gc, actual: true }], { movil: true, aria: 'Perfil ' + pf.nombre })}</div>
+        <div style="display:flex;flex-direction:column;gap:6px"><div><div class="nom">${pf.nombre}</div>${pf.cerca ? `<div class="cerca">${pf.cerca}</div>` : ''}</div>
+        <div class="sal"><span>Gasto <b>${C.flecha(v.gc)}</b></span><span>P. llenado <b>${C.flecha(v.presionLlenado)}</b></span><span>P. venosa <b>${C.flecha(v.presionVenosa)}</b></span><span>Vol. extrac. <b>${C.flecha(v.vec)}</b></span><span>PAM <b>${C.flecha(v.pam)}</b></span><span>Resistencia <b>${C.flecha(v.rvp)}</b></span></div></div></div>
+    </div>
+    <div class="tabs"><span class="on">Causas</span><span>Mecanismos</span><span>Analítica</span></div>
+    <div class="panel"><div class="causas">${K.CAUSAS.map(([cid, n, ex]) => K.mando(n, c.causas[cid] ?? 0, ex, { tam: 72 })).join('')}</div></div>
+    <div class="mirar"><span>Qué mirar en este caso</span><span>▴</span></div>
+  </div></div>` };
+}
+const t = [tel('3', 'estable', false, 'Caso 3 · estado estable'), tel('3', 'estable', true, 'Caso 3 · letra grande (×1,3)'), tel('9', 'estable', false, 'Caso 9 · fibrilación en un ventrículo rígido'), tel('salBaja', 'estable', false, 'Sal muy baja · cerca del límite')];
+document.head.insertAdjacentHTML('beforeend', `<style>${K.CSS}${t.map((x) => x.css).join('')}</style>`);
+document.getElementById('lienzo').innerHTML = K.DEFS + t.map((x) => x.html).join('');
+</script>
+</body>
+</html>
