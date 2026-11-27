@@ -65,8 +65,14 @@ describe('retos de la insuficiencia cardíaca (IC8b)', () => {
     expect(reto(7).farmacos).toBeUndefined();
   });
 
-  it('T3: el tipo de insuficiencia no se nombra en los retos 6, 7, 8, 11, 12 y 13', () => {
-    for (const id of [6, 7, 8, 11, 12, 13]) expect(reto(id).enunciado, `reto ${id}`).not.toMatch(/FE (reducida|conservada|muy reducida)/);
+  it('T3 (Y11 de la IC8c: también el 9): el tipo de insuficiencia no se nombra en los retos 6, 7, 8, 9, 11, 12 y 13', () => {
+    for (const id of [6, 7, 8, 9, 11, 12, 13]) expect(reto(id).enunciado, `reto ${id}`).not.toMatch(/FE (reducida|conservada|muy reducida)/);
+  });
+
+  it('Y2 de la IC8c: el enunciado del reto 5 no nombra la válvula; sus datos sin ficha llevan frase (`fuentes`)', () => {
+    expect(reto(5).enunciado).not.toMatch(/válvula/i);
+    expect(reto(5).fuentes?.map((f) => f.pmid)).toEqual(['24104373', '15710758', '40002354', '24524744']);
+    for (const r of retos) if (r.id !== 5) expect(r.fuentes, `reto ${r.id}`).toBeUndefined();
   });
 
   it('T4: «Lo que lo delataba» no cita números de caso ni valores del modelo', () => {

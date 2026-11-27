@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hipertension as modelo } from '../src/temas/hipertension';
-import { articulos, frases, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
+import { articulos, frases, frasesDeCasosYAvisos, frasesDeRetos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import { relaciones } from '../src/temas/hipertension/relaciones';
 import { biblioteca } from '../src/fisiologia';
 import { todosLosModelos } from '../src/temas/en-construccion';
@@ -33,6 +33,8 @@ describe('fuentes de las relaciones', () => {
       ...todosLosModelos.flatMap((t) => frasesDeCasosYAvisos(t.modelo).map((x) => x.f.pmid)),
       // Fase N8: las frases de los valores orientativos.
       ...temas.flatMap((t) => (t.valores.fuentes ?? []).map((f) => f.pmid)),
+      // Fase IC8d: las frases de los retos.
+      ...temas.flatMap((t) => frasesDeRetos(t.retos).map((x) => x.f.pmid)),
     ]);
     for (const p of Object.keys(articulos)) expect(enAlgunTema, `PMID ${p} sin usar`).toContain(p);
   });
@@ -50,6 +52,10 @@ describe('fuentes de las relaciones', () => {
 
   it('fase N8: las frases de los valores orientativos citan artículos de la bibliografía', () => {
     for (const t of temas) for (const f of t.valores.fuentes ?? []) expect(articulos, `${t.id}: ${f.para}`).toHaveProperty(f.pmid);
+  });
+
+  it('fase IC8d: las frases de los retos citan artículos de la bibliografía', () => {
+    for (const t of temas) for (const { donde, f } of frasesDeRetos(t.retos)) expect(articulos, `${t.id}: ${donde}`).toHaveProperty(f.pmid);
   });
 
   it('los PMID son números', () => {

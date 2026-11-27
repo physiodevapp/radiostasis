@@ -8,7 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
+import { articulos, frases as frasesComunes, frasesDeCasosYAvisos, frasesDeRetos, fuentesDeTextos } from '../src/fisiologia/bibliografia';
 import type { Frase, Relacion } from '../src/motor/tipos';
 import { temas } from '../src/temas/registro';
 import { rutaRepositorio, modeloDelScript } from './temas';
@@ -80,14 +80,17 @@ if (relacionesDocumento) {
   L.push('', '## Relaciones añadidas después (fases 3e a 7 y revisión del modelo)', '', ...tabla);
   for (const r of ordenadas(m.relaciones.filter((x) => !relacionesDocumento.has(x.n)))) L.push(fila(r));
 }
-const deCasos = frasesDeCasosYAvisos(m);
+const deRetos = frasesDeRetos(temas.find((t) => t.id === tema.id)?.retos ?? []);
+const deCasos = [...frasesDeCasosYAvisos(m), ...deRetos];
+// Fase IC8d: el título nombra los retos solo en los temas que llevan sus frases.
+const yRetos = deRetos.length ? ', de los avisos y de los retos' : ' y de los avisos';
 if (deCasos.length) {
   const pmidsCasos = [...new Set(deCasos.map((x) => x.f.pmid))];
   L.push(
     '',
-    '## Fuentes de los casos y de los avisos',
+    `## Fuentes de los casos${yRetos}`,
     '',
-    'No respaldan una relación, sino el resultado de un caso o un aviso (fase N6). La frase se coteja igual que las de las relaciones (`npm run cotejar`).',
+    `No respaldan una relación, sino el resultado de un caso o un aviso (fase N6)${deRetos.length ? ', o un dato de un reto (fase IC8d)' : ''}. La frase se coteja igual que las de las relaciones (\`npm run cotejar\`).`,
     '',
     '| Dónde | PMID | Frase literal |',
     '| --- | --- | --- |',
@@ -96,7 +99,7 @@ if (deCasos.length) {
       return `| ${c ? `Caso ${c.id}. ${c.nombre}` : donde.charAt(0).toUpperCase() + donde.slice(1)} | ${enlace(f.pmid)} | «${f.frase}» |`;
     }),
     '',
-    '### Artículos de los casos y de los avisos',
+    `### Artículos de los casos${yRetos}`,
     '',
     ...pmidsCasos
       .map((p) => [p, articulos[p]] as const)

@@ -1,4 +1,4 @@
-import type { Frase, Modelo } from '../motor/tipos';
+import type { Frase, Modelo, Reto } from '../motor/tipos';
 
 /**
  * Bibliografía común de la biblioteca de fisiología (fase N2; antes,
@@ -484,6 +484,11 @@ export const articulos: Record<string, Articulo> = {
   '37640861': { cita: "Ter Maaten JM, Beldhuis IE, van der Meer P, Krikken JA, Postmus D, Coster JE, et al. Natriuresis-guided diuretic therapy in acute heart failure: a pragmatic randomized trial. Nat Med. 2023;29(10):2625-2632.", comprobado: 'resumen' },
   '38632053': { cita: "Khorramshahi Bayat M, Chan W, Hay K, McKenzie S, Adhikari P, Fincher G, et al. Spot urinary sodium-guided titration of intravenous diuretic therapy in acute heart failure: a pilot randomized controlled trial. Eur Heart J Qual Care Clin Outcomes. 2025;11(1):97-104.", comprobado: 'resumen' },
   '21073363': { cita: "Zannad F, McMurray JJ, Krum H, van Veldhuisen DJ, Swedberg K, Shi H, et al. Eplerenone in patients with systolic heart failure and mild symptoms. N Engl J Med. 2011;364(1):11-21.", comprobado: 'resumen' },
+  // Fase IC8d (apartado 5 de la revisión de la IC8c): el reto 5 (Y2, Y4, Y6) y el rango normal del índice cardíaco (Z13).
+  '15710758': { cita: "Roberts WC, Ko JM. Frequency by decades of unicuspid, bicuspid, and tricuspid aortic valves in adults having isolated aortic valve replacement for aortic stenosis, with or without associated aortic regurgitation. Circulation. 2005;111(7):920-5.", comprobado: 'resumen' },
+  '40002354': { cita: "Kwiatkowska M, Mickiewicz A, Krzesińska A, Kuchta A, Jankowski M, Gruchała M, et al. The Role of Paraoxonase-1 Activity, Apolipoprotein B Levels, and Apolipoprotein B/Apolipoprotein A-I Ratio as Risk Markers for Aortic Stenosis in Patients with a Bicuspid Aortic Valve. Antioxidants (Basel). 2025;14(2):167.", comprobado: 'resumen' },
+  '24104373': { cita: "Manning WJ. Asymptomatic aortic stenosis in the elderly: a clinical review. JAMA. 2013;310(14):1490-7.", comprobado: 'resumen' },
+  '33690260': { cita: "Braiteh N, Senyondo GD, Rahman MF, Chaudhry R, Kashou H. An Unusual Presentation of ST Elevation Myocardial Infarction Complicated with Cardiogenic Shock Due to Myxedema Coma: A Case Report. Am J Case Rep. 2021;22:e929573.", comprobado: 'resumen' },
 };
 
 /**
@@ -921,6 +926,11 @@ export const fuentesDeTextos: FuenteTexto[] = [
  * de un caso (`Caso.fuentes`) o un aviso (`correccionRapida.fuentes`). Se cotejan
  * igual que las de las relaciones y salen en el documento de fuentes del tema.
  */
+/** Fase IC8d: las frases de los retos de un tema (`Reto.fuentes`), para el cotejo y el documento de fuentes. */
+export function frasesDeRetos(retos: Reto[]): { donde: string; f: Frase }[] {
+  return retos.flatMap((r) => (r.fuentes ?? []).map((f) => ({ donde: `reto ${r.id}`, f })));
+}
+
 export function frasesDeCasosYAvisos(m: Modelo): { donde: string; f: Frase }[] {
   return [
     ...m.casos.flatMap((c) => (c.fuentes ?? []).map((f) => ({ donde: `caso ${c.id}`, f }))),

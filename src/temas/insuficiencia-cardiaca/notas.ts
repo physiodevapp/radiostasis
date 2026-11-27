@@ -8,7 +8,10 @@ import type { Interaccion } from '../../motor/tipos';
  * aprobada por Edu el 27 nov 2026 con las opciones principales: las nueve
  * notas, con el texto nuevo de la 2 (T14), la 6 (T16) y la 9 (T17) y la frase
  * del mecanismo en la 5, la 6 y la 8 (T15); y las interacciones I3–I7 (T19–T23).
- * Textos provisionales hasta la revisión de la IC8c.
+ * Textos revisados por Fable 5.2 en la IC8c (docs/insuficiencia-cardiaca/
+ * revision-ic8c-fable.md, Z1, Z2 y Z5–Z8), aprobada por Edu el 27 nov 2026 con
+ * las opciones principales y aplicada en la IC8d: las notas 4–8 dicen en qué
+ * escala se ve lo que cuentan (Z1), que tarda años.
  *
  * Cada una lleva sus fuentes con la frase literal (`frases`), que
  * `npm run cotejar -- insuficiencia-cardiaca` coteja con PubMed.
@@ -38,7 +41,7 @@ export const notas: Interaccion[] = [
   },
   {
     id: 'dano-rinon', nivel: 'nota', titulo: 'El corazón y el riñón',
-    texto: 'El riñón enfermo retiene sodio y agua, y la congestión de las venas lo daña más. El NT-proBNP sube por los dos: con la creatinina alta, no se lee igual.',
+    texto: 'El riñón enfermo retiene sodio y agua, y la congestión de las venas lo daña más. El NT-proBNP sube por los dos: con la creatinina alta, un NT-proBNP alto dice menos del corazón.',
     todas: ['danoMiocardio', 'caidaFiltracion'],
     frases: [
       { pmid: '19215833', frase: 'Venous congestion is the most important hemodynamic factor driving WRF in decompensated patients with advanced heart failure.' },
@@ -47,13 +50,13 @@ export const notas: Interaccion[] = [
   },
   {
     id: 'edad-hipertension', nivel: 'nota', titulo: 'La edad y la hipertensión',
-    texto: 'Cada una vuelve algo rígido el ventrículo; juntas, lo bastante para que se llene con presión alta aunque se contraiga bien. Es la FE conservada, la más frecuente en los mayores.',
+    texto: 'Cada una vuelve algo rígido el ventrículo; juntas, lo bastante para que se llene con presión alta aunque se contraiga bien. Es la FE conservada, la más frecuente en los mayores. La rigidez tarda años: se ve en «Estado estable».',
     todas: ['edad', 'hipertensionCronica'],
     frases: [{ pmid: '28602367', frase: 'Most elderly patients, particularly women, who have heart failure, have a preserved ejection fraction.' }],
   },
   {
     id: 'fibrilacion-hipertension', nivel: 'nota', titulo: 'La fibrilación en el ventrículo rígido',
-    texto: 'El ventrículo rígido necesita la contracción de la aurícula y una diástole larga. La fibrilación rápida le quita las dos: sube mucho la presión de llenado y baja el gasto.',
+    texto: 'El ventrículo rígido necesita la contracción de la aurícula y una diástole larga. La fibrilación rápida le quita las dos: sube mucho la presión de llenado y baja el gasto. La rigidez tarda años: no se ve en «Minutos» ni en «Días».',
     todas: ['fibrilacionAuricular', 'hipertensionCronica'],
     frases: [
       // T15
@@ -65,19 +68,19 @@ export const notas: Interaccion[] = [
   {
     // T16
     id: 'fibrilacion-dano', nivel: 'nota', titulo: 'La fibrilación en el corazón débil',
-    texto: 'En la FE reducida la fibrilación rápida quita parte del gasto que quedaba y, mantenida, debilita más el ventrículo. Cada una sola se equilibra; juntas, el simulador no encuentra equilibrio: es una descompensación.',
+    texto: 'En la FE reducida la fibrilación rápida quita parte del gasto que quedaba y, mantenida, debilita más el ventrículo. Cada una sola se equilibra; juntas, en «Estado estable» el simulador no encuentra equilibrio: es una descompensación.',
     todas: ['fibrilacionAuricular', 'danoMiocardio'],
     frases: [MECANISMO_FA, PRONOSTICO_FA],
   },
   {
     id: 'estenosis-hipertension', nivel: 'nota', titulo: 'Dos cargas a la vez',
-    texto: 'La estenosis aórtica y la hipertensión obligan al ventrículo a empujar contra dos obstáculos seguidos. Engruesa más y se llena con más presión. La tensión alta no quiere decir que la estenosis sea leve.',
+    texto: 'La estenosis aórtica y la hipertensión obligan al ventrículo a empujar contra dos obstáculos seguidos. Engruesa más y se llena con más presión. La tensión alta no quiere decir que la estenosis sea leve. Tarda años: se ve en «Estado estable».',
     todas: ['estenosisAortica', 'hipertensionCronica'],
     frases: [{ pmid: '29658439', frase: 'These diseases represent two distinct forms of left ventricular systolic overload and in combination may be associated with disadvantageous left ventricular remodeling, increased mortality and heart failure.' }],
   },
   {
     id: 'estenosis-fibrilacion', nivel: 'nota', titulo: 'La fibrilación en la estenosis aórtica',
-    texto: 'El ventrículo engrosado de la estenosis depende de la aurícula para llenarse. La fibrilación sube la presión de llenado y baja el gasto, y empeora el pronóstico.',
+    texto: 'El ventrículo engrosado de la estenosis depende de la aurícula para llenarse. La fibrilación sube la presión de llenado y baja el gasto, y empeora el pronóstico. El engrosamiento tarda años: no se ve en «Minutos» ni en «Días».',
     todas: ['estenosisAortica', 'fibrilacionAuricular'],
     frases: [
       { pmid: '32276775', frase: 'Patients with severe AS and concomitant AF have a distinct and significantly worse hemodynamic profile compared to patients with SR associated with worse clinical outcome.' },
@@ -100,7 +103,7 @@ export const notas: Interaccion[] = [
 /** Texto de la I4 (T20): las dos entradas dicen lo mismo. */
 const ASA_TIAZIDA = {
   nivel: 'precaucion' as const, titulo: 'Asa y tiazida',
-  texto: 'Juntas sacan más líquido cuando el asa sola no basta, pero bajan el potasio y pueden empeorar el riñón. Hay que vigilar la analítica. En «Horas» el simulador solo enseña la bajada del potasio.',
+  texto: 'Juntas sacan más líquido cuando el asa sola no basta, pero bajan el potasio y pueden empeorar la función del riñón. Hay que vigilar la analítica. En el simulador la creatinina no sube, y en «Horas» solo se ve la bajada del potasio.',
   frases: [
     { pmid: '36423214', frase: 'The addition of HCTZ to loop diuretic therapy improved diuretic response in patients with AHF.' },
     { pmid: '36423214', frase: 'Patients assigned to HCTZ more frequently presented impaired renal function' },
@@ -113,7 +116,7 @@ export const interaccionesIC8: Interaccion[] = [
   {
     // T19 (P8 A): el texto dice que el simulador enseña lo contrario del ensayo.
     id: 'ieca-ara2', nivel: 'precaucion', titulo: 'IECA con ARA-II',
-    texto: 'Juntos no mejoran la supervivencia y dan más efectos adversos (tensión baja, riñón, potasio). Con un antagonista de mineralocorticoides, menos aún. El simulador no lo enseña: con los dos baja algo más la congestión y el potasio no cambia.',
+    texto: 'Juntos no mejoran la supervivencia y dan más efectos adversos (tensión baja, riñón, potasio); con un antagonista de mineralocorticoides, más riesgo de potasio alto. El simulador no lo enseña: con los dos baja algo más la congestión y el potasio no cambia.',
     todas: ['ieca', 'ara2'],
     frases: [
       { pmid: '14610160', frase: 'Combining valsartan with captopril increased the rate of adverse events without improving survival.' },
@@ -136,8 +139,9 @@ export const interaccionesIC8: Interaccion[] = [
   },
   {
     // T21: «si ya lo tomaba, se mantiene» (B-CONVINCED); sin «a dosis baja», que va en la ficha.
-    id: 'betabloqueante-descompensacion', nivel: 'precaucion', titulo: 'El betabloqueante, en plena descompensación',
-    texto: 'Recién empezado resta fuerza al corazón en horas. Los pilares se empiezan con el paciente estable. Si ya lo tomaba, en general se mantiene.',
+    id: 'betabloqueante-descompensacion', nivel: 'precaucion', // Z7 de la IC8c: el título no dice «descompensación» (salta con cualquier grado de daño).
+    titulo: 'Betabloqueante recién empezado',
+    texto: 'Recién empezado, el betabloqueante resta fuerza al corazón en las primeras horas: en plena descompensación baja más el gasto. Se empieza con el paciente estable. Si ya lo tomaba, en general se mantiene.',
     todas: ['betabloqueante', 'danoMiocardio'], escalas: ['horas'],
     frases: [
       { pmid: '41282304', frase: 'Nevertheless, HF guidelines clearly state that β-blockers should be used with caution during the acute decompensation phase to avoid the negative inotropic effect that may exacerbate the condition.' },
@@ -147,7 +151,8 @@ export const interaccionesIC8: Interaccion[] = [
   {
     // T23: nivel «nota» (en el edema de pulmón del hipertenso es lo que se pone); sin hablar de la congestión.
     id: 'nitroglicerina-fe-conservada', nivel: 'nota', titulo: 'Nitroglicerina en la FE conservada',
-    texto: 'El ventrículo rígido depende de su llenado. Al quitarle precarga, la tensión cae más y el gasto mejora menos que en la FE reducida. La nitroglicerina se usa, pero con la tensión vigilada.',
+    // Z8 de la IC8c: dice con qué partida se ve y que el gasto puede bajar.
+    texto: 'Con años de hipertensión el ventrículo es rígido y depende de su llenado (partida «Estado estable»). Al quitarle precarga, la tensión cae más que en la FE reducida y el gasto puede bajar en vez de mejorar. La nitroglicerina se usa, con la tensión vigilada.',
     todas: ['nitroglicerina', 'hipertensionCronica'], ninguna: ['danoMiocardio'], escalas: ['horas'],
     frases: [
       { pmid: '22281246', frase: 'As compared to patients with HFrEF, patients with HFpEF experience greater blood pressure reduction, less enhancement in cardiac output, and greater likelihood of stroke volume drop with vasodilators.' },

@@ -569,6 +569,12 @@ export interface Reto {
   /** Fase N8: ruedas de ejercicio del paciente (el día de la prueba, en «horas»). */
   ejercicio?: Record<string, number>;
   /**
+   * Fase IC8d (apartado 5 de docs/insuficiencia-cardiaca/revision-ic8c-fable.md):
+   * frases de PubMed que respaldan un dato del enunciado o de la solución que no
+   * está en las fichas. Se cotejan como `Caso.fuentes` y salen en el documento de fuentes.
+   */
+  fuentes?: Frase[];
+  /**
    * Fase N8 (T2 de la revisión): ruedas de ejercicio que no se ven durante el
    * reto y son parte de la respuesta, como una causa más (la bebida de la prueba).
    */

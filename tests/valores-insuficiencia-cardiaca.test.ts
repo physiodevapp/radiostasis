@@ -120,7 +120,7 @@ describe('valores orientativos de la insuficiencia cardíaca (IC8b)', () => {
   it('U7: el NT-proBNP sin cifra en «Minutos», «Horas» y la sesión; con ella en «Días» y en estado estable', () => {
     const v = simular(m, { danoMiocardio: 1 }, 'dias').valores.ntprobnp;
     expect(traducir(v, V.ntprobnp, 0.95, 'minutos').texto).toBe('tarda horas en subir');
-    expect(traducir(v, V.ntprobnp, 0.95, 'horas').texto).toBe('en horas apenas cambia');
+    expect(traducir(v, V.ntprobnp, 0.95, 'horas').texto).toBe('en el paciente cambia más despacio');
     expect(traducir(v, V.ntprobnp, 0.95, 'estable', 'durante').texto).toBe('no se mide durante la sesión');
     expect(traducir(v, V.ntprobnp, 0.95, 'dias').texto).toBe('≈ 1900 pg/mL');
     // Las demás cifras sí se dan en «Minutos».
@@ -137,11 +137,15 @@ describe('valores orientativos de la insuficiencia cardíaca (IC8b)', () => {
 
   it('U4, U6, U8, U9 y U14: las aclaraciones y la nota fija', () => {
     expect(V.gc.aclaracion).toContain('2,2 L/min/m²');
-    expect(V.potasio.aclaracion).toContain('1 de cada 9 pasa de 5,5');
+    expect(V.potasio.aclaracion).toContain('solo un 12 % pasó de 5,5');
     expect(V.capacidad.modo).toBe('banda');
     expect(V.capacidad.aclaracion).toContain('exagera la subida con el entrenamiento');
     expect(V.sodioU.aclaracion).toContain('50–70 mmol/L');
     expect(notaValores).toContain('no para decidir sobre un paciente');
+    // IC8d (Z13 y Z16 de la IC8c): el rango normal del índice cardíaco con frase, y la flecha sola en la nota.
+    expect(V.gc.normal).toBe('≈ 2,6–4,2');
+    expect(temaInsuficienciaCardiaca.valores.fuentes!.some((f) => f.pmid === '33690260')).toBe(true);
+    expect(notaValores).toContain('la cifra puede seguir dentro de lo normal');
     // La capacidad: el sano sin entrenar, «normal para la edad»; la FE conservada, «muy baja».
     expect(traducir(0, V.capacidad).banda).toBe('normal para la edad');
     expect(traducir(simular(m, { edad: 1, hipertensionCronica: 0.6 }, 'estable').valores.capacidad, V.capacidad).banda).toBe('muy baja');
