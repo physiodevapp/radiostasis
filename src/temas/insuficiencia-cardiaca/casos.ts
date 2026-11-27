@@ -23,6 +23,9 @@ function fila(escala: Escala, bomba: Celda[], hormonas: Celda[]): Expectativa {
 const IGUAL_O_SUBE: Esperado = ['=', '↑'];
 const IGUAL_O_BAJA: Esperado = ['=', '↓'];
 const s = IGUAL_O_SUBE;
+
+/** Casos 5, 6 y 15: la misma vía (rigidez → presión de llenado → péptidos) con tres pesos que no caben a la vez. */
+const PENDIENTE_5_6 = 'En la FE conservada la presión de llenado y el NT-proBNP solo salen de la rigidez (318 y 332), que suman la hipertensión (304) y la edad (307). Para que el caso 6 (hipertensión 0,6 y edad) quede «↑↑» y el 5 (hipertensión 1) solo «↑», la edad tiene que pesar más de 0,4 veces la hipertensión; y entonces la edad sola (caso 15) sube la presión venosa por encima de «=». Con una rejilla de 304, 307, 318 y 323 el mejor punto deja las cinco celdas en la frontera, sin margen. El modelo da «↑↑» en el 5 y en el 6. Decide Edu: «↑ o ↑↑» en el caso 5, o «↑ o ↑↑» en el 6';
 const b = IGUAL_O_BAJA;
 
 export const casos: Caso[] = [
@@ -39,9 +42,14 @@ export const casos: Caso[] = [
   },
   {
     id: 2, nombre: 'La compensación', causas: { danoMiocardio: 1 },
-    esperado: [fila('dias',
-      ['↓↓', '=', '↑↑', '↑↑', '↑↑', '↓', b, '↓↓', '=', '↑'],
-      ['↑', '↑', '↑↑', '↑↑', '↑', '↑↑', b, s, '=', '↓'])],
+    esperado: [{
+      ...fila('dias',
+        ['↓↓', '=', '↑↑', '↑↑', '↑↑', '↓', b, '↓↓', '=', '↑'],
+        ['↑', '↑', '↑↑', '↑↑', '↑', '↑↑', b, s, '=', '↓']),
+      pendientes: {
+        presionVenosa: 'La presión venosa solo sale de la presión de llenado (323) y del volumen extracelular (324). El caso 12 (cardiorrenal) llega a la misma presión de llenado (0,54 frente a 0,55) con algo más de volumen (0,32 frente a 0,31) y la tabla le pide «↑»; con las mismas entradas el modelo no puede dar «↑↑» aquí y «↑» allí. Da «↑» (0,38) en los dos. Decide Edu: «↑» en el caso 2, o «↑↑» en el 12',
+      },
+    }],
     nota: 'El riñón recibe menos sangre y «cree» que falta volumen: retiene sodio y agua. El volumen de más llena el ventrículo (precarga) y, por Frank-Starling, devuelve parte del gasto. El precio es la congestión.',
     fuentes: [
       { pmid: '17113398', frase: 'However, elevated left ventricular (LV) filling pressures (hemodynamic congestion) may be present days or weeks before systemic and pulmonary congestion develop, resulting in hospital admission.' },
@@ -79,9 +87,15 @@ export const casos: Caso[] = [
   },
   {
     id: 5, nombre: 'Hipertensión mantenida: FE conservada', causas: { hipertensionCronica: 1 },
-    esperado: [fila('estable',
-      ['=', '↑↑', b, '↑', s, b, '↑↑', b, '=', s],
-      ['=', '=', b, '=', '=', '↑', '=', '=', '=', '='])],
+    esperado: [{
+      ...fila('estable',
+        ['=', '↑↑', b, '↑', s, b, '↑↑', b, '=', s],
+        ['=', '=', b, '=', '=', '↑', '=', '=', '=', '=']),
+      pendientes: {
+        presionLlenado: PENDIENTE_5_6,
+        ntprobnp: PENDIENTE_5_6,
+      },
+    }],
     nota: 'La presión alta mantenida engrosa la pared del ventrículo, que se vuelve rígida. Se contrae bien (FEVI normal), pero para llenarse necesita más presión: es la insuficiencia con FE conservada.',
   },
   {
@@ -93,9 +107,14 @@ export const casos: Caso[] = [
   },
   {
     id: 7, nombre: 'Estenosis aórtica', causas: { estenosisAortica: 1 },
-    esperado: [fila('estable',
-      [b, ['↑', '↑↑'], s, '↑↑', '↑', b, b, b, '↑', ['↑', '↑↑']],
-      [s, s, s, s, s, '↑↑', '=', s, '=', b])],
+    esperado: [{
+      ...fila('estable',
+        [b, ['↑', '↑↑'], s, '↑↑', '↑', b, b, b, '↑', ['↑', '↑↑']],
+        [s, s, s, s, s, '↑↑', '=', s, '=', b]),
+      pendientes: {
+        remodelado: 'La estenosis no tiene vía propia al remodelado (la 306 va a la rigidez): solo lo mueven el daño (302) y las neurohormonas (329–331). El caso 7 equilibra y, por la regla del estado estable (C9), la angiotensina II, la actividad mineralocorticoide y el simpático quedan casi en reposo (≈ 0,02–0,12): el remodelado se queda en «=» (≈ 0,1). Es la consecuencia (b) de la C9: en la compensada el remodelado sale del daño. Decide Edu: «= o ↑», o una relación Estenosis aórtica → Remodelado (otra fuente)',
+      },
+    }],
     nota: 'La válvula estrecha obliga al ventrículo a apretar más para sacar la sangre. Se engrosa como en la hipertensión y se llena más para compensar, pero la presión de las arterias no sube: el obstáculo está antes de ellas.',
   },
   {

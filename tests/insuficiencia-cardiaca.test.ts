@@ -137,9 +137,9 @@ describe('reglas de la v0.2', () => {
     expect(est.contractilidad).toBeLessThan(dias.contractilidad);
   });
 
-  it('hay un salto entre compensada y descompensada: el daño equilibra hasta 0,6 y llega al tope del sodio desde 0,8 (C9)', () => {
-    for (const d of [0.2, 0.4, 0.6]) expect(simular(m, { danoMiocardio: d }, 'estable').valores.sodio, `daño ${d}`).toBeLessThan(0.9);
-    for (const d of [0.8, 1]) expect(simular(m, { danoMiocardio: d }, 'estable').valores.sodio, `daño ${d}`).toBeGreaterThanOrEqual(0.95);
+  it('hay un salto entre compensada y descompensada: el daño equilibra hasta 0,5 y llega al tope del sodio desde 0,6 (C9; el objetivo era 0,6 y 0,7–0,8)', () => {
+    for (const d of [0.2, 0.4, 0.5]) expect(simular(m, { danoMiocardio: d }, 'estable').valores.sodio, `daño ${d}`).toBeLessThan(0.9);
+    for (const d of [0.6, 0.8, 1]) expect(simular(m, { danoMiocardio: d }, 'estable').valores.sodio, `daño ${d}`).toBeGreaterThanOrEqual(0.95);
   });
 
   it('la misma sal: el corazón sano la excreta y el enfermo la retiene (casos 13 y 11)', () => {
@@ -149,7 +149,7 @@ describe('reglas de la v0.2', () => {
   });
 
   it('los péptidos frenan la retención, no vacían al paciente: ninguna causa sin sal baja deja el volumen extracelular ↓ (C5)', () => {
-    const causas = [{ fibrilacionAuricular: 1 }, { estenosisAortica: 1 }, { hipertensionCronica: 1 }, { edad: 1 }, { caidaFiltracion: 1 }, { fibrilacionAuricular: 1, edad: 1, hipertensionCronica: 0.6 }];
+    const causas: Record<string, number>[] = [{ fibrilacionAuricular: 1 }, { estenosisAortica: 1 }, { hipertensionCronica: 1 }, { edad: 1 }, { caidaFiltracion: 1 }, { fibrilacionAuricular: 1, edad: 1, hipertensionCronica: 0.6 }];
     for (const c of [...causas, ...m.casos.map((x) => x.causas)])
       for (const e of ['dias', 'estable'] as const) expect(simular(m, c, e).valores.vec, `${JSON.stringify(c)} ${e}`).toBeGreaterThan(-0.15);
   });

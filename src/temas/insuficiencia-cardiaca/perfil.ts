@@ -29,7 +29,7 @@ export interface PuntoPerfil {
 }
 
 /** Punto del plano congestión × perfusión y su cuadrante. */
-export function perfilHemodinamico(valores: { presionLlenado: number; gc: number }): PuntoPerfil {
+export function perfilHemodinamico(valores: Readonly<Record<string, number>>): PuntoPerfil {
   const humedo = valores.presionLlenado >= CORTE_PERFIL;
   const frio = valores.gc <= -CORTE_PERFIL;
   const perfil: Perfil = `${humedo ? 'humedo' : 'seco'}-${frio ? 'frio' : 'caliente'}`;
