@@ -252,7 +252,7 @@ export const avisos: AvisosTema = {
     umbral: 0.5,
     dosisMinima: 0.15,
     titulo: 'Potasio muy alto',
-    texto: 'El antagonista de mineralocorticoides retiene potasio, y más con un IECA, un ARA-II o un ARNI y si el riñón filtra poco. Hay que medirlo.',
+    texto: 'El antagonista de mineralocorticoides retiene potasio, y más si el riñón filtra poco o se da con un IECA, un ARA-II o un ARNI. Hay que medirlo. En el simulador lo suben el antagonista y el riñón.',
     fuentes: [
       { pmid: '15295047', frase: 'However, life-threatening hyperkalemia can occur when these drugs are used together.' },
       { pmid: '24716680', frase: 'Treatment with spironolactone was associated with increased serum creatinine levels and a doubling of the rate of hyperkalemia (18.7%, vs. 9.1% in the placebo group) but reduced hypokalemia.' },

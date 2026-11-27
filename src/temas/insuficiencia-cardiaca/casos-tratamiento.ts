@@ -61,7 +61,7 @@ export const casosTratamiento: Caso[] = [
   {
     id: 19, nombre: '… y con el asa, sí', causas: { danoMiocardio: 1 }, farmacos: { ...PILARES, diureticoAsa: DOSIS_ASA_CON_PILARES },
     esperado: [estable({ presionLlenado: '↑', natremia: B })],
-    nota: 'El mismo corazón del caso 18 con el diurético de asa: sale el líquido que sobraba y la presión de llenado baja sin que caiga más el gasto.',
+    nota: 'El mismo corazón del caso 18 con el diurético de asa: sale el líquido que sobraba y la presión de llenado baja, a costa de algo de gasto.',
     fuentes: [
       { pmid: '6372563', frase: 'Treatment with furosemide is necessary to promote natriuresis and correction of hyponatremia in patients with severe heart failure treated with captopril; the renal vascular action of captopril enhances the effectiveness of furosemide.' },
       { pmid: '6326629', frase: 'These findings support experimental evidence that the renin-angiotensin system is important in the pathogenesis of hyponatremia in patients with severe heart failure treated with diuretics.' },
@@ -93,7 +93,7 @@ export const casosTratamiento: Caso[] = [
       estable({}, { condicion: 'Antagonista de mineralocorticoides', ajustes: { ieca: 0, espironolactona: 1 } }),
       estable({}, { condicion: 'iSGLT2', ajustes: { ieca: 0, isglt2: 1 } }),
     ],
-    nota: 'Cada pilar solo frena algo el remodelado; el IECA y el ARA-II hacen lo mismo y el ARNI, al menos lo que ellos. Con el iSGLT2 solo, el sodio sigue en el tope: los pilares se suman.',
+    nota: 'Cada pilar solo frena algo el remodelado y ninguno basta. En el simulador el que más hace solo es el betabloqueante, porque devuelve contractilidad. Los pilares se suman (caso 16).',
     topes: { sodio: 'Con el iSGLT2 solo (o el antagonista, según la calibración) el corazón del caso 38 no sale del tope: un pilar solo no basta' },
   },
   {
@@ -203,7 +203,7 @@ export const casosTratamiento: Caso[] = [
       estable({ potasio: '↑↑', creatinina: '↑↑' }, { condicion: 'Con el IECA y el antagonista' }),
       estable({ potasio: '↑' }, { condicion: 'Sin el antagonista', ajustes: { espironolactona: 0 } }),
     ],
-    nota: 'El antagonista retiene potasio, y más con un riñón que filtra poco y un IECA: hay que medirlo. En el simulador lo sube el antagonista; el IECA no le suma.',
+    nota: 'El antagonista retiene potasio, y más con un riñón que filtra poco y un IECA: hay que medirlo. Límite del simulador: aquí lo suben el riñón y el antagonista; en la clínica el IECA también suma.',
     fuentes: [
       { pmid: '15295047', frase: 'However, life-threatening hyperkalemia can occur when these drugs are used together.' },
       { pmid: '24716680', frase: 'Treatment with spironolactone was associated with increased serum creatinine levels and a doubling of the rate of hyperkalemia (18.7%, vs. 9.1% in the placebo group) but reduced hypokalemia.' },

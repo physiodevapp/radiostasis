@@ -18,7 +18,8 @@ const casos = new Map(modelo.casos.map((c) => [c.id, c.nombre]));
 const TIPOS = {
   causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica',
   // Fase N6c: la natremia llama «Tratamientos» a sus fármacos.
-  farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase N6c)`,
+  // IC6d: en la insuficiencia cardíaca, la IC6c.
+  farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase ${tema.id === 'insuficiencia-cardiaca' ? 'IC6c' : 'N6c'})`,
   ejercicio: tema.id === 'hipertension' ? 'Ejercicio (fase 5)' : 'Ejercicio (fase N7c)',
 } as const;
 
@@ -124,11 +125,9 @@ if (tema.id === 'hipertension') {
           '',
           '**Revisados por Fable 5.2** (`docs/insuficiencia-cardiaca/revision-ic5-fable.md`): F1–F3, V1–V14 y T1–T52, con la ficha del perfil hemodinámico (apartado 5) y las decisiones P1–P10. Aprobada por Edu el 27 nov 2026 con las opciones principales y aplicada ese día (fase IC5b). Fuentes nuevas: 29206701, 19781426, 28602367, 38704338 y una frase más de 12767667, cotejadas.',
           '',
-          '### Fase IC6c: tratamientos (SIN REVISAR)',
+          '### Fase IC6c: tratamientos (revisados)',
           '',
-          '**Estado:** redactados por Opus 5.5 el 27 nov 2026, pendientes de Fable 5.2: las 10 fichas de los tratamientos (sección «Tratamientos»), los «En este caso» de los casos 16–40, el «Qué mirar» de los casos 16–40, los textos de «Horas» (partida, nota y nota de tope), el aviso de potasio alto y los de combinación (IECA o ARA-II con ARNI). Sin fuentes nuevas: las frases ya están cotejadas en las relaciones 350–369, en los casos 16–40 y en los avisos.',
-          '',
-          'Qué revisar: las reglas de J23 (`docs/insuficiencia-cardiaca/revision-ic6-fable.md`): «frena el remodelado que sigue al daño», «devuelve parte de la contractilidad perdida», nunca «bloquea el daño»; los errores frecuentes nuevos (el diurético y el pronóstico, el BNP con el ARNI, el betabloqueante «contraindicado», la FE conservada); los límites (sin pronóstico, la presión se sostiene, la dosis plena sin titulación, el iSGLT2 hace poco, el potasio del antagonista por una relación directa, desde el tope no se ve); el pendiente J13 (caso 32) en la ficha del iSGLT2.',
+          '**Estado:** redactados por Opus 5.5 el 27 nov 2026 (las 10 fichas de los tratamientos, los «En este caso» y el «Qué mirar» de los casos 16–40, los textos de «Horas» y los avisos de potasio y de combinación) y revisados por Fable 5.2 (`docs/insuficiencia-cardiaca/revision-ic6b-fable.md`, W1–W48). Edu la aprobó el 27 nov 2026 con las opciones principales y se aplicó ese día (fase IC6d), copiada tal cual, con los apartados «En la consulta de fisioterapia» de los 10 tratamientos (W39–W48). Fuentes nuevas: 17846286 y frases nuevas de 34449189 y 10471456; la de 24778550 es la de la sesión de ejercicio.',
           '',
         ]
       : []),

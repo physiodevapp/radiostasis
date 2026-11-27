@@ -172,16 +172,20 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
     expect(Object.keys(vista.queMirar).map(Number).sort((a, b) => a - b)).toEqual(m.casos.map((c) => c.id).sort((a, b) => a - b));
   });
 
-  it('cada causa tiene texto para sus casos (en los de tratamiento, alguno de sus tratamientos; IC6c) y los «En este caso» son de casos que existen', () => {
+  it('cada causa tiene texto para sus casos (en los de tratamiento, cada uno de sus tratamientos; K10 de la IC6d) y los «En este caso» son de casos que existen', () => {
     const casos = new Set(m.casos.map((c) => c.id));
     for (const c of m.casos) {
-      // En los de tratamiento basta uno de sus tratamientos (con los cuatro pilares, el texto va en el que cambia el caso).
+      // K10: como en la hipertensión, cada tratamiento del caso (los de `farmacos`; los de `ajustes`, no) tiene su «En este caso».
       // IC7c: en los de ejercicio, alguna de sus ruedas de ejercicio.
       if (c.ejercicio) expect(Object.keys(c.ejercicio).some((id) => fichas[id].enCaso?.[c.id]), `caso ${c.id}`).toBe(true);
-      else if (c.farmacos) expect(Object.keys(c.farmacos).some((id) => fichas[id].enCaso?.[c.id]), `caso ${c.id}`).toBe(true);
+      else if (c.farmacos) for (const id of Object.keys(c.farmacos)) expect(fichas[id].enCaso?.[c.id], `${id} · caso ${c.id}`).toBeTruthy();
       else for (const id of Object.keys(c.causas)) expect(fichas[id].enCaso?.[c.id], `${id} · caso ${c.id}`).toBeTruthy();
     }
     for (const [id, f] of Object.entries(fichas)) for (const c of Object.keys(f.enCaso ?? {})) expect(casos, `${id} · caso ${c}`).toContain(Number(c));
+  });
+
+  it('cada tratamiento tiene su «En la consulta de fisioterapia» (K10, W39–W48)', () => {
+    for (const n of m.nodos.filter((x) => x.tipo === 'farmaco')) expect(fichas[n.id].consulta, n.id).toBeTruthy();
   });
 
   it('las animaciones existen', () => {

@@ -418,52 +418,59 @@ export const fichas: Fichas = {
   },
 
   // ─────────────────────────── Tratamientos (fase IC6c) ───────────────────────────
-  // TEXTOS PROVISIONALES: redactados por Opus 5.5 el 27 nov 2026 a partir de
-  // docs/insuficiencia-cardiaca/propuesta-ic6.md (v0.2: lecciones, «Límites
-  // conocidos» y frases de las relaciones 350–369) y de lo que muestra el modelo
-  // calibrado de la IC6b. Reglas de J23: «frena el remodelado que sigue al daño»
-  // y «devuelve parte de la contractilidad perdida»; nunca «bloquea el daño».
-  // Para la revisión de Fable 5.2.
+  // Redactados por Opus 5.5 el 27 nov 2026 a partir de docs/insuficiencia-cardiaca/propuesta-ic6.md
+  // (v0.2) y del modelo calibrado de la IC6b, y revisados por Fable 5.2 (W1–W48 de
+  // docs/insuficiencia-cardiaca/revision-ic6b-fable.md, aprobada por Edu el 27 nov 2026 y aplicada
+  // en la IC6d). Reglas de J23: «frena el remodelado que sigue al daño» y «devuelve parte de la
+  // contractilidad perdida»; nunca «bloquea el daño». Las cifras de «En la consulta» tienen su
+  // frase en `fuentesDeTextos`.
 
   arni: {
     queEs: 'Sacubitrilo con valsartán. El valsartán bloquea el receptor de la angiotensina II, como un ARA-II. El sacubitrilo inhibe la neprilisina, la enzima que degrada los péptidos natriuréticos.',
     queHace:
-      'Hace lo que un ARA-II y algo más: con la neprilisina inhibida, los péptidos natriuréticos duran más y eliminan sodio, frenan la renina y dilatan. Frena el remodelado que sigue al daño. Es uno de los cuatro pilares de la insuficiencia con FE reducida, en lugar del IECA.',
+      'Hace lo que un ARA-II y algo más: con la neprilisina inhibida, los péptidos natriuréticos duran más y eliminan sodio, frenan la renina y dilatan. Frena el remodelado que sigue al daño. Es uno de los cuatro pilares de la insuficiencia con FE reducida y ocupa el lugar del IECA.',
     enCaso: {
-      16: "Junto a los otros pilares, el sodio sale del tope y los péptidos suben algo más que la congestión: protege el BNP.",
+      16: "Junto a los otros pilares, el sodio deja de acumularse. Los péptidos quedan algo más altos de lo que pide la congestión: el fármaco los protege.",
+      17: "Sigue frenando el remodelado; con el asa de más, la renina y la angiotensina II vuelven a subir y él bloquea parte de lo que hacen.",
       18: "Con el daño a tope, junto a los otros pilares, frena el remodelado, pero la congestión sigue.",
-      19: "Con los otros pilares y el asa: la congestión baja a «↑».",
-      21: "Solo, frena algo el remodelado y saca al sodio del tope: hace lo que el IECA y algo más.",
+      19: "Con los otros pilares y el asa. Lo que baja aquí la congestión es el asa.",
+      21: "Solo, frena algo el remodelado y saca al sodio del tope, algo más que el IECA: los péptidos que protege eliminan sodio. La congestión sigue «↑↑».",
       22: "Péptidos más altos que con el IECA y NT-proBNP más bajo: la trampa del BNP.",
       26: "En horas no cambia nada de lo lento: el remodelado sigue como la partida.",
-      30: "En la FE conservada no hay remodelado que frenar.",
+      30: "En la FE conservada no hay remodelado que frenar. Quita algo de volumen: la presión de llenado baja un poco y el gasto también.",
       36: "En el sano: suben algo los péptidos y baja algo el volumen.",
     },
     aviso:
-      'Un error frecuente es leer que la insuficiencia empeora porque sube el BNP. La neprilisina degrada el BNP: con el ARNI el BNP sube por el fármaco. El NT-proBNP no es su sustrato y sigue a la congestión: es el que se mira. No se da con un IECA (angioedema) ni con otro ARA-II. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.',
+      'Un error frecuente es leer que la insuficiencia empeora porque sube el BNP. La neprilisina degrada el BNP: con el ARNI el BNP sube por el fármaco. El NT-proBNP no es su sustrato y sigue a la congestión: es el que se mira. No se da con un IECA (los dos suben la bradicinina: angioedema) ni con un ARA-II (ya lleva uno). En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.',
+    consulta:
+      'Puede bajar la presión, sobre todo al empezar o al subir la dosis: mareo al levantarse de la camilla o del suelo. Levantarse despacio y terminar la sesión sin parar de golpe. Hinchazón de labios, lengua o cara: a urgencias. Si el paciente dice que le «ha subido el BNP», no es por fuerza un empeoramiento: mira la ficha.',
   },
 
   ieca: {
     queEs: 'Inhibidor de la enzima convertidora de angiotensina (enalapril, ramipril). En la insuficiencia con FE reducida, si no se da el ARNI.',
     queHace:
-      'Se forma menos angiotensina II: baja la aldosterona, el riñón retiene menos sodio y las arterias se abren algo. Frena el remodelado que sigue al daño. En el simulador corta también el tono normal de la vía: ese corte es su acción natriurética.',
+      'Se forma menos angiotensina II: baja la aldosterona, el riñón retiene menos sodio y las arterias se abren algo. Frena el remodelado que sigue al daño. En el simulador su efecto es pequeño: quita algo de volumen y casi no mueve la resistencia ni la presión.',
     enCaso: {
-      21: "Solo, frena algo el remodelado y saca al sodio del tope. La angiotensina II baja.",
+      21: "Solo, frena algo el remodelado y saca al sodio del tope por poco: la congestión sigue «↑↑». La angiotensina II queda más baja que con el ARA-II.",
       22: "En lugar del ARNI: los péptidos, más bajos; el NT-proBNP, algo más alto.",
       33: "Junto al antagonista y el riñón enfermo, el potasio llega a «↑↑». En el simulador el IECA no le suma: lo sube el antagonista.",
     },
     aviso:
-      'En el simulador el IECA y el ARA-II hacen lo mismo: bloquean el mismo eje con la misma fracción. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene. Con el ARNI no se da: los dos suben la bradicinina y el riesgo de angioedema.',
+      'En el simulador el IECA y el ARA-II hacen lo mismo; solo cambia la angiotensina II, que queda más baja con el IECA. La diferencia es pequeña: las dos flechas son «=». En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene. Con el ARNI no se da: los dos suben la bradicinina y el riesgo de angioedema.',
+    consulta:
+      'Mareo al levantarse, sobre todo al empezar o al subir la dosis. Tos seca que no se va: es un efecto conocido y conviene que lo comente con su médico; no es motivo para dejarlo por su cuenta. Hinchazón de labios, lengua o cara: a urgencias.',
   },
 
   ara2: {
     queEs: 'Antagonista del receptor AT1 de la angiotensina II (candesartán, valsartán, losartán). Si no se toleran el IECA ni el ARNI.',
     queHace:
-      'La angiotensina II se forma y sube, pero no actúa: no cierra las arterias, no estimula la aldosterona y no remodela. Frena el remodelado que sigue al daño.',
+      'La angiotensina II se sigue formando, pero no actúa: no cierra las arterias ni estimula la aldosterona. Frena el remodelado que sigue al daño.',
     enCaso: {
-      21: "Hace lo mismo que el IECA, pero la angiotensina II sube: el bloqueo está en el receptor.",
+      21: "Hace lo mismo que el IECA, pero la angiotensina II no baja: el bloqueo está en el receptor.",
     },
-    aviso: 'La angiotensina II sube con el ARA-II, al contrario que con el IECA: el bloqueo está en el receptor. El ARNI ya lleva un ARA-II: juntos doblan el bloqueo.',
+    aviso: 'En la clínica la angiotensina II sube con el ARA-II (la renina queda sin freno) y baja con el IECA. En el simulador solo se ve que queda más alta que con el IECA. El ARNI ya lleva un ARA-II: no se dan juntos.',
+    consulta:
+      'Como el IECA, sin la tos: mareo al levantarse, sobre todo al empezar o al subir la dosis.',
   },
 
   betabloqueante: {
@@ -472,10 +479,11 @@ export const fichas: Fichas = {
       'Bloquea el receptor β del corazón y del riñón: baja la frecuencia, la renina y, de entrada, la contractilidad. Mantenido durante meses, frena el remodelado que daba el simpático y devuelve parte de la contractilidad que el corazón dañado había perdido. En la fibrilación, frena la frecuencia del ventrículo.',
     enCaso: {
       16: "Junto a los otros pilares, frena el remodelado y devuelve parte de la contractilidad.",
-      18: "Con el daño a tope, junto a los otros pilares, la contractilidad mejora poco.",
-      19: "Con los otros pilares y el asa.",
+      17: "La contractilidad es la del caso 16: lo que cambia aquí es el volumen, que el asa deja corto.",
+      18: "Con el daño a tope devuelve parte de la contractilidad, que sigue «↓↓», y el gasto mejora. La congestión sigue.",
+      19: "Con los otros pilares y el asa: sostiene el gasto mientras el asa quita líquido.",
       21: "Solo, ya saca al sodio del tope: frena el remodelado y devuelve parte de la contractilidad.",
-      22: "Uno de los pilares de las tres situaciones (en el sano, solo el ARNI).",
+      22: "Uno de los pilares en las dos primeras situaciones.",
       23: "Recién empezado, en minutos: baja la frecuencia y la contractilidad, y el gasto cae más que sin él.",
       24: "Mantenido: la contractilidad pasa de «↓↓» a «↓» y el remodelado baja.",
       25: "Empezado en la descompensación: resta gasto frente a las mismas horas sin tratar.",
@@ -486,59 +494,69 @@ export const fichas: Fichas = {
     },
     aviso:
       'Un error frecuente es creer que está contraindicado en la insuficiencia cardíaca: con FE reducida es uno de los pilares. Lo que no se hace es empezarlo en plena descompensación; el que ya se tomaba no se retira si el paciente lo tolera. Límite del simulador: la rueda va de 0 a la dosis plena; no hay «empezar bajo y subir despacio».',
+    consulta:
+      'La frecuencia es más baja en reposo y sube menos con el esfuerzo: una frecuencia objetivo calculada con una fórmula queda demasiado alta. Dosificar con la escala de Borg y la frecuencia juntas, no con una sola. Las primeras semanas puede haber más cansancio; después mejora. No se deja de golpe: si el paciente lo ha dejado, que lo consulte.',
   },
 
   espironolactona: {
     queEs: 'Antagonista de mineralocorticoides (espironolactona, eplerenona): ocupa el receptor de la aldosterona.',
     queHace:
-      'La aldosterona alta deja de retener sodio en el colector. Fuera del riñón, limita la fibrosis: frena el remodelado que sigue al daño. Retiene potasio.',
+      'La aldosterona deja de retener sodio y de eliminar potasio en el colector. Fuera del riñón, limita la fibrosis: frena el remodelado que sigue al daño.',
     enCaso: {
       16: "Junto a los otros pilares, el potasio sube a «↑».",
-      18: "El potasio llega a «↑↑»: sale el aviso.",
-      19: "El potasio sigue en «↑↑»: sale el aviso.",
-      21: "Solo no saca al sodio del tope; sube el potasio.",
-      22: "Uno de los pilares de las dos primeras situaciones.",
-      26: "En horas el potasio ya sube.",
-      30: "El potasio sube a «↑↑»: sale el aviso.",
+      17: "El potasio sigue «↑»: el asa elimina algo y el antagonista lo retiene.",
+      18: "Frena algo el remodelado. El potasio sube más que en el caso 16: el riñón filtra peor.",
+      19: "Con el asa el potasio sube menos: el diurético lo elimina.",
+      21: "Solo no saca al sodio del tope: sube el potasio y frena algo el remodelado.",
+      22: "En las dos primeras situaciones: el potasio es el mismo con el ARNI que con el IECA.",
+      26: "En horas no hace nada: su efecto sobre el potasio y el remodelado tarda.",
+      30: "No cambia el ventrículo rígido. El potasio sube.",
       33: "Con el riñón enfermo, el potasio llega a «↑↑». Sin él, se queda en «↑».",
       36: "En el sano, sube el potasio.",
     },
     aviso:
-      'Hay que medir el potasio, sobre todo con un IECA, un ARA-II o un ARNI y con el riñón que filtra poco. Límite del simulador: el potasio lo sube una relación directa del fármaco, y el IECA no le suma.',
+      'Hay que medir el potasio, sobre todo con un IECA, un ARA-II o un ARNI y con el riñón que filtra poco. Límites del simulador: aquí solo se ven el potasio y el freno del remodelado; el sodio casi no cambia. El potasio sube solo en estado estable (en la clínica tarda días o semanas) y el IECA no le suma.',
+    consulta:
+      'Sube el potasio: debilidad muscular o palpitaciones nuevas son motivo para avisar al médico, sobre todo en días de vómitos, diarrea o poca ingesta. La espironolactona puede dar aumento o dolor de las mamas en los hombres (en un ensayo, a 1 de cada 10); con la eplerenona es mucho menos frecuente.',
   },
 
   isglt2: {
     queEs: 'Inhibidor del cotransportador de sodio y glucosa del túbulo proximal (dapagliflozina, empagliflozina). Sirve también sin diabetes.',
     queHace: 'Elimina algo de sodio sin activar las neurohormonas y frena el remodelado que sigue al daño. Cómo protege el corazón no está claro.',
     enCaso: {
-      16: "Junto a los otros pilares. Solo hace poco: elimina algo de sodio y frena algo el remodelado.",
-      18: "Uno de los pilares.",
-      19: "Uno de los pilares.",
+      16: "Junto a los otros pilares: elimina algo de sodio y frena algo el remodelado. Solo hace poco (caso 21).",
+      17: "Su pequeña natriuresis se suma a la del asa.",
+      18: "Frena algo el remodelado; no basta para quitar la congestión.",
+      19: "Su pequeña natriuresis se suma a la del asa.",
       21: "Solo no saca al sodio del tope: frena algo el remodelado.",
       22: "Uno de los pilares de las dos primeras situaciones.",
       26: "En horas no cambia nada.",
-      30: "Uno de los pilares.",
+      30: "Aquí no hay remodelado que frenar: casi no cambia nada (caso 32).",
       32: "En la FE conservada apenas cambia la presión de llenado: es un límite del simulador.",
-      36: "En el sano, uno de los pilares.",
+      36: "En el sano no cambia casi nada.",
     },
     aviso:
-      'En los ensayos reduce los ingresos con la FE reducida y con la conservada. En el simulador hace menos que en la clínica: solo tiene una natriuresis pequeña y el freno del remodelado.',
+      'En los ensayos reduce los ingresos con la FE reducida y con la conservada, y no se sabe bien por qué. Límite del simulador: solo tiene una natriuresis pequeña y el freno del remodelado, así que hace menos que en la clínica; en la FE conservada, casi nada (caso 32).',
+    consulta:
+      'Se orina algo más. Son más frecuentes las infecciones genitales y de orina: escozor o picor se consultan. Puede bajar algo la presión: levantarse despacio.',
   },
 
   diureticoAsa: {
     queEs: 'Furosemida o torasemida por boca, a diario.',
     queHace:
-      'Bloquea la reabsorción de sodio en el asa de Henle: sale sodio y agua, baja el volumen y, con él, la presión de llenado. No cambia el ventrículo: ni el remodelado ni la contractilidad.',
+      'Bloquea la reabsorción de sodio en el asa de Henle: sale sodio y agua, baja el volumen y, con él, la presión de llenado. No mejora el ventrículo: ni frena el remodelado ni devuelve contractilidad.',
     enCaso: {
       17: "Con los pilares seca de más: presión de llenado «=» y el gasto cae.",
-      19: "Con los pilares, baja la congestión sin que caiga más el gasto.",
+      19: "A media dosis, con los pilares: baja la congestión de «↑↑» a «↑». El gasto baja algo.",
       20: "Solo no saca al sodio del tope: resistencia al diurético.",
       29: "De más en un corazón compensado: seco y frío.",
-      31: "En la FE conservada baja la congestión y el gasto.",
+      31: "En la FE conservada baja la congestión, pero también la precarga y el gasto.",
       37: "En el sano bajan el volumen y el potasio.",
     },
     aviso:
-      'Un error frecuente es pensar que el diurético mejora el pronóstico como los pilares. Alivia la congestión; su efecto sobre la supervivencia no está claro. Con más de la cuenta seca de más y el gasto cae: cuando entran los pilares, el diurético se baja.',
+      'Un error frecuente es pensar que el diurético mejora el pronóstico como los pilares. Alivia la congestión; su efecto sobre la supervivencia no está claro. Con más de la cuenta seca de más: el gasto cae y el riñón responde con renina y angiotensina II, que también remodelan (caso 29). Cuando entran los pilares, el diurético se baja.',
+    consulta:
+      'Pesarse cada día, a la misma hora: el peso empieza a subir días antes de un ingreso, y una subida de varios días se consulta aunque no haya más ahogo. Preguntar por los tobillos y por cuántas almohadas usa. Organizar la sesión contando con las ganas de orinar tras la toma. Mareo al levantarse y calambres: pueden indicar que sobra diurético o falta potasio.',
   },
 
   tiazida: {
@@ -549,31 +567,37 @@ export const fichas: Fichas = {
       20: "Añadida al asa, el sodio sale del tope; bajan la natremia y el potasio.",
     },
     aviso: 'Se usa poco tiempo y midiendo el potasio y la natremia.',
+    consulta:
+      'Añadida al asa se usa pocos días y con analíticas. Calambres, debilidad, mucha sed o confusión: avisar al médico. Mareo al levantarse.',
   },
 
   asaIntravenosa: {
     queEs: 'Furosemida por vena en la descompensación aguda.',
     queHace:
-      'En unas horas sale mucha orina, poco concentrada: bajan el volumen extracelular y la presión de llenado. Pierde potasio. Solo actúa en «Horas».',
+      'En unas horas sale mucha orina, poco concentrada: bajan el volumen extracelular y la presión de llenado. Se pierde potasio. Solo actúa en «Horas».',
     enCaso: {
       27: "En horas: mucha orina, baja el volumen y la presión de llenado. Se pierde potasio.",
-      28: "Con la nitroglicerina.",
+      28: "Quita volumen mientras la nitroglicerina baja la precarga: juntas bajan la presión de llenado mucho más que cada una.",
       40: "Desde el tope: sale sodio, pero la presión de llenado no se mueve.",
     },
     aviso:
-      'Desde el tope de la escala (la partida «Estado estable» de un corazón descompensado) el simulador no distingue cuánto líquido sobra y el diurético no se ve: se enseña desde la descompensación reciente. Límite: en los primeros minutos la furosemida por vena empeora algo la bomba (cierra las arterias); el simulador no lo ve.',
+      'Límites del simulador. Desde el tope de la escala (la partida «Estado estable» de un corazón descompensado) no distingue cuánto líquido sobra y el diurético no se ve: pruébalo desde la descompensación reciente. Y no ve que, en los primeros minutos, la furosemida por vena cierra las arterias y empeora algo la bomba.',
+    consulta:
+      'Es tratamiento de hospital. En la planta, la movilización empieza pronto y con cuidado: el paciente orina mucho, puede marearse al ponerse de pie y lleva vías o sonda. Tomar la presión antes de levantarlo.',
   },
 
   nitroglicerina: {
     queEs: 'Vasodilatador por vena en la descompensación aguda.',
     queHace:
-      'Dilata sobre todo las venas: el ventrículo se llena menos y baja la presión de llenado, más deprisa que con el diurético. A dosis altas dilata también las arteriolas: con la contractilidad baja, el gasto sube algo. Solo actúa en «Horas».',
+      'Dilata sobre todo las venas: el ventrículo se llena menos y la presión de llenado baja más que con el diurético en las mismas horas. A dosis altas dilata también las arteriolas: al ventrículo débil le cuesta menos vaciarse y el gasto se mantiene aunque se llene menos. Solo actúa en «Horas».',
     enCaso: {
       28: "Con el asa, la presión de llenado baja de «↑↑» a «↑»; la presión arterial se sostiene.",
       39: "Sin congestión: baja la precarga y el gasto.",
     },
     aviso:
       'Se usa mucho en la insuficiencia aguda con poca evidencia: está en el simulador porque enseña la precarga y la poscarga, no porque sea un pilar. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.',
+    consulta:
+      'Es tratamiento de hospital. Baja la presión y da dolor de cabeza: mientras está puesta, sentar o levantar al paciente despacio, con la presión tomada y de acuerdo con enfermería.',
   },
 
   // ─────────────────────────── Ejercicio (IC7c) ───────────────────────────
