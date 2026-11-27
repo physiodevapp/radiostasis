@@ -21,6 +21,9 @@ import type { Nodo, Relacion, RelacionBloquea, RelacionModula, RelacionSuma } fr
  *   «durante») y la capacidad solo va al músculo (387, el desuso; X13).
  * - 388 (X8): el betabloqueante recorta la reserva inotrópica del esfuerzo.
  * - Respaldo débil (lo dice la propuesta): 371, 372, 379 y 387.
+ * - 378 con `soloNegativo` (L2 de docs/insuficiencia-cardiaca/revision-ic7b-fable.md):
+ *   solo el músculo por debajo de lo normal exagera la orden simpática de la
+ *   sesión; el entrenado se comporta como el sano.
  *
  * Las intensidades escritas aquí son las de partida de la v0.2; los ajustes de
  * la calibración están en src/temas/insuficiencia-cardiaca/calibracion.ts, con
@@ -76,7 +79,8 @@ export const relacionesEjercicioCorazon: Relacion[] = [
 
   // El músculo y el ergorreflejo.
   m(378, 'musculo', 'simpatico', [94], '-', 1, ['8890800', '31365304', '10347330'],
-    'Ergorreflejo: el músculo que usa mal el oxígeno manda más señal al tronco y el mismo esfuerzo sube más el simpático (y la ventilación, que el modelo no tiene). El entrenado, menos'),
+    'Ergorreflejo: el músculo que usa mal el oxígeno manda más señal al tronco y el mismo esfuerzo sube más el simpático (y la ventilación, que el modelo no tiene). El entrenamiento quita ese exceso (el reflejo vuelve a lo normal)',
+    { soloNegativo: true }),
   s(379, 'simpatico', 'musculo', '-', 0.5, 'estable', ['32743732'],
     'La pérdida de músculo de la insuficiencia no es solo desuso: el ambiente hormonal favorece el catabolismo'),
   s(380, 'edad', 'musculo', '-', 0.2, 'estable', ['18347663'],

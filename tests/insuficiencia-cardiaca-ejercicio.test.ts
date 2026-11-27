@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { relacionDe } from '../src/fisiologia';
-import { avisoPresionNoSube, avisoSesionNoIndicada } from '../src/motor/avisos';
+import { avisoPresionNoSube, avisoSesionNoIndicada, reposoSinEntrenamiento } from '../src/motor/avisos';
 import { comprobarExpectativa } from '../src/motor/evaluar';
 import { ejerciciosSoloEnHoras, encimaDeHoras, flecha, simular } from '../src/motor/motor';
 import type { Estado, Momento, RelacionBloquea, RelacionModula, RelacionSuma } from '../src/motor/tipos';
@@ -125,7 +125,7 @@ describe('los casos de ejercicio (41–55)', () => {
           const entradas: Estado = { ...c.causas, ...c.farmacos, ...c.ejercicio, ...e.ajustes };
           const momento = e.momento ?? 'antes';
           if (e.avisoSesion !== undefined)
-            expect(avisoSesionNoIndicada(m.avisos!, entradas, momento, s.valores, s.base)?.motivo ?? 'no', 'aviso de sesión no indicada').toBe(e.avisoSesion);
+            expect(avisoSesionNoIndicada(m.avisos!, entradas, momento, s.valores, s.base, reposoSinEntrenamiento(m, entradas, momento, e.escala, { variantes: c.variantes }))?.motivo ?? 'no', 'aviso de sesión no indicada').toBe(e.avisoSesion);
           if (e.avisoPresion !== undefined)
             expect(!!avisoPresionNoSube(m.avisos!, entradas, momento, s.valores, s.base), 'aviso de presión que no sube').toBe(e.avisoPresion);
         });
@@ -147,6 +147,13 @@ describe('criterios de calibración (IC7b)', () => {
   it('X14: en el caso 4 el músculo aporta a la capacidad al menos tanto como la contractilidad', () => {
     const v = simular(m, casoDe(4).causas, 'estable').valores;
     expect(Math.abs(suma(382).intensidad * v.musculo)).toBeGreaterThanOrEqual(Math.abs(suma(383).intensidad * v.contractilidad));
+  });
+
+  it('L2: la 378 solo cuenta con el músculo por debajo de lo normal; en el sano entrenado, el simpático de la sesión moderada es el del sano (±0,02)', () => {
+    expect((rel(378) as RelacionModula).soloNegativo).toBe(true);
+    const sano = sesion({ sesionAerobica: 0.5 }).valores.simpatico;
+    const entrenado = sesion({ entrenoAerobico: 1, sesionAerobica: 0.5 }).valores.simpatico;
+    expect(Math.abs(entrenado - sano), `sano ${sano.toFixed(3)}, entrenado ${entrenado.toFixed(3)}`).toBeLessThanOrEqual(0.02);
   });
 
   it('X16: con el daño a tope, los cuatro pilares y el entrenamiento, el remodelado no baja más de 0,1 del de los pilares solos', () => {
@@ -194,7 +201,7 @@ describe('criterios de calibración (IC7b)', () => {
 describe('avisos de la sesión (X17–X20)', () => {
   const avisos = (e: Record<string, number>, momento: Momento) => {
     const r = sesion(e, momento);
-    return { sesion: avisoSesionNoIndicada(m.avisos!, e, momento, r.valores, r.base)?.motivo, presion: !!avisoPresionNoSube(m.avisos!, e, momento, r.valores, r.base) };
+    return { sesion: avisoSesionNoIndicada(m.avisos!, e, momento, r.valores, r.base, reposoSinEntrenamiento(m, e, momento, 'estable'))?.motivo, presion: !!avisoPresionNoSube(m.avisos!, e, momento, r.valores, r.base) };
   };
 
   it('aviso 1 (X17): el tope, no el perfil. En los casos 5, 6 y 9 («húmedos y fríos» en reposo) no sale', () => {
@@ -208,6 +215,20 @@ describe('avisos de la sesión (X17–X20)', () => {
     expect(avisoSesionNoIndicada(m.avisos!, e, 'antes', simular(m, e, 'estable').valores)?.motivo).toBe('entrenamiento');
     const e4 = { ...casoDe(4).causas, entrenoAerobico: 1 };
     expect(avisoSesionNoIndicada(m.avisos!, e4, 'antes', simular(m, e4, 'estable').valores)).toBeUndefined();
+  });
+
+  it('aviso 1 con la rueda de entrenamiento (L5): el tope se mira sin el entrenamiento; en el caso 11 sale con la rueda en 0,5 y en 1', () => {
+    for (const ent of [0.5, 1]) {
+      const e = { ...casoDe(11).causas, entrenoAerobico: ent };
+      // Sin mirar al paciente sin entrenar, el sodio baja del tope y el aviso se apagaría (lo que corrige L5).
+      expect(Math.abs(simular(m, e, 'estable').valores.sodio), `sodio con el entrenamiento en ${ent}`).toBeLessThan(m.avisos!.fueraDeRango.umbralNodo?.sodio ?? m.avisos!.fueraDeRango.umbral);
+      expect(avisoSesionNoIndicada(m.avisos!, e, 'antes', simular(m, e, 'estable').valores, undefined, reposoSinEntrenamiento(m, e, 'antes', 'estable'))?.motivo, `entrenamiento ${ent}`).toBe('entrenamiento');
+      expect(avisos({ ...e, sesionAerobica: 0.5 }, 'durante').sesion, `entrenamiento ${ent} con la sesión`).toBe('tope');
+    }
+    // En el caso 4 (sin tope) sigue sin salir.
+    const e4 = { ...casoDe(4).causas, entrenoAerobico: 1 };
+    expect(avisoSesionNoIndicada(m.avisos!, e4, 'antes', simular(m, e4, 'estable').valores, undefined, reposoSinEntrenamiento(m, e4, 'antes', 'estable'))).toBeUndefined();
+    expect(avisos({ ...e4, sesionAerobica: 0.5 }, 'durante').sesion).toBeUndefined();
   });
 
   it('aviso 1 con la estenosis aórtica (X18): desde 0,5 con congestión en reposo; no con la estenosis leve', () => {

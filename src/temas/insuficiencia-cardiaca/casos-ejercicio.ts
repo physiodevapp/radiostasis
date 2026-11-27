@@ -146,7 +146,7 @@ export const casosEjercicio: Caso[] = [
   },
   {
     id: 54, nombre: 'El entrenamiento no compensa la sal', causas: { danoMiocardio: 0.4, sal: 1 }, ejercicio: { entrenoAerobico: ENTRENADO },
-    esperado: [estable({ sodio: '↑↑', presionLlenado: '↑↑' })],
+    esperado: [estable({ sodio: '↑↑', presionLlenado: '↑↑' }, { avisoSesion: 'entrenamiento' })],
     nota: 'El entrenamiento mejora la capacidad, pero el sodio y la congestión siguen ahí: la congestión se trata con los fármacos y con la sal, no con el ejercicio.',
     fuentes: [
       { pmid: '19351941', frase: 'In the protocol-specified primary analysis, exercise training resulted in nonsignificant reductions in the primary end point of all-cause mortality or hospitalization and in key secondary clinical end points.' },
@@ -175,6 +175,8 @@ export const comparacionesEjercicio: Comparacion[] = [
   C(42, 'La contractilidad sube al menos 0,1 menos que en el 41', de(42), de(41), 'contractilidad', 'menor', 0.1, true),
   C(42, 'La presión de llenado sube al menos 0,1 desde el reposo', de(42), reposoDe(42), 'presionLlenado', 'mayor', 0.1),
   C(42, 'Simpático al menos 0,05 más alto que en el 41 (ergorreflejo)', de(42), de(41), 'simpatico', 'mayor', 0.05),
+  // L8 (revision-ic7b-fable.md): el músculo del caso 4 es «↓» por muy poco; los textos dicen «por debajo de lo normal» y esto lo vigila.
+  C(42, 'Músculo al menos 0,1 más bajo que en el sano', de(42), SANO, 'musculo', 'menor', 0.1),
   C(43, 'La precarga no sube más de 0,1 desde el reposo', de(43), reposoDe(43), 'precarga', 'noMayor', 0.1),
   C(43, 'La presión de llenado sube al menos 0,1 desde el reposo', de(43), reposoDe(43), 'presionLlenado', 'mayor', 0.1),
   C(43, 'La presión de llenado sube al menos 0,1 más que en el 41', de(43), de(41), 'presionLlenado', 'mayor', 0.1, true),
@@ -193,9 +195,10 @@ export const comparacionesEjercicio: Comparacion[] = [
   C(49, 'Capacidad al menos 0,2 más alta que en el 6', de(49), CASO6, 'capacidad', 'mayor', 0.2),
   C(49, 'Rigidez igual que en el 6 (±0,02)', de(49), CASO6, 'rigidezVentricular', 'igual', 0.02),
   C(49, 'Presión de llenado igual que en el 6 (±0,05)', de(49), CASO6, 'presionLlenado', 'igual', 0.05),
-  C(50, 'Simpático al menos 0,05 más bajo que en el 42', de(50), de(42), 'simpatico', 'menor', 0.05),
+  // L2 (revision-ic7b-fable.md): con la 378 en `soloNegativo`, el simpático y la presión de llenado del entrenado quedan algo más bajos (0,03).
+  C(50, 'Simpático al menos 0,03 más bajo que en el 42', de(50), de(42), 'simpatico', 'menor', 0.03),
   C(50, 'Frecuencia al menos 0,05 más baja que en el 42', de(50), de(42), 'fc', 'menor', 0.05),
-  C(50, 'Presión de llenado al menos 0,05 más baja que en el 42', de(50), de(42), 'presionLlenado', 'menor', 0.05),
+  C(50, 'Presión de llenado al menos 0,03 más baja que en el 42', de(50), de(42), 'presionLlenado', 'menor', 0.03),
   C(50, 'La sistólica sube más de 0,1 desde el reposo', de(50), reposoDe(50), 'pas', 'mayor', 0.1),
   C(51, 'Sodio como en el sano (±0,01): la 109, neutra', de(51), SANO, 'sodio', 'igual', 0.01),
   C(52, 'Frecuencia al menos 0,1 más baja que en el 42', de(52), de(42), 'fc', 'menor', 0.1),

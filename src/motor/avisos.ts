@@ -1,4 +1,4 @@
-import { flecha } from './motor';
+import { flecha, simular, type OpcionesSimulacion } from './motor';
 import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, MotivoSesionNoIndicada, Nodo, Partida, PotasioAlto, PresionNoSube, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
@@ -145,6 +145,12 @@ export function avisoPotasioAlto(reglas: AvisosTema, entradas: Estado, valores: 
  * del resultado: con la sesión, el reposo es `base`; sin ella, los propios
  * valores. Devuelve el motivo (el tope, con la sesión, antes que la estenosis;
  * sin sesión, el entrenamiento) o nada.
+ *
+ * IC7d (L5 de docs/insuficiencia-cardiaca/revision-ic7b-fable.md): el tope se
+ * mira en el paciente sin el entrenamiento, como llega antes del programa. Con
+ * la rueda de entrenamiento por encima de 0, `sinEntrenamiento` da ese reposo
+ * (una simulación más; ver `reposoSinEntrenamiento`). Sin él, el reposo del
+ * resultado. La estenosis mira el reposo del resultado, como antes.
  */
 export function avisoSesionNoIndicada(
   reglas: AvisosTema,
@@ -152,18 +158,39 @@ export function avisoSesionNoIndicada(
   momento: Momento,
   valores: Estado,
   base?: Estado,
+  sinEntrenamiento?: () => Estado,
 ): { motivo: MotivoSesionNoIndicada; titulo: string; texto: string } | undefined {
   const a = reglas.sesionNoIndicada;
   if (!a) return undefined;
   const conSesion = momento !== 'antes' && (entradas[a.sesion] ?? 0) > 0;
   const reposo = conSesion && base ? base : valores;
-  const tope = a.nodosTope.some((id) => Math.abs(reposo[id] ?? 0) >= umbralTope(reglas, id) - 1e-9);
+  const reposoTope = (entradas[a.entrenamiento] ?? 0) > 0 && sinEntrenamiento ? sinEntrenamiento() : reposo;
+  const tope = a.nodosTope.some((id) => Math.abs(reposoTope[id] ?? 0) >= umbralTope(reglas, id) - 1e-9);
   const con = (motivo: MotivoSesionNoIndicada) => ({ motivo, ...a.textos[motivo] });
   if (conSesion && tope) return con('tope');
   if (conSesion && (entradas[a.estenosis.causa] ?? 0) >= a.estenosis.minimo - 1e-9 && (reposo[a.estenosis.presionLlenado] ?? 0) >= a.estenosis.umbral - 1e-9)
     return con('estenosis');
   if ((entradas[a.entrenamiento] ?? 0) > 0 && tope) return con('entrenamiento');
   return undefined;
+}
+
+/**
+ * IC7d (L5): el reposo del paciente con la rueda de entrenamiento en 0, para
+ * `avisoSesionNoIndicada`. Perezoso: solo simula si el aviso lo pide. Con la
+ * sesión, el reposo es el estado estable; sin ella, la escala dada.
+ */
+export function reposoSinEntrenamiento(
+  modelo: Modelo,
+  entradas: Estado,
+  momento: Momento,
+  escala: Escala,
+  opciones: Omit<OpcionesSimulacion, 'momento'> = {},
+): () => Estado {
+  return () => {
+    const a = modelo.avisos?.sesionNoIndicada;
+    const sin = a ? { ...entradas, [a.entrenamiento]: 0 } : entradas;
+    return momento !== 'antes' ? simular(modelo, sin, 'estable', { variantes: opciones.variantes }).valores : simular(modelo, sin, escala, opciones).valores;
+  };
 }
 
 /**

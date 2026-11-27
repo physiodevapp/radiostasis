@@ -1,5 +1,5 @@
 import { casoDelEnlace } from './caso-enlace';
-import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
+import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, reposoSinEntrenamiento, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
@@ -753,7 +753,10 @@ quitarTratamiento.addEventListener('click', () => {
 function avisosSesion(): Interaccion[] {
   const v = resultado.valores;
   const lista: Interaccion[] = [];
-  const noIndicada = avisoSesionNoIndicada(reglasAvisos, entradas(), momento, v, resultado.base);
+  // IC7d (L5): el tope, en el paciente sin el entrenamiento (como llega antes del programa).
+  const p = partidaEfectiva();
+  const sinEntrenamiento = reposoSinEntrenamiento(modelo, entradas(), momento, escala, escala === 'horas' ? { variantes, partida: p } : { variantes });
+  const noIndicada = avisoSesionNoIndicada(reglasAvisos, entradas(), momento, v, resultado.base, sinEntrenamiento);
   if (noIndicada) lista.push({ id: `sesionNoIndicada-${noIndicada.motivo}`, todas: [], titulo: noIndicada.titulo, texto: noIndicada.texto, nivel: 'contraindicado' });
   const presion = avisoPresionNoSube(reglasAvisos, entradas(), momento, v, resultado.base);
   if (presion) lista.push({ id: 'presionNoSube', todas: [], titulo: presion.titulo, texto: presion.texto, nivel: 'contraindicado' });
