@@ -25,6 +25,7 @@ const ESCENAS = [
   ['n-c39-sin-sudor', `${N}&e=bebidaPrueba:1&t=horas`],
   ['n-c40-calor-sin-beber', `${N}&e=pruebaResistencia:0.6,calor:1,bebidaPrueba:-1&t=horas`],
   ['n-c41-calor-segun-la-sed', `${N}&e=pruebaResistencia:0.6,calor:1&t=horas`],
+  ['n-c43-prueba-corta', `${N}&e=pruebaResistencia:0.3&t=horas`],
   ['n-c46-maraton-sin-beber', `${N}&e=pruebaResistencia:0.6,bebidaPrueba:-1&t=horas`],
   ['n-c47-ultra-bebiendo-de-mas', `${N}&e=pruebaResistencia:1,bebidaPrueba:1&t=horas`],
   ['n-calor-sin-prueba', `${N}&e=calor:1&t=horas`],

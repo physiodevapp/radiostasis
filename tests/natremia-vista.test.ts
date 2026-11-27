@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
-import { aporteBebida, calcularDibujo, conductoSudor, ingesta, nivel, POROS_SUDOR, rotulosBebida, valorBebida } from '../src/app/natremia/calculo';
+import { aporteBebida, calcularDibujo, conductoSudor, ingesta, nivel, POROS_SUDOR, rotulosBebida, SUDOR_SIN_FLECHA, valorBebida } from '../src/app/natremia/calculo';
 import { flecha } from '../src/motor/motor';
 // Fase N7c: la interfaz usa el modelo completo (con tratamientos y ejercicio).
 import { natremia } from '../src/temas/natremia';
@@ -230,8 +230,17 @@ describe('N7c: la salida «sudor» (docs/natremia/vista-n7.md)', () => {
   it('lector de pantalla y «Qué muestra la vista»: el sudor con poco sodio, solo cuando se dibuja', () => {
     expect(deCaso(40).descripcion).toContain('Sudor ↑↑, con poco sodio.');
     expect(deCaso(38).descripcion).toContain('Sudor ↑, con poco sodio.');
-    expect(vista.propiedadesVaso.find((p) => p.propiedad === 'Gotas del sudor')).toMatchObject({ nodo: 'sudor', deVista: 'sudor' });
+    expect(vista.propiedadesVaso.find((p) => p.propiedad === 'Poros y gotas del sudor')).toMatchObject({ nodo: 'sudor', deVista: 'sudor' });
     expect(vista.textos.comoLeer).toMatch(/sudor.*fuera de las células.*plasma/);
+  });
+
+  it('caso 43 (sudor +0,10): caen gotas pero el rótulo sale sin flecha y el lector dice «Algo de sudor»', () => {
+    const d = deCaso(43);
+    expect(d.sudor).toBe(true);
+    expect(d.valorSudor).toBeLessThan(SUDOR_SIN_FLECHA);
+    expect(d.descripcion).toContain('Algo de sudor, con poco sodio.');
+    expect(d.descripcion).not.toMatch(/Sudor =/);
+    expect(deCaso(40).descripcion).toContain('Sudor ↑↑, con poco sodio.');
   });
 });
 

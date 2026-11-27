@@ -2,6 +2,8 @@
 
 27 nov 2026 · revisión de exactitud, claridad y longitud de los textos nuevos de la salida «sudor» del dibujo de la natremia (rama `n7-ejercicio`, commit `f129d74`): rótulos del SVG, lector de pantalla, «Cómo leerla», la fila de «Qué muestra la vista» y la ficha M16. No se ha tocado código, datos, tests ni otros documentos: este archivo es lo único que cambia. **Lo marcado [VISTA] toca el dibujo y necesita el visto bueno de Edu.** No se cita ningún dato nuevo: no hay frases que cotejar.
 
+> **Aprobada por Edu el 27 nov 2026: X1–X7 y las tres dudas con la recomendación de Fable.**
+
 ## Resumen
 
 - **Los textos se pueden aprobar con retoques.** Son cortos, no llevan cifras en mmol/L y cumplen las reglas de la D9.

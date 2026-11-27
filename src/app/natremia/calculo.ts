@@ -159,6 +159,8 @@ export const SUEROS = ['salinoIsotonico', 'salinoHipertonico'];
 
 /** Altura de los poros del sudor, del primero al tercero (vista-n7.md). */
 export const POROS_SUDOR = [168, 140, 112];
+/** Por debajo de este sudor (el umbral de «=») caen gotas pero el rótulo sale sin flecha: «Sudor», no «Sudor =» (revision-sudor-fable.md, duda 1). */
+export const SUDOR_SIN_FLECHA = 0.15;
 /** Conducto de la glándula del sudor: sale de la pared del plasma, da tres medias vueltas y sube hasta el poro más alto, con una rama por poro activo. */
 export const conductoSudor = (poros: number) =>
   `M490 214H522c-7 0-7-6 0-6s7-6 0-6s-7-6 0-6V${POROS_SUDOR[poros - 1]}` + POROS_SUDOR.slice(0, poros).map((y) => `M522 ${y}H561`).join('');
@@ -230,7 +232,7 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
       `Natremia ${flecha(v('natremia'))}. Células del cuerpo ${vIC >= 0.15 ? 'con más agua' : vIC <= -0.15 ? 'con menos agua' : 'con su agua normal'}; ` +
       `extracelular ${flecha(vec)}; plasma ${flecha(vce)}${rotuloEdema ? ', con edema' : ''}. ` +
       `Célula del cerebro ${estadoCerebro}${adaptacion ? `, ${adaptacion}` : ''}. ` +
-      `${ing < 0.05 ? 'Sin agua para beber. ' : ''}${conSudor ? `Sudor ${flecha(sud)}, con poco sodio. ` : ''}Orina ${orina}.`,
+      `${ing < 0.05 ? 'Sin agua para beber. ' : ''}${conSudor ? (sud < SUDOR_SIN_FLECHA ? 'Algo de sudor, con poco sodio. ' : `Sudor ${flecha(sud)}, con poco sodio. `) : ''}Orina ${orina}.`,
   };
 }
 

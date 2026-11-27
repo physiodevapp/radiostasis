@@ -3,7 +3,7 @@ import type { Modelo } from '../../motor/tipos';
 import { h, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
-import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, conductoSudor, NIVEL_NORMAL, POROS_SUDOR, rejilla, rotulosBebida, valorBebida, type ConfigBebida } from './calculo';
+import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, conductoSudor, NIVEL_NORMAL, POROS_SUDOR, rejilla, SUDOR_SIN_FLECHA, rotulosBebida, valorBebida, type ConfigBebida } from './calculo';
 
 /**
  * Vista de la natremia (fase N5, diseño de la N4: docs/natremia/vista-n4.md y
@@ -122,7 +122,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       ))),
     ),
     texto(282, 342, 'pérdidas digestivas: agua y sodio', 'nv-texto nv-pequeno nv-esc'),
-    texto(266, 330, 'pérdidas digestivas', 'nv-texto nv-mov nv-perdidas-movil', 'start'),
+    texto(286, 330, 'pérdidas digestivas', 'nv-texto nv-mov nv-perdidas-movil', 'start'),
   );
   // N7c: sudor (vista-n7.md). Sale de la pared del plasma (el extracelular), sube por un conducto y atraviesa la piel.
   const conductoBorde = s('path', { class: 'nv-sudor-tubo-borde' });
@@ -143,7 +143,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     texto(496, 74, 'lleva poco sodio', 'nv-texto nv-texto-tenue nv-once nv-esc'),
     texto(554, 91, 'piel', 'nv-texto nv-texto-tenue nv-diminuto nv-esc', 'middle'),
     sudorMovil,
-    texto(494, 70, 'poco sodio', 'nv-texto nv-texto-tenue nv-mov nv-sed-movil'),
+    texto(494, 70, 'con poco sodio', 'nv-texto nv-texto-tenue nv-mov nv-sed-movil'),
   );
   const gotasOrina = [0, 1].map(() => s('path', { d: GOTA(528, 262), class: 'nv-anim nv-caer nv-gota-orina' }));
   const agujaOrina = s('rect', { y: 323, width: 2.5, height: 16, class: 'nv-ventana-aguja' });
@@ -409,8 +409,8 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
         ver(g, poro < d.porosSudor);
         g.firstElementChild!.setAttribute('style', `animation-duration: ${d.periodoSudor}s; animation-delay: -${r1(((i % 2) * d.periodoSudor) / 2 + poro * 0.37)}s`);
       });
-      fSudor.textContent = flecha(d.valorSudor);
-      sudorMovil.textContent = `Sudor ${flecha(d.valorSudor)}`;
+      fSudor.textContent = d.valorSudor < SUDOR_SIN_FLECHA ? '' : flecha(d.valorSudor);
+      sudorMovil.textContent = d.valorSudor < SUDOR_SIN_FLECHA ? 'Sudor' : `Sudor ${flecha(d.valorSudor)}`;
       ultimoSudor = d.sudor ? { valor: d.valorSudor } : { valor: 0, oculta: true };
       // Célula del cerebro.
       const largo = d.brazo;
