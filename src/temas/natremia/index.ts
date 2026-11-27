@@ -8,6 +8,7 @@ import { casos } from './casos';
 import { casosEjercicio } from './casos-ejercicio';
 import { casosTratamiento } from './casos-tratamiento';
 import { frasesNatremia } from './frases';
+import { interacciones, notas } from './notas';
 
 /**
  * Tema de natremia (fase N3): el modelo como datos. Todo sale de la biblioteca
@@ -213,6 +214,9 @@ export const avisos: AvisosTema = {
       { pmid: '32097926', frase: 'Mild-to-moderate EAH (without encephalopathy) can be treated with either fluid restriction or an oral bolus of a hypertonic saline solution.' },
     ],
   },
+  // Fase N8: notas entre causas e interacciones de los tratamientos (src/temas/natremia/notas.ts).
+  notas,
+  interacciones,
   fueraDeRango: {
     etiqueta: 'tope de escala',
     texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',

@@ -1,8 +1,27 @@
 import { flecha, UMBRAL_IGUAL } from './motor';
 import type { CorreccionReto, Escala, Flecha, Momento, Partida, Reto } from './tipos';
 
-/** Causas del reto (las que se apartan de lo normal). */
-export const causasDeReto = (r: Reto) => Object.keys(r.causas).filter((id) => r.causas[id] !== 0);
+/**
+ * Clave de una respuesta: el id de la rueda, con «:-» si es su extremo negativo
+ * (fase N8, T1 de la revisión: SIADH y diabetes insípida central son la misma
+ * rueda; la sal, alta o baja). El extremo positivo es el id solo, como siempre.
+ */
+export const claveRespuesta = (id: string, valor: number): string => (valor < 0 ? `${id}:-` : id);
+/** Id de la rueda y extremo (1 o −1) de una clave de respuesta. */
+export const ruedaDeRespuesta = (clave: string): { id: string; signo: 1 | -1 } =>
+  clave.endsWith(':-') ? { id: clave.slice(0, -2), signo: -1 } : { id: clave, signo: 1 };
+/** Respuestas posibles de una rueda con este rango: un extremo o los dos. */
+export const respuestasDeRueda = (id: string, rango: readonly [number, number]): string[] =>
+  [...(rango[1] > 0 ? [id] : []), ...(rango[0] < 0 ? [`${id}:-`] : [])];
+
+/**
+ * Respuesta del reto: sus causas (las que se apartan de lo normal) y las ruedas
+ * de ejercicio ocultas, cada una con su extremo (`claveRespuesta`).
+ */
+export const causasDeReto = (r: Reto): string[] => [
+  ...Object.keys(r.causas).filter((id) => r.causas[id] !== 0).map((id) => claveRespuesta(id, r.causas[id])),
+  ...(r.ocultas ?? []).filter((id) => (r.ejercicio?.[id] ?? 0) !== 0).map((id) => claveRespuesta(id, r.ejercicio![id])),
+];
 
 /**
  * Lo que se pone en el simulador al abrir un reto: sus entradas, el momento, la
@@ -21,16 +40,17 @@ export function entradasDelReto(r: Reto): {
   return {
     causas: { ...r.causas },
     farmacos: { ...(r.farmacos ?? {}) },
-    ejercicio: { ...(r.profesor?.ejercicio ?? {}) },
+    ejercicio: { ...(r.ejercicio ?? r.profesor?.ejercicio ?? {}) },
     momento: r.profesor?.momento ?? 'antes',
-    escala: r.profesor?.escala ?? 'estable',
-    partida: r.profesor?.partida ?? 'cronica',
+    escala: r.escala ?? r.profesor?.escala ?? 'estable',
+    partida: r.partida ?? r.profesor?.partida ?? 'cronica',
   };
 }
 
 /**
  * Corrige la respuesta de un reto: acierto si coincide exactamente, parcial si
  * acierta alguna causa (aunque sobre o falte otra), fallo si no acierta ninguna.
+ * Las claves llevan el extremo (`claveRespuesta`): el extremo contrario no acierta.
  */
 export function corregirReto(elegidas: readonly string[], reto: Reto): CorreccionReto {
   const reales = causasDeReto(reto);

@@ -274,6 +274,17 @@ export const articulos: Record<string, Articulo> = {
   // Revisión de Fable de la N7c (D1), aprobada por Edu el 26 nov 2026: el golpe de calor (citas de PubMed el 26 nov 2026).
   '29365179': { cita: 'Oh RC, Malave B, Chaltry JD. Collapse in the Heat - From Overhydration to the Emergency Room - Three Cases of Exercise-Associated Hyponatremia Associated with Exertional Heat Illness. Mil Med. 2018;183(3-4):e225-e228.', comprobado: 'resumen' },
   '21948122': { cita: "Asplund CA, O'Connor FG, Noakes TD. Exercise-associated collapse: an evidence-based review and primer for clinicians. Br J Sports Med. 2011;45(14):1157-62.", comprobado: 'resumen' },
+  // Fase N8 (natremia): notas de interacción, interacciones de los tratamientos y valores orientativos
+  // (docs/natremia/propuesta-n8.md, valores-orientativos.md y revision-n8-fable.md). Citas de PubMed (E-utilities, esummary) el 27 nov 2026.
+  '3885698': { cita: 'Epstein M. Aging and the kidney: clinical implications. Am Fam Physician. 1985;31(4):123-37.', comprobado: 'resumen' },
+  '35771962': { cita: 'Tomkins M, Lawless S, Martin-Grace J, Sherlock M, Thompson CJ. Diagnosis and Management of Central Diabetes Insipidus in Adults. J Clin Endocrinol Metab. 2022;107(10):2701-2715.', comprobado: 'resumen' },
+  '30203382': { cita: 'Bernardi M, Zaccherini G. Approach and management of dysnatremias in cirrhosis. Hepatol Int. 2018;12(6):487-499.', comprobado: 'resumen' },
+  '28372715': { cita: 'Fayfman M, Pasquel FJ, Umpierrez GE. Management of Hyperglycemic Crises: Diabetic Ketoacidosis and Hyperglycemic Hyperosmolar State. Med Clin North Am. 2017;101(3):587-606.', comprobado: 'resumen' },
+  '30454744': { cita: 'Moritz ML. Syndrome of Inappropriate Antidiuresis. Pediatr Clin North Am. 2019;66(1):209-226.', comprobado: 'resumen' },
+  '25660927': { cita: 'Verbrugge FH, Steels P, Grieten L, Nijst P, Tang WH, Mullens W. Hyponatremia in acute decompensated heart failure: depletion versus dilution. J Am Coll Cardiol. 2015;65(5):480-92.', comprobado: 'resumen' },
+  '29897275': { cita: 'Verbrugge FH. Editor\'s Choice-Diuretic resistance in acute heart failure. Eur Heart J Acute Cardiovasc Care. 2018;7(4):379-389.', comprobado: 'resumen' },
+  '16544179': { cita: 'Perkins RM, Yuan CM, Welch PG. Dipsogenic diabetes insipidus: report of a novel treatment strategy and literature review. Clin Exp Nephrol. 2006;10(1):63-7.', comprobado: 'resumen' },
+  '2273207': { cita: 'Ferrer J, Halperin I, Conget JI, Cabrer J, Esmatjes E, Vilardell E. Acute water intoxication after intranasal desmopressin in a patient with primary polydispsia. J Endocrinol Invest. 1990;13(8):663-6.', comprobado: 'resumen' },
 };
 
 /**
@@ -571,5 +582,8 @@ export function frasesDeCasosYAvisos(m: Modelo): { donde: string; f: Frase }[] {
     ...m.casos.flatMap((c) => (c.fuentes ?? []).map((f) => ({ donde: `caso ${c.id}`, f }))),
     ...(m.avisos?.correccionRapida?.fuentes ?? []).map((f) => ({ donde: 'aviso de corrección rápida', f })),
     ...(m.avisos?.hiponatremiaEjercicio?.fuentes ?? []).map((f) => ({ donde: 'aviso de hiponatremia del ejercicio', f })),
+    // Fase N8: las frases de las notas entre causas y de las interacciones de los tratamientos.
+    ...(m.avisos?.notas ?? []).flatMap((n) => (n.frases ?? []).map((f) => ({ donde: `nota ${n.id}`, f }))),
+    ...(m.avisos?.interacciones ?? []).flatMap((n) => (n.frases ?? []).map((f) => ({ donde: `interacción ${n.id}`, f }))),
   ];
 }

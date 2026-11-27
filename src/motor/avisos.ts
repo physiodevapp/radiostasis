@@ -55,10 +55,13 @@ export function fueraDeRango(valores: Estado, reglas: AvisosTema, caso?: Caso): 
 
 /**
  * Interacciones que saltan con estas entradas (causas, dosis y ejercicio), en el
- * orden del tema. Las que tienen `momentos` solo saltan en esos momentos de la sesión.
+ * orden del tema. Las que tienen `momentos` solo saltan en esos momentos de la sesión,
+ * y las que tienen `escalas`, en esas escalas.
  */
-export function interaccionesActivas(entradas: Estado, reglas: AvisosTema, momento: Momento = 'antes', lista: Interaccion[] = reglas.interacciones ?? [], variantes: Variantes = {}): Interaccion[] {
+export function interaccionesActivas(entradas: Estado, reglas: AvisosTema, momento: Momento = 'antes', lista: Interaccion[] = reglas.interacciones ?? [], variantes: Variantes = {}, escala?: Escala): Interaccion[] {
   return lista.filter((i) => {
+    // Fase N8: con «escalas», solo en esas escalas (sin escala, no se filtra).
+    if (i.escalas && escala && !i.escalas.includes(escala)) return false;
     // Fase 7: con «variantes», solo salta con esas variantes de la causa (sin elegir, la de siempre).
     if (i.variantes && !Object.entries(i.variantes).every(([id, vs]) => vs.includes(variantes[id] ?? reglas.variantesPorDefecto?.[id] ?? ''))) return false;
     // Con «signo», el mando tiene que estar girado hacia ese extremo.
@@ -71,8 +74,8 @@ export function interaccionesActivas(entradas: Estado, reglas: AvisosTema, momen
 }
 
 /** Notas de interacción entre causas activas (fase 6), con las mismas reglas que las interacciones. */
-export function notasActivas(entradas: Estado, reglas: AvisosTema, variantes: Variantes = {}): Interaccion[] {
-  return interaccionesActivas(entradas, reglas, 'antes', reglas.notas ?? [], variantes);
+export function notasActivas(entradas: Estado, reglas: AvisosTema, variantes: Variantes = {}, escala?: Escala): Interaccion[] {
+  return interaccionesActivas(entradas, reglas, 'antes', reglas.notas ?? [], variantes, escala);
 }
 
 function cumple(i: Interaccion, activa: (id: string) => boolean, momento: Momento): boolean {

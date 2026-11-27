@@ -413,6 +413,10 @@ export interface Interaccion {
   signo?: Record<string, 1 | -1>;
   /** Fase 6: fuentes de la nota (PMID y DOI), para la documentación y la revisión. */
   fuentes?: string[];
+  /** Fase N8: fuentes con su frase literal (se cotejan como las de las relaciones). */
+  frases?: Frase[];
+  /** Fase N8: solo salta en estas escalas (el suero fisiológico, en «horas»). */
+  escalas?: Escala[];
   /** Fase 7: solo salta con estas variantes de la causa (nodo → variantes). */
   variantes?: Record<string, string[]>;
 }
@@ -443,8 +447,8 @@ export type Estado = Record<string, number>;
  */
 export interface Reto {
   id: number;
-  /** Una causa, dos causas o una causa con un fármaco ya puesto. */
-  nivel: 'una' | 'dos' | 'farmaco';
+  /** Una causa, dos causas, una causa con un fármaco ya puesto o el día de la prueba (fase N8). */
+  nivel: 'una' | 'dos' | 'farmaco' | 'prueba';
   causas: Record<string, number>;
   /** Fármacos que ya toma el paciente (se ven en su pestaña). */
   farmacos?: Record<string, number>;
@@ -455,8 +459,19 @@ export interface Reto {
   pistas: string[];
   /** «Lo que lo delataba», al corregir. */
   delata: string[];
-  /** Flechas en estado estable que delatan la causa: se marcan al corregir y los tests las vigilan. */
+  /** Flechas que delatan la causa, en la escala del reto: se marcan al corregir y los tests las vigilan. */
   claves: Record<string, Flecha>;
+  /** Fase N8: escala en la que se abre el reto y se calculan sus claves (sin ella, estado estable). */
+  escala?: Escala;
+  /** Fase N8: partida de «horas» (sin ella, crónica). */
+  partida?: Partida;
+  /** Fase N8: ruedas de ejercicio del paciente (el día de la prueba, en «horas»). */
+  ejercicio?: Record<string, number>;
+  /**
+   * Fase N8 (T2 de la revisión): ruedas de ejercicio que no se ven durante el
+   * reto y son parte de la respuesta, como una causa más (la bebida de la prueba).
+   */
+  ocultas?: string[];
   /**
    * Retos por enlace: el reto lo ha hecho un profesor con «Compartir». Lleva su
    * explicación al corregir y puede llevar ejercicio, momento y escala; las
