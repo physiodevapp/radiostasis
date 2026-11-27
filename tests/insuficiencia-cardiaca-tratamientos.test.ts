@@ -200,11 +200,11 @@ describe('avisos (J8, J21)', () => {
     expect(avisoPotasioAlto(m.avisos!, { espironolactona: 1 }, { potasio: 0.49 })).toBeUndefined();
   });
 
-  it('combinaciones que no se hacen: IECA con ARNI y ARA-II con ARNI; IECA con ARA-II, no', () => {
+  it('combinaciones que no se hacen: IECA con ARNI y ARA-II con ARNI; IECA con ARA-II, precaución desde la IC8b (T19)', () => {
     const ids = (e: Record<string, number>) => interaccionesActivas(e, m.avisos!).map((i) => i.id);
     expect(ids({ ieca: 1, arni: 1 })).toEqual(['ieca-arni']);
     expect(ids({ ara2: 0.5, arni: 0.5 })).toEqual(['ara2-arni']);
-    expect(ids({ ieca: 1, ara2: 1 })).toEqual([]);
+    expect(ids({ ieca: 1, ara2: 1 })).toEqual(['ieca-ara2']);
     expect(ids({ ieca: 0.1, arni: 1 })).toEqual([]);
   });
 });

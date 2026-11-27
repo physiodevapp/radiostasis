@@ -2,6 +2,7 @@ import type { Tema } from '../tema';
 import { fichas } from './fichas';
 import { insuficienciaCardiaca, panelAnalitica } from './index';
 import { terminos } from './terminos';
+import { fuentesValores, notaValores, valoresOrientativos } from './valores';
 import {
   casosConRetencion, central, determinantes, evitaEnPista, farmacosVista, fuentes, gruposClavesReto, gruposMecanismos,
   nombreAnalitica, nombreCorto, notaRetencion, ordenCausas, ordenFarmacos, propiedades, queMirar, textos,
@@ -28,7 +29,7 @@ export const temaInsuficienciaCardiaca: Tema = {
     textos,
   },
   panelAnalitica,
-  valores: { orientativos: {}, nota: '' },
+  valores: { orientativos: valoresOrientativos, nota: notaValores, fuentes: fuentesValores },
   retos: [],
   terminos,
   mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: ['sesionAerobica'], entrenamiento: ['entrenoAerobico'] },

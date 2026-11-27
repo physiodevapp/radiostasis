@@ -8,6 +8,7 @@ import { casos } from './casos';
 import { casosEjercicio } from './casos-ejercicio';
 import { casosTratamiento } from './casos-tratamiento';
 import { frasesInsuficienciaCardiaca } from './frases';
+import { interaccionesIC8, notas } from './notas';
 
 /**
  * Tema de insuficiencia cardíaca (fases IC2 e IC3): el modelo como datos.
@@ -272,7 +273,12 @@ export const avisos: AvisosTema = {
       todas: ['ara2', 'arni'],
       frases: [{ pmid: '25176015', frase: 'We compared the angiotensin receptor-neprilysin inhibitor LCZ696 with enalapril in patients who had heart failure with a reduced ejection fraction.' }],
     },
+
+    // Fase IC8b (T19–T23): IECA con ARA-II, asa con tiazida, nitroglicerina con estenosis, betabloqueante en «Horas» y nitroglicerina en la FE conservada.
+    ...interaccionesIC8,
   ],
+  // Fase IC8b (T14–T18): notas entre causas (src/temas/insuficiencia-cardiaca/notas.ts).
+  notas,
   // Fase IC7b (X17–X20): los dos avisos de la sesión de ejercicio. Textos provisionales hasta la revisión de Fable 5.2 (IC7c).
   sesionNoIndicada: {
     sesion: 'sesionAerobica',
