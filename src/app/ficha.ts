@@ -2,6 +2,7 @@ import { frecuenciaDe } from '../motor/avisos';
 import { aporteRelacion, bloqueosActivos, flecha, relacionActiva } from '../motor/motor';
 import type { Caso, Escala, Estado, Modelo, Momento, Nodo, Relacion } from '../motor/tipos';
 import type { Fichas } from '../temas/fichas';
+import type { FichaIndicador } from '../temas/tema';
 import { crearAnimacion } from './animaciones';
 import { crearEnlazador } from './enlaces';
 import { h } from './dom';
@@ -50,6 +51,8 @@ interface Opciones {
   valorOrientativo?: (id: string, ctx: Contexto) => string | null;
   /** Fase N6c: cómo llama el tema a los fármacos (la natremia, «Tratamiento» y su pestaña «Tratamientos»). */
   farmacos?: { tipo: string; pestana: string };
+  /** Revisión de la IC5 (P1): ficha del indicador principal, que no es un nodo; `valor`, lo que marca ahora. */
+  indicador?: FichaIndicador & { valor: (ctx: Contexto) => string };
 }
 
 /** Dónde está el fragmento, para la pregunta a la IA. */
@@ -115,7 +118,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
   const porId = new Map(modelo.nodos.map((n) => [n.id, n]));
   /** En el reto, ¿se oculta este nodo? Todas las causas, activas o no: si no, se adivinarían por eliminación. */
   const oculta = (id: string, ctx: Contexto) => !!ctx.ocultarCausas && porId.get(id)?.tipo === 'causa';
-  const nombreDe = (id: string) => porId.get(id)?.nombre ?? id;
+  const nombreDe = (id: string) => porId.get(id)?.nombre ?? (id === op.indicador?.id ? op.indicador.titulo : id);
   const cortoDe = (id: string) => op.nombreCorto[id] ?? nombreDe(id);
   /** Fase N7c: rueda del día de la prueba (sus sumas solo actúan en «Horas»). */
   const esDePrueba = (id: string) => porId.get(id)?.tipo === 'ejercicio' && modelo.relaciones.some((r) => r.origen === id && r.tipo === 'suma' && r.hasta === 'horas');
@@ -376,8 +379,52 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
   const parrafo = (texto: string, propio: string, attrs: Record<string, string> = {}) =>
     h('p', attrs, ...enlazar(texto, propio, new Set()));
 
+  /** Aviso (⚠): un párrafo por cada bloque separado por una línea en blanco (T9 de la revisión de la IC5). */
+  function avisoFicha(texto: string, propio: string) {
+    const usados = new Set<string>();
+    const icono = h('span', { class: 'ficha-aviso-icono', 'aria-hidden': 'true' }, '⚠');
+    const partes = texto.split('\n\n');
+    // Un solo párrafo: el marcado de siempre (la hipertensión y la natremia no cambian).
+    if (partes.length === 1) return h('p', { class: 'ficha-aviso', 'data-ia-apartado': 'Aviso' }, icono, h('span', {}, ...enlazar(texto, propio, usados)));
+    return h(
+      'div',
+      { class: 'ficha-aviso', 'data-ia-apartado': 'Aviso' },
+      icono,
+      h('div', { class: 'ficha-aviso-texto' }, ...partes.map((t) => h('p', {}, ...enlazar(t, propio, usados)))),
+    );
+  }
+
+  /** Ficha del indicador principal (P1 de la IC5): sus apartados, los nodos que lo forman y el aviso. */
+  function pintarIndicador(fi: NonNullable<Opciones['indicador']>, ctx: Contexto) {
+    actual = fi.id;
+    animacion?.detener();
+    animacion = null;
+    tipo.textContent = fi.tipo;
+    titulo.textContent = fi.titulo;
+    const anterior = historia[historia.length - 1];
+    volver.hidden = !anterior;
+    if (anterior) {
+      volver.setAttribute('aria-label', `Volver a la ficha de ${nombreDe(anterior)}`);
+      volver.title = `Volver a ${cortoDe(anterior).replace(/\u00AD/g, '')}`;
+    }
+    const enlaces: Enlace[] = fi.enlaces.map((e) => ({ id: e.id, aporte: null, manda: false, explicacion: e.explicacion }));
+    cuerpo.replaceChildren(
+      ...[
+        h('p', { class: 'ficha-valor' }, h('strong', {}, fi.valor(ctx)), ' ', h('span', { class: 'tenue' }, `· ${cuando(ctx)}`)),
+        ...fi.apartados.map((a) => seccion(a.titulo, parrafo(a.texto, fi.id))),
+        seccion(fi.tituloEnlaces, lista(enlaces, '', ctx)),
+        fi.aviso ? avisoFicha(fi.aviso, fi.id) : null,
+        op.pieIA(contextoIA(fi.titulo, op.simuladorIA, ctx.caso), fi.apartados.map((a) => a.texto).join(' ')),
+      ].filter((x) => x !== null),
+    );
+    cuerpo.dataset.iaCtx = contextoIA(fi.titulo, op.simuladorIA, ctx.caso);
+    dialogo.scrollTop = 0;
+    if (dialogo.open) titulo.focus({ preventScroll: true });
+  }
+
   function pintar(id: string) {
     const ctx = contexto;
+    if (ctx && op.indicador && id === op.indicador.id) return pintarIndicador(op.indicador, ctx);
     const nodo = porId.get(id);
     if (!ctx || !nodo) return;
     actual = id;
@@ -493,7 +540,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
         ),
         seccion(nodo.tipo === 'farmaco' || nodo.tipo === 'ejercicio' ? 'Actúa sobre' : 'Mueve a', lista(salen, 'Nada: es un valor de la analítica.', ctx)),
         f?.aviso
-          ? h('p', { class: 'ficha-aviso', 'data-ia-apartado': 'Aviso' }, h('span', { class: 'ficha-aviso-icono', 'aria-hidden': 'true' }, '⚠'), h('span', {}, ...enlazar(f.aviso, id, new Set())))
+          ? avisoFicha(f.aviso, id)
           : null,
         f ? op.pieIA(contextoIA(nodo.nombre, op.simuladorIA, ctx.caso), [f.queEs, f.queHace, escrito ?? '', f.consulta ?? ''].filter(Boolean).join(' ')) : null,
       ].filter((x) => x !== null),

@@ -1928,6 +1928,13 @@ p {
 .ficha-aviso-icono {
   color: var(--acento);
 }
+/* T9 de la revisión de la IC5: un aviso en dos párrafos (el error frecuente y el límite). */
+.ficha-aviso-texto p {
+  margin: 0;
+}
+.ficha-aviso-texto p + p {
+  margin-top: 6px;
+}
 .ficha-capas {
   align-self: flex-start;
 }
@@ -5423,6 +5430,25 @@ button.analito .chip-fuera {
 .dial-perfil.cz-movil .cz-perfil-corte { stroke-width: 3; }
 .dial-perfil.cz-movil .cz-estela-letra { font-size: 9px; }
 .dial-perfil.cz-movil .cz-perfil-nombre { font-size: 18px; }
+/* P3 de la IC5: letras de la estela encima del punto actual. */
+.cz-estela-sobre { paint-order: stroke; stroke: #1C1916; stroke-width: 2.5px; }
+/* P2 de la IC5: la etiqueta del cuadrante junto al título «Corazón» (solo en la pantalla ancha). */
+.cz-cabecera-perfil {
+  margin-right: auto;
+  padding: 2px 10px;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: 999px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cz-cabecera-perfil:hover { border-color: var(--acento); }
+.cz-cabecera-cerca { color: var(--acento); font-weight: 400; }
+.en-movil .cz-cabecera-perfil { display: none; }
+@media (max-width: 720px) { .cz-cabecera-perfil { display: none; } }
 .muestra.cz-muestra-cong {
   height: 5px;
   background: var(--acento);

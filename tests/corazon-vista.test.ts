@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularDibujo, fasesLatido, leerPerfil, tiraRitmo, VI } from '../src/app/corazon/calculo';
+import { agruparEstela, calcularDibujo, fasesLatido, leerPerfil, tiraRitmo, VI } from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
 import type { Escala } from '../src/motor/tipos';
 import { insuficienciaCardiaca as m } from '../src/temas/insuficiencia-cardiaca';
@@ -186,5 +186,54 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
   it('sin cifras de laboratorio ni de catéter (mmHg, pg/mL, mmol/L)', () => {
     const textos = JSON.stringify([fichas, vista.queMirar, vista.textos]);
     expect(textos).not.toMatch(/mmHg|pg\/mL|mmol\/L/);
+  });
+});
+
+describe('revisión de Fable 5.2 de los textos de la IC5 (P1–P3, P7 y P8)', () => {
+  const fi = vista.textos.fichaIndicador!;
+  const ids = new Set(m.nodos.map((n) => n.id));
+
+  it('P1: la ficha del perfil no es un nodo, enlaza nodos del tema y la abre «perfil hemodinámico»', () => {
+    expect(fi.id).toBe('perfil');
+    expect(ids.has(fi.id)).toBe(false);
+    expect(fichas).not.toHaveProperty(fi.id);
+    for (const e of fi.enlaces) expect(ids.has(e.id), e.id).toBe(true);
+    expect(fi.apartados.map((a) => a.titulo)).toEqual(['Qué es', 'Cómo se lee aquí', 'En la clínica']);
+    expect(fi.terminos).toContain('perfil hemodinámico');
+    // Ningún nodo se queda con sus términos.
+    const deNodos = Object.values(terminos).flat().map((t) => t.toLocaleLowerCase('es'));
+    for (const t of fi.terminos) expect(deNodos, t).not.toContain(t.toLocaleLowerCase('es'));
+  });
+
+  it('P3: en el caso 9 los puntos de minutos y de días se funden («M·D»); el estado estable va aparte', () => {
+    const c = casoDe(9).causas;
+    const lista = (['minutos', 'dias', 'estable'] as const).map((e) => ({ letra: e === 'minutos' ? 'M' : e === 'dias' ? 'D' : 'E', ...leerPerfil(simular(m, c, e).valores) }));
+    expect(agruparEstela(lista, 5.5, 8).map((g) => g.letras.join('·'))).toEqual(['M·D', 'E']);
+    expect(agruparEstela(lista, 7, 15).map((g) => g.letras.join('·'))).toEqual(['M·D', 'E']);
+  });
+
+  it('P3: en el caso 2 los puntos de minutos y de días van separados', () => {
+    const c = casoDe(2).causas;
+    const lista = (['minutos', 'dias'] as const).map((e) => ({ letra: e === 'minutos' ? 'M' : 'D', ...leerPerfil(simular(m, c, e).valores) }));
+    expect(agruparEstela(lista, 5.5, 8).map((g) => g.letras)).toEqual([['M'], ['D']]);
+  });
+
+  it('P3: si coinciden con el punto actual, el grupo es el del punto actual («M·D·E»)', () => {
+    const g = agruparEstela([{ x: 10, y: 10, letra: 'M' }, { x: 12, y: 11, letra: 'D' }, { x: 13, y: 12, letra: 'E' }], 5.5, 8);
+    expect(g).toEqual([{ x: 13, y: 12, letras: ['M', 'D', 'E'], actual: true }]);
+  });
+
+  it('P7: la enfermedad renal no es «poco frecuente» en este tema (sí en la hipertensión)', () => {
+    expect(m.nodos.find((n) => n.id === 'caidaFiltracion')!.frecuencia).toBe('comun');
+    expect(temaPorId('hipertension').modelo.nodos.find((n) => n.id === 'caidaFiltracion')!.frecuencia).toBe('poco_frecuente');
+  });
+
+  it('P8: los textos no nombran las fases de la obra', () => {
+    const textos = [
+      ...Object.values(fichas).flatMap((f) => [f.queEs, f.queHace, f.aviso ?? '', ...Object.values(f.enCaso ?? {})]),
+      ...Object.values(vista.queMirar),
+      ...fi.apartados.map((a) => a.texto), fi.aviso ?? '',
+    ];
+    for (const t of textos) expect(t).not.toMatch(/\bfase IC\d/);
   });
 });

@@ -65,6 +65,11 @@ export interface IndicadorPrincipal {
    * elegida, con las mismas causas. La página la calcula después de pintar.
    */
   ponerEstela?(puntos: { escala: Escala; valores: Estado }[], escala: Escala): void;
+  /**
+   * Revisión de la IC5 (P2): lo que el indicador pone en la cabecera del dibujo
+   * central (la etiqueta del cuadrante del perfil, que baja hasta el plano).
+   */
+  etiquetaCabecera?: HTMLElement;
   /** Pastilla del móvil cuando el dial sale de la vista: su contenido y cómo se actualiza. */
   pastilla: { nodos: Node[]; poner(v: Estado): string };
 }

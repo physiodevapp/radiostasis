@@ -76,6 +76,8 @@ describe('fuentes de los textos de las fichas', () => {
         const [idTema, nodo] = donde.split(':');
         const tema = temas.find((t) => t.id === idTema);
         expect(tema, `${f.pmid} · ${donde}`).toBeDefined();
+        // Revisión de la IC5 (P1): también la ficha del indicador principal, que no es un nodo.
+        if (tema!.vista.textos.fichaIndicador?.id === nodo) continue;
         expect(tema!.fichas, `${f.pmid} · ${donde}`).toHaveProperty(nodo);
       }
   });

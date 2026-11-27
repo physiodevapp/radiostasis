@@ -99,6 +99,23 @@ export type VistaCentralTema =
   /** Fase IC5 (insuficiencia cardíaca): el ventrículo, la aurícula, el pulmón y la circulación (docs/insuficiencia-cardiaca/vista-ic4.md). */
   | { tipo: 'corazon' };
 
+/** Ficha de interfaz del indicador principal (revisión de la IC5, P1). */
+export interface FichaIndicador {
+  /** Id de la ficha: no es un nodo del modelo (`perfil`). */
+  id: string;
+  /** Línea sobre el título («Indicador principal · …»). */
+  tipo: string;
+  titulo: string;
+  /** Términos que la abren desde otros textos («perfil hemodinámico»). */
+  terminos: string[];
+  /** Apartados en orden («Qué es», «Cómo se lee aquí», «En la clínica»). */
+  apartados: { titulo: string; texto: string }[];
+  /** Rótulo de los enlaces y los nodos que lo forman, con lo que leen en él. */
+  tituloEnlaces: string;
+  enlaces: { id: string; explicacion: string }[];
+  aviso?: string;
+}
+
 export interface TextosTema {
   /** Línea bajo el título de la cabecera. */
   subtitulo: string;
@@ -121,6 +138,13 @@ export interface TextosTema {
   notaVista?: { titular: string; texto: string };
   /** Ficha de estudio exportable: indicador principal y preguntas de la hoja de trabajo (sin ellos, los de la hipertensión). */
   fichaEstudio?: { titulo: string; valores: [nombre: string, id: string][]; salidas: string; preguntas: string[] };
+  /**
+   * Revisión de la IC5 (P1, docs/insuficiencia-cardiaca/revision-ic5-fable.md, apartado 5):
+   * ficha propia del indicador principal, que no es un nodo (el perfil
+   * hemodinámico). La abren el indicador y sus `terminos`. Sin «La mueven» ni
+   * «Mueve a»: en su lugar, `enlaces` a las fichas de los nodos que lo forman.
+   */
+  fichaIndicador?: FichaIndicador;
   /**
    * Fase N6c: cómo llama el tema a sus fármacos (la natremia, «Tratamientos»):
    * pestaña, grupo de casos, rótulo de la nota del caso y tipo en la ficha. Sin

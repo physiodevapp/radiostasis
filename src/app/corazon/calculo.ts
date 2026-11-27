@@ -321,3 +321,19 @@ export function leerPerfil(valores: Estado): LecturaPerfil {
 
 /** Letra de cada escala en la estela del perfil. */
 export const LETRA_ESCALA: Record<Escala, string> = { minutos: 'M', horas: 'H', dias: 'D', estable: 'E' };
+
+/** Grupos de puntos consecutivos de la estela a menos de un radio (P3 de la IC5). El último grupo lleva el punto actual. */
+export function agruparEstela<T extends { x: number; y: number; letra: string }>(lista: T[], radioHueco: number, radioActual: number): { x: number; y: number; letras: string[]; actual: boolean }[] {
+  const grupos: { x: number; y: number; letras: string[]; actual: boolean }[] = [];
+  lista.forEach((e, i) => {
+    const actual = i === lista.length - 1;
+    const g = grupos[grupos.length - 1];
+    const radio = actual ? radioActual : radioHueco;
+    if (g && Math.hypot(e.x - g.x, e.y - g.y) < radio) {
+      g.letras.push(e.letra);
+      // El punto actual manda: el grupo se dibuja donde está él.
+      if (actual) Object.assign(g, { x: e.x, y: e.y, actual: true });
+    } else grupos.push({ x: e.x, y: e.y, letras: [e.letra], actual });
+  });
+  return grupos;
+}

@@ -15,7 +15,9 @@ import { rutaRepositorio, modeloDelScript } from './temas';
 
 const { tema, documentos, relacionesDocumento } = modeloDelScript();
 const m = tema.modelo;
-const nombre = (id: string) => m.nodos.find((n) => n.id === id)?.nombre ?? id;
+/** Revisión de la IC5 (P1): la ficha del indicador principal no es un nodo. */
+const fichaIndicador = temas.find((t) => t.id === tema.id)?.vista.textos.fichaIndicador;
+const nombre = (id: string) => m.nodos.find((n) => n.id === id)?.nombre ?? (id === fichaIndicador?.id ? fichaIndicador.titulo : id);
 const enlace = (p: string) => `[${p}](https://pubmed.ncbi.nlm.nih.gov/${p}/)`;
 /** Frase de una relación del tema: la suya si tiene asterisco; si no, la común. */
 const frasesDe = (r: Relacion): Frase[] => (r.reasignada ? m.frases?.[r.n] : frasesComunes[r.n]) ?? [];

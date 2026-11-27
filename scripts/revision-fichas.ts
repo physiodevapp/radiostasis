@@ -118,6 +118,14 @@ if (tema.id === 'hipertension') {
           '',
         ]
       : []),
+    ...(tema.id === 'insuficiencia-cardiaca'
+      ? [
+          '## Estado',
+          '',
+          '**Revisados por Fable 5.2** (`docs/insuficiencia-cardiaca/revision-ic5-fable.md`): F1–F3, V1–V14 y T1–T52, con la ficha del perfil hemodinámico (apartado 5) y las decisiones P1–P10. Aprobada por Edu el 27 nov 2026 con las opciones principales y aplicada ese día (fase IC5b). Fuentes nuevas: 29206701, 19781426, 28602367, 38704338 y una frase más de 12767667, cotejadas.',
+          '',
+        ]
+      : []),
   );
 }
 
@@ -139,8 +147,17 @@ for (const [tipo, titulo] of Object.entries(TIPOS)) {
       l.push('');
     }
     if (f.consulta) l.push(`**En la consulta de fisioterapia.** ${f.consulta}`, '');
-    if (f.aviso) l.push(`> ⚠ ${f.aviso}`, '');
+    // Un aviso en dos párrafos (T9 de la revisión de la IC5): los dos en la cita.
+    if (f.aviso) l.push(`> ⚠ ${f.aviso.split('\n\n').join('\n>\n> ')}`, '');
   }
+}
+// Revisión de la IC5 (P1): la ficha del indicador principal, que no es un nodo.
+const fi = tema.vista.textos.fichaIndicador;
+if (fi) {
+  l.push('## Ficha del indicador principal', '', `### ${fi.titulo}`, '', `*${fi.tipo}.* La abren el indicador y «${fi.terminos.join('», «')}».`, '');
+  for (const a of fi.apartados) l.push(`**${a.titulo}.** ${a.texto}`, '');
+  l.push(`**${fi.tituloEnlaces}:** ${fi.enlaces.map((e) => `${modelo.nodos.find((n) => n.id === e.id)?.nombre ?? e.id} (${e.explicacion})`).join(' · ')}`, '');
+  if (fi.aviso) l.push(`> ⚠ ${fi.aviso}`, '');
 }
 
 // Fuera de la hipertensión, los casos de tratamiento van en «Qué mirar en cada caso».

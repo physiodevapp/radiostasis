@@ -3,7 +3,7 @@ import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, combinacionHipotetic
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
-import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
+import type { Caso, CorreccionReto, Escala, Estado, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
@@ -31,7 +31,10 @@ import './estilos.css';
 // La dirección elige el tema (#tema=…); sin él, o con uno que no existe, la hipertensión.
 // Todo lo del tema sale del registro: la interfaz no conoce ningún tema por su nombre.
 const tema = temaPorId(leerTema(location.hash).tema);
-const { modelo, fichas, retos, terminos, panelAnalitica } = tema;
+const { modelo, fichas, retos, panelAnalitica } = tema;
+/** Revisión de la IC5 (P1): la ficha del indicador principal, si el tema la tiene, y sus términos en los enlaces. */
+const fichaIndicador = tema.vista.textos.fichaIndicador;
+const terminos = fichaIndicador ? { ...tema.terminos, [fichaIndicador.id]: fichaIndicador.terminos } : tema.terminos;
 const { orientativos: valoresOrientativos, nota: notaValores } = tema.valores;
 const ordenCausas = tema.mandos.causas;
 const ordenFarmacos = tema.mandos.farmacos;
@@ -615,6 +618,7 @@ const ficha = crearFicha(modeloActual, {
   pieIA: (contexto, texto) => ia.pie(contexto, texto),
   valorOrientativo: (id, ctx) => (verValores ? textoOrientativo(id, ctx.valores) : null),
   ...(textosTema.farmacos ? { farmacos: { tipo: textosTema.farmacos.tipo, pestana: textosTema.farmacos.pestana } } : {}),
+  ...(fichaIndicador ? { indicador: { ...fichaIndicador, valor: (ctx: { valores: Estado }) => dial.anuncio(ctx.valores).replace(/\.$/, '') } } : {}),
   alVerCapas: () => {
     vasos.ponerCapas?.(true);
     vasos.raiz.scrollIntoView({ block: 'nearest' });
@@ -932,6 +936,8 @@ const listaVasoUl = h('ul', { class: 'lista-vaso', 'aria-label': vasos.etiquetaL
 vasos.cuerpo.append(listaVasoUl);
 
 const dial = crearIndicador(tema.vista.indicador, (id) => abrirFicha(id));
+// P2 de la revisión de la IC5: la etiqueta del perfil junto al título del dibujo central.
+if (dial.etiquetaCabecera) vasos.raiz.querySelector('.tarjeta-cabecera h2')?.after(dial.etiquetaCabecera);
 const ventanasSalida = new Map<string, Indicador>(
   determinantes.map((id) => [id, crearVentana(corto(id), 300, () => abrirFicha(id))]),
 );

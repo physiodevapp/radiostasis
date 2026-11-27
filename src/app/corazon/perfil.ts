@@ -4,7 +4,7 @@ import { h, idUnico, s } from '../dom';
 import { enPalabras } from '../formato';
 import { MOVIL } from '../hoja';
 import type { IndicadorPrincipal } from '../vista-central';
-import { CORTE_PERFIL, f1, LETRA_ESCALA, LIMITE_PERFIL, leerPerfil, PLANO, px, py } from './calculo';
+import { agruparEstela, CORTE_PERFIL, f1, LETRA_ESCALA, LIMITE_PERFIL, leerPerfil, PLANO, px, py } from './calculo';
 
 /**
  * Indicador principal de la insuficiencia cardíaca (fase IC5, decisión 3 de
@@ -13,7 +13,16 @@ import { CORTE_PERFIL, f1, LETRA_ESCALA, LIMITE_PERFIL, leerPerfil, PLANO, px, p
  * (gasto) ↑, con los cortes de `perfil.ts`, la franja de «límite» rayada, la
  * cruz de lo normal y la estela de las escalas anteriores. La etiqueta del
  * cuadrante va fuera del dibujo, en HTML: crece con la letra del navegador.
+ *
+ * Revisión de la IC5 (docs/insuficiencia-cardiaca/revision-ic5-fable.md, P1–P3):
+ * el plano abre la ficha propia del perfil (`perfil`); la etiqueta del
+ * cuadrante sale también en la cabecera de «Corazón» (`etiquetaCabecera`),
+ * como botón que baja hasta el plano, y los puntos de la estela a menos de un
+ * radio se funden en uno («M·D»; «M·D·E» si coinciden con el punto actual).
  */
+
+/** Id de la ficha del perfil (`vista.textos.fichaIndicador` del tema). */
+const FICHA_PERFIL = 'perfil';
 
 const FONDOS = { 'seco-caliente': '#2A2620', 'humedo-caliente': '#2E2A22', 'humedo-frio': '#30262A', 'seco-frio': '#262A30' } as const;
 const TEXTO = 'cz-perfil-texto';
@@ -23,7 +32,7 @@ export interface PuntoEstela {
   valores: Estado;
 }
 
-export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorPrincipal & { ponerEstela(puntos: PuntoEstela[], escala: Escala): void } {
+export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorPrincipal & { ponerEstela(puntos: PuntoEstela[], escala: Escala): void; etiquetaCabecera: HTMLElement } {
   const { x0, x1, y0, y1 } = PLANO;
   const xc = px(CORTE_PERFIL);
   const yc = py(-CORTE_PERFIL);
@@ -84,15 +93,19 @@ export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorP
 
   const nombre = h('span', { class: 'cz-perfil-nombre' });
   const cerca = h('span', { class: 'cz-perfil-cerca' });
-  const botonPlano = h('button', { type: 'button', class: 'dial-boton cz-perfil-boton', 'data-ficha': 'presionLlenado' }, dibujo);
+  const botonPlano = h('button', { type: 'button', class: 'dial-boton cz-perfil-boton', 'data-ficha': FICHA_PERFIL }, dibujo);
   const fCong = h('span');
   const fPerf = h('span');
   const botonCong = h('button', { type: 'button', class: 'leyenda', 'data-ficha': 'presionLlenado' }, h('span', { class: 'muestra cz-muestra-cong' }), 'Congestión ', fCong);
   const botonPerf = h('button', { type: 'button', class: 'leyenda', 'data-ficha': 'gc' }, h('span', { class: 'muestra cz-muestra-perf' }), 'Perfusión ', fPerf);
-  botonPlano.addEventListener('click', () => alAbrir?.('presionLlenado'));
+  botonPlano.addEventListener('click', () => alAbrir?.(FICHA_PERFIL));
   botonCong.addEventListener('click', () => alAbrir?.('presionLlenado'));
   botonPerf.addEventListener('click', () => alAbrir?.('gc'));
   const etiqueta = h('p', { class: 'cz-perfil-etiqueta', 'aria-live': 'off' }, nombre, cerca);
+  // P2 de la IC5: la etiqueta del cuadrante en la cabecera de «Corazón»; baja hasta el plano (en el móvil no sale: el plano va justo debajo).
+  const nombreCabecera = h('span', { class: 'cz-cabecera-nombre' });
+  const cercaCabecera = h('span', { class: 'cz-cabecera-cerca' });
+  const etiquetaCabecera = h('button', { type: 'button', class: 'cz-cabecera-perfil' }, nombreCabecera, cercaCabecera);
   const raiz = h('div', { class: 'dial dial-perfil' },
     h('p', { class: 'cz-perfil-titulo' }, 'Perfil hemodinámico'),
     etiqueta,
@@ -111,11 +124,17 @@ export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorP
   };
   ajustar();
   MOVIL.addEventListener('change', ajustar);
+  etiquetaCabecera.addEventListener('click', () => {
+    const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    raiz.scrollIntoView({ block: 'center', behavior: reducir ? 'auto' : 'smooth' });
+    botonPlano.focus({ preventScroll: true });
+  });
 
   const pastillaNombre = h('span', { class: 'pastilla-flecha' });
   let actual = leerPerfil({});
   return {
     raiz,
+    etiquetaCabecera,
     poner(v) {
       const l = leerPerfil(v);
       actual = l;
@@ -124,9 +143,12 @@ export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorP
       nombre.textContent = l.nombre;
       cerca.textContent = l.cerca;
       cerca.hidden = !l.cerca;
+      nombreCabecera.textContent = l.nombre;
+      cercaCabecera.textContent = l.cerca ? ` · ${l.cerca}` : '';
+      etiquetaCabecera.setAttribute('aria-label', `Perfil hemodinámico: ${l.nombre.toLowerCase()}${l.cerca ? `, ${l.cerca}` : ''}. Bajar hasta el plano del perfil`);
       fCong.textContent = flecha(l.congestion);
       fPerf.textContent = flecha(l.perfusion);
-      const texto = `Perfil hemodinámico: ${l.nombre.toLowerCase()}${l.cerca ? `, ${l.cerca}` : ''}. Congestión (presión de llenado): ${enPalabras(l.congestion)}. Perfusión (gasto cardíaco): ${enPalabras(l.perfusion)}. Abrir la ficha de la presión de llenado`;
+      const texto = `Perfil hemodinámico: ${l.nombre.toLowerCase()}${l.cerca ? `, ${l.cerca}` : ''}. Congestión (presión de llenado): ${enPalabras(l.congestion)}. Perfusión (gasto cardíaco): ${enPalabras(l.perfusion)}. Abrir la ficha del perfil hemodinámico`;
       botonPlano.setAttribute('aria-label', texto);
       botonCong.setAttribute('aria-label', `Congestión, presión de llenado: ${enPalabras(l.congestion)}. Abrir su ficha`);
       botonPerf.setAttribute('aria-label', `Perfusión, gasto cardíaco: ${enPalabras(l.perfusion)}. Abrir su ficha`);
@@ -142,10 +164,22 @@ export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorP
       }
       estela.setAttribute('d', lista.map((e, i) => `${i ? 'L' : 'M'}${e.x} ${e.y}`).join(''));
       const movil = MOVIL.matches;
-      huecos.replaceChildren(...lista.slice(0, -1).map((e) => s('g', { transform: `translate(${e.x} ${e.y})` },
-        s('circle', { r: movil ? 7 : 5.5, fill: '#1C1916', stroke: '#F2B544', 'stroke-width': 1.6 }),
-        s('text', { y: movil ? 4 : 3, 'text-anchor': 'middle', class: `${TEXTO} cz-estela-letra` }, e.letra),
-      )));
+      const radio = movil ? 7 : 5.5;
+      const grupos = agruparEstela(lista, radio, movil ? 15 : 8);
+      huecos.replaceChildren(...grupos.filter((g) => !g.actual || g.letras.length > 1).map((g) => {
+        const texto = g.letras.join('·');
+        if (g.actual) {
+          // Coinciden con el punto actual: las letras van encima de la bola.
+          return s('text', { x: g.x, y: f1(g.y - (movil ? 19 : 11)), 'text-anchor': 'middle', class: `${TEXTO} cz-estela-letra cz-estela-sobre` }, texto);
+        }
+        const ancho = g.letras.length > 1 ? f1(radio * 2 + (texto.length - 1) * (movil ? 5.2 : 4)) : radio * 2;
+        return s('g', { transform: `translate(${g.x} ${g.y})` },
+          g.letras.length > 1
+            ? s('rect', { x: f1(-ancho / 2), y: -radio, width: ancho, height: radio * 2, rx: radio, fill: '#1C1916', stroke: '#F2B544', 'stroke-width': 1.6 })
+            : s('circle', { r: radio, fill: '#1C1916', stroke: '#F2B544', 'stroke-width': 1.6 }),
+          s('text', { y: movil ? 4 : 3, 'text-anchor': 'middle', class: `${TEXTO} cz-estela-letra` }, texto),
+        );
+      }));
     },
     marcarFuera(saturado, marcar) {
       marcar(botonCong, saturado('presionLlenado'));

@@ -4,6 +4,8 @@
 // Además de la página, guarda el dibujo solo (`-dibujo.png`) y el perfil (`-perfil.png`).
 // Necesita el servidor en marcha (npm run dev o vite preview) y Playwright. Es una herramienta de revisión.
 // Con `reducedMotion: 'reduce'` el latido no arranca: la captura enseña los dos contornos fijos.
+// IC5b (revisión de Fable, P1–P3): `ficha-perfil` abre la ficha del perfil tocando el plano
+// (guarda también `-ficha.png`); `bajar-perfil` toca la etiqueta de la cabecera de «Corazón».
 //
 // «Letra grande»: imita el escalado de texto del navegador del móvil (Ajustes de
 // Chrome en Android → Accesibilidad → Tamaño del texto), con el que Edu ve el
@@ -29,6 +31,8 @@ const ESCENAS = [
   ['ic-c5-hipertension-fe-conservada', `${IC}&c=hipertensionCronica:1`],
   ['ic-c6-fe-conservada-mayor', `${IC}&c=hipertensionCronica:0.6,edad:1`],
   ['ic-c9-fibrilacion-ventriculo-rigido', `${IC}&c=fibrilacionAuricular:1,hipertensionCronica:0.6,edad:1`],
+  ['ic-c9-cabecera-baja-al-perfil', `${IC}&c=fibrilacionAuricular:1,hipertensionCronica:0.6,edad:1`, 'bajar-perfil'],
+  ['ic-c6-ficha-perfil', `${IC}&c=hipertensionCronica:0.6,edad:1`, 'ficha-perfil'],
   ['ic-c11-descompensacion-sal', `${IC}&c=danoMiocardio:0.4,sal:1`],
   ['ic-c13-sal-corazon-sano', `${IC}&c=sal:1`],
   ['ic-sano', IC],
@@ -63,7 +67,9 @@ for (const [vista, { letraGrande, ...opciones }] of Object.entries(VISTAS)) {
     await page.waitForTimeout(800);
     // Sin la tira «Caso compartido» (se abrió por enlace).
     await page.evaluate(() => document.querySelector('.tira-compartido:not([hidden]) .boton-ocultar')?.click());
-    if (pestana) await page.evaluate((p) => (document.getElementById(`pestana-${p}`) ?? document.getElementById(`pestana-panel-${p}`))?.click(), pestana);
+    if (pestana === 'ficha-perfil') await page.click('.cz-perfil-boton');
+    else if (pestana === 'bajar-perfil') await page.evaluate(() => document.querySelector('.cz-cabecera-perfil')?.click());
+    else if (pestana) await page.evaluate((p) => (document.getElementById(`pestana-${p}`) ?? document.getElementById(`pestana-panel-${p}`))?.click(), pestana);
     if (letraGrande) await page.evaluate(escalarTexto, letraGrande);
     await page.addStyleTag({ content: '*{animation-play-state:paused!important;transition:none!important}' });
     await page.waitForTimeout(500);
@@ -71,6 +77,7 @@ for (const [vista, { letraGrande, ...opciones }] of Object.entries(VISTAS)) {
     await page.screenshot({ path: `${carpeta}/${vista}-${nombre}.png`, fullPage: vista !== 'escritorio' && vista !== 'escritorio-1920-letra-grande' });
     const dibujo = page.locator('.vista-corazon, .vista-natremia, .vasos').first();
     if (await dibujo.count()) await dibujo.screenshot({ path: `${carpeta}/${vista}-${nombre}-dibujo.png` });
+    if (pestana === 'ficha-perfil') await page.locator('dialog.ficha[open]').first().screenshot({ path: `${carpeta}/${vista}-${nombre}-ficha.png` });
     const perfil = page.locator('.dial-perfil').first();
     if (await perfil.count()) await perfil.screenshot({ path: `${carpeta}/${vista}-${nombre}-perfil.png`, timeout: 3000 }).catch(() => {});
     console.log(`${vista}-${nombre}`, desborda > 0 ? `DESBORDA +${desborda}px` : 'ok', errores.join(' | '));
