@@ -219,6 +219,8 @@ export const articulos: Record<string, Articulo> = {
   '40272897': { cita: 'AlShanableh Z, Woodall A, Chisdak M, Yabes JG, Sterns RH, Weisbord SD, et al. Plasma Sodium Correction Rates in Patients with Severe Hyponatremia Treated with Hypertonic Saline with and without Proactive Desmopressin. Kidney360. 2025;6(9):1462-1471.', comprobado: 'resumen' },
   // Revisión de Fable de la N6c (Q3, U7 y U24), aprobada por Edu el 26 nov 2026.
   '41219109': { cita: 'Beck J. Treatment of chronic hyponatremia and controversy about osmotic demyelination syndrome. Best Pract Res Clin Endocrinol Metab. 2026;40(1):102067.', comprobado: 'resumen' },
+  // Revisión de la N8 (U4): objetivo de 6 a 8 y definición de sobrecorrección, en el aviso de corrección rápida.
+  '19523575': { cita: 'Sterns RH, Nigwekar SU, Hix JK. The treatment of hyponatremia. Semin Nephrol. 2009;29(3):282-99.', comprobado: 'resumen' },
   '2485268': { cita: 'Phillips PA, Rolls BJ, Ledingham JG, Morton JJ, Forsling ML. Angiotensin II-induced thirst and vasopressin release in man. Clin Sci (Lond). 1985;68(6):669-74.', comprobado: 'resumen' },
   // Fase N6 (natremia): tratamientos (relaciones 237–250), aviso de corrección rápida y casos 15–36.
   // Citas de PubMed (E-utilities, efetch) el 25 nov 2026; revisión de Fable 5.2 (R20) y borrador de la N6.

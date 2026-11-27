@@ -357,7 +357,12 @@ export interface CorreccionRapida {
   /** Nodo de la natremia (su valor en la partida decide el nivel). */
   natremia: string;
   /** Niveles, por la flecha de la natremia de partida. */
-  niveles: { nivel: NivelCorreccion; natremiaPartida: Flecha[]; titulo: string; texto: string }[];
+  /**
+   * Niveles, por la flecha de la natremia de partida; vale el primero que cumple.
+   * Revisión de la N8 (U3): con `subidaMinima`, el nivel exige además que la
+   * natremia haya subido al menos eso (en unidades del modelo) desde la partida.
+   */
+  niveles: { nivel: NivelCorreccion; natremiaPartida: Flecha[]; subidaMinima?: number; titulo: string; texto: string }[];
   /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
   fuentes: Frase[];
 }

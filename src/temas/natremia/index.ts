@@ -164,14 +164,16 @@ export const avisos: AvisosTema = {
   correccionRapida: {
     celula: 'volCerebro',
     natremia: 'natremia',
+    // Revisión de la N8 (U3, U4 de docs/natremia/revision-n8-fable.md): «riesgo» exige además una
+    // subida de la natremia de 0,4 o más (≈ 8 mmol/L con los valores orientativos); por debajo, «precaución».
     niveles: [
       {
-        nivel: 'riesgo', natremiaPartida: ['↓↓'], titulo: 'Corrección demasiado rápida',
-        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas, y a 8 si el riesgo es alto. Se puede frenar: mira la ficha de la desmopresina.',
+        nivel: 'riesgo', natremiaPartida: ['↓↓'], subidaMinima: 0.4, titulo: 'Corrección demasiado rápida',
+        texto: 'La natremia ha subido unos 8 mmol/L o más en 24 horas desde una hiponatremia crónica marcada. La célula del cerebro había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto; el objetivo es quedarse por debajo. Se puede frenar: mira la ficha de la desmopresina.',
       },
       {
-        nivel: 'precaucion', natremiaPartida: ['↓'], titulo: 'Subida rápida',
-        texto: 'La célula del cerebro, adaptada, se encoge por debajo de su tamaño: la subida ha sido rápida. Con una natremia de partida poco baja, el riesgo de desmielinización es menor. Las guías limitan la subida de la natremia a unos 10 mmol/L en las primeras 24 horas, y a 8 si el riesgo es alto.',
+        nivel: 'precaucion', natremiaPartida: ['↓', '↓↓'], titulo: 'La célula se encoge',
+        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, se encoge por debajo de su tamaño al subir la natremia: es lo que hace daño cuando se corrige demasiado deprisa. Con una subida pequeña o una natremia de partida poco baja, el riesgo de desmielinización es bajo. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto.',
       },
     ],
     fuentes: [
@@ -182,6 +184,9 @@ export const avisos: AvisosTema = {
       { pmid: '42946956', frase: 'initial serum sodium ≤ 105 meq/L [aOR 10.3, 95% confidence interval (CI) 3.3-32.3]' },
       // Q3 de la revisión de la N6c: unos 10, y 8 si el riesgo es alto (revisión de 2026; sustituye a 41589540, que se queda en el caso 20).
       { pmid: '41219109', frase: 'Current guidelines recommend limiting sodium correction to ≤ 10-12 mmol/L per 24 h (≤8 mmol/L in high-risk patients).' },
+      // U4 de la revisión de la N8: el objetivo (6 a 8) está por debajo del límite; definición de sobrecorrección.
+      { pmid: '19523575', frase: 'Accordingly, we suggest therapeutic goals of 6 to 8 mmol/L in 24 hours, 12 to 14 mmol/L in 48 hours, and 14 to 16 mmol/L in 72 hours.' },
+      { pmid: '19523575', frase: 'Virtually all investigators now agree that overcorrection of hyponatremia (which we define as 10 mmol/L in 24 hours, 18 mmol/L in 48 hours, and 20 mmol/L in 72 hours) risks iatrogenic brain damage.' },
       // R14: sin aviso al corregir deprisa una hipernatremia en adultos.
       { pmid: '30948456', frase: 'We did not find any evidence that rapid correction of hypernatremia is associated with a higher risk for mortality, seizure, alteration of consciousness, and/or cerebral edema in critically ill adult patients' },
     ],

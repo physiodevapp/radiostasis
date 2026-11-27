@@ -86,7 +86,8 @@ function cumple(i: Interaccion, activa: (id: string) => boolean, momento: Moment
  * Solo en «horas» con partida crónica: si la célula del cerebro, adaptada
  * (sin osmolitos), se encoge por debajo de su tamaño, con el nivel que toca a
  * la natremia de partida (`base`). Sin aviso si la natremia de partida no era
- * baja (la hipernatremia corregida deprisa no avisa, R14).
+ * baja (la hipernatremia corregida deprisa no avisa, R14). Revisión de la N8
+ * (U3): un nivel con `subidaMinima` exige además esa subida de la natremia.
  */
 export function avisoCorreccionRapida(
   reglas: AvisosTema,
@@ -99,7 +100,8 @@ export function avisoCorreccionRapida(
   if (!a || escala !== 'horas' || partida !== 'cronica' || !base) return undefined;
   if (!['↓', '↓↓'].includes(flecha(valores[a.celula] ?? 0))) return undefined;
   const inicial = flecha(base[a.natremia] ?? 0);
-  return a.niveles.find((n) => n.natremiaPartida.includes(inicial));
+  const subida = (valores[a.natremia] ?? 0) - (base[a.natremia] ?? 0);
+  return a.niveles.find((n) => n.natremiaPartida.includes(inicial) && (n.subidaMinima === undefined || subida >= n.subidaMinima - 1e-9));
 }
 
 /**

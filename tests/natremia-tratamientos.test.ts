@@ -208,6 +208,31 @@ describe('aviso de corrección rápida (R12–R14)', () => {
     expect(aviso({ accesoAgua: -1 }, 'dias')).toBe('no');
   });
 
+  it('U3 (revisión de la N8): «riesgo» exige una subida de 0,4 o más; por debajo, «precaución»', () => {
+    // SIADH crónico con hipertónico: a 0,7 la célula ya se encoge, pero la subida no llega a 0,4.
+    const a07 = sim({ adhAutonoma: 1, salinoHipertonico: 0.7 }, 'horas', 'cronica');
+    expect(a07.valores.natremia - a07.base!.natremia).toBeLessThan(0.4);
+    expect(aviso({ adhAutonoma: 1, salinoHipertonico: 0.7 }, 'horas', 'cronica')).toBe('precaucion');
+    const a09 = sim({ adhAutonoma: 1, salinoHipertonico: 0.9 }, 'horas', 'cronica');
+    expect(a09.valores.natremia - a09.base!.natremia).toBeGreaterThanOrEqual(0.4);
+    expect(aviso({ adhAutonoma: 1, salinoHipertonico: 0.9 }, 'horas', 'cronica')).toBe('riesgo');
+  });
+
+  it('U3: el caso 16 sigue en «riesgo» con margen y el 36 en «precaución»', () => {
+    const r16 = deCaso(16);
+    expect(r16.valores.natremia - r16.base!.natremia).toBeGreaterThan(0.45);
+    expect(aviso({ adhAutonoma: 1, salinoHipertonico: 1 }, 'horas', 'cronica')).toBe('riesgo');
+    const c36 = casosTratamiento.find((c) => c.id === 36)!;
+    expect(aviso({ ...c36.causas, ...c36.farmacos }, 'horas', 'cronica')).toBe('precaucion');
+  });
+
+  it('U3: los niveles con subida mínima la llevan en unidades del modelo (0,4)', () => {
+    const niveles = reglas.correccionRapida!.niveles;
+    expect(niveles[0]).toMatchObject({ nivel: 'riesgo', subidaMinima: 0.4 });
+    expect(niveles[1].natremiaPartida).toEqual(['↓', '↓↓']);
+    expect(niveles[1].titulo).toBe('La célula se encoge');
+  });
+
   it('el texto cita el límite de las guías (R13) y su fuente', () => {
     for (const n of reglas.correccionRapida!.niveles) expect(n.texto).toContain('unos 10 mmol/L en las primeras 24 horas');
     expect(reglas.correccionRapida!.fuentes.map((f) => f.pmid)).toContain('35852524');
