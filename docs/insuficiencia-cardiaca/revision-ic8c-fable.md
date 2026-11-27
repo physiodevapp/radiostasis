@@ -385,7 +385,7 @@ Requisito: las instantáneas pasan sin regenerar y ninguna clave, regla de aviso
 
 1. **Bibliografía y fuentes** (`src/fisiologia/bibliografia.ts`; `valores.ts` del tema): los 4 artículos del apartado 5. `fuentes` del reto 5 (o la alternativa). `npm run cotejar -- insuficiencia-cardiaca`.
 2. **Retos** (`retos.ts`): Y2–Y22 e Y25, y la D1. Test: añadir el 9 a la lista de la T3 (Y11); nada más cambia (las claves, los perfiles y los avisos son los mismos).
-3. **Notas e interacciones** (`notas.ts`): Z1, Z2 y Z5–Z8. El test de los 260 caracteres pasa con las longitudes dadas (la más larga, 255). Si algún test cita el título de la I6, actualizarlo.
+3. **Notas e interacciones** (`notas.ts`): Z1, Z2 y Z5–Z8. El test de los 260 caracteres pasa con las longitudes dadas (la más larga, 256). Si algún test cita el título de la I6, actualizarlo.
 4. **Valores** (`valores.ts`): Z10–Z16. El test de valores no mira las aclaraciones; sí puede mirar `normal` del gasto (Z13) y los textos sin cifra (Z11).
 5. **Interfaz** (`src/app/main.ts` y el dibujo del tema): Z17 (`orientativoPerfil`) y la **Y1** (rótulos del dibujo en un reto sin corregir).
 6. **Documentos generados y capturas:** `retos.md` (con Y26 e Y27 en `scripts/revision-retos.ts`), `revision-fichas.md`, `fuentes.md`, `notas-interaccion.md` (título de la I6); capturas de la Z19. Poner al principio de este documento la línea de aprobación y aplicación, y `CLAUDE.md` con su fila.
