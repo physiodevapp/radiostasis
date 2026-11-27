@@ -28,17 +28,26 @@ if (tema.id === 'natremia') {
   L.push('**Reglas** (vigiladas por `tests/retos-natremia.test.ts`): ningún reto es una «Combinación hipotética»; las claves son flechas del modelo en la escala y la partida del reto, y ningún valor vigilado está en el tope de escala; el aviso de corrección rápida sale solo en el reto 11 y el de hiponatremia del ejercicio solo en el 12.', '');
   L.push('**Reglas de redacción:** si el enunciado da 65 años o más, la edad va en la solución; si dice que come muy poco, la dieta pobre en solutos; si dice que no puede beber o bebe poco, el acceso al agua; si dice que bebe mucho, la polidipsia (T22; esta última no la puede comprobar el test).', '');
 }
+if (tema.id === 'insuficiencia-cardiaca') {
+  L.push('Fase IC8b. Borrador en `docs/insuficiencia-cardiaca/propuesta-ic8.md` y revisión de Fable 5.2 en `docs/insuficiencia-cardiaca/revision-ic8-fable.md` (T1–T13), aprobada por Edu el 27 nov 2026 con las opciones principales: la estenosis aórtica (reserva R2) en el sitio del 5. Textos provisionales hasta la IC8c.', '');
+  L.push('**Reglas** (vigiladas por `tests/retos-insuficiencia-cardiaca.test.ts`): ningún reto es una «Combinación hipotética»; las claves son flechas del modelo en la escala, la partida y el momento del reto, y ningún valor vigilado está en el tope de escala (tampoco en la partida ni en el reposo); el aviso de potasio alto sale solo en el reto 9 y «La presión no sube con el esfuerzo» solo en el 12; «Sesión no indicada» en ninguno; el perfil de cada reto, salvo el del 4 (el gasto está a 0,04 del corte).', '');
+  L.push('**Reglas de redacción:** si el enunciado da 65 años o más, la edad va en la solución; si dice que el paciente toma un tratamiento, está en la pestaña «Tratamientos» (si no, está vacía: en el reto 7 es la pista); el tipo de insuficiencia no se nombra si es la respuesta (T3); «Lo que lo delataba» no cita números de caso ni valores del modelo (T4).', '');
+  L.push('**Reto 7:** marcar también «sal alta» da «A medias», con «Sobra: sal alta»: es la lección (T7). **Reto 11:** tres causas (el nivel «dos» es «más de una», P4); la respuesta admite hasta tres.', '');
+}
 const conExtremos = tema.id !== 'hipertension' || retos.some((r) => Object.values(r.causas).some((x) => x < 0));
-L.push(`**Corrección:** acierto si la respuesta coincide con las causas; a medias si acierta alguna (aunque falte o sobre otra); fallo si no acierta ninguna. Se eligen una o dos causas.${conExtremos ? ' En una rueda de dos extremos cuenta el extremo (T1): SIADH y diabetes insípida central son la misma rueda, pero no la misma respuesta. En los retos del día de la prueba, la bebida está oculta y cuenta como una causa más (T2).' : ''}`, '');
+L.push(`**Corrección:** acierto si la respuesta coincide con las causas; a medias si acierta alguna (aunque falte o sobre otra); fallo si no acierta ninguna. ${tema.id === 'insuficiencia-cardiaca' ? 'Se eligen hasta tres causas (el reto 11 tiene tres). En la sal cuenta el extremo (alta o baja).' : 'Se eligen una o dos causas.'}${conExtremos && tema.id !== 'insuficiencia-cardiaca' ? ' En una rueda de dos extremos cuenta el extremo (T1): SIADH y diabetes insípida central son la misma rueda, pero no la misma respuesta. En los retos del día de la prueba, la bebida está oculta y cuenta como una causa más (T2).' : ''}`, '');
 const NOMBRE_ESCALA: Record<string, string> = { minutos: 'Minutos', horas: 'Horas', dias: 'Días', estable: 'Estado estable' };
-const NIVEL: Record<string, string> = { una: 'una causa', dos: 'dos causas', farmaco: 'con fármaco', prueba: 'el día de la prueba' };
+const NIVEL: Record<string, string> = { una: 'una causa', dos: tema.id === 'insuficiencia-cardiaca' ? 'más de una causa' : 'dos causas', farmaco: tema.id === 'insuficiencia-cardiaca' ? 'con tratamiento' : 'con fármaco', prueba: 'el día de la prueba', ejercicio: 'ejercicio' };
+const NOMBRE_MOMENTO: Record<string, string> = { antes: 'Antes', durante: 'Durante', despues: 'Al terminar' };
+const PARTIDA = tema.vista.textos.horas?.porDefecto ?? 'cronica';
+const diaDePrueba = (r: (typeof retos)[number]) => Object.keys(r.ejercicio ?? {}).some((id) => tema.mandos.prueba?.includes(id));
 const extremo = (id: string, x: number) => {
   const n = m.nodos.find((y) => y.id === id)!;
   return n.etiquetas && n.rango[0] < 0 && n.rango[1] > 0 ? `, ${n.etiquetas[x < 0 ? 0 : 1]}` : '';
 };
 for (const r of retos) {
-  const e = entradasDelReto(r);
-  const v = simular(m, { ...e.causas, ...e.farmacos, ...e.ejercicio }, e.escala, { variantes: r.variantes, ...(e.escala === 'horas' ? { partida: e.partida } : {}) }).valores;
+  const e = entradasDelReto(r, PARTIDA);
+  const v = simular(m, { ...e.causas, ...e.farmacos, ...e.ejercicio }, e.escala, { variantes: r.variantes, momento: e.momento, ...(e.escala === 'horas' ? { partida: e.partida } : {}) }).valores;
   const causas = Object.entries(r.causas).map(([id, x]) => `${nombre(id)} (${x}${extremo(id, x)}${r.variantes?.[id] ? `, ${m.nodos.find((n) => n.id === id)?.variantes?.find((va) => va.id === r.variantes![id])?.corto}` : ''})`);
   const ocultas = (r.ocultas ?? []).map((id) => `${nombre(id)} (${r.ejercicio?.[id]}${extremo(id, r.ejercicio?.[id] ?? 0)}), oculta`);
   const farm = r.farmacos ? ` · ${tema.vista.textos.farmacos ? 'tratamiento' : 'fármaco'}: ${Object.keys(r.farmacos).map(nombre).join(', ')}` : '';
@@ -46,7 +55,9 @@ for (const r of retos) {
   const ej = visibles.length ? ` · a la vista: ${visibles.map(([id, x]) => `${nombre(id)} (${x})`).join(', ')}` : '';
   L.push(`## Reto ${r.id} · ${NIVEL[r.nivel]}`, '');
   L.push(`**Solución:** ${[...causas, ...ocultas].join(' + ')}${farm}${ej}`, '');
-  if (tema.id !== 'hipertension') L.push(`**Escala:** ${NOMBRE_ESCALA[e.escala]}${e.escala === 'horas' ? (r.ejercicio ? ' (el día de la prueba)' : `, partida ${e.partida === 'aguda' ? 'aguda' : 'crónica'}`) : ''}`, '');
+  if (tema.id !== 'hipertension') L.push(e.momento !== 'antes'
+    ? `**Momento:** ${NOMBRE_MOMENTO[e.momento]} la sesión (desde el estado estable)`
+    : `**Escala:** ${NOMBRE_ESCALA[e.escala]}${e.escala === 'horas' ? (diaDePrueba(r) ? ' (el día de la prueba)' : `, partida ${e.partida === 'aguda' ? 'aguda' : 'crónica'}`) : ''}`, '');
   L.push(`**Enunciado:** ${r.enunciado}`, '');
   L.push('**Pistas:**', '', ...r.pistas.map((p, i) => `${i + 1}. ${p}`), '');
   L.push('**Lo que lo delataba:**', '', ...r.delata.map((d) => `- ${d}`), '');
@@ -60,7 +71,7 @@ L.push('- Los mandos de las causas, su valor y la pastilla de frecuencia: el pan
 if (retos.some((r) => r.ocultas?.length)) L.push('- En los retos del día de la prueba, la rueda de la bebida (en «Ejercicio»): su placa se elige como una causa, «Bebió de más» o «No bebió». La prueba y el calor se ven.');
 // Y19 de la revisión de la N8c.
 if (retos.some((r) => r.ocultas?.length)) L.push('- En los retos del día de la prueba, también la flecha de «Bebida» del dibujo, el ritmo de sus gotas y la fila «Gotas de la bebida»: llevan «?» y las gotas caen al ritmo normal. La sed se ve.');
-if (tema.id !== 'hipertension') L.push('- Se puede cambiar la escala y la partida (T3): si no son las del reto, una línea lo dice y un botón vuelve a ellas.');
+if (tema.id !== 'hipertension') L.push(`- Se puede cambiar la escala y la partida (T3)${retos.some((r) => r.momento) ? ' y el momento de la sesión' : ''}: si no son las del reto, una línea lo dice y un botón vuelve a ellas.`);
 if (m.nodos.some((n) => n.variantes?.length)) L.push('- La franja de la lateralidad de la estenosis y la variante en su placa (fase 7).');
 L.push('- El selector de casos, «Compartir», la «Combinación hipotética», los avisos de interacción y las notas entre causas (nombrarían la causa).');
 L.push('- En las fichas, el valor de todas las causas (activas o no, para que no se adivinen por eliminación), su peso en «La mueven» y «Mueve a», y su nombre en «En este caso» («una causa oculta»).');

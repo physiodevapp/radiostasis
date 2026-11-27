@@ -186,6 +186,16 @@ if (interacciones.length) l.push('');
 // Fase N8: en la natremia, también las notas entre causas (en la hipertensión están en docs/notas-interaccion.md).
 const notasTema = tema.id === 'hipertension' ? [] : modelo.avisos?.notas ?? [];
 if (notasTema.length) l.push('## Notas entre causas (fase N8)', '', ...notasTema.map((i) => `- **${i.titulo}** (${condiciones(i)}${i.signo ? `; extremo: ${Object.entries(i.signo).map(([id, x]) => `${id} ${x > 0 ? '+' : '−'}`).join(', ')}` : ''}): ${i.texto}`), '');
+// Fase IC8b: los textos de los valores orientativos (solo la insuficiencia cardíaca, para la revisión de la IC8c).
+if (tema.id === 'insuficiencia-cardiaca') {
+  const vo = tema.valores.orientativos;
+  l.push('## Valores orientativos (fase IC8b)', '', 'Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opción de Ajustes); en «sin cifra», lo que se dice en lugar de la cifra.', '');
+  for (const [id, d] of Object.entries(vo)) {
+    const sin = d.sinCifra ? ` Sin cifra: ${Object.entries(d.sinCifra).map(([k, t]) => `${k}, «${t}»`).join('; ')}.` : '';
+    l.push(`- **${modelo.nodos.find((n) => n.id === id)?.nombre ?? id}** (${d.unidad}; normal ${d.normal}): ${d.aclaracion ?? '—'}.${sin}`);
+  }
+  l.push('', `**Nota fija (Ajustes):** ${tema.valores.nota}`, '');
+}
 
 if (capasVaso.length) {
   l.push('## Rotular capas', '');

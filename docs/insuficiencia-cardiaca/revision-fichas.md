@@ -781,6 +781,41 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 - **IECA con ARNI** (contraindicado; ieca + arni): El IECA y el ARNI no se dan juntos: los dos suben la bradicinina y el riesgo de angioedema.
 - **ARA-II con ARNI** (contraindicado; ara2 + arni): El ARNI ya lleva un ARA-II (el valsartán): juntos doblan el bloqueo.
+- **IECA con ARA-II** (precaucion; ieca + ara2): Juntos no mejoran la supervivencia y dan más efectos adversos (tensión baja, riñón, potasio). Con un antagonista de mineralocorticoides, menos aún. El simulador no lo enseña: con los dos baja algo más la congestión y el potasio no cambia.
+- **Asa y tiazida** (precaucion; tiazida + diureticoAsa): Juntas sacan más líquido cuando el asa sola no basta, pero bajan el potasio y pueden empeorar el riñón. Hay que vigilar la analítica. En «Horas» el simulador solo enseña la bajada del potasio.
+- **Asa y tiazida** (precaucion; tiazida + asaIntravenosa + sin diureticoAsa + solo en horas): Juntas sacan más líquido cuando el asa sola no basta, pero bajan el potasio y pueden empeorar el riñón. Hay que vigilar la analítica. En «Horas» el simulador solo enseña la bajada del potasio.
+- **Nitroglicerina en la estenosis aórtica** (precaucion; nitroglicerina + estenosisAortica + solo en horas): El ventrículo de la estenosis depende de su llenado: si la nitroglicerina vacía las venas, el gasto y la tensión pueden caer. Se usa con mucha precaución.
+- **El betabloqueante, en plena descompensación** (precaucion; betabloqueante + danoMiocardio + solo en horas): Recién empezado resta fuerza al corazón en horas. Los pilares se empiezan con el paciente estable. Si ya lo tomaba, en general se mantiene.
+- **Nitroglicerina en la FE conservada** (nota; nitroglicerina + hipertensionCronica + sin danoMiocardio + solo en horas): El ventrículo rígido depende de su llenado. Al quitarle precarga, la tensión cae más y el gasto mejora menos que en la FE reducida. La nitroglicerina se usa, pero con la tensión vigilada.
+
+## Notas entre causas (fase N8)
+
+- **La sal descompensa** (danoMiocardio + sal; extremo: sal +): Con el corazón enfermo, la sal de más solo sale cuando ya se ha acumulado mucho volumen. Comer salado es, con dejar el tratamiento, un desencadenante frecuente de ingreso.
+- **Muy poca sal** (danoMiocardio + sal; extremo: sal −): Comer muy poca sal quita congestión, pero baja algo el gasto y sube la renina, como en el corazón sano. En pacientes estables que ya comían poca, bajarla aún más no redujo los ingresos ni las muertes.
+- **El corazón y el riñón** (danoMiocardio + caidaFiltracion): El riñón enfermo retiene sodio y agua, y la congestión de las venas lo daña más. El NT-proBNP sube por los dos: con la creatinina alta, no se lee igual.
+- **La edad y la hipertensión** (edad + hipertensionCronica): Cada una vuelve algo rígido el ventrículo; juntas, lo bastante para que se llene con presión alta aunque se contraiga bien. Es la FE conservada, la más frecuente en los mayores.
+- **La fibrilación en el ventrículo rígido** (fibrilacionAuricular + hipertensionCronica): El ventrículo rígido necesita la contracción de la aurícula y una diástole larga. La fibrilación rápida le quita las dos: sube mucho la presión de llenado y baja el gasto.
+- **La fibrilación en el corazón débil** (fibrilacionAuricular + danoMiocardio): En la FE reducida la fibrilación rápida quita parte del gasto que quedaba y, mantenida, debilita más el ventrículo. Cada una sola se equilibra; juntas, el simulador no encuentra equilibrio: es una descompensación.
+- **Dos cargas a la vez** (estenosisAortica + hipertensionCronica): La estenosis aórtica y la hipertensión obligan al ventrículo a empujar contra dos obstáculos seguidos. Engruesa más y se llena con más presión. La tensión alta no quiere decir que la estenosis sea leve.
+- **La fibrilación en la estenosis aórtica** (estenosisAortica + fibrilacionAuricular): El ventrículo engrosado de la estenosis depende de la aurícula para llenarse. La fibrilación sube la presión de llenado y baja el gasto, y empeora el pronóstico.
+- **Dos motivos para un NT-proBNP alto** (edad + caidaFiltracion): El NT-proBNP sube con la edad y con la enfermedad renal aunque el corazón esté bien. Con las dos, puede pasar de 125 pg/mL sin congestión. Por eso en la urgencia los cortes suben con la edad.
+
+## Valores orientativos (fase IC8b)
+
+Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opción de Ajustes); en «sin cifra», lo que se dice en lugar de la cifra.
+
+- **NT-proBNP** (pg/mL; normal < 125): fuera de la urgencia, por debajo de 125 descarta la insuficiencia cardíaca; en la urgencia, por debajo de 300 la descarta y la confirman 450, 900 o 1800 según la edad (menos de 50, de 50 a 75 y más de 75 años). Sube con la edad, con la enfermedad renal y con la fibrilación auricular; la obesidad lo baja. Sin cifra: minutos, «tarda horas en subir»; horas, «en horas apenas cambia»; sesion, «no se mide durante la sesión».
+- **Fracción de eyección (FEVI)** (%; normal ≥ 50): reducida hasta 40 %, ligeramente reducida de 41 a 49 % y conservada desde 50 %. «Mejorada»: la que estaba en 40 % o menos, sube al menos 10 puntos y pasa de 40 %.
+- **Presión de llenado izquierda (congestión pulmonar)** (mmHg; normal < 15): como presión capilar pulmonar, en reposo. En el catéter, la congestión se marca por encima de 18; en el esfuerzo, 25 o más es la de la FE conservada. En la clínica se estima con la exploración, no con un catéter.
+- **Gasto cardíaco (GC)** (L/min/m²; normal ≈ 2,5–4): como índice cardíaco, en reposo. El simulador llama «frío» a cualquier gasto por debajo de lo normal; el corte clásico del catéter, 2,2 L/min/m², es mucho más bajo: aquí es la flecha doble.
+- **Natremia** (mmol/L; normal 135–145): en la insuficiencia cardíaca la hiponatremia (por debajo de 135) es frecuente al ingreso y empeora el pronóstico; suele ser por dilución y leve.
+- **Potasio plasmático** (mmol/L; normal 3,5–5,0): en la insuficiencia cardíaca, el más seguro está entre 4,2 y 5,0. Con los pilares el simulador lo deja en 5,0–5,4; en los ensayos del antagonista, la mayoría de los pacientes queda por debajo de 5,0 y solo 1 de cada 9 pasa de 5,5.
+- **Creatinina plasmática** (mg/dL; normal 0,6–1,2): depende del sexo, la masa muscular y el laboratorio.
+- **Sodio urinario** (mmol/L; normal > 30): en una muestra aislada no tiene rango normal: depende de la sal y del diurético. Por debajo de 30 el riñón guarda sodio. Tras el diurético, por debajo de 50–70 mmol/L la respuesta es insuficiente.
+- **Diuresis** (mL/día; normal 800–2000): depende sobre todo de lo que se beba.
+- **Capacidad funcional (VO₂ pico)** (mL/kg/min; normal según la edad y el sexo): como consumo de oxígeno pico (VO2 pico). Por debajo de 14 es muy baja (el corte del trasplante). El simulador exagera la subida con el entrenamiento: en los ensayos la mejora es modesta, de unos 0,4 mL/kg/min de mediana, y aun así se asocia a menos ingresos.
+
+**Nota fija (Ajustes):** El simulador calcula flechas, no cifras. Con esta opción, cada flecha se traduce a una cifra típica para dar una idea del orden de magnitud. Cifras orientativas: sirven para situar el cuadro, no para decidir sobre un paciente. El NT-proBNP no lleva cifra en «Minutos», en «Horas» ni durante la sesión: en el paciente cambia más despacio que en el simulador.
 
 ## Qué mirar en cada caso
 
