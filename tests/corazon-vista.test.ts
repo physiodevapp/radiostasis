@@ -1,0 +1,190 @@
+import { describe, expect, it } from 'vitest';
+import { calcularDibujo, fasesLatido, leerPerfil, tiraRitmo, VI } from '../src/app/corazon/calculo';
+import { simular } from '../src/motor/motor';
+import type { Escala } from '../src/motor/tipos';
+import { insuficienciaCardiaca as m } from '../src/temas/insuficiencia-cardiaca';
+import { cercaDelLimite, perfilHemodinamico } from '../src/temas/insuficiencia-cardiaca/perfil';
+import { fichas } from '../src/temas/insuficiencia-cardiaca/fichas';
+import { temaInsuficienciaCardiaca as tema } from '../src/temas/insuficiencia-cardiaca/tema';
+import { terminos } from '../src/temas/insuficiencia-cardiaca/terminos';
+import * as vista from '../src/temas/insuficiencia-cardiaca/vista';
+import { temaPorId } from '../src/temas/registro';
+
+/**
+ * Fase IC5: la vista «corazón» y el perfil hemodinámico
+ * (docs/insuficiencia-cardiaca/vista-ic4.md, «Tests que conviene añadir»).
+ */
+const casoDe = (id: number) => m.casos.find((c) => c.id === id)!;
+const escalaDe = (id: number): Escala => casoDe(id).esperado[0].escala;
+const valores = (id: number) => simular(m, casoDe(id).causas, escalaDe(id)).valores;
+const dibujo = (id: number) => calcularDibujo(valores(id), casoDe(id).causas, escalaDe(id));
+const normal = calcularDibujo(simular(m, {}, 'estable').valores, {}, 'estable');
+const salMuyBaja = simular(m, { sal: -1 }, 'estable').valores;
+
+describe('lo que el dibujo tiene que distinguir', () => {
+  it('la cavidad: el caso 3 mayor que el 2, y el 2 que el 1', () => {
+    expect(dibujo(3).rx).toBeGreaterThan(dibujo(2).rx);
+    expect(dibujo(2).rx).toBeGreaterThan(dibujo(1).rx);
+  });
+
+  it('el 5: cavidad menor que la normal y pared más gruesa que la del 3', () => {
+    expect(dibujo(5).rx).toBeLessThan(normal.rx);
+    expect(dibujo(5).g).toBeGreaterThan(dibujo(3).g);
+  });
+
+  it('el 5 se vacía más que el 3 (sSist menor)', () => expect(dibujo(5).sSist).toBeLessThan(dibujo(3).sSist));
+
+  it('pulmón seco en el 13 y el 15; con líquido en el 1', () => {
+    expect(dibujo(13).liquido).toBe(0);
+    expect(dibujo(15).liquido).toBe(0);
+    expect(dibujo(1).liquido).toBeGreaterThan(0);
+  });
+
+  it('aurícula tensa en el 5 y normal en el 13', () => {
+    expect(dibujo(5).tensa).toBe(true);
+    expect(dibujo(13).tensa).toBe(false);
+  });
+
+  it('sin edemas en el 1; a tope (con fóvea) en el 3 y el 11', () => {
+    expect(dibujo(1).edema).toBe(0);
+    expect(dibujo(3).edema).toBeGreaterThan(0.9);
+    expect(dibujo(11).edema).toBeGreaterThan(0.9);
+  });
+
+  it('la válvula estrecha solo en el 7', () => {
+    for (const c of m.casos) expect(dibujo(c.id).apertura < 22, `caso ${c.id}`).toBe(c.id === 7);
+  });
+
+  it('las arterias más estrechas en el 5 que en el 7', () => expect(dibujo(5).calibreArt).toBeLessThan(dibujo(7).calibreArt));
+
+  it('ritmo irregular en el 8, el 9 y el 10 (llevan la fibrilación); regular en el 1 y el 5', () => {
+    for (const id of [8, 9, 10]) expect(dibujo(id).conFA, `caso ${id}`).toBe(true);
+    for (const id of [1, 5]) expect(dibujo(id).conFA, `caso ${id}`).toBe(false);
+    expect(new Set(dibujo(8).RR).size).toBeGreaterThan(1);
+    expect(new Set(dibujo(1).RR).size).toBe(1);
+  });
+
+  it('fibrosis solo con remodelado (el 3); el 1 sin trama', () => {
+    expect(dibujo(3).nFibrosis).toBeGreaterThan(5);
+    expect(dibujo(1).nFibrosis).toBe(0);
+  });
+
+  it('lo normal: el tamaño de referencia y nada alterado', () => {
+    expect(normal.rx).toBe(VI.rx);
+    expect(normal.liquido).toBe(0);
+    expect(normal.edema).toBe(0);
+    expect(normal.tensa).toBe(false);
+  });
+});
+
+describe('el perfil hemodinámico', () => {
+  it('«cerca de…» en el 8, el 15 y la sal muy baja; fuera de la franja en el 6', () => {
+    expect(leerPerfil(valores(8)).cerca).toBe('cerca de frío');
+    expect(leerPerfil(valores(15)).cerca).toBe('cerca de húmedo');
+    expect(leerPerfil(salMuyBaja).cerca).toBe('cerca de caliente');
+    expect(leerPerfil(salMuyBaja).perfil).toBe('seco-frio');
+    expect(leerPerfil(valores(6)).cerca).toBe('');
+  });
+
+  it('cercaDelLimite: los dos cortes a la vez', () => {
+    const p = perfilHemodinamico({ presionLlenado: 0.16, gc: -0.16 });
+    expect(cercaDelLimite(p)).toBe('cerca de seco y cerca de caliente');
+  });
+
+  it('el punto se queda en el plano y marca la muesca si se sale', () => {
+    const l = leerPerfil({ presionLlenado: 3, gc: -3 });
+    expect(l.fuera).toBe(true);
+    expect(l.x).toBeLessThanOrEqual(304);
+    expect(l.y).toBeLessThanOrEqual(224);
+    expect(leerPerfil(valores(3)).fuera).toBe(false);
+  });
+});
+
+describe('la vista no se rompe', () => {
+  it('con valores extremos o sin números', () => {
+    for (const x of [-5, -1, 0, 1, 5, NaN]) {
+      const s = Object.fromEntries(m.nodos.map((n) => [n.id, x]));
+      const d = calcularDibujo(s, { estenosisAortica: x, fibrilacionAuricular: x }, 'estable');
+      for (const k of ['rx', 'ry', 'g', 'sSist', 'sPared', 'rA', 'apertura', 'chorro', 'calibreArt', 'luzVena', 'yugular', 'T'] as const)
+        expect(Number.isFinite(d[k]) && d[k] > 0, `${k} con ${x}`).toBe(true);
+      expect(d.contornoA).not.toMatch(/NaN/);
+      expect(tiraRitmo(d, 438, 322, 208)).not.toMatch(/NaN/);
+    }
+  });
+
+  it('el latido: fotogramas ordenados de 0 a 1 y un ciclo de seis latidos', () => {
+    for (const id of [1, 8]) {
+      const f = fasesLatido(dibujo(id));
+      for (const l of [f.cavidad, f.pared, f.chorro, f.auricula].filter((x) => x.length)) {
+        expect(l[0].offset).toBe(0);
+        expect(l[l.length - 1].offset).toBe(1);
+        for (let i = 1; i < l.length; i++) expect(l[i].offset).toBeGreaterThanOrEqual(l[i - 1].offset);
+      }
+      expect(f.duracion).toBeGreaterThan(0);
+    }
+    // Con fibrilación la aurícula no se contrae (tiembla).
+    expect(fasesLatido(dibujo(8)).auricula).toEqual([]);
+  });
+
+  it('lector de pantalla: lo que se ve, con su flecha', () => {
+    expect(dibujo(3).descripcion).toMatch(/Ventrículo grande .*con fibrosis.*pulmón con líquido.*edemas/);
+    expect(dibujo(8).descripcion).toMatch(/fibrilando.*irregular/);
+    expect(dibujo(7).descripcion).toMatch(/Válvula aórtica estrecha/);
+  });
+});
+
+describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
+  const ids = new Set(m.nodos.map((n) => n.id));
+  it('está en el registro: la dirección lo abre, con el corazón y el perfil', () => {
+    expect(temaPorId('insuficiencia-cardiaca').id).toBe('insuficiencia-cardiaca');
+    expect(tema.vista.central.tipo).toBe('corazon');
+    expect(tema.vista.indicador).toBe('perfil');
+  });
+
+  it('sin tratamientos, ejercicio, retos ni valores orientativos todavía (IC6–IC8)', () => {
+    expect(tema.mandos.farmacos).toEqual([]);
+    expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual([]);
+    expect(tema.retos).toEqual([]);
+    expect(Object.keys(tema.valores.orientativos)).toEqual([]);
+  });
+
+  it('los 7 mandos son las causas y los grupos contienen los 21 mecanismos una vez', () => {
+    expect([...vista.ordenCausas].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'causa').map((n) => n.id).sort());
+    const enGrupos = vista.gruposMecanismos.flatMap((g) => g.nodos);
+    expect(enGrupos.sort()).toEqual(m.nodos.filter((n) => n.tipo === 'mecanismo').map((n) => n.id).sort());
+  });
+
+  it('una ficha por nodo, ninguna de más, y nombre corto de todos', () => {
+    expect(Object.keys(fichas).sort()).toEqual([...ids].sort());
+    for (const id of ids) expect(vista.nombreCorto[id], id).toBeTruthy();
+  });
+
+  it('todos los ids de la vista y de los términos existen', () => {
+    for (const id of [...vista.determinantes, ...vista.propiedades.map((p) => p.nodo), ...Object.keys(terminos), ...tema.panelAnalitica])
+      expect(ids.has(id), id).toBe(true);
+  });
+
+  it('cada caso tiene su «Qué mirar» y no sobra ninguno', () => {
+    expect(Object.keys(vista.queMirar).map(Number).sort((a, b) => a - b)).toEqual(m.casos.map((c) => c.id).sort((a, b) => a - b));
+  });
+
+  it('cada causa tiene texto para sus casos y los «En este caso» son de casos que existen', () => {
+    const casos = new Set(m.casos.map((c) => c.id));
+    for (const c of m.casos) for (const id of Object.keys(c.causas)) expect(fichas[id].enCaso?.[c.id], `${id} · caso ${c.id}`).toBeTruthy();
+    for (const [id, f] of Object.entries(fichas)) for (const c of Object.keys(f.enCaso ?? {})) expect(casos, `${id} · caso ${c}`).toContain(Number(c));
+  });
+
+  it('las animaciones existen', () => {
+    for (const [id, f] of Object.entries(fichas)) if (f.animacion) expect(['adh', 'aldosterona', 'renina', 'frankStarling'], id).toContain(f.animacion);
+  });
+
+  it('los errores frecuentes IC-E1–E9, E13 y E14 salen en las fichas («Un error frecuente»)', () => {
+    const avisos = Object.values(fichas).map((f) => f.aviso ?? '').filter((a) => /error frecuente/.test(a));
+    expect(avisos.length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('sin cifras de laboratorio ni de catéter (mmHg, pg/mL, mmol/L)', () => {
+    const textos = JSON.stringify([fichas, vista.queMirar, vista.textos]);
+    expect(textos).not.toMatch(/mmHg|pg\/mL|mmol\/L/);
+  });
+});
