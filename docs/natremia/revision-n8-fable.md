@@ -1,5 +1,7 @@
 # Revisión de la fase N8 de la natremia (uso docente)
 
+**Aprobada por Edu el 27 nov 2026 con las opciones principales** (T1 A en los dos temas, T2 A con R3 dentro: 13 retos, T16 sin la nota 10, U3 y U4 con la subida mínima de 0,4, etc.). Aplicada en la N8b (`docs/plan.md`).
+
 27 nov 2026 · Fable 5.2 · rama `n8-uso-docente`, commit `da9ab4a` · revisión fisiológica, docente y de fuentes de `docs/natremia/propuesta-n8.md` (retos, notas de interacción, interacciones de tratamientos, P1–P9) y de `docs/natremia/valores-orientativos.md` (anclas, bandas, V1–V10). **Solo este documento:** no se ha tocado código, datos, tests ni los dos borradores.
 
 Las decisiones van numeradas: **T1–T22** (retos, notas e interacciones) y **U1–U12** (valores orientativos). Cada una lleva opción principal y alternativa. **[MODELO]** marca lo que cambia el modelo o un aviso: solo la U3 (y la U4, que es su texto).
