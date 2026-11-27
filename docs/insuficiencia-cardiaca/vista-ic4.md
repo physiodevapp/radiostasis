@@ -1,6 +1,6 @@
 # Vista de la insuficiencia cardíaca: «corazón» y perfil hemodinámico (fase IC4, diseño)
 
-27 nov 2026 · Ronda de diseño del encargo `docs/insuficiencia-cardiaca/encargo-ic4-diseno.md`, con el sistema visual «Radiostasis» (colores, tipografía y componentes copiados del encargo y de los lienzos de la hipertensión y la natremia). **No está programada:** la programa la IC5 en `src/app/corazon/`. Los textos son provisionales y los revisa Fable 5.2 en la IC5.
+27 nov 2026 · Ronda de diseño del encargo `docs/insuficiencia-cardiaca/encargo-ic4-diseno.md`, con el sistema visual «Radiostasis» (colores, tipografía y componentes copiados del encargo y de los lienzos de la hipertensión y la natremia). **Programada en la IC5** (27 nov 2026) en `src/app/corazon/`, con las recomendaciones de las dudas 2–5. Los textos son provisionales y los revisa Fable 5.2 en la IC5.
 
 ## Dónde está el diseño
 
