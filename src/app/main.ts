@@ -5,6 +5,7 @@ import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultas
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Estado, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { textoSinCifra, traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
+import { CORTE_PERFIL } from './corazon/calculo';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
 import { iniciarAmpliarIA } from './ampliar-ia';
@@ -1936,13 +1937,16 @@ function orientativo(id: string, valores: Record<string, number>): (Traduccion &
 /**
  * Fase IC8b (U4 de la revisión de la IC8): en la ficha del perfil, las cifras de
  * los dos ejes (presión capilar e índice cardíaco), si el tema las traduce, y
- * que «frío» no es el 2,2 del catéter.
+ * que «frío» no es el 2,2 del catéter. Z17 de la IC8c: los dos cortes del
+ * simulador (las cifras de la flecha «↑» y «↓», de las anclas: ≈ 15 mmHg y
+ * ≈ 2,8 L/min/m²) y los dos del catéter.
  */
 function orientativoPerfil(valores: Record<string, number>): string | null {
   const ejes: [string, string][] = [['presionLlenado', 'presión capilar'], ['gc', 'índice cardíaco']];
-  const partes = ejes.filter(([id]) => valoresOrientativos[id]).map(([id, nombre]) => `${nombre} ${orientativo(id, valores)!.texto}`);
-  if (!partes.length) return null;
-  return `${partes.join(' · ')}. Los cortes del catéter son 18 mmHg y 2,2 L/min/m². El simulador llama «frío» a cualquier gasto por debajo de lo normal: el 2,2 es aquí la flecha doble.`;
+  if (!ejes.every(([id]) => valoresOrientativos[id])) return null;
+  const partes = ejes.map(([id, nombre]) => `${nombre} ${orientativo(id, valores)!.texto}`);
+  const corte = (id: string, v: number) => traducir(v, valoresOrientativos[id], reglasAvisos.fueraDeRango.umbral).texto;
+  return `${partes.join(' · ')}. En el simulador, «húmedo» empieza en ${corte('presionLlenado', CORTE_PERFIL)} y «frío», por debajo de ${corte('gc', -CORTE_PERFIL)}. Los cortes clásicos del catéter son más exigentes: 18 mmHg y 2,2 L/min/m².`;
 }
 function pintarValores(v: Record<string, number>) {
   app.classList.toggle('con-valores', verValores);
@@ -2021,7 +2025,8 @@ function actualizar() {
   dial.poner(v, resultado.base);
   pintarEstela();
   // Y18 (revisión de la N8c): con la bebida oculta del reto sin corregir, el dibujo no la enseña.
-  vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0 });
+  // Y1 (revisión de la IC8c): en un reto sin corregir, los rótulos del dibujo no nombran la causa.
+  vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0, causasOcultas: enReto() });
   for (const p of listaVaso) {
     // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.
     const deVista = p.deVista ? vasos.valorLista?.(p.deVista) : undefined;

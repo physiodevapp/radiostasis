@@ -47,6 +47,12 @@ export interface ContextoVista {
    * «Bebida ?», gotas al ritmo normal y «?» en su fila. La sed se queda.
    */
   bebidaOculta?: boolean;
+  /**
+   * Y1 de la revisión de la IC8c: en un reto sin corregir, los rótulos del dibujo
+   * no nombran la causa («estrecha» en la válvula aórtica, «fibrila» en la
+   * aurícula). La forma del dibujo no cambia: leerla es el reto.
+   */
+  causasOcultas?: boolean;
 }
 
 /**

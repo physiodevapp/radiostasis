@@ -304,7 +304,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       raiz.classList.toggle('con-aviso', !!aviso);
     },
     poner(valores, ctx) {
-      const d = calcularDibujo(valores, ctx.entradas, ctx.escala);
+      const d = calcularDibujo(valores, ctx.entradas, ctx.escala, !!ctx.causasOcultas);
       ultimo = d;
       // Venas, yugular y tobillos.
       for (const [el, w] of [[venaBorde, d.luzVena + 6], [venaLuz, d.luzVena], [bajadaBorde, d.luzVena + 6], [bajadaLuz, d.luzVena]] as const) el.setAttribute('stroke-width', String(w));
@@ -369,15 +369,18 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       estadoPulmon.textContent = d.liquido > 0 ? 'líquido en los alvéolos' : 'seco';
       fAuricula.textContent = d.f.pll;
       fAuriculaM.textContent = d.f.pll;
-      estadoAuricula.textContent = d.conFA ? 'fibrila: no se contrae' : d.tensa ? 'tensa' : 'presión normal';
-      estadoAuriculaM.textContent = d.conFA ? 'fibrila' : d.tensa ? 'tensa' : 'normal';
+      // Y1 de la IC8c: en un reto sin corregir, sin «fibrila» (la aurícula dentada y la tira irregular se quedan).
+      const oculta = !!ctx.causasOcultas;
+      estadoAuricula.textContent = d.conFA ? (oculta ? 'no se contrae' : 'fibrila: no se contrae') : d.tensa ? 'tensa' : 'presión normal';
+      estadoAuriculaM.textContent = d.conFA ? (oculta ? 'no se contrae' : 'fibrila') : d.tensa ? 'tensa' : 'normal';
       fTamano.textContent = d.f.precarga;
       fVaciado.textContent = d.f.fevi;
       fTamanoM.textContent = d.f.precarga;
       fVaciadoM.textContent = d.f.fevi;
       rotuloValvula.setAttribute('x', String(f1(vx + 20)));
       rotuloValvula.setAttribute('y', String(f1(vy + 18)));
-      rotuloValvula.textContent = (ctx.entradas.estenosisAortica ?? 0) >= RUEDA_ACTIVA ? 'válvula aórtica estrecha' : 'válvula aórtica';
+      // Y1 de la IC8c: sin «estrecha» en un reto sin corregir (la válvula se sigue dibujando estrecha).
+      rotuloValvula.textContent = (ctx.entradas.estenosisAortica ?? 0) >= RUEDA_ACTIVA && !oculta ? 'válvula aórtica estrecha' : 'válvula aórtica';
       fGasto.textContent = d.f.gc;
       fArterias.textContent = d.f.rvp;
       fPresion.textContent = d.f.pam;

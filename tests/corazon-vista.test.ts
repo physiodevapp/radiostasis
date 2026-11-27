@@ -131,6 +131,18 @@ describe('la vista no se rompe', () => {
     expect(dibujo(8).descripcion).toMatch(/fibrilando.*irregular/);
     expect(dibujo(7).descripcion).toMatch(/Válvula aórtica estrecha/);
   });
+
+  it('Y1 de la IC8c: en un reto sin corregir la descripción no nombra la causa, y la forma del dibujo no cambia', () => {
+    const oculto = (id: number) => calcularDibujo(valores(id), casoDe(id).causas, escalaDe(id), true);
+    expect(oculto(8).descripcion).not.toMatch(/fibril/);
+    expect(oculto(8).descripcion).toMatch(/no se contrae.*irregular/);
+    expect(oculto(7).descripcion).not.toMatch(/estrecha/);
+    for (const id of [7, 8]) {
+      const { descripcion: _a, ...forma } = oculto(id);
+      const { descripcion: _b, ...igual } = dibujo(id);
+      expect(forma, `caso ${id}`).toEqual(igual);
+    }
+  });
 });
 
 describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {

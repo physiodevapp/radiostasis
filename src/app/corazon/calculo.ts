@@ -102,7 +102,13 @@ const v = (s: Estado, id: string) => recorte(s[id] ?? 0);
  * estenosis aórtica y de la fibrilación auricular son causas: se toman de las
  * entradas (y, si no están, de los valores).
  */
-export function calcularDibujo(s: Estado, entradas: Readonly<Record<string, number>>, escala: Escala): DibujoCorazon {
+export function calcularDibujo(
+  s: Estado,
+  entradas: Readonly<Record<string, number>>,
+  escala: Escala,
+  /** Y1 de la IC8c: en un reto sin corregir, la descripción no nombra la causa (la forma no cambia). */
+  causasOcultas = false,
+): DibujoCorazon {
   const precarga = v(s, 'precarga');
   const fevi = v(s, 'fevi');
   const rig = recorte(s.rigidezVentricular, 0, 1);
@@ -188,8 +194,8 @@ export function calcularDibujo(s: Estado, entradas: Readonly<Record<string, numb
   const descripcion =
     `Ventrículo ${tamano} (precarga ${f.precarga}), se vacía ${fevi <= -0.15 ? 'poco' : 'bien'} (FEVI ${f.fevi})` +
     `${grosor >= 0.15 ? ', pared gruesa' : ''}${rem >= 0.15 ? ', con fibrosis' : ''}. ` +
-    `Aurícula ${tensa ? 'tensa' : 'normal'}${conFA ? ' y fibrilando' : ''}; pulmón ${liquido > 0 ? 'con líquido' : 'seco'} (presión de llenado ${f.pll}). ` +
-    `${est >= RUEDA_ACTIVA ? 'Válvula aórtica estrecha. ' : ''}` +
+    `Aurícula ${tensa ? 'tensa' : 'normal'}${conFA ? (causasOcultas ? ', no se contrae' : ' y fibrilando') : ''}; pulmón ${liquido > 0 ? 'con líquido' : 'seco'} (presión de llenado ${f.pll}). ` +
+    `${est >= RUEDA_ACTIVA ? (causasOcultas ? 'Chorro aórtico fino. ' : 'Válvula aórtica estrecha. ') : ''}` +
     `Gasto ${f.gc}, arterias ${rvp >= 0.15 ? 'estrechas' : rvp <= -0.15 ? 'anchas' : 'normales'}, presión arterial ${f.pam}. ` +
     `Presión venosa ${f.pv}${edema > EDEMA_VISIBLE ? ', edemas' : ''}. Ritmo ${conFA ? 'rápido e irregular' : fc >= 0.15 ? 'rápido y regular' : 'regular'}.`;
 
