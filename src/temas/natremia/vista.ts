@@ -23,7 +23,9 @@ export const textos: TextosTema = {
   sonido: 'Sonido: sintonía al girar los mandos',
   comoEmpezar: 'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento (pestaña «Tratamientos») o el día de una prueba de resistencia (pestaña «Ejercicio»).',
   comoLeer:
-    'La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.',
+    'La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro. ' +
+    // N7c: el sudor (docs/natremia/vista-n7.md; dudas 1 y 2 resueltas con la recomendación). Provisional, para Fable 5.2.
+    'El sudor (solo en «Horas», con la prueba o con calor) se forma del líquido de fuera de las células; el dibujo lo saca del plasma y lo hace salir por la piel. Más poros y gotas más rápidas, más sudor. Sus gotas llevan poco sodio (un punto); las de las pérdidas digestivas, agua con su sodio (cuatro puntos). Con el sudor se va sobre todo agua: si no se repone bebiendo, el sodio que queda se concentra y sale agua de las células.',
   notaVista: {
     titular: 'Concentración no es cantidad.',
     texto: 'La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.',
@@ -183,13 +185,15 @@ export const gruposClavesReto: string[][] = [
 ];
 
 /** «Cómo leerla»: lo que muestra el dibujo y el nodo que lo mueve. */
-export const propiedades: { propiedad: string; nodo: string; texto: string; deVista?: 'bebida' }[] = [
+export const propiedades: { propiedad: string; nodo: string; texto: string; deVista?: 'bebida' | 'sudor' }[] = [
   { propiedad: 'Densidad del sodio', nodo: 'natremia', texto: 'natremia' },
   { propiedad: 'Intersticio y plasma', nodo: 'vec', texto: 'vol. extracelular' },
   { propiedad: 'Llenado del plasma', nodo: 'vce', texto: 'vol. circulante' },
   { propiedad: 'Célula del cerebro', nodo: 'volCerebro', texto: 'volumen' },
   // N7c: la flecha es la de lo que se bebe (la del dibujo y la del móvil), no la de la sed.
   { propiedad: 'Gotas de la bebida', nodo: 'sed', texto: 'lo que se bebe', deVista: 'bebida' },
+  // N7c: solo cuando el sudor se dibuja (en «Horas», con la prueba o con calor).
+  { propiedad: 'Gotas del sudor', nodo: 'sudor', texto: 'sudor', deVista: 'sudor' },
   { propiedad: 'Gotas y color de la orina', nodo: 'diuresis', texto: 'diuresis' },
 ];
 

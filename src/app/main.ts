@@ -1862,6 +1862,7 @@ function actualizar() {
     // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.
     const deVista = p.deVista ? vasos.valorLista?.(p.deVista) : undefined;
     const x = deVista?.valor ?? v[p.nodo];
+    p.li.hidden = !!deVista?.oculta;
     p.flechaVaso.textContent = deVista?.texto ?? flecha(x);
     p.flechaVaso.dataset.tono = tono(x);
     p.flechaVaso.setAttribute('aria-label', deVista?.texto ?? enPalabras(x));

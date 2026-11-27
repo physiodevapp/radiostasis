@@ -1,6 +1,8 @@
 # Vista de la natremia: salida «sudor» (fase N7c, diseño)
 
-27 nov 2026 · Ronda de diseño hecha con un artefacto de diseño de Claude (el modo diseño ahora vive dentro de Claude), con el sistema de diseño «Radiostasis» y el encargo `docs/natremia/encargo-n7-diseno.md`. **No está programado**: lo programará otra sesión cuando Edu haya visto el diseño.
+27 nov 2026 · Ronda de diseño hecha con un artefacto de diseño de Claude (el modo diseño ahora vive dentro de Claude), con el sistema de diseño «Radiostasis» y el encargo `docs/natremia/encargo-n7-diseno.md`.
+
+**Programado el 27 nov 2026** (`src/app/natremia/calculo.ts`, `vista.ts` y `estilos.css`), con las tres dudas resueltas con la recomendación: (1) el conducto sale de la pared del plasma y «Cómo leerla» y la ficha del sudor dicen que el sudor se forma del líquido de fuera de las células, dibujado desde el plasma; (2) las gotas de las pérdidas digestivas llevan cuatro puntos de sodio; (3) en el móvil mandan el color y el rótulo, y los puntos se quedan. La fila «Gotas del sudor» de «Qué muestra la vista» solo sale cuando el sudor se dibuja (`valorLista('sudor')` con `oculta`). Tests en `tests/natremia-vista.test.ts`; capturas en `docs/natremia/capturas-n7f/` (`node scripts/capturas-n7-sudor.mjs`). Los textos nuevos están en `docs/natremia/revision-fichas.md` (ficha y «Cómo leerla») y en la tabla «Textos nuevos» de abajo (rótulos y lector de pantalla), pendientes de Fable 5.2.
 
 - **Diseño (lienzo, privado de Edu):** https://claude.ai/artifact/TnyMaqSrpx1nNCarGneMGc («Radiostasis — Natremia · sudor»). Es privado: para enseñarlo a otra persona hay que compartirlo desde su menú «Share».
 - **Sistema de diseño:** https://claude.ai/code/artifact/66ea3313-e7c3-4521-a056-c74ba275394a («Radiostasis»). El lienzo de la N4 (https://claude.ai/code/artifact/4bcfbe42-53d2-4443-bb04-3e1a166b3832) no se ha tocado.
@@ -40,7 +42,7 @@ Coordenadas en el viewBox de la vista (800 × 380); el móvil usa las mismas y s
 | «Qué muestra la vista» | Sudor | Fila nueva «Gotas del sudor · sudor» con `flecha(sudor)`, entre la bebida y la orina, solo cuando el sudor se dibuja | — |
 | Lector de pantalla | Sudor | Tras la bebida: «; sudor ↑, con poco sodio» (solo si se dibuja) | — |
 
-## Para programarlo en `src/app/natremia/` (otra sesión)
+## Para programarlo en `src/app/natremia/` (hecho)
 
 - **`calculo.ts`:** añadir a `Dibujo` `sudor: boolean` (`escala === 'horas' && v('sudor') > 0.01`), `porosSudor: 1 | 2 | 3` y `periodoSudor = f1(1.8 / (0.4 + sudor))`; en `descripcion`, el texto del sudor. Constante `POROS_SUDOR = [168, 140, 112]`. El nodo del modelo es `sudor` (de 0 a +1).
 - **`vista.ts`:** un grupo `nv-sudor` dibujado después del riñón y antes del cráneo, con la piel, el conducto (dos `path`: borde y luz, mismo `d`), seis gotas (`g` con `transform` fijo y dentro `g.nv-anim.nv-caer` con la gota y su punto, porque el punto tiene que caer con la gota) y los rótulos (`nv-esc` y `nv-mov`). En `poner()`: `ver(grupo, d.sudor)`, `d` del conducto según `porosSudor`, `ver` de cada pareja de gotas y `ritmo` con el retraso por poro. La flecha del rótulo, en un `tspan.nv-mono`, como `fBebida`.

@@ -125,6 +125,15 @@ export interface Dibujo {
   periodoOrina: number;
   colorOrina: string;
   concentracion: number;
+  /**
+   * Sudor (fase N7c, docs/natremia/vista-n7.md): solo en «Horas» y con sudor
+   * > 0,01; poros activos (1, 2 o 3, con los umbrales de las flechas) y periodo
+   * de sus gotas.
+   */
+  sudor: boolean;
+  valorSudor: number;
+  porosSudor: 1 | 2 | 3;
+  periodoSudor: number;
   /** Pérdidas digestivas: visibles y periodo de sus gotas. */
   perdidas: boolean;
   periodoPerdidas: number;
@@ -147,6 +156,12 @@ export interface Dibujo {
  * que es lo que pasa, pero sin la palabra.
  */
 export const SUEROS = ['salinoIsotonico', 'salinoHipertonico'];
+
+/** Altura de los poros del sudor, del primero al tercero (vista-n7.md). */
+export const POROS_SUDOR = [168, 140, 112];
+/** Conducto de la glándula del sudor: sale de la pared del plasma, da tres medias vueltas y sube hasta el poro más alto, con una rama por poro activo. */
+export const conductoSudor = (poros: number) =>
+  `M490 214H522c-7 0-7-6 0-6s7-6 0-6s-7-6 0-6V${POROS_SUDOR[poros - 1]}` + POROS_SUDOR.slice(0, poros).map((y) => `M522 ${y}H561`).join('');
 
 /**
  * Valores del modelo → dibujo. `entradas`: las causas (la glucosa y las
@@ -177,6 +192,8 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
     : !estable && Math.abs(cer) >= 0.15 ? 'aún sin adaptar'
     : '';
   const sentido = (x: number): -1 | 0 | 1 => (x >= 0.15 ? 1 : x <= -0.15 ? -1 : 0);
+  const sud = recorte(valores.sudor ?? 0, 0, 1);
+  const conSudor = escala === 'horas' && sud > 0.01;
   const orina = concentracion > 0.6 ? 'concentrada' : concentracion < 0.4 ? 'diluida' : 'normal';
   return {
     vIC,
@@ -201,6 +218,10 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
     periodoOrina: f1(recorte(2.4 / (1 + 0.8 * v('diuresis')), 0.9, 8)),
     colorOrina: mezcla('#F5EFCF', '#C47F1E', concentracion),
     concentracion,
+    sudor: conSudor,
+    valorSudor: sud,
+    porosSudor: sud < 0.15 ? 1 : sud < 0.5 ? 2 : 3,
+    periodoSudor: f1(1.8 / (0.4 + sud)),
     perdidas: per > 0.05,
     periodoPerdidas: f1(1.8 / (0.4 + per)),
     estadoCerebro,
@@ -209,7 +230,7 @@ export function calcularDibujo(modelo: Modelo, config: ConfigBebida, valores: Es
       `Natremia ${flecha(v('natremia'))}. Células del cuerpo ${vIC >= 0.15 ? 'con más agua' : vIC <= -0.15 ? 'con menos agua' : 'con su agua normal'}; ` +
       `extracelular ${flecha(vec)}; plasma ${flecha(vce)}${rotuloEdema ? ', con edema' : ''}. ` +
       `Célula del cerebro ${estadoCerebro}${adaptacion ? `, ${adaptacion}` : ''}. ` +
-      `${ing < 0.05 ? 'Sin agua para beber. ' : ''}Orina ${orina}.`,
+      `${ing < 0.05 ? 'Sin agua para beber. ' : ''}${conSudor ? `Sudor ${flecha(sud)}, con poco sodio. ` : ''}Orina ${orina}.`,
   };
 }
 

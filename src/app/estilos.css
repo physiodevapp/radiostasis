@@ -719,6 +719,10 @@ p {
   border-radius: 8px;
   font-size: 13px;
 }
+/* N7c: una fila que el dibujo no enseña (el sudor fuera de «Horas»). */
+.lista-vaso li[hidden] {
+  display: none;
+}
 .flecha {
   font-family: var(--mono);
   font-size: 14px;
@@ -5032,7 +5036,16 @@ button.analito .chip-fuera {
 .nv-llave { fill: none; stroke: var(--tenue); stroke-width: 1.2; }
 .nv-tubo-borde { stroke: #8fa9bd; stroke-width: 10; stroke-linecap: round; }
 .nv-tubo { stroke: #24323d; stroke-width: 6; stroke-linecap: round; }
-.nv-gota-perdidas { fill: #24323d; stroke: #8fa9bd; stroke-width: 1; }
+.nv-gota-perdidas-forma { fill: #24323d; stroke: #8fa9bd; stroke-width: 1; }
+.nv-gota-sodio-perdidas,
+.nv-gota-sodio-sudor { fill: #ede6d6; }
+/* Sudor (N7c, docs/natremia/vista-n7.md): igual en Retro y en Clásico. */
+.nv-piel { fill: #7a5e48; stroke: #c9a27a; stroke-width: 1; }
+.nv-sudor-tubo-borde,
+.nv-sudor-tubo { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nv-sudor-tubo-borde { stroke: #b9d3e0; stroke-width: 5; }
+.nv-sudor-tubo { stroke: #2a3a44; stroke-width: 2.2; }
+.nv-gota-sudor { fill: #dcebf2; fill-opacity: 0.16; stroke: #dcebf2; stroke-width: 1.2; }
 .nv-ureter { fill: none; stroke: #8e443c; stroke-width: 4; }
 .nv-rinon { fill: #8e443c; }
 .nv-gota-orina { stroke: #1c1916; stroke-width: 0.6; }
@@ -5091,7 +5104,12 @@ button.analito .chip-fuera {
 .nv-movil .nv-escala-orina { transform: translate(498px, 322px) scale(1.4) translate(-498px, -322px); }
 .nv-movil .nv-tubo-borde { stroke-width: 13; }
 .nv-movil .nv-tubo { stroke-width: 8; }
-.nv-movil .nv-gota-perdidas { stroke-width: 1.6; }
+.nv-movil .nv-gota-perdidas-forma { stroke-width: 1.6; }
+.nv-movil .nv-piel { width: 9px; stroke-width: 1.4; }
+.nv-movil .nv-sudor-tubo-borde { stroke-width: 7; }
+.nv-movil .nv-sudor-tubo { stroke-width: 3.2; }
+.nv-movil .nv-gota-sudor { stroke-width: 1.6; }
+.nv-movil .nv-gota-sodio-sudor { r: 1.8px; }
 /* Rótulos del móvil con halo del color del fondo, para que no los pisen los puntos ni las líneas. */
 .nv-movil .nv-perdidas-movil { fill: #8fa9bd; font-weight: 600; paint-order: stroke; stroke: #211a17; stroke-width: 5px; stroke-linejoin: round; }
 .nv-movil .nv-soltados-movil { font-size: 19px; font-weight: 600; fill: var(--texto); paint-order: stroke; stroke: #1f2a33; stroke-width: 5px; stroke-linejoin: round; }

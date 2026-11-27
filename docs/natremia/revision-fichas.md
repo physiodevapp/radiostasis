@@ -316,7 +316,7 @@ Qué revisar, además de los puntos 1, 2 y 4:
 
 ### M16 · Sudor
 
-**Qué es.** El agua que sale por la piel para perder calor. Lleva sodio, pero mucho menos que el plasma.
+**Qué es.** El agua que sale por la piel para perder calor. Se forma del líquido de fuera de las células: en el dibujo sale del plasma. Lleva sodio, pero mucho menos que el plasma.
 
 **Qué hace.** Sube con la prueba y con el calor. Como pierde más agua que sodio, sin reponer la natremia sube. El sodio que se va con el sudor es poco, pero en pruebas largas con calor cuenta: si varios litros de sudor se reponen solo con agua, el sodio que falta baja la natremia más o menos como retener algo más de un litro de agua.
 
@@ -816,9 +816,9 @@ Qué revisar, además de los puntos 1, 2 y 4:
 
 - **Subtítulo:** Simulador del sodio en sangre: agua, sodio y volumen · modelo cualitativo
 - **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Días» enseña el cambio reciente: el cerebro aún no se ha adaptado. «Estado estable» enseña el equilibrio nuevo, cuando ya nada cambia: el cerebro se ha adaptado. «Horas» enseña las primeras 24 horas de un tratamiento (pestaña «Tratamientos») o el día de una prueba de resistencia (pestaña «Ejercicio»).
-- **Cómo leer la vista:** La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro.
+- **Cómo leer la vista:** La densidad de los puntos es la natremia; la altura del líquido, el volumen; la línea discontinua, lo normal. El plasma se llena según el volumen circulante efectivo, no según el extracelular. Las flechas blancas son agua que pasa de un sitio a otro. El sudor (solo en «Horas», con la prueba o con calor) se forma del líquido de fuera de las células; el dibujo lo saca del plasma y lo hace salir por la piel. Más poros y gotas más rápidas, más sudor. Sus gotas llevan poco sodio (un punto); las de las pérdidas digestivas, agua con su sodio (cuatro puntos). Con el sudor se va sobre todo agua: si no se repone bebiendo, el sodio que queda se concentra y sale agua de las células.
 - **Nota bajo la vista:** **Concentración no es cantidad.** La natremia es sodio por litro, no el sodio del cuerpo. Las células del cuerpo del dibujo no se adaptan con el tiempo; la del cerebro, sí. Es un límite del simulador.
-- **Lo que muestra la vista:** Densidad del sodio (natremia) · Intersticio y plasma (vol. extracelular) · Llenado del plasma (vol. circulante) · Célula del cerebro (volumen) · Gotas de la bebida (lo que se bebe) · Gotas y color de la orina (diuresis)
+- **Lo que muestra la vista:** Densidad del sodio (natremia) · Intersticio y plasma (vol. extracelular) · Llenado del plasma (vol. circulante) · Célula del cerebro (volumen) · Gotas de la bebida (lo que se bebe) · Gotas del sudor (sudor) · Gotas y color de la orina (diuresis)
 - **Preguntas de la hoja de trabajo:**
   1. ¿Qué mueve la natremia en este caso: el agua, el sodio o los dos? Sigue el camino desde la causa.
   2. ¿Cómo está el volumen extracelular? ¿Y el volumen circulante efectivo? ¿Qué valores de la analítica lo delatan?

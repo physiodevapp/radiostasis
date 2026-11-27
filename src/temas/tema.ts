@@ -70,7 +70,7 @@ export interface VistaTema {
    * `deVista`: la flecha no sale del nodo sino de un valor que calcula el dibujo
    * (N7c: «Gotas de la bebida» sigue a lo que se bebe, no a la sed; ver `VistaCentral.valorLista`).
    */
-  propiedadesVaso: { propiedad: string; nodo: string; texto: string; deVista?: 'bebida' }[];
+  propiedadesVaso: { propiedad: string; nodo: string; texto: string; deVista?: 'bebida' | 'sudor' }[];
   /** «Qué mirar» de cada caso (por número de caso). */
   queMirar: Record<number, string>;
   /** Nota de los casos con fase de retención, y cuáles son. */

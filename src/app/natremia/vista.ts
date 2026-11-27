@@ -3,7 +3,7 @@ import type { Modelo } from '../../motor/tipos';
 import { h, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
-import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, NIVEL_NORMAL, rejilla, rotulosBebida, valorBebida, type ConfigBebida } from './calculo';
+import { ALTO, ANCHO, azar, calcularDibujo, CEREBRO, conductoSudor, NIVEL_NORMAL, POROS_SUDOR, rejilla, rotulosBebida, valorBebida, type ConfigBebida } from './calculo';
 
 /**
  * Vista de la natremia (fase N5, diseño de la N4: docs/natremia/vista-n4.md y
@@ -32,6 +32,11 @@ const hexagono = (x: number, y: number, r: number) => {
 const rombo = (x: number, y: number, r: number) => `M${r1(x)} ${r1(y - r)}l${r} ${r} ${-r} ${r} ${-r} ${-r}z`;
 const GOTA = (x: number, y: number) => `M${x} ${y}q-4 6-4 9a4 4 0 0 0 8 0q0-3-4-9z`;
 const CHEVRON = 'M-4 -6L3 0L-4 6';
+/** Gota con su sodio (N7c): la del sudor y la de las pérdidas digestivas, centrada en (0, 0). */
+const GOTA_SODIO = 'M0 -5q-5 7-5 11a5 5 0 0 0 10 0q0-4-5-11z';
+/** Puntos de sodio de una gota: uno en el sudor (poco sodio), cuatro en las pérdidas digestivas (agua con su sodio). */
+const SODIO_SUDOR: [number, number][] = [[0, 6.5]];
+const SODIO_PERDIDAS: [number, number][] = [[-2.2, 4.4], [2.2, 4.4], [-2.2, 8.4], [2.2, 8.4]];
 const texto = (x: number, y: number, t: string, clase: string, ancla: 'start' | 'middle' | 'end' = 'start') =>
   s('text', { x, y, class: clase, 'text-anchor': ancla }, t);
 
@@ -110,10 +115,35 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     s('g', { class: 'nv-perdidas-flujo' },
       s('path', { d: 'M272 250v50', class: 'nv-tubo-borde' }),
       s('path', { d: 'M272 250v50', class: 'nv-tubo' }),
-      ...[0, 1].map(() => s('path', { d: GOTA(272, 302), class: 'nv-anim nv-caer nv-gota-perdidas' })),
+      // N7c: gotas con su sodio (cuatro puntos), frente al sudor (uno).
+      ...[0, 1].map(() => s('g', { transform: 'translate(272 307)' }, s('g', { class: 'nv-anim nv-caer nv-gota-perdidas' },
+        s('path', { d: GOTA_SODIO, class: 'nv-gota-perdidas-forma' }),
+        ...SODIO_PERDIDAS.map(([x, y]) => s('circle', { cx: x, cy: y, r: 1.2, class: 'nv-gota-sodio-perdidas' })),
+      ))),
     ),
     texto(282, 342, 'pérdidas digestivas: agua y sodio', 'nv-texto nv-pequeno nv-esc'),
     texto(266, 330, 'pérdidas digestivas', 'nv-texto nv-mov nv-perdidas-movil', 'start'),
+  );
+  // N7c: sudor (vista-n7.md). Sale de la pared del plasma (el extracelular), sube por un conducto y atraviesa la piel.
+  const conductoBorde = s('path', { class: 'nv-sudor-tubo-borde' });
+  const conductoLuz = s('path', { class: 'nv-sudor-tubo' });
+  const gotasSudor = POROS_SUDOR.flatMap((y) => [0, 1].map(() =>
+    s('g', { transform: `translate(571 ${y + 1})` }, s('g', { class: 'nv-anim nv-caer' },
+      s('path', { d: GOTA_SODIO, class: 'nv-gota-sudor' }),
+      ...SODIO_SUDOR.map(([x, yy]) => s('circle', { cx: x, cy: yy, r: 1.5, class: 'nv-gota-sodio-sudor' })),
+    ))));
+  const fSudor = s('tspan', { class: 'nv-mono' });
+  const sudorMovil = texto(494, 46, '', 'nv-texto nv-mov nv-mono');
+  const sudor = s('g', { class: 'nv-sudor' },
+    s('rect', { x: 550, y: 96, width: 8, height: 90, rx: 2, class: 'nv-piel' }),
+    conductoBorde,
+    conductoLuz,
+    ...gotasSudor,
+    s('text', { x: 496, y: 60, class: 'nv-texto nv-esc' }, 'Sudor ', fSudor),
+    texto(496, 74, 'lleva poco sodio', 'nv-texto nv-texto-tenue nv-once nv-esc'),
+    texto(554, 91, 'piel', 'nv-texto nv-texto-tenue nv-diminuto nv-esc', 'middle'),
+    sudorMovil,
+    texto(494, 70, 'poco sodio', 'nv-texto nv-texto-tenue nv-mov nv-sed-movil'),
   );
   const gotasOrina = [0, 1].map(() => s('path', { d: GOTA(528, 262), class: 'nv-anim nv-caer nv-gota-orina' }));
   const agujaOrina = s('rect', { y: 323, width: 2.5, height: 16, class: 'nv-ventana-aguja' });
@@ -200,6 +230,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       agujaOrina,
     ),
     s('g', { class: 'nv-mov-grupo' }, orinaMovil, bebidaMovil, sedMovil, rC.nodo, rI.nodo, rP.nodo, estadoCerebroMovil),
+    sudor,
     // Cerebro.
     s('path', { d: 'M585 150A108 108 0 0 1 795 150L795 284L585 284Z', class: 'nv-craneo-fondo' }),
     sodioCerebro,
@@ -315,6 +346,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     gotas.forEach((g, i) => g.setAttribute('style', `animation-duration: ${periodo}s; animation-delay: -${r1((periodo * i) / gotas.length)}s`));
 
   let ultimaBebida: { valor: number; texto?: string } | undefined;
+  let ultimoSudor: { valor: number; oculta?: boolean } | undefined;
   const vista: VistaCentral = {
     raiz,
     cuerpo,
@@ -325,7 +357,7 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
     tituloLectura: 'Cómo leer la vista',
     etiquetaLista: 'Qué muestra la vista',
     resumen: '',
-    valorLista: (de) => (de === 'bebida' ? ultimaBebida : undefined),
+    valorLista: (de) => (de === 'bebida' ? ultimaBebida : de === 'sudor' ? ultimoSudor : undefined),
     ponerAviso(aviso) {
       ranuraAviso.replaceChildren(...(aviso ? [aviso] : []));
       raiz.classList.toggle('con-aviso', !!aviso);
@@ -368,6 +400,18 @@ export function crearVistaNatremia(op: OpcionesVistaNatremia): VistaCentral {
       agujaOrina.setAttribute('x', String(r1(500 + d.concentracion * 88)));
       ver(perdidas, d.perdidas);
       ritmo([...perdidas.querySelectorAll('.nv-gota-perdidas')], d.periodoPerdidas);
+      // Sudor: poros activos, conducto hasta el más alto y dos gotas por poro (la segunda, con medio periodo de retraso; 0,37 s más por poro).
+      ver(sudor, d.sudor);
+      conductoBorde.setAttribute('d', conductoSudor(d.porosSudor));
+      conductoLuz.setAttribute('d', conductoSudor(d.porosSudor));
+      gotasSudor.forEach((g, i) => {
+        const poro = Math.floor(i / 2);
+        ver(g, poro < d.porosSudor);
+        g.firstElementChild!.setAttribute('style', `animation-duration: ${d.periodoSudor}s; animation-delay: -${r1(((i % 2) * d.periodoSudor) / 2 + poro * 0.37)}s`);
+      });
+      fSudor.textContent = flecha(d.valorSudor);
+      sudorMovil.textContent = `Sudor ${flecha(d.valorSudor)}`;
+      ultimoSudor = d.sudor ? { valor: d.valorSudor } : { valor: 0, oculta: true };
       // Célula del cerebro.
       const largo = d.brazo;
       const trazo = [-158, -112, -62, -20, 28, 152]

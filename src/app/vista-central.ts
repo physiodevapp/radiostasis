@@ -28,9 +28,10 @@ export interface VistaCentral {
   /**
    * Fase N7c: valor que el dibujo calcula para una fila de «Cómo leerla» con
    * `deVista` (la bebida: lo que se bebe, de −1 a +1), tras el último `poner`.
-   * `texto` sustituye a la flecha («sin agua»).
+   * `texto` sustituye a la flecha («sin agua»). Con `oculta`, la fila no se
+   * enseña (el sudor, cuando no se dibuja).
    */
-  valorLista?(de: 'bebida'): { valor: number; texto?: string } | undefined;
+  valorLista?(de: 'bebida' | 'sudor'): { valor: number; texto?: string; oculta?: boolean } | undefined;
   /** Fase N6c: aviso junto al dibujo (corrección rápida, junto a la célula del cerebro); null lo quita. */
   ponerAviso?(aviso: HTMLElement | null): void;
 }

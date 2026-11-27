@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
 import type { Escala, RelacionSuma } from '../src/motor/tipos';
-import { aporteBebida, calcularDibujo, ingesta, nivel, rotulosBebida, valorBebida } from '../src/app/natremia/calculo';
+import { aporteBebida, calcularDibujo, conductoSudor, ingesta, nivel, POROS_SUDOR, rotulosBebida, valorBebida } from '../src/app/natremia/calculo';
 import { flecha } from '../src/motor/motor';
 // Fase N7c: la interfaz usa el modelo completo (con tratamientos y ejercicio).
 import { natremia } from '../src/temas/natremia';
@@ -183,6 +183,55 @@ describe('N7c: «Gotas de la bebida» y «Bebida» siguen a lo que se bebe, no a
     // La misma flecha que el rótulo del móvil.
     const d = deCaso(4, 'estable');
     expect(rotulosBebida(d.ingesta, d.sinAgua, 0).bebida).toBe(`Bebida ${bebida(4, 'estable')}`);
+  });
+});
+
+describe('N7c: la salida «sudor» (docs/natremia/vista-n7.md)', () => {
+  const deCaso = (id: number, escala: Escala = 'horas') => {
+    const c = caso(id);
+    const e = { ...c.causas, ...c.farmacos, ...c.ejercicio };
+    return calcularDibujo(natremia, central, simular(natremia, e, escala, { partida: 'cronica' }).valores, e, escala);
+  };
+
+  it('solo en «Horas»: sin sudor en «Minutos», «Días» y «Estado estable», ni en el caso 39 (sin prueba ni calor)', () => {
+    for (const escala of ['minutos', 'dias', 'estable'] as const) for (const id of [38, 40, 41]) expect(deCaso(id, escala).sudor, `caso ${id} en ${escala}`).toBe(false);
+    expect(deCaso(39).sudor).toBe(false);
+    expect(deCaso(39).descripcion).not.toMatch(/Sudor/);
+    for (const id of [37, 38, 40, 41, 46, 47]) expect(deCaso(id).sudor, `caso ${id}`).toBe(true);
+  });
+
+  it('poros con los umbrales de las flechas: 2 en el 38, el 46 y el 47; 3 en el 40 y el 41', () => {
+    for (const id of [38, 46, 47]) expect(deCaso(id).porosSudor, `caso ${id}`).toBe(2);
+    for (const id of [40, 41]) expect(deCaso(id).porosSudor, `caso ${id}`).toBe(3);
+    const d = (sudor: number) => calcularDibujo(natremia, central, { sudor }, {}, 'horas');
+    expect([d(0.05).porosSudor, d(0.149).porosSudor, d(0.15).porosSudor, d(0.49).porosSudor, d(0.5).porosSudor]).toEqual([1, 1, 2, 2, 3]);
+    expect(d(0.01).sudor).toBe(false);
+    expect(d(0.02).sudor).toBe(true);
+  });
+
+  it('gotas más rápidas con más sudor: periodo más corto en el 40 que en el 38', () => {
+    expect(deCaso(40).periodoSudor).toBeLessThan(deCaso(38).periodoSudor);
+  });
+
+  it('el conducto sube hasta el poro más alto, con una rama por poro', () => {
+    for (const n of [1, 2, 3] as const) {
+      const c = conductoSudor(n);
+      expect(c.startsWith('M490 214H522'), 'sale de la pared del plasma').toBe(true);
+      expect(c).toContain(`V${POROS_SUDOR[n - 1]}`);
+      expect(c.match(/H561/g)?.length).toBe(n);
+    }
+  });
+
+  it('sin regla nueva para el agua de las células: sale de las células en el 40 y entra en el 38', () => {
+    expect(deCaso(40).aguaCelula).toBe(1);
+    expect(deCaso(38).aguaCelula).toBe(-1);
+  });
+
+  it('lector de pantalla y «Qué muestra la vista»: el sudor con poco sodio, solo cuando se dibuja', () => {
+    expect(deCaso(40).descripcion).toContain('Sudor ↑↑, con poco sodio.');
+    expect(deCaso(38).descripcion).toContain('Sudor ↑, con poco sodio.');
+    expect(vista.propiedadesVaso.find((p) => p.propiedad === 'Gotas del sudor')).toMatchObject({ nodo: 'sudor', deVista: 'sudor' });
+    expect(vista.textos.comoLeer).toMatch(/sudor.*fuera de las células.*plasma/);
   });
 });
 

@@ -463,7 +463,8 @@ export const fichas: Fichas = {
   },
 
   sudor: {
-    queEs: 'El agua que sale por la piel para perder calor. Lleva sodio, pero mucho menos que el plasma.',
+    // N7c: la frase del dibujo (sale del líquido de fuera de las células, dibujado desde el plasma), provisional para Fable 5.2.
+    queEs: 'El agua que sale por la piel para perder calor. Se forma del líquido de fuera de las células: en el dibujo sale del plasma. Lleva sodio, pero mucho menos que el plasma.',
     queHace:
       'Sube con la prueba y con el calor. Como pierde más agua que sodio, sin reponer la natremia sube. El sodio que se va con el sudor es poco, pero en pruebas largas con calor cuenta: si varios litros de sudor se reponen solo con agua, el sodio que falta baja la natremia más o menos como retener algo más de un litro de agua.',
     enCaso: {
