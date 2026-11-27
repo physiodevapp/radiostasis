@@ -1,0 +1,217 @@
+import { biblioteca } from '../../fisiologia';
+import { filtrarReferencias, importarNodos, importarRelaciones, type ImportacionRelacion } from '../../fisiologia/importar';
+import { aplicarAjustes } from '../../motor/ajustes';
+import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
+import { ajustes } from './calibracion';
+import { casos } from './casos';
+import { frasesInsuficienciaCardiaca } from './frases';
+
+/**
+ * Tema de insuficiencia cardíaca (fases IC2 e IC3): el modelo como datos.
+ * Todo sale de la biblioteca común (src/fisiologia/): 56 relaciones que ya
+ * usaban la hipertensión y la natremia (8 con asterisco: 7 reasignadas como en
+ * la natremia y la 56*, de la volemia a la precarga) y 43 nuevas (301–343,
+ * `corazon.ts`). Encima, lo del tema: intensidades, umbrales y escalas de
+ * partida de la propuesta (docs/insuficiencia-cardiaca/propuesta-modelo.md,
+ * v0.2) y la calibración (`calibracion.ts`, con su motivo).
+ *
+ * Intensidades de partida (C12 de la revisión de Fable 5.2): las reutilizadas
+ * del riñón, el agua y el sodio parten de las ya calibradas de la natremia
+ * (src/temas/natremia/calibracion.ts, copiadas aquí como `cambios`); las de la
+ * bomba y los vasos (51–60, 12, 27 y 53), de la biblioteca, con la 55 fuerte (C2).
+ *
+ * Sin vista ni fichas todavía: está en src/temas/en-construccion.ts (los tests
+ * y los scripts lo usan; la interfaz no). Id en la dirección, cuando tenga vista:
+ * `#tema=insuficiencia-cardiaca` (P10).
+ */
+
+/** Panel de analítica previsto (A1–A7 de la propuesta). */
+export const panelAnalitica = ['ntprobnp', 'fevi', 'natremia', 'creatinina', 'potasio', 'sodioU', 'diuresis'];
+
+export const nodos = importarNodos(biblioteca, [
+  // 7 causas
+  'danoMiocardio', 'hipertensionCronica', 'estenosisAortica', 'fibrilacionAuricular',
+  { id: 'sal', codigo: 'C5' },
+  { id: 'edad', codigo: 'C6' },
+  { id: 'caidaFiltracion', codigo: 'C7', nombre: 'Enfermedad renal',
+    explicacion: 'Enfermedad renal crónica: menos filtración. Retiene sodio y agua y sube el NT-proBNP, que se elimina por el riñón.' },
+  // 21 mecanismos
+  { id: 'contractilidad', codigo: 'M1' },
+  { id: 'fc', codigo: 'M2' },
+  'precarga', 'poscarga', 'rigidezVentricular', 'remodelado', 'peptidos',
+  { id: 'simpatico', codigo: 'M8' },
+  { id: 'renina', codigo: 'M9' },
+  { id: 'angII', codigo: 'M10' },
+  { id: 'aldo', codigo: 'M11' },
+  { id: 'mineralo', codigo: 'M12' },
+  { id: 'adh', codigo: 'M13' },
+  { id: 'sed', codigo: 'M14' },
+  { id: 'osmP', codigo: 'M15', nombre: 'Osmolaridad plasmática efectiva (tonicidad)' },
+  { id: 'vce', codigo: 'M16',
+    explicacion: 'Lo bien llenas que están las arterias: lo que notan los barorreceptores y el riñón. En este tema sale del gasto cardíaco y de la resistencia, no del volumen extracelular.' },
+  { id: 'perfRenal', codigo: 'M17' },
+  { id: 'tfg', codigo: 'M18' },
+  { id: 'reabNa', codigo: 'M19' },
+  { id: 'reabAgua', codigo: 'M20' },
+  { id: 'diuresis', codigo: 'M21' },
+  // 10 salidas
+  'agua', 'sodio',
+  { id: 'vec', explicacion: 'Plasma y líquido entre las células. Sigue al sodio corporal: edemas.' },
+  { id: 'gc', codigo: 'S4' },
+  'presionLlenado', 'presionVenosa',
+  { id: 'rvp', codigo: 'S7' },
+  { id: 'pas', codigo: 'S8' },
+  { id: 'pad', codigo: 'S9' },
+  { id: 'pam', codigo: 'S10' },
+  // Analítica (la diuresis es el M21)
+  'ntprobnp', 'fevi',
+  { id: 'natremia', codigo: 'A3', explicacion: 'Concentración de sodio en el plasma: sube con el sodio corporal y baja con el agua corporal. En la insuficiencia cardíaca baja por dilución.' },
+  { id: 'creatinina', codigo: 'A4' },
+  { id: 'potasio', codigo: 'A5' },
+  { id: 'sodioU', codigo: 'A6' },
+]);
+
+/**
+ * Las 99 relaciones, en el orden de la propuesta. Las reutilizadas con
+ * asterisco llevan `reasignar` y la explicación del tema; su frase está en
+ * `frases.ts`. Los `cambios` del riñón, el agua y el sodio son las intensidades
+ * calibradas de la natremia (C12); los demás, los de la v0.2.
+ */
+const importadas: (number | ImportacionRelacion)[] = [
+  // Causas
+  301, 302, 303, 304, 305, 306, 307, 308, 309, 339, 310, 338, 41,
+  { n: 204, cambios: { intensidad: 0.35 } },
+
+  // La bomba
+  315, 316, 317, 320, 341, 342, 327,
+  // IC3: la 319 con umbral 0,15. La curva presión-volumen es exponencial: con poco
+  // volumen de más la presión apenas sube; desde ahí, mucho (ver calibracion.md).
+  { n: 319, cambios: { umbral: 0.15 } },
+  318,
+  54,
+  // C2: fuerte de partida; con moderada el corazón dañado no perdía gasto.
+  { n: 55, cambios: { intensidad: 1 } },
+  { n: 56, reasignar: { volemia: 'precarga' }, explicacion: 'Frank-Starling: más llenado, más volumen sistólico. En la hipertensión sale de la volemia; aquí, de la precarga' },
+  321, 311, 312, 343, 314, 313, 322, 340, 323, 324, 325,
+
+  // Remodelado: compensa y después daña
+  329, 330, 331, 326, 328,
+
+  // Péptidos natriuréticos
+  332, 333, 334, 335, 336, 337,
+
+  // Reflejos: el volumen circulante efectivo, el único sensor (sin la 65: C1).
+  // C23: la 77* sin umbral y en los dos sentidos (moderada por debajo de 0, débil por encima), en minutos.
+  { n: 77, reasignar: { volemia: 'vce' }, explicacion: 'La primera respuesta a la caída del gasto: más frecuencia, más contractilidad y vasoconstricción de arterias y venas para sostener la presión',
+    cambios: { intensidad: 0.3, intensidadNegativa: 0.6, umbral: undefined, tiempo: 'minutos' } },
+  { n: 69, reasignar: { volemia: 'vce' }, explicacion: 'El llenado arterial insuficiente activa la renina y retiene sodio y agua', cambios: { intensidad: 0.82 } },
+  { n: 76, reasignar: { volemia: 'vce' }, explicacion: 'Con el gasto bajo llega menos sangre al riñón', cambios: { intensidadNegativa: 1.97 } },
+  { n: 63, reasignar: { volemia: 'vce' }, explicacion: 'ADH no osmótica: con el gasto bajo, los barorreceptores la liberan aunque la natremia sea baja',
+    cambios: { intensidad: 0.3, intensidadNegativa: 1.58, umbral: -0.2 } },
+  { n: 64, reasignar: { volemia: 'vce' }, explicacion: 'La sed nace también de la falta de volumen; es frecuente en la insuficiencia cardíaca, aunque sus causas en ella no están bien establecidas',
+    cambios: { intensidad: 0.44, intensidadNegativa: 0.77 } },
+  { n: 224, cambios: { intensidad: 0.86 } },
+
+  // Agua y sodio (como en la natremia, con sus intensidades calibradas)
+  { n: 13, reasignar: { volemia: 'agua' }, explicacion: 'Beber repone agua', cambios: { intensidad: 1.31 } },
+  { n: 19, reasignar: { volemia: 'agua' }, explicacion: 'Lo que se orina sale del agua corporal', cambios: { intensidad: 1.51 } },
+  { n: 8, cambios: { intensidad: 0.94, intensidadNegativa: 0 } },
+  { n: 235, cambios: { intensidadNegativa: 2.35 } },
+  236, // Su 1,1 de la natremia va en la calibración: un `modula` solo cambia de peso con un ajuste.
+  { n: 9, cambios: { intensidad: 3, intensidadNegativa: 0.86 } },
+  { n: 11, cambios: { intensidad: 1.26 } },
+  { n: 16, cambios: { intensidad: 1.25, intensidadNegativa: 0 } },
+  { n: 232, cambios: { intensidadNegativa: 0.9 } },
+  207,
+  { n: 208, cambios: { intensidad: 1.21 } },
+  { n: 210, cambios: { intensidad: 1.12 } },
+  { n: 205, cambios: { intensidad: 0.7 } },
+  { n: 212, cambios: { intensidad: 1.17 } },
+  { n: 213, cambios: { intensidad: 0.48 } },
+
+  // Renina-angiotensina-aldosterona y reabsorción de sodio
+  { n: 21, cambios: { intensidad: 0.21 } },
+  { n: 22, cambios: { intensidad: 0.09 } },
+  { n: 23, cambios: { intensidad: 1.65 } },
+  26,
+  { n: 28, cambios: { intensidadNegativa: 1.41 } },
+  { n: 73, cambios: { intensidad: 0.31 } },
+  34,
+  { n: 29, cambios: { intensidad: 0.49 } },
+  36,
+
+  // Angiotensina II, ADH y simpático → resistencia; angiotensina II → ADH y sed
+  27, 12, 53,
+  { n: 30, cambios: { intensidad: 0.08 } },
+  { n: 31, cambios: { intensidad: 0.07 } },
+  51, 52,
+  57, 58, 59, 60,
+
+  // Riñón, creatinina y potasio
+  { n: 40, cambios: { intensidad: 1.26 } },
+  { n: 42, cambios: { intensidad: 0.05 } },
+  { n: 43, cambios: { intensidad: 0.05 } },
+  { n: 45, cambios: { intensidad: 1.1 } },
+  { n: 66, cambios: { intensidad: 0.69 } },
+  { n: 74, cambios: { intensidad: 0.12 } },
+  { n: 37, cambios: { umbral: 0.2 } },
+  81,
+  { n: 225, cambios: { intensidad: 0.86, intensidadNegativa: 1.47 } },
+  { n: 230, cambios: { intensidad: 0.57 } },
+];
+
+/** Relaciones del tema con las intensidades de partida de la propuesta (sin calibrar). */
+export const relacionesSinCalibrar = filtrarReferencias(importarRelaciones(biblioteca, importadas));
+
+/**
+ * Parámetros propios del tema (C10), de partida los de la natremia: paso 0,005
+ * y horizonte de «días» 0,45. Sin «horas» hasta la IC6.
+ */
+export const parametros: ParametrosMotor = {
+  // IC3: 0,15 y no 0,3. Con la 77* en minutos, el simpático, la renina, la perfusión
+  // renal y el volumen circulante efectivo forman un bucle rápido de mucha ganancia
+  // que oscila con 0,3 (el paso de los acumuladores no cambia nada).
+  amortiguacion: 0.15,
+  paso: 0.005,
+  horizonteDias: 0.45,
+  tolerancia: 1e-6,
+  maxIteraciones: 200000,
+};
+
+export const avisos: AvisosTema = {
+  queMideFrecuencia: 'Frecuencia con que se ve en la práctica clínica.',
+  frecuencia: {
+    poco_frecuente: { pastilla: 'poco frecuente', chip: 'causa poco frecuente', plural: 'causas poco frecuentes' },
+    rara: { pastilla: 'causa rara', chip: 'causa rara', plural: 'causas raras' },
+  },
+  causaActiva: 0.15,
+  hipotetica: {
+    titulo: 'Combinación hipotética',
+    texto: 'Es muy improbable que estas causas coincidan en un mismo paciente. Sirve para ver cómo interactúan los mecanismos, no como caso clínico.',
+    minRaras: 2,
+    minNoComunes: 3,
+  },
+  fueraDeRango: {
+    etiqueta: 'tope de escala',
+    texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',
+    umbral: 0.95,
+    nodos: ['agua', 'sodio', 'vec', 'presionLlenado', 'presionVenosa', ...panelAnalitica],
+    // Un tope solo es parte de la lección donde el caso lo declara (P11: la insuficiencia descompensada y la sal).
+    casos: 'declarados',
+  },
+};
+
+const base: Omit<Modelo, 'relaciones'> = {
+  id: 'insuficiencia-cardiaca',
+  nombre: 'Insuficiencia cardíaca',
+  nodos,
+  casos,
+  parametros,
+  avisos,
+  frases: frasesInsuficienciaCardiaca,
+};
+
+export const insuficienciaCardiaca: Modelo = { ...base, relaciones: aplicarAjustes(relacionesSinCalibrar, ajustes) };
+
+/** Modelo sin calibrar: punto de partida de `npm run calibrar -- insuficiencia-cardiaca`. */
+export const insuficienciaCardiacaSinCalibrar: Modelo = { ...base, relaciones: relacionesSinCalibrar };

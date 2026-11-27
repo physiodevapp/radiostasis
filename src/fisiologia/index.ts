@@ -1,5 +1,6 @@
 import type { Nodo, Relacion } from '../motor/tipos';
 import { nodosAguaSodio, relacionesAguaSodio } from './agua-sodio';
+import { nodosCorazon, relacionesCorazon } from './corazon';
 import { nodosEjercicio, relacionesEjercicio } from './ejercicio';
 import { nodosEjercicioAgua, relacionesEjercicioAgua } from './ejercicio-agua';
 import { nodosFarmacos, relacionesFarmacos } from './farmacos';
@@ -15,11 +16,13 @@ import { nodosTratamientos, relacionesTratamientos } from './tratamientos';
  * Sale de la hipertensión, el primer tema, y de la natremia (fase N3:
  * agua y sodio corporal, `agua-sodio.ts`, relaciones 201–236; fase N6:
  * tratamientos, `tratamientos.ts`, relaciones 237–250; fase N7: ejercicio,
- * `ejercicio-agua.ts`, relaciones 251–260).
+ * `ejercicio-agua.ts`, relaciones 251–260) y de la insuficiencia cardíaca (fase
+ * IC2: la bomba, la congestión, el remodelado y los péptidos, `corazon.ts`,
+ * relaciones 301–343).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));

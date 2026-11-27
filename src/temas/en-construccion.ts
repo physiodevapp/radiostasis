@@ -1,4 +1,5 @@
 import type { Modelo } from '../motor/tipos';
+import { insuficienciaCardiaca } from './insuficiencia-cardiaca';
 import { temas } from './registro';
 
 /**
@@ -6,7 +7,8 @@ import { temas } from './registro';
  * usan los tests y los scripts (`npm run calibrar -- <tema>`, `npm run fuentes
  * -- <tema>`); la interfaz no los importa ni los abre la dirección, para no
  * cargar en la aplicación un modelo que aún no se ve. La natremia estuvo aquí
- * de la fase N3 a la N5; ahora no hay ninguno.
+ * de la fase N3 a la N5; la insuficiencia cardíaca, desde la IC2 (hasta que
+ * tenga vista, en la IC5).
  */
 export interface ModeloDeTema {
   id: string;
@@ -14,7 +16,9 @@ export interface ModeloDeTema {
   modelo: Modelo;
 }
 
-export const modelosEnConstruccion: readonly ModeloDeTema[] = [];
+export const modelosEnConstruccion: readonly ModeloDeTema[] = [
+  { id: insuficienciaCardiaca.id, nombre: insuficienciaCardiaca.nombre, modelo: insuficienciaCardiaca },
+];
 
 /**
  * Modelos más completos que el que usa la interfaz de su tema (los tests y los
