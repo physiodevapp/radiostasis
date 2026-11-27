@@ -4199,6 +4199,40 @@ button.analito .chip-fuera {
 .reto-oculto #rejilla-causas .placa {
   min-height: 62px;
 }
+/* Fase N8 (T2): la bebida del día de la prueba, oculta y elegible como las causas. */
+.mando[data-oculta-reto] .mando-control,
+.mando[data-oculta-reto] .placa-valor,
+.mando[data-oculta-reto] .pastilla-frecuencia {
+  display: none;
+}
+.mando[data-oculta-reto] .placa.con-frecuencia::before {
+  -webkit-mask: none;
+  mask: none;
+}
+.mando[data-oculta-reto] .placa {
+  min-height: 62px;
+}
+/* Fase N8 (T1): el extremo elegido en una rueda de dos extremos («Diabetes insípida central»). */
+.placa-respuesta {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--placa-texto);
+}
+.placa-respuesta[hidden] {
+  display: none;
+}
+/* Fase N8 (T3): la escala no es la del reto. */
+.reto-otra-escala {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0;
+}
+.reto-otra-escala .nota-secundaria {
+  margin: 0;
+}
 .mando[data-reto] .placa {
   position: relative;
   outline: 3px solid var(--reto);

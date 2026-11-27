@@ -54,6 +54,11 @@ export const textos: TextosTema = {
     tiempo: 'Horas · el día de la prueba',
     fuera: 'La prueba, la bebida y el calor solo actúan en «Horas»: el día de la prueba. En esta escala no hacen nada.',
   },
+  // Fase N8 (T2): en los retos del día de la prueba la bebida está oculta y es parte de la respuesta.
+  reto: {
+    respuestas: { bebidaPrueba: ['No bebió', 'Bebió de más'] },
+    ocultas: 'La bebida durante la prueba está oculta en «Ejercicio»: toca su placa para elegir «Bebió de más» o «No bebió».',
+  },
   fichaEstudio: {
     titulo: 'Natremia',
     valores: [['Natremia', 'natremia'], ['Osmolaridad efectiva', 'osmP']],

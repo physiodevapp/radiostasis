@@ -1,7 +1,7 @@
 import { casoDelEnlace } from './caso-enlace';
 import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
-import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto } from '../motor/reto';
+import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { traducir } from '../motor/valores';
@@ -488,7 +488,7 @@ const textosEjercicio = () => [
   ...ordenSesion.filter((id) => ejercicio[id] !== 0).map((id) => `${cortoLimpio(id)} ${textoMando(nodo(id), ejercicio[id])}`),
   ...ordenEntrenamiento.filter((id) => ejercicio[id] !== 0).map((id) => `Entreno ${cortoLimpio(id).toLowerCase()} ${textoMando(nodo(id), ejercicio[id])}`),
   // Fase N7c: «Prueba: maratón», «Bebida: de más», «Calor: calor húmedo».
-  ...ordenPrueba.filter((id) => ejercicio[id] !== 0).map((id) => `${cortoLimpio(id).replace(/ el día de la prueba| de resistencia/, '')}: ${textoMando(nodo(id), ejercicio[id])}`),
+  ...ordenPrueba.filter((id) => ejercicio[id] !== 0 && !ocultasReto().includes(id)).map((id) => `${cortoLimpio(id).replace(/ el día de la prueba| de resistencia/, '')}: ${textoMando(nodo(id), ejercicio[id])}`),
 ];
 /** Fase 7: el chip de una causa con variantes la nombra («Estenosis renal unilateral»). */
 function conVariante<T extends { texto: string }>(id: string, chip: T): T {
@@ -534,8 +534,8 @@ function datosFicha(pregunta: string): DatosFicha {
   const hipotetica = combinacionHipotetica(modelo, causas, reglasAvisos);
   const avisos = [
     ...(hipotetica.length ? [{ titulo: reglasAvisos.hipotetica.titulo, texto: reglasAvisos.hipotetica.texto, nivel: 'hipotetica' }] : []),
-    ...interaccionesActivas(entradas(), reglasAvisos, momento, reglasAvisos.interacciones, variantes),
-    ...notasActivas(causas, reglasAvisos, variantes),
+    ...interaccionesActivas(entradas(), reglasAvisos, momento, reglasAvisos.interacciones, variantes, escala),
+    ...notasActivas(causas, reglasAvisos, variantes, escala),
   ].map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel }));
   // Fase N6c: el aviso de corrección rápida, también en la ficha de estudio.
   const correccion = enSesion() ? undefined : avisoCorreccionRapida(reglasAvisos, v, resultado.base, escala, partidaEfectiva());
@@ -737,7 +737,8 @@ for (const id of ordenEjercicio) {
       }
       programar();
     },
-    () => abrirFicha(id),
+    // Fase N8 (T2): en el reto del día de la prueba, la placa de la bebida es una respuesta.
+    () => (ocultasReto().includes(id) ? alternarRespuesta(id) : abrirFicha(id)),
     prueba
       ? { de: () => ({ texto: textosTema.horas!.soloHoras, tipo: 'ejercicio' }), titulo: textosPrueba?.fuera ?? '' }
       : { de: () => ({ texto: sesion ? 'minutos' : 'meses', tipo: 'ejercicio' }), titulo: sesion ? 'Una sesión: dura minutos' : 'Entrenamiento: meses' },
@@ -1355,13 +1356,22 @@ function salirReto() {
   actualizar();
   botonReto.focus();
 }
+/**
+ * Elige o quita una rueda en la respuesta. Fase N8 (T1): en una rueda de dos
+ * extremos cada toque pasa al siguiente (positivo, negativo, ninguno), porque
+ * SIADH y diabetes insípida central son la misma rueda.
+ */
 function alternarRespuesta(id: string) {
   if (!reto) return;
   const e = reto.elegidas;
-  const i = e.indexOf(id);
-  if (i >= 0) e.splice(i, 1);
-  else {
-    e.push(id);
+  const opciones = respuestasDeRueda(id, nodo(id).rango);
+  const i = e.findIndex((c) => ruedaDeRespuesta(c).id === id);
+  const siguiente = opciones[(i >= 0 ? opciones.indexOf(e[i]) : -1) + 1];
+  if (i >= 0) {
+    if (siguiente) e[i] = siguiente;
+    else e.splice(i, 1);
+  } else if (siguiente) {
+    e.push(siguiente);
     // Como mucho dos (tres en el reto de un profesor): la siguiente sustituye a la primera.
     if (e.length > (reto.profesor ? MAX_CAUSAS_RETO : 2)) e.shift();
   }
@@ -1504,10 +1514,19 @@ const bandaInteraccion = (i: Interaccion) =>
     h('div', { class: 'banda-cuerpo' }, h('h3', {}, i.titulo), h('p', {}, ...enlazarNota(i.texto, undefined, new Set()))),
   );
 /** Nombre de una causa del reto: el extremo si es bipolar («Hipertiroidismo»). */
-const nombreCausaReto = (id: string) => {
-  const v = retoActual()?.causas[id] ?? 0;
-  return v ? chipCausa(id, v).texto : cortoLimpio(id);
-};
+/** Fase N8: ruedas de ejercicio ocultas del reto sin corregir (la bebida del día de la prueba). */
+function ocultasReto(): string[] {
+  return enReto() ? retoActual()?.ocultas ?? [] : [];
+}
+/**
+ * Nombre de una respuesta del reto, con su extremo (fase N8, T1): «SIADH» o
+ * «Diabetes insípida central», «Sal baja»; la bebida, «Bebió de más» o «No bebió».
+ */
+function nombreRespuesta(clave: string): string {
+  const { id, signo } = ruedaDeRespuesta(clave);
+  const propio = textosTema.reto?.respuestas[id];
+  return propio ? propio[signo < 0 ? 0 : 1] : chipCausa(id, signo).texto;
+}
 const botonAccion = (accion: string, texto: string, alPulsar: () => void, primario = false, deshabilitado = false) => {
   const b = h('button', { type: 'button', class: `boton boton-accion-reto${primario ? ' primario' : ''}`, 'data-accion': accion, disabled: deshabilitado }, texto);
   b.addEventListener('click', alPulsar);
@@ -1523,7 +1542,10 @@ function pintarNotaReto(interacciones: Interaccion[]) {
     notaTitulo.textContent = 'Modo reto · resultado';
     notaCuerpo.replaceChildren(
       h('p', { class: 'reto-resultado' }, `Has acertado ${aciertos} de ${retos.length}${medias ? `; ${medias} más, a medias` : ''}.`),
-      h('ol', { class: 'reto-resumen' }, ...retos.map((x, i) => h('li', { 'data-resultado': st.resultados[i] ?? '' }, `${causasDeReto(x).map((id) => (x.causas[id] ? chipCausa(id, x.causas[id]).texto + (x.variantes?.[id] ? ` ${nodo(id).variantes?.find((va) => va.id === x.variantes![id])?.corto ?? ''}` : '') : id)).join(' y ')}`))),
+      h('ol', { class: 'reto-resumen' }, ...retos.map((x, i) => h('li', { 'data-resultado': st.resultados[i] ?? '' }, `${causasDeReto(x).map((clave) => {
+        const { id } = ruedaDeRespuesta(clave);
+        return nombreRespuesta(clave) + (x.variantes?.[id] ? ` ${nodo(id).variantes?.find((va) => va.id === x.variantes![id])?.corto ?? ''}` : '');
+      }).join(' y ')}`))),
       h('div', { class: 'reto-acciones' },
         botonAccion('de-nuevo', 'Empezar de nuevo', () => entrarReto(), true),
         botonAccion('salir', 'Salir del reto', salirReto),
@@ -1534,20 +1556,21 @@ function pintarNotaReto(interacciones: Interaccion[]) {
   const n = r.profesor ? 'Reto del profesor' : `Reto ${r.id}`;
   if (st.correccion) {
     const c = st.correccion;
-    const lista = (ids: string[]) => enumerar(ids.map(nombreCausaReto));
+    const lista = (ids: string[]) => enumerar(ids.map(nombreRespuesta));
     const titular =
       c.resultado === 'acierto' ? `Correcto: ${lista(c.aciertos)}`
       : c.resultado === 'parcial' ? `A medias: aciertas ${lista(c.aciertos)}`
       : `No: ${causasDeReto(r).length > 1 ? 'eran' : 'era'} ${lista(causasDeReto(r))}`;
     const detalle = [
       c.resultado !== 'fallo' && c.faltan.length ? `Te falta ${lista(c.faltan)}.` : '',
-      c.sobran.length ? `${c.sobran.length === 1 ? 'Sobra' : 'Sobran'} ${enumerar(c.sobran.map(cortoLimpio))}.` : '',
+      c.sobran.length ? `${c.sobran.length === 1 ? 'Sobra' : 'Sobran'} ${enumerar(c.sobran.map(nombreRespuesta))}.` : '',
     ].filter(Boolean).join(' ');
     notaTitulo.textContent = `${n} · solución`;
     notaCuerpo.replaceChildren(
       ...[
         h('p', { class: 'reto-titular', 'data-resultado': c.resultado }, h('span', { 'aria-hidden': 'true' }, c.resultado === 'acierto' ? '✓ ' : c.resultado === 'parcial' ? '◐ ' : '✗ '), titular),
         detalle ? h('p', { class: 'reto-detalle' }, detalle) : null,
+        notaOtraEscalaReto(r),
         h('div', { class: 'reto-acciones' },
           r.profesor
             ? botonAccion('salir', 'Salir del reto', salirReto, true)
@@ -1570,9 +1593,12 @@ function pintarNotaReto(interacciones: Interaccion[]) {
   notaCuerpo.replaceChildren(
     ...[
       h('p', { class: 'reto-enunciado' }, r.enunciado || SIN_ENUNCIADO),
-      h('p', { class: 'reto-pregunta' }, `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : 'una o dos'} en «Respuesta».`),
+      h('p', { class: 'reto-pregunta' }, r.ocultas?.length && textosTema.reto
+        ? `¿Qué explica lo que ves? Mira ${textosTema.dondeMirar}. ${textosTema.reto.ocultas} Si crees que hay además una causa, elígela en «Respuesta».`
+        : `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : 'una o dos'} en «Respuesta».`),
+      notaOtraEscalaReto(r),
       st.pistas ? h('ol', { class: 'reto-pistas', 'aria-label': 'Pistas' }, ...r.pistas.slice(0, st.pistas).map((p) => h('li', {}, ...enlazarNota(p, undefined, new Set())))) : null,
-      h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(cortoLimpio))}.` : 'Todavía no has elegido ninguna causa.'),
+      h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(nombreRespuesta))}.` : 'Todavía no has elegido ninguna causa.'),
       h('div', { class: 'reto-acciones' },
         botonAccion('pista', !r.pistas.length ? 'No hay pistas' : !quedan ? 'Sin más pistas' : r.pistas.length > 1 ? `Pista ${st.pistas + 1} de ${r.pistas.length}` : 'Pista', () => {
           st.pistas = Math.min(r.pistas.length, st.pistas + 1);
@@ -1584,6 +1610,27 @@ function pintarNotaReto(interacciones: Interaccion[]) {
     ].filter((x) => x !== null),
   );
 }
+/**
+ * Fase N8 (T3): se puede cambiar la escala y la partida durante el reto; si no
+ * son las del reto, una línea lo dice y un botón vuelve a ellas.
+ */
+function notaOtraEscalaReto(r: Reto): HTMLElement | null {
+  const e = entradasDelReto(r);
+  const misma = !enSesion() && escala === e.escala && (e.escala !== 'horas' || partidaEfectiva() === e.partida);
+  if (misma) return null;
+  const partidaTexto = e.escala === 'horas' && !diaDePruebaDe(r) ? `, partida ${e.partida === 'aguda' ? 'aguda' : 'crónica'}` : '';
+  return h('div', { class: 'reto-otra-escala' },
+    h('p', { class: 'nota-secundaria' }, `Estás mirando otra escala: las claves son las de «${NOMBRE_ESCALA[e.escala]}»${partidaTexto}.`),
+    botonAccion('volver-escala', 'Volver a la escala del reto', () => {
+      escala = e.escala;
+      partida = e.partida;
+      momento = e.momento;
+      actualizar();
+      enfocarAccion(reto?.correccion ? 'siguiente' : 'comprobar');
+    }),
+  );
+}
+const diaDePruebaDe = (r: Reto) => Object.keys(r.ejercicio ?? {}).some((id) => ordenPrueba.includes(id));
 /** Sin enunciado del profesor, el alumno solo sabe lo que muestra el simulador. */
 const SIN_ENUNCIADO = 'Este reto no tiene enunciado: todo lo que sabes del paciente está en el simulador.';
 /** Solución del reto de un profesor: su explicación y los valores que más se mueven. */
@@ -1613,15 +1660,24 @@ function pintarReto() {
   if (pestanaMovil?.firstChild) pestanaMovil.firstChild.textContent = reto ? 'Respuesta' : 'Causas';
   const r = retoActual();
   const c = reto?.correccion;
-  for (const [id, m] of mandos) {
-    const elegida = !!reto?.elegidas.includes(id);
-    const marca = !reto || reto.fin ? '' : c ? (c.aciertos.includes(id) ? 'acierto' : c.sobran.includes(id) ? 'sobra' : c.faltan.includes(id) ? 'falta' : '') : elegida ? 'elegida' : '';
+  // Fase N8: las respuestas llevan el extremo (T1); la bebida oculta del día de la prueba también es una (T2).
+  const respuestas = r?.ocultas?.length ? [...mandos, ...[...mandosEjercicio].filter(([id]) => r.ocultas!.includes(id))] : [...mandos];
+  const ocultas = ocultasReto();
+  for (const [id, m] of mandosEjercicio) m.raiz.toggleAttribute('data-oculta-reto', ocultas.includes(id));
+  for (const [id, m] of respuestas) {
+    const de = (lista: readonly string[]) => lista.find((x) => ruedaDeRespuesta(x).id === id);
+    const elegida = reto ? de(reto.elegidas) : undefined;
+    const marca = !reto || reto.fin ? '' : c ? (de(c.aciertos) ? 'acierto' : de(c.sobran) ? 'sobra' : de(c.faltan) ? 'falta' : '') : elegida ? 'elegida' : '';
     if (marca) m.raiz.dataset.reto = marca;
     else delete m.raiz.dataset.reto;
+    // El extremo elegido, en las ruedas de dos extremos y en las ocultas («Diabetes insípida central», «Bebió de más»).
+    const conExtremo = respuestasDeRueda(id, nodo(id).rango).length > 1 || !!r?.ocultas?.includes(id);
+    const mostrar = !reto || reto.fin ? undefined : c ? de(c.aciertos) ?? de(c.sobran) ?? de(c.faltan) : elegida;
+    m.ponerRespuesta(conExtremo && mostrar ? nombreRespuesta(mostrar) : null);
     const placa = m.raiz.querySelector('.placa')!;
-    if (enReto()) {
-      placa.setAttribute('aria-pressed', String(elegida));
-      placa.setAttribute('aria-label', `${cortoLimpio(id)}: ${elegida ? 'en tu respuesta' : 'sin elegir'}`);
+    if (enReto() && (mandos.has(id) || ocultas.includes(id))) {
+      placa.setAttribute('aria-pressed', String(!!elegida));
+      placa.setAttribute('aria-label', `${cortoLimpio(id)}: ${elegida ? `en tu respuesta${conExtremo ? ` (${nombreRespuesta(elegida)})` : ''}` : 'sin elegir'}`);
     } else {
       placa.removeAttribute('aria-pressed');
       placa.removeAttribute('aria-label');
@@ -1751,7 +1807,7 @@ function pintarTratamiento() {
 // --- Ejercicio: chip, cuenta de la pestaña, momento y escala de tiempo ---
 function pintarEjercicio() {
   const sesion = ordenSesion.filter((id) => ejercicio[id] !== 0);
-  const entreno = [...ordenEntrenamiento, ...ordenPrueba].filter((id) => ejercicio[id] !== 0);
+  const entreno = [...ordenEntrenamiento, ...ordenPrueba].filter((id) => ejercicio[id] !== 0 && !ocultasReto().includes(id));
   // «Aeróbica intensa · al terminar», «Entreno isométrico regular».
   const partes = textosEjercicio();
   if (sesion.length) partes[sesion.length - 1] += ` · ${NOMBRE_MOMENTO[momento].toLowerCase()}`;
@@ -1861,7 +1917,7 @@ function actualizar() {
   // En el reto (sin corregir) no hay avisos: nombrarían la causa.
   const hipotetica = enReto() ? [] : combinacionHipotetica(modelo, causas, reglasAvisos);
   // Primero los avisos de fármacos y ejercicio; después, las notas entre causas (fase 6).
-  const interacciones = enReto() ? [] : [...interaccionesActivas(entradas(), reglasAvisos, momento, reglasAvisos.interacciones, variantes), ...notasActivas(causas, reglasAvisos, variantes)];
+  const interacciones = enReto() ? [] : [...interaccionesActivas(entradas(), reglasAvisos, momento, reglasAvisos.interacciones, variantes, escala), ...notasActivas(causas, reglasAvisos, variantes, escala)];
   // Fase N6c: aviso de corrección rápida (solo en «Horas» con partida crónica), junto a la célula del cerebro y en «Qué mirar».
   const correccion = enReto() || enSesion() ? undefined : avisoCorreccionRapida(reglasAvisos, v, resultado.base, escala, partidaEfectiva());
   const avisoRapido: Interaccion | undefined = correccion && {

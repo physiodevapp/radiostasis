@@ -152,4 +152,10 @@ export interface TextosTema {
     /** Nota del panel si hay una rueda de la prueba girada fuera de «Horas». */
     fuera: string;
   };
+  /**
+   * Fase N8: modo reto. `respuestas`: nombre de cada extremo de una rueda oculta
+   * que es parte de la respuesta (la bebida: «No bebió», «Bebió de más»);
+   * `ocultas`: cómo se elige, en la pregunta del reto.
+   */
+  reto?: { respuestas: Record<string, [string, string]>; ocultas: string };
 }

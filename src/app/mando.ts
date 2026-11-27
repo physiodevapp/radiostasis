@@ -18,6 +18,8 @@ export interface Mando {
   poner(v: number): void;
   /** Fase 7: variante de la causa bajo el valor de la placa («unilateral»); null la quita. */
   ponerVariante(texto: string | null): void;
+  /** Fase N8: en el reto, el extremo elegido como respuesta («Diabetes insípida central»); null lo quita. */
+  ponerRespuesta(texto: string | null): void;
 }
 
 const redondear = (v: number, paso: number) => Math.round(v / paso) * paso;
@@ -92,6 +94,7 @@ export function crearMando(
   if (nodo.explicacion) control.setAttribute('aria-description', nodo.explicacion);
   const textoValor = h('span', { class: 'placa-valor' });
   const textoVariante = h('span', { class: 'placa-variante', hidden: true });
+  const textoRespuesta = h('span', { class: 'placa-respuesta', hidden: true });
   let variante: string | null = null;
   const separadorFrecuencia = h('span', { class: 'oculto' }, ', ');
   const pastilla = h('span', { class: 'pastilla-frecuencia', title: frecuencia?.titulo ?? '' });
@@ -139,6 +142,7 @@ export function crearMando(
     h('span', { class: 'placa-nombre', id: idNombre }, nombre),
     textoValor,
     textoVariante,
+    textoRespuesta,
     separadorFrecuencia,
     pastilla,
     h('span', { class: 'oculto' }, ', ver ficha'),
@@ -443,5 +447,10 @@ export function crearMando(
     control.setAttribute('aria-valuetext', textoAccesibleMando(nodo, valor) + (texto ? `, ${texto}` : ''));
     recortar();
   }
-  return { raiz, poner: (v) => fijar(v, false), ponerVariante };
+  function ponerRespuesta(texto: string | null) {
+    textoRespuesta.hidden = !texto;
+    textoRespuesta.textContent = texto ?? '';
+  }
+
+  return { raiz, poner: (v) => fijar(v, false), ponerVariante, ponerRespuesta };
 }
