@@ -1,8 +1,32 @@
 import { flecha, UMBRAL_IGUAL } from './motor';
-import type { CorreccionReto, Flecha, Reto } from './tipos';
+import type { CorreccionReto, Escala, Flecha, Momento, Partida, Reto } from './tipos';
 
 /** Causas del reto (las que se apartan de lo normal). */
 export const causasDeReto = (r: Reto) => Object.keys(r.causas).filter((id) => r.causas[id] !== 0);
+
+/**
+ * Lo que se pone en el simulador al abrir un reto: sus entradas, el momento, la
+ * escala y la partida (en el de un profesor, las suyas; sin ellas, estado
+ * estable y partida crónica). Revisión de la N8 (5.2): la partida también, para
+ * que la pantalla muestre lo mismo con lo que se calcularon las claves.
+ */
+export function entradasDelReto(r: Reto): {
+  causas: Record<string, number>;
+  farmacos: Record<string, number>;
+  ejercicio: Record<string, number>;
+  momento: Momento;
+  escala: Escala;
+  partida: Partida;
+} {
+  return {
+    causas: { ...r.causas },
+    farmacos: { ...(r.farmacos ?? {}) },
+    ejercicio: { ...(r.profesor?.ejercicio ?? {}) },
+    momento: r.profesor?.momento ?? 'antes',
+    escala: r.profesor?.escala ?? 'estable',
+    partida: r.profesor?.partida ?? 'cronica',
+  };
+}
 
 /**
  * Corrige la respuesta de un reto: acierto si coincide exactamente, parcial si

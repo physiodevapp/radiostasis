@@ -1,7 +1,8 @@
 import { casoDelEnlace } from './caso-enlace';
 import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, combinacionHipotetica, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
-import { causasDeReto, clavesAutomaticas, corregirReto, valoresPista } from '../motor/reto';
+import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto } from '../motor/reto';
+import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { traducir } from '../motor/valores';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
@@ -1279,34 +1280,13 @@ function leerEnlace(): boolean {
   compartido = casoDelEnlace(modelo, e, conHoras) ? null : { pregunta: e.pregunta };
   return true;
 }
-/** Retos por enlace: el profesor convierte un estado en reto. */
-function retoDelProfesor(e: EstadoCompartido, explicacion: string): Reto {
-  const activas = Object.fromEntries(Object.entries({ ...e.causas, ...e.farmacos, ...e.ejercicio }).filter(([, v]) => v !== 0));
-  const { valores } = simular(modelo, activas, e.escala, { momento: e.momento, variantes: e.variantes, ...(e.escala === 'horas' ? { partida: e.partida } : {}) });
-  const claves = clavesAutomaticas(valores, gruposClaves);
-  // La pista no nombra los valores que se llaman como una causa (evitaEnPista), y
-  // usa el nombre completo («Actividad mineralocorticoide», no «Act. mineralocort.»).
-  const dos = valoresPista(valores, gruposClaves, evitaEnPista).map((id) => `«${nodo(id).nombre}»`);
-  return {
-    id: 0,
-    nivel: Object.keys(e.farmacos).length ? 'farmaco' : causasActivas(e).length > 1 ? 'dos' : 'una',
-    causas: e.causas,
-    farmacos: e.farmacos,
-    variantes: e.variantes,
-    enunciado: e.pregunta,
-    pistas: dos.length ? [`Fíjate en ${enumerar(dos)}: ${dos.length > 1 ? 'son los valores que más se mueven' : 'es el valor que más se mueve'}.`] : [],
-    delata: [],
-    claves,
-    profesor: { explicacion, ejercicio: e.ejercicio, momento: e.momento, escala: e.escala },
-  };
-}
 /** Abre el reto de un enlace (#reto=3 o el reto de un profesor), si lo es. */
 function leerEnlaceReto(): boolean {
   const r = decodificarReto(fragmento(), mandosEnlace, retos.length);
   if (!r) return false;
   if (reto) terminarReto();
   if (r.tipo === 'lista') entrarReto(r.numero - 1, undefined, true);
-  else entrarReto(0, retoDelProfesor(r.estado, r.explicacion), true);
+  else entrarReto(0, retoDelProfesor(modelo, r.estado, r.explicacion, { grupos: gruposClaves, evita: evitaEnPista, nombre: (id) => nodo(id).nombre }), true);
   return true;
 }
 window.addEventListener('hashchange', () => {
@@ -1333,16 +1313,18 @@ function entrarReto(indice = 0, profesor?: Reto, desdeEnlace = false) {
   ponerVistaPanel('causas');
   cargarReto();
 }
-/** Pone los mandos como el paciente del reto: sus causas y fármacos, en estado estable. */
+/** Pone los mandos como el paciente del reto: sus causas y fármacos, en su escala y su partida. */
 function cargarReto() {
   const r = retoActual();
   if (!r) return;
-  for (const id of ordenCausas) causas[id] = r.causas[id] ?? 0;
-  for (const id of ordenFarmacos) farmacos[id] = r.farmacos?.[id] ?? 0;
-  for (const id of ordenEjercicio) ejercicio[id] = r.profesor?.ejercicio[id] ?? 0;
+  const e = entradasDelReto(r);
+  for (const id of ordenCausas) causas[id] = e.causas[id] ?? 0;
+  for (const id of ordenFarmacos) farmacos[id] = e.farmacos[id] ?? 0;
+  for (const id of ordenEjercicio) ejercicio[id] = e.ejercicio[id] ?? 0;
   ponerVariantes(r.variantes);
-  momento = r.profesor?.momento ?? 'antes';
-  escala = r.profesor?.escala ?? 'estable';
+  momento = e.momento;
+  escala = e.escala;
+  partida = e.partida;
   for (const [id, m] of mandos) m.poner(causas[id]);
   for (const [id, m] of mandosFarmaco) m.poner(farmacos[id]);
   for (const [id, m] of mandosEjercicio) m.poner(ejercicio[id]);
@@ -1363,6 +1345,7 @@ function terminarReto() {
   }
   momento = 'antes';
   escala = 'estable';
+  partida = 'cronica';
 }
 function salirReto() {
   terminarReto();

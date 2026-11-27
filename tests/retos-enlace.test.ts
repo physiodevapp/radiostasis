@@ -131,3 +131,37 @@ describe('pista automática del reto del profesor', () => {
     }
   });
 });
+
+// Revisión de la N8 (apartado 5.2): un reto del profesor en «Horas» con partida
+// aguda se abría con la crónica (cargarReto no ponía la partida).
+describe('reto del profesor en «Horas»: la partida (natremia)', () => {
+  it('se guarda la partida y el reto se abre con ella; las claves son las de lo que se ve', async () => {
+    const { natremia } = await import('../src/temas/natremia');
+    const { evitaEnPista: evita, gruposClavesReto: grupos } = await import('../src/temas/natremia/vista');
+    const { retoDelProfesor } = await import('../src/app/reto-profesor');
+    const { entradasDelReto } = await import('../src/motor/reto');
+    const { flecha } = await import('../src/motor/motor');
+    const nombre = (id: string) => natremia.nodos.find((n) => n.id === id)!.nombre;
+    const estado: EstadoCompartido = { ...vacio(), causas: { adhAutonoma: 1 }, farmacos: { salinoHipertonico: 1 }, escala: 'horas', partida: 'aguda' };
+    const r = retoDelProfesor(natremia, estado, '', { grupos, evita, nombre });
+    expect(r.profesor?.partida).toBe('aguda');
+    const e = entradasDelReto(r);
+    expect(e).toMatchObject({ escala: 'horas', partida: 'aguda' });
+    // Lo que muestra la pantalla al abrir el reto coincide con las claves.
+    const visto = simular(natremia, { ...e.causas, ...e.farmacos, ...e.ejercicio }, e.escala, { partida: e.partida }).valores;
+    for (const [id, f] of Object.entries(r.claves)) expect(flecha(visto[id]), id).toBe(f);
+    // Con la crónica, la célula del cerebro se encoge: no es lo que se calculó.
+    const cronica = simular(natremia, { adhAutonoma: 1, salinoHipertonico: 1 }, 'horas', { partida: 'cronica' }).valores;
+    expect(flecha(cronica.volCerebro)).toBe('↓');
+    expect(flecha(visto.volCerebro)).not.toBe('↓');
+  });
+
+  it('sin «Horas» no se guarda partida y un reto de la lista se abre con la crónica en estado estable', async () => {
+    const { natremia } = await import('../src/temas/natremia');
+    const { retoDelProfesor } = await import('../src/app/reto-profesor');
+    const { entradasDelReto } = await import('../src/motor/reto');
+    const r = retoDelProfesor(natremia, { ...vacio(), causas: { adhAutonoma: 1 }, escala: 'dias', partida: 'aguda' }, '', { grupos: [['natremia']], evita: [], nombre: (id) => id });
+    expect(r.profesor?.partida).toBeUndefined();
+    expect(entradasDelReto(retos[0])).toMatchObject({ escala: 'estable', partida: 'cronica', momento: 'antes' });
+  });
+});

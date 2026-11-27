@@ -467,6 +467,8 @@ export interface Reto {
     ejercicio: Record<string, number>;
     momento: Momento;
     escala: Escala;
+    /** Revisión de la N8 (5.2): partida de «Horas» con la que se calcularon las claves. */
+    partida?: Partida;
   };
 }
 
