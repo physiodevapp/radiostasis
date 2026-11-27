@@ -8,7 +8,8 @@ import type { Interaccion } from '../../motor/tipos';
  * con las opciones principales: nueve notas (la 10, edad y calor, se queda
  * fuera, T16), la 7 con el texto de la T14, y las cinco interacciones con la I1
  * solo con la polidipsia (T17), el límite del modelo en la I3 (T18) y frases
- * nuevas en la I4 (T19). Textos provisionales hasta la N8c.
+ * nuevas en la I4 (T19). Textos revisados en la N8c
+ * (docs/natremia/revision-n8c-fable.md, Z8, Z9, Z11 y Z12).
  *
  * A diferencia de la hipertensión, cada una lleva sus fuentes con la frase
  * literal (`frases`), que `npm run cotejar -- natremia` coteja con PubMed.
@@ -36,7 +37,7 @@ export const notas: Interaccion[] = [
   },
   {
     id: 'edad-agua', nivel: 'nota', titulo: 'Menos sed con la edad',
-    texto: 'La persona mayor nota menos la sed y bebe menos de lo que pierde: con la misma falta de agua, la natremia sube más. El simulador no le baja la sed: hace que la misma falta de agua suba más la natremia.',
+    texto: 'La persona mayor nota menos la sed y bebe menos de lo que pierde: con la misma falta de agua, la natremia sube más. Límite del simulador: no le baja la sed, que sale muy alta; solo hace que la natremia suba más.',
     todas: ['edad', 'accesoAgua'],
     frases: [
       { pmid: '12152926', frase: 'Elderly persons have decreased thirst, and therefore, ingest less amounts of water than their younger counterparts.' },
@@ -62,7 +63,7 @@ export const notas: Interaccion[] = [
   },
   {
     id: 'hiperglucemia-agua', nivel: 'nota', titulo: 'Hiperglucemia sin beber',
-    texto: 'La glucosa arrastra agua por la orina. Si no se repone, se pierde más agua que sodio: la natremia pasa de baja a alta y la osmolaridad se dispara. Es el estado hiperosmolar, sobre todo en personas mayores con diabetes tipo 2.',
+    texto: 'La glucosa arrastra agua por la orina. Si no se repone, se pierde más agua que sodio: la natremia pasa de baja a alta y la osmolaridad sube mucho. Es el estado hiperosmolar, sobre todo en personas mayores con diabetes tipo 2.',
     todas: ['hiperglucemia', 'accesoAgua'],
     frases: [
       { pmid: '32984372', frase: 'In hyperglycemia, hypertonicity results from solute (glucose) gain and loss of water in excess of sodium plus potassium through osmotic diuresis.' },
@@ -120,7 +121,7 @@ export const interacciones: Interaccion[] = [
   {
     // T18: dice lo que el modelo apenas muestra, como la I2.
     id: 'tiazida-insuficiencia-cardiaca', nivel: 'precaucion', titulo: 'Tiazida con el sodio bajo en la insuficiencia cardíaca',
-    texto: 'Con una hiponatremia por agua retenida, la tiazida empeora la dilución; el diurético de asa no. En el simulador la natremia apenas baja más con la tiazida; con el diurético de asa mejora.',
+    texto: 'Con una hiponatremia por agua retenida, la tiazida no deja diluir la orina y se retiene más agua; el diurético de asa no. En el simulador la natremia apenas baja más con la tiazida; con el diurético de asa mejora.',
     todas: ['tiazida', 'icCirrosis'],
     frases: [
       { pmid: '25660927', frase: 'diuretic agents that impair this mechanism (e.g., thiazide-type diuretic agents and mineralocorticoid receptor antagonists) should be avoided, and proximally acting agents (e.g., acetazolamide and loop diuretic agents) are preferred' },
@@ -140,7 +141,7 @@ export const interacciones: Interaccion[] = [
   {
     // Solo en «horas», como el suero (T20).
     id: 'salino-siadh', nivel: 'precaucion', titulo: 'Suero fisiológico en el SIADH',
-    texto: 'En el SIADH la orina está más concentrada que el suero: su sodio sale por la orina y su agua se queda. La natremia no mejora o empeora.',
+    texto: 'En el SIADH la orina está más concentrada que el suero: su sodio sale por la orina y su agua se queda. La natremia no mejora y puede bajar más.',
     todas: ['salinoIsotonico', 'adhAutonoma'], signo: { adhAutonoma: 1 }, escalas: ['horas'],
     frases: [
       { pmid: '23229664', frase: 'Worsening of hyponatremia may result from parenteral isotonic fluid administration' },

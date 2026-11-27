@@ -33,7 +33,7 @@ describe('valores orientativos de la natremia (fase N8)', () => {
   it('U2 y U11: «↓» empieza en ≈ 137 y la nota lo dice', () => {
     expect(na(-0.15)).toBe('≈ 137 mmol/L');
     expect(notaValores).toContain('≈ 137 mmol/L');
-    expect(notaValores).toContain('no siempre una hiponatremia (< 135)');
+    expect(notaValores).toContain('no siempre es una hiponatremia (< 135)');
   });
 
   it('las cifras de las lecciones caen cerca de lo publicado', () => {
@@ -61,12 +61,12 @@ describe('valores orientativos de la natremia (fase N8)', () => {
     expect(traducir(v({ adhAutonoma: 1 }).valores.osmU, V.osmU).texto).toBe('concentrada');
   });
 
-  it('U6: sodio urinario con el corte de 30, también en la banda normal (reto 3)', () => {
+  it('U6 y Z5 (N8c): sodio urinario con el corte de 30 en «muy bajo» y en la banda normal (reto 3), no en las altas', () => {
     expect(traducir(-0.6, V.sodioU).texto).toBe('muy bajo (< 30 mmol/L)');
     expect(traducir(-0.3, V.sodioU).texto).toBe('bajo');
     expect(traducir(v({ suprarrenal: 1 }).valores.sodioU, V.sodioU).texto).toBe('normal (> 30 mmol/L)');
-    expect(traducir(0.3, V.sodioU).texto).toBe('alto (> 30 mmol/L)');
-    expect(traducir(0.8, V.sodioU).texto).toBe('muy alto (> 30 mmol/L)');
+    expect(traducir(0.3, V.sodioU).texto).toBe('alto');
+    expect(traducir(0.8, V.sodioU).texto).toBe('muy alto');
     // La banda normal es el «normal» de la celda.
     expect(V.sodioU.bandas!.find((b) => b.texto === 'normal')!.intervalo).toBe(V.sodioU.normal);
   });

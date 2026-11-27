@@ -319,7 +319,7 @@ export const fichas: Fichas = {
     queHace:
       'Mete mucho sodio con poca agua: la natremia sube deprisa. También llena el volumen extracelular. Si la hiponatremia es crónica, el cerebro había soltado osmolitos y no los recupera en horas: si la natremia sube de más, sus células se encogen por debajo de su tamaño. Es el riesgo de desmielinización osmótica.',
     enCaso: {
-      16: 'A dosis plena la natremia vuelve casi a lo normal en 24 horas. La célula del cerebro, adaptada, se encoge: salta el aviso de corrección demasiado rápida.',
+      16: 'A dosis plena la natremia vuelve a lo normal en 24 horas. La célula del cerebro, adaptada, se encoge: salta el aviso de corrección demasiado rápida.',
       17: 'A dosis baja la natremia sube poco a poco y la célula del cerebro mantiene su tamaño. Es la corrección que se busca.',
       18: 'La misma dosis que en el caso 16, pero en una hiponatremia de menos de 48 horas: la célula aún no ha soltado osmolitos y vuelve a su tamaño sin encogerse. Aquí corregir deprisa es lo indicado.',
       32: 'En una persona sana sube la natremia y la célula del cerebro se encoge. Suben la sed y la ADH.',

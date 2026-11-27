@@ -155,7 +155,9 @@ export interface TextosTema {
   /**
    * Fase N8: modo reto. `respuestas`: nombre de cada extremo de una rueda oculta
    * que es parte de la respuesta (la bebida: «No bebió», «Bebió de más»);
-   * `ocultas`: cómo se elige, en la pregunta del reto.
+   * `ocultas`: cómo se elige, en la pregunta del reto (Y17 de la N8c: también
+   * qué hacer con las causas); `respuesta`: ayuda de la pestaña «Respuesta» y
+   * `ayudaOcultas`, de la pestaña donde está la rueda oculta (Y16, Y17).
    */
-  reto?: { respuestas: Record<string, [string, string]>; ocultas: string };
+  reto?: { respuestas: Record<string, [string, string]>; ocultas: string; respuesta: string; ayudaOcultas: string };
 }

@@ -14,7 +14,8 @@ import { valoresOrientativos as deLaHipertension } from '../hipertension/valores
  *   creatinina y renina, iguales). El mismo paciente sale casi igual en los dos.
  * - Con cifra: natremia, osmolaridad plasmática efectiva, potasio y creatinina.
  *   Con banda: osmolaridad urinaria (U5, intervalo solo en «muy diluida»), sodio
- *   urinario (U6, el corte de 30 también en la banda normal), diuresis (U7, en
+ *   urinario (U6 y Z5 de la N8c: el corte de 30 en «muy bajo» y en la banda
+ *   normal, no en las altas), diuresis (U7, en
  *   «Horas» solo la palabra, con palabras neutras) y renina. Sin traducción
  *   (U8): ADH, aldosterona (no está en el panel), sed, volúmenes, agua y sodio
  *   corporales, célula del cerebro y sudor.
@@ -45,7 +46,7 @@ export const valoresOrientativos: Record<string, ValorOrientativo> = {
     unidad: 'mmol/L', normal: '> 30',
     aclaracion: 'en una muestra aislada no tiene rango normal: depende de la sal y del agua. Por debajo de 30 el riñón guarda sodio porque falta volumen. En una orina muy diluida el sodio por litro también es bajo: se mira junto con la osmolaridad urinaria',
     anclas: [10, 20, 50, 100, 150], modo: 'banda', paso: 5,
-    bandas: BANDAS(['muy bajo', 'bajo', 'normal', 'alto', 'muy alto'], ['< 30', undefined, '> 30', '> 30', '> 30']),
+    bandas: BANDAS(['muy bajo', 'bajo', 'normal', 'alto', 'muy alto'], ['< 30', undefined, '> 30']),
   },
   potasio: deLaHipertension.potasio,
   creatinina: deLaHipertension.creatinina,
@@ -57,9 +58,9 @@ export const valoresOrientativos: Record<string, ValorOrientativo> = {
   renina: deLaHipertension.renina,
 };
 
-/** Nota fija de la opción en Ajustes (U11 de la revisión de la N8; cubre la U2). */
+/** Nota fija de la opción en Ajustes (U11 de la revisión de la N8 y Z4 de la N8c; cubre la U2). */
 export const notaValores =
-  'El simulador calcula flechas, no mmol/L. Con esta opción, cada flecha se traduce a una cifra típica para dar una idea del orden de magnitud. «↓» empieza en ≈ 137 mmol/L, todavía dentro de lo normal: es una natremia que baja, no siempre una hiponatremia (< 135). No es el valor de un paciente ni sirve para calcular cuánto corregir.';
+  'El simulador calcula flechas, no cifras. Con esta opción, cada flecha se traduce a una cifra típica para dar una idea del orden de magnitud. Una flecha sola («↑» o «↓») dice hacia dónde se mueve el valor, y la cifra puede seguir dentro de lo normal: en la natremia, «↓» empieza en ≈ 137 mmol/L y no siempre es una hiponatremia (< 135). No es el valor de un paciente ni sirve para calcular cuánto corregir.';
 
 /**
  * Frases que respaldan las anclas, las bandas y las aclaraciones (tabla de

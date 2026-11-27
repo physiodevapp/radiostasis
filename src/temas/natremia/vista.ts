@@ -57,7 +57,10 @@ export const textos: TextosTema = {
   // Fase N8 (T2): en los retos del día de la prueba la bebida está oculta y es parte de la respuesta.
   reto: {
     respuestas: { bebidaPrueba: ['No bebió', 'Bebió de más'] },
-    ocultas: 'La bebida durante la prueba está oculta en «Ejercicio»: toca su placa para elegir «Bebió de más» o «No bebió».',
+    // Y16 y Y17 de la revisión de la N8c.
+    ocultas: 'La bebida durante la prueba está oculta en «Ejercicio»: toca su placa para elegir «Bebió de más» o «No bebió». Las causas de «Respuesta» son las de todos los días: elige una solo si crees que además la hay.',
+    respuesta: 'Solo si crees que además hay una causa de todos los días',
+    ayudaOcultas: 'Toca la placa de la bebida para elegir tu respuesta',
   },
   fichaEstudio: {
     titulo: 'Natremia',
@@ -220,7 +223,7 @@ export const queMirar: Record<number, string> = {
   14: 'La edad sola no mueve nada. Hace falta otra causa, como la falta de agua: compara con el caso 11.',
   // Fase N6c: casos de tratamiento. Revisados por Fable 5.2 (revision-n6c-fable.md; U1–U27 aplicados el 26 nov 2026).
   15: 'Beber menos mejora el SIADH, pero despacio y no del todo. En estado estable la natremia sube de muy baja a baja; la ADH sigue alta y la orina, concentrada. Cambia a «Horas»: en 24 horas apenas se mueve.',
-  16: 'Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia casi a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. El agua, el sodio y el volumen extracelular salen «↑↑» porque la dosis plena es excesiva a propósito. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).',
+  16: 'Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. El agua, el sodio y el volumen extracelular salen «↑↑» porque la dosis plena es excesiva a propósito. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).',
   17: 'La misma enfermedad con un tercio de la dosis del caso 16: la natremia sube poco a poco y la célula del cerebro mantiene su tamaño. Sin aviso.',
   18: 'Partida aguda: la célula del cerebro está hinchada y aún no ha soltado osmolitos. La misma dosis que en el caso 16 la devuelve a su tamaño sin encogerla. Cambia la partida a «Crónica» y compara.',
   19: 'El mismo suero que en los vómitos (caso 20) no mejora el SIADH: la ADH sigue alta, la orina concentrada y el sodio sale por la orina. El agua se queda y la natremia no sube. Fíjate en la ADH y en la orina, no en los volúmenes: aquí el simulador llena de más el extracelular.',

@@ -170,11 +170,11 @@ export const avisos: AvisosTema = {
     niveles: [
       {
         nivel: 'riesgo', natremiaPartida: ['↓↓'], subidaMinima: 0.4, titulo: 'Corrección demasiado rápida',
-        texto: 'La natremia ha subido unos 8 mmol/L o más en 24 horas desde una hiponatremia crónica marcada. La célula del cerebro había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto; el objetivo es quedarse por debajo. Se puede frenar: mira la ficha de la desmopresina.',
+        texto: 'En 24 horas la natremia ha subido el equivalente a unos 8 mmol/L o más desde una hiponatremia crónica con la natremia muy baja. La célula del cerebro había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño normal. Riesgo de desmielinización osmótica. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto; el objetivo es quedarse por debajo. Si se ha pasado, la natremia se puede volver a bajar: mira la ficha de la desmopresina.',
       },
       {
-        nivel: 'precaucion', natremiaPartida: ['↓', '↓↓'], titulo: 'La célula se encoge',
-        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, se encoge por debajo de su tamaño al subir la natremia: es lo que hace daño cuando se corrige demasiado deprisa. Con una subida pequeña o una natremia de partida poco baja, el riesgo de desmielinización es bajo. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto.',
+        nivel: 'precaucion', natremiaPartida: ['↓', '↓↓'], titulo: 'La célula del cerebro se encoge',
+        texto: 'La célula del cerebro, adaptada a la hiponatremia crónica, se encoge por debajo de su tamaño normal al subir la natremia: es lo que hace daño cuando se corrige demasiado deprisa. Si la subida no llega al límite o la natremia de partida era poco baja, el riesgo de desmielinización es menor. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto.',
       },
     ],
     fuentes: [

@@ -5,8 +5,8 @@ import type { Reto } from '../../motor/tipos';
  * (apartado 2) y revisión de Fable 5.2 en docs/natremia/revision-n8-fable.md,
  * aprobada por Edu el 27 nov 2026 con las opciones principales: 13 retos (los 12
  * del borrador y la reserva R3 como pareja del 12, T2), con los retoques T5–T12.
- * Textos provisionales hasta la N8c (revisión de Fable de los textos tal como
- * quedan en la interfaz).
+ * Textos revisados en la N8c (docs/natremia/revision-n8c-fable.md, Y1–Y13),
+ * aprobada por Edu el 27 nov 2026 con las opciones principales.
  *
  * Cada reto lleva su escala y su partida (sin ellas, estado estable y partida
  * crónica): las claves son las flechas del modelo en esa escala. Los del día de
@@ -24,7 +24,7 @@ export const retos: Reto[] = [
   // ── Una causa ──
   {
     id: 1, nivel: 'una', causas: { adhAutonoma: 1 },
-    enunciado: 'Varón de 59 años, fumador, en estudio por una masa en el pulmón. Su familia lo nota despistado desde hace semanas. No tiene edemas ni parece deshidratado. Sodio en sangre bajo.',
+    enunciado: 'Varón de 59 años, fumador, en estudio por una masa en el pulmón. Su familia lo nota despistado desde hace semanas. No tiene edemas ni parece deshidratado. Sodio en sangre muy bajo.',
     pistas: [
       'Mira el volumen extracelular: ¿falta líquido, sobra o está normal?',
       'Con la osmolaridad del plasma tan baja, la orina debería salir muy diluida. ¿Cómo está?',
@@ -40,7 +40,7 @@ export const retos: Reto[] = [
   {
     id: 2, nivel: 'una', causas: { perdidasDigestivas: 1 },
     // T6: sin «bebe mucha agua», que invitaba a marcar la polidipsia.
-    enunciado: 'Mujer de 34 años con tres días de diarrea y vómitos por una gastroenteritis. Bebe agua cuando tiene sed. Se marea al levantarse. Sodio en sangre algo bajo.',
+    enunciado: 'Mujer de 34 años con tres días de diarrea y vómitos por una gastroenteritis. Bebe agua cuando tiene sed. Se marea al levantarse. Sodio en sangre bajo.',
     pistas: [
       'Mira el volumen: ¿qué se ha perdido, agua o sodio con su agua?',
       '¿Cómo responde el riñón cuando falta volumen? Mira el sodio de la orina.',
@@ -75,7 +75,7 @@ export const retos: Reto[] = [
       'Algo que no es sodio está sacando agua de las células.',
     ],
     delata: [
-      'Natremia baja con la osmolaridad del plasma alta: el sodio está diluido por el agua que la glucosa saca de las células.',
+      'La natremia baja y la osmolaridad del plasma sube: van en sentidos contrarios. El sodio está diluido por el agua que la glucosa saca de las células.',
       'Diuresis y sed muy altas: la glucosa que se escapa por la orina arrastra agua.',
       // T7
       'Si no puede beber lo que pierde, se va más agua que sodio y la natremia pasa de baja a alta: es el estado hiperosmolar.',
@@ -91,7 +91,7 @@ export const retos: Reto[] = [
       'Mira la ADH: ¿está baja o alta?',
     ],
     delata: [
-      'Orina muy abundante y muy diluida con la natremia alta: el riñón no concentra.',
+      'Orina muy abundante y muy diluida aunque la natremia tiende a subir: el riñón no concentra.',
       'ADH muy baja: no se fabrica (central). En la diabetes insípida nefrogénica estaría alta.',
       'La sed compensa: mientras pueda beber, la natremia solo sube un poco.',
     ],
@@ -122,14 +122,14 @@ export const retos: Reto[] = [
     ],
     delata: [
       'ADH muy baja y orina muy diluida: el riñón hace lo que debe.',
-      'Aun así, la natremia está muy baja: cada litro de orina necesita un mínimo de solutos, y quien apenas come excreta pocos. Con pocos solutos se orinan pocos litros, y lo que se bebe de más se queda.',
+      'Aun así, la natremia está muy baja: cada litro de orina necesita un mínimo de solutos, y quien apenas come excreta pocos. Con pocos solutos se orinan pocos litros, y lo que se bebe de más se queda. La célula del cerebro sigue algo hinchada.',
       'Con la misma bebida y una dieta normal, la natremia apenas bajaría (en el simulador, de «↓↓» a «=»): son las dos causas juntas.',
     ],
     claves: { natremia: '↓↓', osmU: '↓↓', adh: '↓↓', volCerebro: '↑' },
   },
   {
     id: 8, nivel: 'dos', causas: { edad: 0.8, accesoAgua: -0.3 },
-    enunciado: 'Mujer de 86 años con demencia, en una residencia. En las últimas semanas bebe poco si no se lo ofrecen. Está más adormilada. Sodio en sangre muy alto.',
+    enunciado: 'Mujer de 86 años con demencia, en una residencia. En las últimas semanas solo bebe si se lo ofrecen, y poco. Está más adormilada. Sodio en sangre muy alto.',
     pistas: [
       'Mira la orina: ¿intenta el riñón guardar agua?',
       'Con tan poca falta de agua, ¿por qué sube tanto la natremia?',
@@ -152,7 +152,7 @@ export const retos: Reto[] = [
       'Mira la ADH: ¿le falta?',
     ],
     delata: [
-      'Orina muy abundante y muy diluida con la natremia alta, como en el reto 5.',
+      'Orina muy abundante y muy diluida aunque la natremia tiende a subir, como en el reto 5.',
       'Pero la ADH está alta: no falta, es el riñón el que no responde (nefrogénica). Por eso la desmopresina no hace nada.',
       'El litio es una causa frecuente.',
     ],
@@ -160,29 +160,29 @@ export const retos: Reto[] = [
   },
   {
     id: 10, nivel: 'farmaco', causas: { adhAutonoma: 1 }, farmacos: { salinoIsotonico: 1 }, escala: 'horas', partida: 'cronica',
-    enunciado: 'Mujer de 55 años, ingresada tras una neumonía, con el sodio bajo desde hace días. Pensando que estaba seca, le pusieron suero fisiológico (pestaña «Tratamientos»). Pasadas las horas, el sodio sigue igual de bajo.',
+    enunciado: 'Mujer de 55 años, ingresada tras una neumonía, con el sodio bajo desde hace días. Pensando que le faltaba volumen, le pusieron suero fisiológico (pestaña «Tratamientos»). Pasadas las horas, el sodio sigue igual de bajo.',
     pistas: [
       'Si faltara volumen, el suero lo repondría y el sodio subiría. ¿Faltaba?',
       'Mira adónde va el sodio que entra con el suero.',
     ],
     delata: [
-      'La natremia no mejora con el suero: no faltaba volumen.',
+      'La natremia no mejora con el suero y el volumen extracelular sube mucho: no faltaba volumen.',
       'El sodio del suero sale por la orina (sodio urinario muy alto), pero su agua se queda: la orina está más concentrada que el suero.',
-      'Con unos vómitos el mismo suero sí mejora la natremia (caso 20): por eso importa el diagnóstico antes de tratar.',
+      'Con unos vómitos el mismo suero sí mejora la natremia (caso 20, «Vómitos con salino 0,9 %»): por eso importa el diagnóstico antes de tratar.',
     ],
     claves: { natremia: '↓↓', sodioU: '↑↑', osmU: '↑', vec: '↑↑' },
   },
   {
     id: 11, nivel: 'farmaco', causas: { adhAutonoma: 1 }, farmacos: { salinoHipertonico: 1 }, escala: 'horas', partida: 'cronica',
-    enunciado: 'Varón de 62 años con el sodio bajo desde hace semanas por una causa que nadie había estudiado. Esta mañana le han puesto salino hipertónico a dosis plena. A las 24 horas el sodio está casi normal.',
+    enunciado: 'Varón de 62 años con el sodio bajo desde hace semanas por una causa que nadie había estudiado. Ayer por la mañana le pusieron salino hipertónico a dosis plena. Hoy, a las 24 horas, el sodio es normal.',
     pistas: [
       'La natremia ha mejorado mucho. Mira la célula del cerebro: ¿está bien?',
       'Antes de tratar, ¿qué causa explicaba el sodio bajo con el volumen normal?',
     ],
     delata: [
       // T11
-      'La ADH sigue muy alta con la natremia ya casi normal y el volumen alto: nada la pide. Es un SIADH; antes del suero tenía la natremia muy baja, la orina concentrada y el volumen normal (míralo en «Estado estable»).',
-      'La natremia sube casi a la normalidad en 24 horas, pero la célula del cerebro se encoge por debajo de su tamaño: se había adaptado soltando osmolitos y no los recupera en horas.',
+      'La ADH sigue muy alta con la natremia ya normal y el volumen alto: nada la pide. Es un SIADH; antes del suero tenía la natremia muy baja, la orina concentrada y el volumen normal (míralo en «Estado estable»).',
+      'La natremia vuelve a lo normal en 24 horas, pero la célula del cerebro se encoge por debajo de su tamaño: se había adaptado soltando osmolitos y no los recupera en horas.',
       'Es una hiponatremia crónica corregida demasiado deprisa: riesgo de desmielinización osmótica. Aparece el aviso «Corrección demasiado rápida».',
     ],
     // T11: la ADH en lugar del sodio urinario (el del suero no distingue nada).
@@ -194,11 +194,11 @@ export const retos: Reto[] = [
     enunciado: 'Mujer de 38 años, corredora popular, en su primera maratón: más de cinco horas en un día fresco. Una hora después de llegar está confusa y vomita. Se nota hinchada y pesa más que en la salida.',
     pistas: [
       '¿Le falta agua o le sobra? Mira la célula del cerebro.',
-      'Mira la sed y la ADH: ¿por qué no ha eliminado el riñón el agua de más?',
+      'Con el plasma diluido, la ADH tendría que estar muy baja. ¿Lo está? Mira también la sed.',
     ],
     delata: [
       'Natremia baja con la célula del cerebro hinchada: le sobra agua, no le falta.',
-      'Ha bebido más de lo que pedía la sed (la sed está baja), y la ADH del esfuerzo no se frena del todo: el riñón no elimina el exceso.',
+      'Ha bebido más de lo que pedía la sed (la sed está baja). Con la osmolaridad baja, la ADH tendría que estar muy baja y sale «=»: el esfuerzo no la deja frenarse del todo y el riñón no elimina el exceso.',
       'Pesar más que en la salida es la señal de alarma. No se trata dando de beber ni con suero fisiológico.',
     ],
     claves: { natremia: '↓', volCerebro: '↑', osmP: '↓', sed: '↓' },
@@ -206,15 +206,15 @@ export const retos: Reto[] = [
   {
     // Reserva R3 del borrador (T2): la pareja del reto 12, con el problema contrario.
     id: 13, nivel: 'prueba', causas: {}, ejercicio: { pruebaResistencia: 0.6, calor: 1, bebidaPrueba: -1 }, ocultas: ['bebidaPrueba'], escala: 'horas',
-    enunciado: 'Varón de 45 años, corredor popular, en una maratón con calor húmedo. En la meta está confuso y muy cansado, y pesa menos que en la salida.',
+    enunciado: 'Varón de 45 años, corredor popular, en una maratón con calor húmedo. Llega a la meta muy cansado y mareado, con mucha sed y la boca seca. Pesa bastante menos que en la salida.',
     pistas: [
       '¿Le falta agua o le sobra? Mira la célula del cerebro.',
       'Mira la orina y la creatinina: ¿qué intenta el riñón?',
     ],
     delata: [
-      'Natremia alta con la célula del cerebro encogida: le falta agua. La hipernatremia en una prueba con calor no es rara.',
+      'La natremia sube y la célula del cerebro se encoge: le falta agua. Ha perdido mucha agua (agua corporal «↓») y la sed está muy alta. Perder algo de peso en una maratón es lo normal; perder tanto, no.',
       'Orina muy concentrada y creatinina alta: el riñón guarda el agua que puede y le llega menos sangre.',
-      'Compáralo con el reto 12: los dos llegan confusos a la meta, con el problema contrario. Por eso hace falta medir el sodio antes de tratar.',
+      'Compáralo con el reto 12: los dos llegan mal a la meta, con el problema contrario. La natremia alta no es rara en las pruebas con calor. Si además está confuso, hay que pensar en un golpe de calor. Por eso se mide el sodio antes de tratar.',
     ],
     claves: { natremia: '↑', volCerebro: '↓', osmU: '↑↑', creatinina: '↑' },
   },

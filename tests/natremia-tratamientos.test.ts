@@ -230,7 +230,7 @@ describe('aviso de corrección rápida (R12–R14)', () => {
     const niveles = reglas.correccionRapida!.niveles;
     expect(niveles[0]).toMatchObject({ nivel: 'riesgo', subidaMinima: 0.4 });
     expect(niveles[1].natremiaPartida).toEqual(['↓', '↓↓']);
-    expect(niveles[1].titulo).toBe('La célula se encoge');
+    expect(niveles[1].titulo).toBe('La célula del cerebro se encoge'); // Z2 de la N8c
   });
 
   it('el texto cita el límite de las guías (R13) y su fuente', () => {
