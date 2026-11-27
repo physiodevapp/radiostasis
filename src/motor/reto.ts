@@ -33,10 +33,12 @@ export const ocultasSinCorregir = (r: Reto | undefined, sinCorregir: boolean): s
 /**
  * Lo que se pone en el simulador al abrir un reto: sus entradas, el momento, la
  * escala y la partida (en el de un profesor, las suyas; sin ellas, estado
- * estable y partida crónica). Revisión de la N8 (5.2): la partida también, para
- * que la pantalla muestre lo mismo con lo que se calcularon las claves.
+ * estable, «antes» y la partida por defecto del tema). Revisión de la N8 (5.2):
+ * la partida también, para que la pantalla muestre lo mismo con lo que se
+ * calcularon las claves. Fase IC8 (P1, P2): el momento del reto (`Reto.momento`)
+ * y, sin partida, la del tema (en la insuficiencia cardíaca, la aguda).
  */
-export function entradasDelReto(r: Reto): {
+export function entradasDelReto(r: Reto, partidaPorDefecto: Partida = 'cronica'): {
   causas: Record<string, number>;
   farmacos: Record<string, number>;
   ejercicio: Record<string, number>;
@@ -48,9 +50,9 @@ export function entradasDelReto(r: Reto): {
     causas: { ...r.causas },
     farmacos: { ...(r.farmacos ?? {}) },
     ejercicio: { ...(r.ejercicio ?? r.profesor?.ejercicio ?? {}) },
-    momento: r.profesor?.momento ?? 'antes',
+    momento: r.momento ?? r.profesor?.momento ?? 'antes',
     escala: r.escala ?? r.profesor?.escala ?? 'estable',
-    partida: r.partida ?? r.profesor?.partida ?? 'cronica',
+    partida: r.partida ?? r.profesor?.partida ?? partidaPorDefecto,
   };
 }
 

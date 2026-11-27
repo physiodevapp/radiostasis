@@ -538,8 +538,12 @@ export type Estado = Record<string, number>;
  */
 export interface Reto {
   id: number;
-  /** Una causa, dos causas, una causa con un fármaco ya puesto o el día de la prueba (fase N8). */
-  nivel: 'una' | 'dos' | 'farmaco' | 'prueba';
+  /**
+   * Una causa, dos causas (en la IC8, «más de una»), una causa con un fármaco ya
+   * puesto, el día de la prueba (fase N8) o una sesión o un entrenamiento
+   * (fase IC8, P5 de docs/insuficiencia-cardiaca/propuesta-ic8.md).
+   */
+  nivel: 'una' | 'dos' | 'farmaco' | 'prueba' | 'ejercicio';
   causas: Record<string, number>;
   /** Fármacos que ya toma el paciente (se ven en su pestaña). */
   farmacos?: Record<string, number>;
@@ -554,8 +558,14 @@ export interface Reto {
   claves: Record<string, Flecha>;
   /** Fase N8: escala en la que se abre el reto y se calculan sus claves (sin ella, estado estable). */
   escala?: Escala;
-  /** Fase N8: partida de «horas» (sin ella, crónica). */
+  /** Fase N8: partida de «horas» (sin ella, la del tema: `entradasDelReto`). */
   partida?: Partida;
+  /**
+   * Fase IC8 (P1 y T1 de docs/insuficiencia-cardiaca/revision-ic8-fable.md):
+   * momento de la sesión en el que se abre el reto y se calculan sus claves
+   * (sin él, «antes»: el reposo).
+   */
+  momento?: Momento;
   /** Fase N8: ruedas de ejercicio del paciente (el día de la prueba, en «horas»). */
   ejercicio?: Record<string, number>;
   /**

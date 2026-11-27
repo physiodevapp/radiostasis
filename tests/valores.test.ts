@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
-import { formatear, interpolar, traducir } from '../src/motor/valores';
+import { formatear, formatearCifras, interpolar, interpolarLog, textoSinCifra, traducir, type ValorOrientativo } from '../src/motor/valores';
 import { hipertension as modelo } from '../src/temas/hipertension';
 import { panelAnalitica } from '../src/temas/hipertension/nodos';
 import { valoresOrientativos as V } from '../src/temas/hipertension/valores';
@@ -75,5 +75,39 @@ describe('valores orientativos (fase 6, punto 5)', () => {
     expect(k).toBeLessThan(3.6); // hipopotasemia de la forma clásica
     const cr = interpolar(v({ estenosis: 1, ieca: 1 }).creatinina, V.creatinina.anclas);
     expect(cr).toBeGreaterThan(1.2); // sube al empezar el IECA
+  });
+});
+
+// Fase IC8 (U2 y U7 de docs/insuficiencia-cardiaca/revision-ic8-fable.md): interpolación logarítmica, cifras significativas y texto sin cifra.
+describe('valores orientativos: interpolación logarítmica y texto sin cifra (IC8)', () => {
+  const nt: ValorOrientativo = {
+    unidad: 'pg/mL', normal: '< 125', anclas: [10, 25, 50, 1000, 10000], modo: 'numero', paso: 1,
+    interpolacion: 'log', cifras: 2, sinCifra: { minutos: 'tarda horas en subir', horas: 'en horas apenas cambia', sesion: 'no se mide durante la sesión' },
+  };
+  it('sobre el logaritmo: las anclas exactas y los cortes en su sitio', () => {
+    expect(interpolarLog(0, nt.anclas)).toBeCloseTo(50, 9);
+    expect(interpolarLog(0.5, nt.anclas)).toBeCloseTo(1000, 9);
+    // 125 pg/mL en v ≈ 0,153; 900 en ≈ 0,482.
+    expect(interpolarLog(0.153, nt.anclas)).toBeGreaterThan(123);
+    expect(interpolarLog(0.153, nt.anclas)).toBeLessThan(127);
+    expect(interpolarLog(0.482, nt.anclas)).toBeCloseTo(900, -1.5);
+  });
+  it('dos cifras significativas, «≥» en el tope y el separador de miles solo desde 10 000', () => {
+    expect(formatearCifras(3114, 2)).toBe('3100');
+    expect(formatearCifras(98.4, 2)).toBe('98');
+    expect(formatearCifras(0.53, 2)).toBe('0,53');
+    expect(traducir(0, nt).texto).toBe('≈ 50 pg/mL');
+    expect(traducir(1, nt).texto).toBe('≥ 10.000 pg/mL');
+  });
+  it('sin cifra en «Minutos», «Horas» y la sesión; en las demás escalas, la cifra', () => {
+    expect(traducir(0.5, nt, 0.95, 'minutos').texto).toBe('tarda horas en subir');
+    expect(traducir(0.5, nt, 0.95, 'horas').texto).toBe('en horas apenas cambia');
+    expect(traducir(0.5, nt, 0.95, 'estable', 'durante').texto).toBe('no se mide durante la sesión');
+    expect(traducir(0.5, nt, 0.95, 'dias').texto).toBe('≈ 1000 pg/mL');
+    expect(textoSinCifra(nt, 'estable', 'antes')).toBeUndefined();
+  });
+  it('sin los campos nuevos nada cambia: lineal y con el paso', () => {
+    const lineal: ValorOrientativo = { ...nt, interpolacion: undefined, cifras: undefined, sinCifra: undefined };
+    expect(traducir(0.25, lineal, 0.95, 'minutos').texto).toBe(`≈ ${formatear(interpolar(0.25, nt.anclas), 1)} pg/mL`);
   });
 });

@@ -1,6 +1,6 @@
 # Revisión de la fase IC8 de la insuficiencia cardíaca (uso docente)
 
-27 nov 2026 · Fable 5.2 · rama `insuficiencia-cardiaca`, commit `8ddfe84` · revisión fisiológica, docente y de fuentes de `docs/insuficiencia-cardiaca/propuesta-ic8.md` (retos, notas de interacción, interacciones de tratamientos, P1–P10) y de `docs/insuficiencia-cardiaca/valores-orientativos.md` (anclas, bandas, V1–V10). **Solo este documento:** no se ha tocado código, datos, tests ni los dos borradores. **Pendiente de la decisión de Edu.**
+27 nov 2026 · Fable 5.2 · rama `insuficiencia-cardiaca`, commit `8ddfe84` · revisión fisiológica, docente y de fuentes de `docs/insuficiencia-cardiaca/propuesta-ic8.md` (retos, notas de interacción, interacciones de tratamientos, P1–P10) y de `docs/insuficiencia-cardiaca/valores-orientativos.md` (anclas, bandas, V1–V10). **Solo este documento:** no se ha tocado código, datos, tests ni los dos borradores. **Aprobada por Edu el 27 nov 2026 con las opciones principales** (también las respuestas a P1–P10 y V1–V10 del apartado 7); se aplica en la IC8b.
 
 Las decisiones van numeradas: **T1–T27** (retos, notas e interacciones) y **U1–U14** (valores orientativos). Cada una lleva opción principal y alternativa. **[MODELO]** marca lo que tocaría el modelo o un aviso que ya existe: ninguna opción principal lo hace; solo tres alternativas u observaciones (T22, U8 y U4).
 

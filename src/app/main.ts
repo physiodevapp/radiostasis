@@ -1376,7 +1376,7 @@ function entrarReto(indice = 0, profesor?: Reto, desdeEnlace = false) {
 function cargarReto() {
   const r = retoActual();
   if (!r) return;
-  const e = entradasDelReto(r);
+  const e = entradasDelReto(r, PARTIDA_POR_DEFECTO);
   for (const id of ordenCausas) causas[id] = e.causas[id] ?? 0;
   for (const id of ordenFarmacos) farmacos[id] = e.farmacos[id] ?? 0;
   for (const id of ordenEjercicio) ejercicio[id] = e.ejercicio[id] ?? 0;
@@ -1677,7 +1677,7 @@ function pintarNotaReto(interacciones: Interaccion[]) {
  * son las del reto, una línea lo dice y un botón vuelve a ellas.
  */
 function notaOtraEscalaReto(r: Reto): HTMLElement | null {
-  const e = entradasDelReto(r);
+  const e = entradasDelReto(r, PARTIDA_POR_DEFECTO);
   const misma = !enSesion() && escala === e.escala && (e.escala !== 'horas' || partidaEfectiva() === e.partida);
   if (misma) return null;
   const partidaTexto = e.escala === 'horas' && !diaDePruebaDe(r) ? `, partida ${e.partida === 'aguda' ? 'aguda' : 'crónica'}` : '';

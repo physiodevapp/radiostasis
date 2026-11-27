@@ -33,6 +33,21 @@ export interface ValorOrientativo {
   bandasHoras?: [string, string, string, string, string];
   /** Fase N8 (U9): en «horas», la cifra de la partida, la final y la diferencia («≈ 128 → ≈ 138», «sube ≈ 10»). */
   conPartida?: boolean;
+  /**
+   * Fase IC8 (U2 de docs/insuficiencia-cardiaca/revision-ic8-fable.md): «log»
+   * interpola sobre el logaritmo de las anclas (el NT-proBNP, de decenas a
+   * miles de pg/mL). Sin el campo, lineal.
+   */
+  interpolacion?: 'lineal' | 'log';
+  /** Fase IC8 (U2): redondeo a estas cifras significativas en lugar de `paso` (el NT-proBNP, 2). */
+  cifras?: number;
+  /**
+   * Fase IC8 (U7): texto en lugar de la cifra en una escala («minutos»,
+   * «horas») o durante la sesión de ejercicio («sesion»: «durante» y «al
+   * terminar»). El NT-proBNP del modelo cambia en minutos, en horas y en la
+   * sesión, y en la clínica no: la cifra enseñaría algo falso.
+   */
+  sinCifra?: Partial<Record<'minutos' | 'horas' | 'sesion', string>>;
 }
 
 const XS = [-1, -0.5, 0, 0.5, 1];
@@ -45,6 +60,26 @@ export function interpolar(v: number, anclas: readonly number[]): number {
     if (v <= XS[i + 1]) return anclas[i] + ((anclas[i + 1] - anclas[i]) * (v - XS[i])) / (XS[i + 1] - XS[i]);
   }
   return anclas[4];
+}
+
+/** Fase IC8 (U2): interpolación sobre el logaritmo de las anclas (todas mayores que 0). */
+export function interpolarLog(v: number, anclas: readonly number[]): number {
+  return Math.exp(interpolar(v, anclas.map(Math.log)));
+}
+
+/** Fase IC8 (U2): redondeo a `cifras` cifras significativas, con coma decimal española. */
+export function formatearCifras(x: number, cifras: number): string {
+  if (x === 0) return '0';
+  const orden = Math.floor(Math.log10(Math.abs(x)));
+  const paso = 10 ** (orden - cifras + 1);
+  return formatear(x, paso >= 1 ? paso : Number(paso.toPrecision(1)));
+}
+
+/** Texto en lugar de la cifra en esta escala o en la sesión (fase IC8, U7); sin él, `undefined`. */
+export function textoSinCifra(def: ValorOrientativo, escala?: string, momento?: string): string | undefined {
+  if (!def.sinCifra) return undefined;
+  if (momento && momento !== 'antes') return def.sinCifra.sesion;
+  return escala === 'minutos' || escala === 'horas' ? def.sinCifra[escala] : undefined;
 }
 
 /** Redondeo al paso, con coma decimal española. */
@@ -66,8 +101,10 @@ export interface Traduccion {
  * Traduce un valor del modelo. En el tope de escala (|v| ≥ 0,95) la cifra va con
  * «≥» o «≤»: el simulador no distingue más allá.
  */
-export function traducir(v: number, def: ValorOrientativo, tope = 0.95, escala?: string): Traduccion {
+export function traducir(v: number, def: ValorOrientativo, tope = 0.95, escala?: string, momento?: string): Traduccion {
   if (def.minimo !== undefined && v < def.minimo) return { texto: 'normal' };
+  const sinCifra = textoSinCifra(def, escala, momento);
+  if (sinCifra) return { texto: sinCifra, banda: sinCifra };
   if (escala === 'horas' && def.bandasHoras) {
     const i = [-0.5, -0.15, 0.15, 0.5].findIndex((hasta) => v <= hasta);
     const texto = def.bandasHoras[i < 0 ? 4 : i];
@@ -75,9 +112,9 @@ export function traducir(v: number, def: ValorOrientativo, tope = 0.95, escala?:
   }
   // En el tope de escala, siempre el ancla del extremo: la cifra es única y es la documentada.
   const enTope = Math.abs(v) >= tope - 1e-9;
-  const x = interpolar(enTope ? Math.sign(v) : v, def.anclas);
+  const x = (def.interpolacion === 'log' ? interpolarLog : interpolar)(enTope ? Math.sign(v) : v, def.anclas);
   const signo = enTope ? (v > 0 ? '≥ ' : '≤ ') : '≈ ';
-  const cifra = `${signo}${formatear(x, def.paso)} ${def.unidad}`;
+  const cifra = `${signo}${def.cifras ? formatearCifras(x, def.cifras) : formatear(x, def.paso)} ${def.unidad}`;
   if (def.modo === 'banda' && def.bandas?.length) {
     const b = def.bandas.find((x) => x.hasta === undefined || v <= x.hasta) ?? def.bandas[def.bandas.length - 1];
     return { texto: b.intervalo ? `${b.texto} (${b.intervalo} ${def.unidad})` : b.texto, valor: x, banda: b.texto };

@@ -165,3 +165,30 @@ describe('reto del profesor en «Horas»: la partida (natremia)', () => {
     expect(entradasDelReto(retos[0])).toMatchObject({ escala: 'estable', partida: 'cronica', momento: 'antes' });
   });
 });
+
+// Fase IC8 (T1 de docs/insuficiencia-cardiaca/revision-ic8-fable.md): el momento del reto y la partida del tema.
+describe('entradasDelReto: momento del reto y partida por defecto del tema (IC8)', () => {
+  it('el reto del profesor conserva su momento y su partida, también con otra partida por defecto', async () => {
+    const { entradasDelReto } = await import('../src/motor/reto');
+    const base = retos[0];
+    const r = { ...base, profesor: { explicacion: '', ejercicio: { sesionAerobica: 0.5 }, momento: 'durante' as const, escala: 'horas' as const, partida: 'cronica' as const } };
+    expect(entradasDelReto(r, 'aguda')).toMatchObject({ momento: 'durante', escala: 'horas', partida: 'cronica', ejercicio: { sesionAerobica: 0.5 } });
+  });
+  it('un reto con `momento` se abre en él; sin partida, la del tema', async () => {
+    const { entradasDelReto } = await import('../src/motor/reto');
+    const r = { ...retos[0], momento: 'durante' as const, escala: 'horas' as const };
+    expect(entradasDelReto(r)).toMatchObject({ momento: 'durante', partida: 'cronica' });
+    expect(entradasDelReto(r, 'aguda')).toMatchObject({ momento: 'durante', partida: 'aguda' });
+    // La partida del reto manda sobre la del tema.
+    expect(entradasDelReto({ ...r, partida: 'cronica' }, 'aguda').partida).toBe('cronica');
+  });
+  it('los retos de la hipertensión y de la natremia se abren igual que antes (sin momento, partida crónica)', async () => {
+    const { entradasDelReto } = await import('../src/motor/reto');
+    const { retos: retosNatremia } = await import('../src/temas/natremia/retos');
+    for (const r of [...retos, ...retosNatremia]) {
+      expect(r.momento, `reto ${r.id}`).toBeUndefined();
+      expect(entradasDelReto(r).momento).toBe('antes');
+      expect(entradasDelReto(r).partida).toBe(r.partida ?? 'cronica');
+    }
+  });
+});
