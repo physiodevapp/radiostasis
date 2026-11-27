@@ -1,4 +1,4 @@
-# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3 e IC3c)
+# Calibración del tema de insuficiencia cardíaca (fases IC2, IC3, IC3c e IC6b)
 
 27 nov 2026 · modelo v0.2 de `docs/insuficiencia-cardiaca/propuesta-modelo.md` (con las decisiones C1–C44 de `docs/insuficiencia-cardiaca/revision-ic1-fable.md`) como datos en `src/temas/insuficiencia-cardiaca/` · 15 casos como tests (`tests/insuficiencia-cardiaca.test.ts`) · ajustes en `src/temas/insuficiencia-cardiaca/calibracion.ts` · revisada por Fable 5.2 (`docs/insuficiencia-cardiaca/revision-ic3-fable.md`, G1–G24) y **recalibrada en la IC3c** con sus opciones principales.
 
@@ -173,3 +173,71 @@ Observaciones del modelo de la revisión de Fable 5.2 de los textos (`revision-i
 
 - La IC3 dejó 4 celdas pendientes (casos 2, 5 y 7), once márgenes por debajo de 0,03 y el tope del sodio del caso 11 en 0,957. Fable 5.2 la revisó (G1–G24) y encontró cuatro fallos de estructura fuera de la tabla (G2, G4, G5, G6); la IC3c aplica sus opciones principales.
 - La 343 llegó a 2,4 en la IC3 con un motivo que no era cierto (G7); la 41 (2,12) y la 305 (2,28) saturaban su rueda (G11, G12).
+
+## IC6b: tratamientos (27 nov 2026)
+
+Propuesta v0.2 (`docs/insuficiencia-cardiaca/propuesta-ic6.md`) con las decisiones J1–J24 de `docs/insuficiencia-cardiaca/revision-ic6-fable.md`. Casos 16–40 como tests (`tests/insuficiencia-cardiaca-tratamientos.test.ts`), con sus comparaciones («frente a» otro caso, la partida o las mismas horas sin tratar) como datos en `src/temas/insuficiencia-cardiaca/casos-tratamiento.ts`.
+
+### Resumen
+
+- **Todas las celdas y comparaciones pasan salvo una pendiente: J13** (caso 32, el iSGLT2 en la FE conservada). Abajo, el motivo.
+- **J14 cabe sin tocar la 27 ni la 53 (G8).** Con la fracción del eje en 0,1 y el antagonista en 0,1, los pilares ya no secan de más: caso 16, natremia −0,06 (38: −0,06) y gasto −0,20 (38: −0,16); caso 18, natremia −0,14 (3: −0,21); caso 30, gasto −0,33 (6: −0,19, margen 0,002) y natremia −0,11 (6: −0,03). Se probó repartir la 27 y la 53 (0,5 y 0,75; 0,75 y 0,75; 1 y 0,5): J14 apenas mejora (0,01 como mucho) y la PAM de los casos 1–3 pasa a «↑». **La 27 y la 53 no cambian**, y así los casos 1–15 quedan idénticos (requisito duro de la IC6, `tests/instantanea-insuficiencia-cardiaca.test.ts`).
+- **Restricciones de J24**, con test: 87 = 88 = 350 = 352 (0,1); 354 = 353 × 336; los bloqueos de la 302 que van juntos suman 0,60 (0,18 + 0,20 + 0,11 + 0,11), con 364 ≥ 362 ≥ 360 = 361 > 363 y 357; suelo de 0,1 en la acción principal de cada pilar (la fracción del eje y el antagonista quedan en el suelo); el sano con cada pilar, volumen extracelular «=».
+- **«Horas»** (G3, J11): horizonte 0,2, paso 0,005 y amortiguación 0,15. Las flechas de los casos en «Horas» no cambian con la amortiguación 0,1 ni 0,2 (test).
+- **Cambios de motor** (J2, J3, J9), con tests en `tests/motor-ic6.test.ts`. Además, los ajustes de calibración admiten la fracción de un bloqueo (`campo: 'maximo'`).
+- **La hipertensión, la natremia y los casos 1–15 no cambian**: las tres instantáneas pasan sin regenerar; `npm run fuentes` y `npm run fuentes -- natremia` no cambian sus documentos.
+- **Cotejo:** `npm run cotejar -- insuficiencia-cardiaca`: 283 de 283 frases literales (173 artículos).
+
+### Cómo se calibró
+
+1. Prototipo con el modelo real y los tipos reales (la fibrilación, causa); los pesos de partida de la v0.2 reproducen la columna «Prueba» de la propuesta.
+2. Búsqueda: estrategia evolutiva 1+1 en escala logarítmica, tres semillas y una segunda ronda desde las mejores con la fracción del eje en su suelo (0,1). Objetivo: margen 0,03 en las celdas, las comparaciones, los topes (declarados, no declarados, `sinTope` y `conTope`), los perfiles (27, 29 y 35), el sano con cada pilar y las restricciones de J5 como penalización. Solo relaciones cuyo origen es un tratamiento.
+3. Poda: redondeo a centésimas y se devuelve a la partida todo ajuste cuya ausencia no baja ningún margen de 0,03 (salieron la 351, la 366, la 368 y la 369).
+
+### Pendiente
+
+| Caso | Qué | Motivo |
+| --- | --- | --- |
+| 32 | Presión de llenado al menos 0,03 más baja que en el 6 (J13) | Con la natriuresis del iSGLT2 (355) en 0,06 baja 0,01. Para bajar 0,03 hace falta la 355 en 0,15 o más, y entonces los pilares secan de más la FE conservada (caso 30: gasto −0,37 y natremia −0,16, fuera de J14); desde 0,3 la congestión de los casos 18 y 19 cae por debajo de lo esperado. La ficha del iSGLT2 lo dice como límite |
+
+### Márgenes estrechos (menos de 0,03)
+
+| Qué | Valor | Margen |
+| --- | --- | --- |
+| Caso 23: gasto al menos 0,1 más bajo que en el caso 1 (la revisión pedía 0,03) | −0,63 frente a −0,53 | 0,002 |
+| Caso 30: gasto no más bajo que en el 6 en más de 0,15 (J14) | −0,33 frente a −0,19 | 0,002 |
+| Caso 21: el antagonista y el iSGLT2 solos, remodelado 0,03 menor que en el 38 | 0,31 frente a 0,35 | 0,005 |
+| Caso 35: contractilidad como la partida (±0,05) | 0,07 frente a 0,03 | 0,016 |
+| Caso 22: péptidos 0,08 más altos con el ARNI | 0,34 frente a 0,25 | 0,017 |
+| Caso 26: contractilidad como la partida (±0,05) | −0,82 frente a −0,78 | 0,018 |
+| Caso 24: remodelado 0,05 menor que en el 38 | 0,28 frente a 0,35 | 0,015 |
+| Caso 30: natremia (J14) | −0,11 frente a −0,03 | 0,019 |
+| Caso 16: potasio «↑» (no «↑↑») | 0,48 | 0,020 |
+| Caso 30: rigidez igual que en el caso 6 | 0,675 frente a 0,675 | 0,020 |
+
+**Aviso de potasio** (≥ 0,5 con el antagonista ≥ 0,15): sale en los casos 18 (0,57), 19 (0,51), 26 (0,64, en «Horas») y 30 (0,54), además del 33 (0,70). No en el 16 (0,48). Es coherente con la clínica (pilares con el riñón que filtra peor), pero conviene que Fable lo mire.
+
+### Ajustes de la IC6b
+
+| # | Relación | Peso | Antes | Después | Motivo |
+| --- | --- | --- | --- | --- | --- |
+| 87 | IECA ⊘ 26 (renina → angiotensina II) | fracción | 0,2 | 0,1 | J6: una fracción para el eje renina-angiotensina (la 87, la 88, la 350 y la parte AT1 de la 352, atadas). Con 0,2 los pilares bajaban de más la natremia y el gasto de la FE conservada (caso 30, J14) y el IECA solo no dejaba margen; la búsqueda la llevaba al suelo de J24 (0,1), y ahí se queda. Con 0,1 cada pilar del eje sigue sacando del tope al caso 38 y el IECA y el ARA-II dan lo mismo |
+| 88 | ARA-II ⊘ 27, 28, 29, 30, 31, 74 | fracción | 0,2 | 0,1 | J6: la misma fracción que la 87 (ver la 87) |
+| 350 | ARA-II ⊘ 329 | fracción | 0,2 | 0,1 | J6: la misma fracción que la 87 (ver la 87) |
+| 352 | ARNI ⊘ 27, 28, 29, 30, 31, 74, 329 | fracción | 0,2 | 0,1 | J6: la misma fracción que la 87 (ver la 87); el ARNI es un ARA-II con algo más (353 y 362) |
+| 84 | Diurético de asa → Reabsorción de Na (−) | única | 0,69 | 0,79 | El asa necesita algo más de fuerza para que el caso 29 dé «seco y frío» (G24) con margen y para que el caso 19 baje la presión de llenado 0,15 frente al 18. Sigue por debajo de 0,8 (F6) |
+| 85 | Diurético de asa → Potasio (−) | única | 0,07 | 0,17 | Con 0,07 el sano con asa no perdía potasio (caso 37, «↓»: −0,10). Con 0,17, −0,18 |
+| 89 | Betabloqueante ⊘ 23, 51, 52 | fracción | 0,26 | 0,24 | Ajuste fino: el betabloqueante en minutos resta gasto al corazón dañado (caso 23) sin subir el potasio del caso 16 por encima de «↑» |
+| 91 | Antagonista de mineralocorticoides ⊘ 34 | fracción | 0,25 | 0,1 | El antagonista con 0,25 secaba de más con los otros pilares (natremia y gasto del caso 30, J14). Queda en el suelo de J24 (0,1): su acción principal en el modelo es el potasio (356) y el freno del remodelado (363) |
+| 353 | ARNI → Péptidos natriuréticos (+) | única | 0,15 | 0,17 | J7: péptidos al menos 0,08 más altos con el ARNI que con el IECA (caso 22). Con 0,15 faltaba 0,01 |
+| 354 | ARNI → NT-proBNP (−) | única | 0,15 | 0,17 | J7: 354 = 353 × 336 (la 336 vale 1), atadas con un test |
+| 356 | Antagonista → Potasio (+) | única | 0,25 | 0,45 | Con el antagonista a 0,1 (la 91) el potasio de la vía de la aldosterona no se mueve (F4): la 356 sube para que el caso 33 dé potasio «↑↑» con margen (y sin el antagonista, «↑») |
+| 357 | iSGLT2 ⊘ 302 | fracción | 0,1 | 0,11 | J5: freno del remodelado del iSGLT2; con 0,1 su remodelado del caso 21 quedaba en el límite (0,03 menos que sin él). Por debajo de la 360 y dentro de la suma de 0,6 |
+| 358 | Betabloqueante ⊘ 308, 310 | fracción | 0,6 | 0,68 | Caso 34: la contractilidad con el betabloqueante, al menos 0,1 mejor que sin él (con 0,6 el margen era 0,01) |
+| 359 | Betabloqueante ⊘ 301 (desde el estado estable) | fracción | 0,3 | 0,47 | J9: con el betabloqueante en estado estable la contractilidad del caso 24 tiene que mejorar 0,1 frente al 38 (con 0,3 le faltaba 0,02). Además saca del tope al caso 18 con los pilares y baja la presión de llenado del 19. Solo actúa donde hay daño y en estado estable |
+| 360 | IECA ⊘ 302 | fracción | 0,15 | 0,18 | J5: el IECA, el ARA-II (361) y el ARNI (362) frenan lo mismo; con el antagonista y el iSGLT2 algo más altos, todos por encima de ellos. Suma de los que van juntos: 0,6 |
+| 361 | ARA-II ⊘ 302 | fracción | 0,15 | 0,18 | J5: igual que la 360 (test) |
+| 362 | ARNI ⊘ 302 | fracción | 0,2 | 0,18 | J5: el ARNI ≥ el IECA y el ARA-II; con la suma de 0,6 baja a 0,18 para dejar sitio al antagonista y al iSGLT2 |
+| 363 | Antagonista ⊘ 302 | fracción | 0,1 | 0,11 | J5: freno del remodelado del antagonista; con 0,1 su remodelado del caso 21 quedaba en el límite. Por debajo de la 360 |
+| 365 | Asa intravenosa → Reabsorción de Na (−) | única | 2,5 | 4,3 | Caso 27: el asa intravenosa baja la presión de llenado al menos 0,1 frente a las mismas horas sin tratar (con 2,5 el margen era 0,01). En «Horas» hay pocos pasos: hace falta una dosis de ataque fuerte |
+| 367 | Asa intravenosa → Reabsorción de agua (−) | única | 0,6 | 0,87 | Caso 27: lo mismo que la 365, por el agua (sin el gradiente de la médula sale mucha orina poco concentrada) y sin bajar la natremia |
