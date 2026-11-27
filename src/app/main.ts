@@ -4,7 +4,7 @@ import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resulta
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Estado, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
-import { traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
+import { textoSinCifra, traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
 import { iniciarAmpliarIA } from './ampliar-ia';
@@ -150,6 +150,9 @@ let escala: Escala = 'estable';
  * crónica). Fase IC6c (J1): el tema puede abrirla con otra (la insuficiencia
  * cardíaca, con la descompensación reciente).
  */
+/** Fase IC8b (P4): cuántas causas se eligen en un reto de la lista (en la insuficiencia cardíaca, el 11 tiene tres). */
+const MAX_ELEGIDAS = Math.max(2, ...tema.retos.map((r) => causasDeReto(r).length));
+const CUANTAS_CAUSAS = MAX_ELEGIDAS > 2 ? 'una, dos o tres' : 'una o dos';
 const PARTIDA_POR_DEFECTO: Partida = textosTema.horas?.porDefecto ?? 'cronica';
 let partida: Partida = PARTIDA_POR_DEFECTO;
 /**
@@ -631,7 +634,7 @@ const ficha = crearFicha(modeloActual, {
   pieIA: (contexto, texto) => ia.pie(contexto, texto),
   valorOrientativo: (id, ctx) => (verValores ? textoOrientativo(id, ctx.valores) : null),
   ...(textosTema.farmacos ? { farmacos: { tipo: textosTema.farmacos.tipo, pestana: textosTema.farmacos.pestana } } : {}),
-  ...(fichaIndicador ? { indicador: { ...fichaIndicador, valor: (ctx: { valores: Estado }) => dial.anuncio(ctx.valores).replace(/\.$/, '') } } : {}),
+  ...(fichaIndicador ? { indicador: { ...fichaIndicador, valor: (ctx: { valores: Estado }) => dial.anuncio(ctx.valores).replace(/\.$/, ''), orientativo: (ctx: { valores: Estado }) => (verValores ? orientativoPerfil(ctx.valores) : null) } } : {}),
   alVerCapas: () => {
     vasos.ponerCapas?.(true);
     vasos.raiz.scrollIntoView({ block: 'nearest' });
@@ -951,7 +954,7 @@ function ponerVistaPanel(v: VistaPanel, foco = false) {
   rejillaEjercicio.toggleAttribute('inert', v !== 'ejercicio');
   ayudaPanel.textContent =
     v === 'causas' && enReto() && ocultasReto().length && textosTema.reto ? textosTema.reto.respuesta
-    : v === 'causas' && enReto() ? `Toca las causas que creas que explican el caso (${retoActual()?.profesor ? 'hasta tres' : 'una o dos'})`
+    : v === 'causas' && enReto() ? `Toca las causas que creas que explican el caso (${retoActual()?.profesor ? 'hasta tres' : CUANTAS_CAUSAS})`
     : v === 'causas' && reto ? 'Solución: los mandos muestran el paciente · toca una placa para ver su ficha'
     // Con el dedo, los mandos se giran manteniéndolos pulsados (mando.ts).
     : v === 'causas' ? (dedo() ? 'Mantén pulsado un mando y gíralo · toca su placa para ver la ficha' : 'Gira un mando · toca su placa para ver la ficha')
@@ -1431,7 +1434,7 @@ function alternarRespuesta(id: string) {
   } else if (siguiente) {
     e.push(siguiente);
     // Como mucho dos (tres en el reto de un profesor): la siguiente sustituye a la primera.
-    if (e.length > (reto.profesor ? MAX_CAUSAS_RETO : 2)) e.shift();
+    if (e.length > (reto.profesor ? MAX_CAUSAS_RETO : MAX_ELEGIDAS)) e.shift();
   }
   actualizar();
 }
@@ -1657,7 +1660,7 @@ function pintarNotaReto(interacciones: Interaccion[]) {
       h('p', { class: 'reto-enunciado' }, r.enunciado || SIN_ENUNCIADO),
       h('p', { class: 'reto-pregunta' }, r.ocultas?.length && textosTema.reto
         ? `¿Qué explica lo que ves? Mira ${textosTema.dondeMirar}. ${textosTema.reto.ocultas}`
-        : `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : 'una o dos'} en «Respuesta».`),
+        : `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : CUANTAS_CAUSAS} en «Respuesta».`),
       notaOtraEscalaReto(r),
       st.pistas ? h('ol', { class: 'reto-pistas', 'aria-label': 'Pistas' }, ...r.pistas.slice(0, st.pistas).map((p) => h('li', {}, ...enlazarNota(p, undefined, new Set())))) : null,
       h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(nombreRespuesta))}.` : `Todavía no has elegido ${r.ocultas?.length ? 'nada' : 'ninguna causa'}.`),
@@ -1678,12 +1681,16 @@ function pintarNotaReto(interacciones: Interaccion[]) {
  */
 function notaOtraEscalaReto(r: Reto): HTMLElement | null {
   const e = entradasDelReto(r, PARTIDA_POR_DEFECTO);
-  const misma = !enSesion() && escala === e.escala && (e.escala !== 'horas' || partidaEfectiva() === e.partida);
+  // Fase IC8b (hallazgo 2 de la revisión de la IC8): un reto «Durante» la sesión; en la sesión la escala no cuenta.
+  const misma = momento === e.momento && (e.momento !== 'antes' || (escala === e.escala && (e.escala !== 'horas' || partidaEfectiva() === e.partida)));
   if (misma) return null;
   const partidaTexto = e.escala === 'horas' && !diaDePruebaDe(r) ? `, partida ${e.partida === 'aguda' ? 'aguda' : 'crónica'}` : '';
+  const delMomento = e.momento !== 'antes';
   return h('div', { class: 'reto-otra-escala' },
-    h('p', { class: 'nota-secundaria' }, `Estás mirando otra escala: las claves son las de «${NOMBRE_ESCALA[e.escala]}»${partidaTexto}.`),
-    botonAccion('volver-escala', 'Volver a la escala del reto', () => {
+    h('p', { class: 'nota-secundaria' }, delMomento
+      ? `Estás mirando otro momento de la sesión: las claves son las de «${NOMBRE_MOMENTO[e.momento]}».`
+      : `Estás mirando otra escala: las claves son las de «${NOMBRE_ESCALA[e.escala]}»${partidaTexto}.`),
+    botonAccion('volver-escala', delMomento ? 'Volver al momento del reto' : 'Volver a la escala del reto', () => {
       escala = e.escala;
       partida = e.partida;
       momento = e.momento;
@@ -1909,6 +1916,8 @@ function textoOrientativo(id: string, valores: Record<string, number>): string |
   return `${texto} · normal ${d.normal} ${d.unidad}${d.aclaracion ? ` (${d.aclaracion})` : ''}`;
 }
 const enHorasSinCifra = (d: ValorOrientativo) => !!d.bandasHoras && escala === 'horas' && !enSesion();
+/** Fase IC8b (U7): el valor no lleva cifra en esta escala o en la sesión (el NT-proBNP); se dice con palabras. */
+const ahoraSinCifra = (d: ValorOrientativo) => !!textoSinCifra(d, enSesion() ? undefined : escala, momento);
 /**
  * Traducción de un valor a la escala actual. Fase N8: en «Horas», las bandas
  * propias (U7) y, con `conPartida`, la partida y el final con la diferencia (U9).
@@ -1922,7 +1931,18 @@ function orientativo(id: string, valores: Record<string, number>): (Traduccion &
     const p = traducirConPartida(valores[id] ?? 0, resultado.base[id] ?? 0, d, tope);
     return { ...traducir(valores[id] ?? 0, d, tope), texto: p.texto, diferencia: p.diferencia };
   }
-  return traducir(valores[id] ?? 0, d, tope, horas ? 'horas' : undefined);
+  return traducir(valores[id] ?? 0, d, tope, enSesion() ? undefined : escala, momento);
+}
+/**
+ * Fase IC8b (U4 de la revisión de la IC8): en la ficha del perfil, las cifras de
+ * los dos ejes (presión capilar e índice cardíaco), si el tema las traduce, y
+ * que «frío» no es el 2,2 del catéter.
+ */
+function orientativoPerfil(valores: Record<string, number>): string | null {
+  const ejes: [string, string][] = [['presionLlenado', 'presión capilar'], ['gc', 'índice cardíaco']];
+  const partes = ejes.filter(([id]) => valoresOrientativos[id]).map(([id, nombre]) => `${nombre} ${orientativo(id, valores)!.texto}`);
+  if (!partes.length) return null;
+  return `${partes.join(' · ')}. Los cortes del catéter son 18 mmHg y 2,2 L/min/m². El simulador llama «frío» a cualquier gasto por debajo de lo normal: el 2,2 es aquí la flecha doble.`;
 }
 function pintarValores(v: Record<string, number>) {
   app.classList.toggle('con-valores', verValores);
@@ -1936,7 +1956,7 @@ function pintarValores(v: Record<string, number>) {
     }
     const t = orientativo(c.id, v)!;
     c.cifra.textContent = t.texto;
-    const sinCifra = enHorasSinCifra(d);
+    const sinCifra = enHorasSinCifra(d) || ahoraSinCifra(d);
     // Si la banda ya es la normal, la línea gris repetiría lo mismo. Fase N8: en «Horas», la diferencia (U9) o nada (U7).
     c.rango.textContent = sinCifra ? '' : t.diferencia ? `${t.diferencia} · normal ${d.normal}` : t.banda === 'normal' || t.texto === 'normal' ? '' : `normal ${d.normal}`;
     c.boton.setAttribute('aria-description', `Orientativo: ${t.texto}${t.diferencia ? `, ${t.diferencia}` : ''}.${sinCifra ? '' : ` Normal: ${d.normal} ${d.unidad}`}`);

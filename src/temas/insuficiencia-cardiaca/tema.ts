@@ -1,6 +1,7 @@
 import type { Tema } from '../tema';
 import { fichas } from './fichas';
 import { insuficienciaCardiaca, panelAnalitica } from './index';
+import { retos } from './retos';
 import { terminos } from './terminos';
 import { fuentesValores, notaValores, valoresOrientativos } from './valores';
 import {
@@ -11,10 +12,10 @@ import {
 /**
  * El tema de insuficiencia cardíaca en el registro de temas (fase IC5):
  * `#tema=insuficiencia-cardiaca`. Vista central «corazón» e indicador «perfil»
- * (docs/insuficiencia-cardiaca/vista-ic4.md). Sin tratamientos, ejercicio, retos
- * ni valores orientativos todavía (IC6–IC8): la interfaz oculta lo que el tema
- * no tiene. Fase IC7c: la pestaña «Ejercicio» (la sesión aeróbica, con su
- * momento, y el entrenamiento aeróbico).
+ * (docs/insuficiencia-cardiaca/vista-ic4.md). Fase IC6c: los tratamientos.
+ * Fase IC7c: la pestaña «Ejercicio» (la sesión aeróbica, con su momento, y el
+ * entrenamiento aeróbico). Fase IC8b: los 13 retos, las notas entre causas, las
+ * interacciones de los tratamientos y los valores orientativos.
  */
 export const temaInsuficienciaCardiaca: Tema = {
   id: 'insuficiencia-cardiaca',
@@ -30,7 +31,7 @@ export const temaInsuficienciaCardiaca: Tema = {
   },
   panelAnalitica,
   valores: { orientativos: valoresOrientativos, nota: notaValores, fuentes: fuentesValores },
-  retos: [],
+  retos,
   terminos,
   mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: ['sesionAerobica'], entrenamiento: ['entrenoAerobico'] },
 };

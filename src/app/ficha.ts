@@ -53,7 +53,11 @@ interface Opciones {
   /** Fase N6c: cómo llama el tema a los fármacos (la natremia, «Tratamiento» y su pestaña «Tratamientos»). */
   farmacos?: { tipo: string; pestana: string };
   /** Revisión de la IC5 (P1): ficha del indicador principal, que no es un nodo; `valor`, lo que marca ahora. */
-  indicador?: FichaIndicador & { valor: (ctx: Contexto) => string };
+  indicador?: FichaIndicador & {
+    valor: (ctx: Contexto) => string;
+    /** Fase IC8b (U4): con los valores orientativos, las cifras de los dos ejes y su aclaración. */
+    orientativo?: (ctx: Contexto) => string | null;
+  };
 }
 
 /** Dónde está el fragmento, para la pregunta a la IA. */
@@ -412,6 +416,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     cuerpo.replaceChildren(
       ...[
         h('p', { class: 'ficha-valor' }, h('strong', {}, fi.valor(ctx)), ' ', h('span', { class: 'tenue' }, `· ${cuando(ctx)}`)),
+        ((t) => (t ? h('p', { class: 'ficha-orientativo' }, h('span', { class: 'etiqueta-orientativo' }, 'orientativo'), ` ${t}`) : null))(fi.orientativo?.(ctx)),
         ...fi.apartados.map((a) => seccion(a.titulo, parrafo(a.texto, fi.id))),
         seccion(fi.tituloEnlaces, lista(enlaces, '', ctx)),
         fi.aviso ? avisoFicha(fi.aviso, fi.id) : null,

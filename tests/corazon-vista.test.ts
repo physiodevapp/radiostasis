@@ -141,14 +141,14 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
     expect(tema.vista.indicador).toBe('perfil');
   });
 
-  it('IC6c: los 10 tratamientos en la pestaña «Tratamientos», con «Horas» (partida por defecto, la descompensación reciente); IC7c: la sesión y el entrenamiento aeróbicos; IC8b: los valores orientativos (los retos, en el paso siguiente)', () => {
+  it('IC6c: los 10 tratamientos en la pestaña «Tratamientos», con «Horas» (partida por defecto, la descompensación reciente); IC7c: la sesión y el entrenamiento aeróbicos; IC8b: los 13 retos y los valores orientativos', () => {
     expect([...tema.mandos.farmacos].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id).sort());
     for (const id of tema.mandos.farmacos) expect(vista.farmacosVista[id], id).toBeTruthy();
     expect(vista.textos.farmacos?.pestana).toBe('Tratamientos');
     expect(vista.textos.horas?.porDefecto).toBe('aguda');
     expect(vista.textos.horas?.notaTope?.nodos).toEqual(['sodio', 'vec']);
     expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual(['sesionAerobica', 'entrenoAerobico']);
-    expect(tema.retos).toEqual([]);
+    expect(tema.retos.length).toBe(13);
     expect(Object.keys(tema.valores.orientativos).length).toBe(10);
   });
 
