@@ -1,0 +1,34 @@
+import type { Tema } from '../tema';
+import { fichas } from './fichas';
+import { insuficienciaCardiaca, panelAnalitica } from './index';
+import { terminos } from './terminos';
+import {
+  casosConRetencion, central, determinantes, evitaEnPista, farmacosVista, fuentes, gruposClavesReto, gruposMecanismos,
+  nombreAnalitica, nombreCorto, notaRetencion, ordenCausas, ordenFarmacos, propiedades, queMirar, textos,
+} from './vista';
+
+/**
+ * El tema de insuficiencia cardíaca en el registro de temas (fase IC5):
+ * `#tema=insuficiencia-cardiaca`. Vista central «corazón» e indicador «perfil»
+ * (docs/insuficiencia-cardiaca/vista-ic4.md). Sin tratamientos, ejercicio, retos
+ * ni valores orientativos todavía (IC6–IC8): la interfaz oculta lo que el tema
+ * no tiene.
+ */
+export const temaInsuficienciaCardiaca: Tema = {
+  id: 'insuficiencia-cardiaca',
+  nombre: insuficienciaCardiaca.nombre,
+  modelo: insuficienciaCardiaca,
+  fichas,
+  vista: {
+    fuentes, nombreCorto, farmacosVista, nombreAnalitica, gruposMecanismos, determinantes, evitaEnPista,
+    gruposClavesReto, propiedadesVaso: propiedades, queMirar, notaRetencion, casosConRetencion, capasVaso: [],
+    central,
+    indicador: 'perfil',
+    textos,
+  },
+  panelAnalitica,
+  valores: { orientativos: {}, nota: '' },
+  retos: [],
+  terminos,
+  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: [], entrenamiento: [] },
+};
