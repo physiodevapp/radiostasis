@@ -23,7 +23,7 @@
 ## Cómo se ha trabajado
 
 1. Se leyeron `src/motor/valores.ts`, `src/temas/hipertension/valores.ts`, `src/temas/natremia/valores.ts`, `docs/natremia/valores-orientativos.md` y `docs/natremia/revision-n8-fable.md` (U1–U12). En la insuficiencia cardíaca, `src/temas/insuficiencia-cardiaca/` (panel, avisos, perfil y los 55 casos).
-2. Se simularon los 55 casos en la escala, la partida y el momento de su primera expectativa, con un script tsx temporal que no queda en el repositorio, y se tradujeron con las anclas propuestas (`interpolar` de `src/motor/valores.ts`; el NT-proBNP, sobre el logaritmo). Tabla en «Comprobación caso a caso».
+2. Se simularon los 55 casos (con la calibración de la IC7d) en la escala, la partida y el momento de su primera expectativa, con un script tsx temporal que no queda en el repositorio, y se tradujeron con las anclas propuestas (`interpolar` de `src/motor/valores.ts`; el NT-proBNP, sobre el logaritmo). Tabla en «Comprobación caso a caso».
 3. Las frases se buscaron con E-utilities (`esearch`, `efetch`, `NODE_USE_ENV_PROXY=1`) y se cotejaron con `normalizarXml` y `esta` de `scripts/cotejo.ts`.
 
 ## Qué se traduce
@@ -150,7 +150,7 @@ Primera expectativa de cada caso (escala, partida y momento). EE: estado estable
 | 47 | al terminar | 790 | 37 | 19 | 2,9 | 140 | 4,2 | 0,9 | normal | baja | — |
 | 48 | EE | 690 | 38 | 18 | 2,9 | 140 | 4,2 | 0,9 | normal | alta | — |
 | 49 | EE | 1100 | 60 | 21 | 2,7 | 139 | 4,3 | 1,0 | normal | baja | — |
-| 50 | durante | 1000 | 43 | 21 | 4,9 | 140 | 4,2 | 0,9 | normal | alta | — |
+| 50 | durante | 1100 | 45 | 22 | 5,5 | 140 | 4,2 | 0,9 | normal | alta | — |
 | 51 | EE | 50 | 60 | 10 | 3,0 | 140 | 4,2 | 0,9 | normal | alta | — |
 | 52 | durante | 680 | 49 | 18 | 5,1 | 139 | 4,2 | 0,9 | normal | baja | — |
 | 53 | durante | 100 | 68 | 13 | 7,7 | 140 | 4,2 | 0,9 | normal | normal | — |
