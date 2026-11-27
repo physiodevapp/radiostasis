@@ -1,5 +1,5 @@
 import { frecuenciaDe } from '../motor/avisos';
-import { aporteRelacion, bloqueosActivos, flecha, relacionActiva } from '../motor/motor';
+import { aporteRelacion, bloqueoEnEscala, bloqueosActivos, flecha, relacionActiva } from '../motor/motor';
 import type { Caso, Escala, Estado, Modelo, Momento, Nodo, Relacion } from '../motor/tipos';
 import type { Fichas } from '../temas/fichas';
 import type { FichaIndicador } from '../temas/tema';
@@ -31,7 +31,8 @@ const enSesion = (ctx: Contexto) => !!ctx.momento && ctx.momento !== 'antes';
 /** ¿Actúa la relación con este contexto? En la sesión actúan todas las de su momento (las lentas, con el valor de reposo). */
 function actua(r: Relacion, ctx: Contexto): boolean {
   if (enSesion(ctx)) return !r.momento || r.momento === ctx.momento;
-  return !r.momento && relacionActiva(r, ctx.escala);
+  // Fase IC6b (J9): un bloqueo con `desde` no actúa antes de esa escala.
+  return !r.momento && relacionActiva(r, ctx.escala) && (r.tipo !== 'bloquea' || bloqueoEnEscala(r, ctx.escala));
 }
 /** Cuándo se mide el valor: «estado estable», «durante la sesión»… */
 const cuando = (ctx: Contexto) => (enSesion(ctx) ? NOMBRE_MOMENTO[ctx.momento as 'durante'] : NOMBRE_ESCALA[ctx.escala].toLowerCase());
@@ -230,7 +231,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     const m = new Map<Relacion, number>();
     for (const r of modeloActual().relaciones) {
       if (r.destino !== destino || r.tipo !== 'suma' || !actua(r, ctx)) continue;
-      m.set(r, aporteRelacion(modeloActual(), r, ctx.valores, ctx.momento, ctx.base));
+      m.set(r, aporteRelacion(modeloActual(), r, ctx.valores, ctx.momento, ctx.base, ctx.escala));
     }
     return m;
   }
@@ -241,7 +242,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     return r ? `${cortoDe(r.origen).replace(/\u00AD/g, '')} → ${cortoDe(r.destino).replace(/\u00AD/g, '')}` : String(n);
   };
   function textoBloqueo(r: Relacion, ctx: Contexto): string | undefined {
-    const b = bloqueosActivos(modeloActual(), ctx.valores, ctx.momento).get(r.n);
+    const b = bloqueosActivos(modeloActual(), ctx.valores, ctx.momento, ctx.escala).get(r.n);
     if (!b) return undefined;
     return `bloqueada un ${Math.round(b.fraccion * 100)} % por ${b.farmacos.map((f) => cortoDe(f).replace(/\u00AD/g, '')).join(' y ')}`;
   }
@@ -253,7 +254,7 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     if (!actua(r, ctx)) {
       // Solo las de suma tienen escala: o empiezan más tarde o dejan de actuar (`hasta`).
       const porHasta = r.tipo === 'suma' && relacionActiva({ ...r, hasta: undefined }, ctx.escala);
-      const nota = r.tipo !== 'suma' ? '' : porHasta ? `no actúa en «${NOMBRE_ESCALA[ctx.escala]}»` : `actúa desde «${NOMBRE_ESCALA[r.tiempo]}»`;
+      const nota = r.tipo === 'bloquea' && r.desde ? `actúa desde «${NOMBRE_ESCALA[r.desde]}»` : r.tipo !== 'suma' ? '' : porHasta ? `no actúa en «${NOMBRE_ESCALA[ctx.escala]}»` : `actúa desde «${NOMBRE_ESCALA[r.tiempo]}»`;
       return { id: otro, aporte: null, manda: false, explicacion: r.explicacion, nota, inactiva: true };
     }
     if (r.tipo === 'modula') return { id: otro, aporte: null, manda: false, explicacion: r.explicacion, nota: 'modula el efecto' };

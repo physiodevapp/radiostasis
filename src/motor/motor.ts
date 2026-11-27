@@ -8,6 +8,7 @@ import type {
   ParametrosMotor,
   Partida,
   Relacion,
+  RelacionBloquea,
   RelacionModula,
   RelacionSuma,
   Variantes,
@@ -159,6 +160,13 @@ interface Compilado {
   basal: Set<number>;
   /** Solo en una sesión de ejercicio: cómo actúa cada relación (las que faltan, `normal`). */
   modo: Map<number, ModoSesion>;
+  /**
+   * Fase IC6b (J2): en «horas», una relación congelada ve su origen con las
+   * dosis de la partida (`base`), no con las de hoy: un bloqueo sobre lo que es
+   * lento tampoco cambia en horas. En la sesión de ejercicio, no (la
+   * hipertensión tiene allí bloqueos sobre relaciones lentas).
+   */
+  dosisDePartida: boolean;
 }
 
 /** Un `modula` compilado: origen, peso con signo y si solo actúa por debajo de 0 (fase N7). */
@@ -219,6 +227,7 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
     // Las relaciones de un momento de la sesión solo actúan en ese momento.
     if (r.momento && r.momento !== momento) continue;
     if (r.tipo === 'bloquea') {
+      if (!bloqueoEnEscala(r, escala, momento)) continue;
       for (const n of r.relaciones) {
         if (!numeros.has(n)) throw new Error(`Relación ${r.n}: bloquea la ${n}, que no existe`);
         bloqueos.set(n, [...(bloqueos.get(n) ?? []), { farmaco: r.origen, maximo: r.maximo, soloExceso: r.soloExceso }]);
@@ -251,8 +260,21 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
       for (const n of r.relaciones) moduladores.set(n, [...(moduladores.get(n) ?? []), m]);
     }
   }
-  return { nodos: modelo.nodos, entradas, fijas, moduladores, bloqueos, basal, modo };
+  return { nodos: modelo.nodos, entradas, fijas, moduladores, bloqueos, basal, modo, dosisDePartida: escala === 'horas' && !sesion };
 }
+
+/**
+ * Fase IC6b (J9): ¿actúa el bloqueo en esta escala? Sin `desde`, siempre. Con
+ * `desde`, desde esa escala («horas» cuenta como «días») y siempre en la sesión
+ * de ejercicio, que parte del estado estable.
+ */
+export function bloqueoEnEscala(r: RelacionBloquea, escala: Escala, momento: Momento = 'antes'): boolean {
+  if (!r.desde || momento !== 'antes') return true;
+  return ORDEN_ESCALA[r.desde] <= ORDEN_ESCALA[escala === 'horas' ? 'dias' : escala];
+}
+
+/** Fase IC6b (J2): ¿está congelada la relación en «horas»? (las de estado estable). */
+export const congeladaEnHoras = (r: Relacion): boolean => r.tipo === 'suma' && r.tiempo === 'estable';
 
 /**
  * Relaja los nodos rápidos e integra los acumuladores desde el estado `x` (lo
@@ -342,7 +364,9 @@ function sumaEntradas(c: Compilado, id: string, x: Estado, base?: Estado): numbe
     const basal = c.basal.has(r.n);
     const modo = base ? c.modo.get(r.n) ?? 'normal' : 'normal';
     const origen = modo === 'congelada' ? base![r.origen] : x[r.origen];
-    let e = entradaEfectiva(r, origenVisto(lista, origen, x, basal));
+    // J2: en «horas», lo congelado con las dosis de la partida.
+    const dosis = modo === 'congelada' && c.dosisDePartida ? base! : x;
+    let e = entradaEfectiva(r, origenVisto(lista, origen, dosis, basal));
     if (modo === 'desviacion') e -= entradaEfectiva(r, origenVisto(lista, base![r.origen], x, basal));
     for (const m of c.moduladores.get(r.n) ?? []) e *= Math.max(0, 1 + m.k * (m.soloNegativo ? Math.min(0, x[m.origen]) : x[m.origen]));
     s += e;
@@ -402,9 +426,14 @@ export const ejercicios = (modelo: Modelo): Set<string> => new Set(modelo.nodos.
 /**
  * Lo que «horas» pone encima de la partida (fase N6; fase N7, S4): los
  * tratamientos y, en un tema con «horas», el ejercicio (la prueba, la bebida
- * durante la prueba y el calor). La partida no los lleva.
+ * durante la prueba y el calor). Fase IC6b (J3): y los desencadenantes del tema
+ * (`Modelo.horas.desencadenantes`). La partida no los lleva.
  */
-export const encimaDeHoras = (modelo: Modelo): Set<string> => new Set([...tratamientos(modelo), ...ejercicios(modelo)]);
+export const encimaDeHoras = (modelo: Modelo): Set<string> =>
+  new Set([...tratamientos(modelo), ...ejercicios(modelo), ...(modelo.horas?.desencadenantes ?? [])]);
+
+/** Fase IC6b (J3): causas del tema que en «horas» se ponen encima de la partida (la fibrilación que empieza). */
+export const desencadenantes = (modelo: Modelo): Set<string> => new Set(modelo.horas?.desencadenantes ?? []);
 
 /** Las entradas sin las ruedas de ejercicio (fase N7, S4: solo actúan en «horas»). */
 function sinEjercicio(modelo: Modelo, entradas: Record<string, number>): Record<string, number> {
@@ -503,14 +532,23 @@ function simularSesion(
 
 /**
  * Fracción bloqueada de cada relación con unas dosis (para la ficha y la vista):
- * número de relación → fracción y fármacos que la bloquean.
+ * número de relación → fracción y fármacos que la bloquean. Con `escala`
+ * (fase IC6b), como el motor: sin los bloqueos con `desde` que no actúan en
+ * ella (J9) y, en «horas», sin las relaciones congeladas, que ven las dosis de
+ * la partida (J2).
  */
-export function bloqueosActivos(modelo: Modelo, valores: Estado, momento: Momento = 'antes'): Map<number, { fraccion: number; farmacos: string[] }> {
+export function bloqueosActivos(modelo: Modelo, valores: Estado, momento: Momento = 'antes', escala?: Escala): Map<number, { fraccion: number; farmacos: string[] }> {
   const m = new Map<number, { fraccion: number; farmacos: string[] }>();
+  // J2: en «horas», lo congelado se ve con las dosis de la partida (sin tratamientos): no está bloqueado.
+  const congeladas = escala === 'horas' && momento === 'antes'
+    ? new Set(modelo.relaciones.filter(congeladaEnHoras).map((r) => r.n)) : new Set<number>();
   for (const r of modelo.relaciones) {
     if (r.tipo !== 'bloquea' || (valores[r.origen] ?? 0) <= 0) continue;
     if (r.momento && r.momento !== momento) continue;
+    // J9: un bloqueo con `desde` no actúa antes de esa escala.
+    if (escala && !bloqueoEnEscala(r, escala, momento)) continue;
     for (const n of r.relaciones) {
+      if (congeladas.has(n)) continue;
       const a = m.get(n) ?? { fraccion: 0, farmacos: [] };
       a.fraccion = Math.min(1, a.fraccion + (valores[r.origen] ?? 0) * r.maximo);
       a.farmacos.push(r.origen);
@@ -522,14 +560,19 @@ export function bloqueosActivos(modelo: Modelo, valores: Estado, momento: Moment
 
 /**
  * Aporte de una relación de suma a su destino con unos valores, teniendo en
- * cuenta los bloqueos (sin moduladores). Para la ficha.
+ * cuenta los bloqueos (sin moduladores). Para la ficha. Con `escala` (fase
+ * IC6b), como el motor: los bloqueos con `desde` (J9) y, en «horas», lo
+ * congelado con el origen y las dosis de la partida (`base`, J2).
  */
-export function aporteRelacion(modelo: Modelo, r: RelacionSuma, valores: Estado, momento: Momento = 'antes', base?: Estado): number {
+export function aporteRelacion(modelo: Modelo, r: RelacionSuma, valores: Estado, momento: Momento = 'antes', base?: Estado, escala?: Escala): number {
   const lista: Bloqueo[] = [];
   for (const b of modelo.relaciones)
-    if (b.tipo === 'bloquea' && b.relaciones.includes(r.n) && (!b.momento || b.momento === momento))
+    if (b.tipo === 'bloquea' && b.relaciones.includes(r.n) && (!b.momento || b.momento === momento) && (!escala || bloqueoEnEscala(b, escala, momento)))
       lista.push({ farmaco: b.origen, maximo: b.maximo, soloExceso: b.soloExceso });
   const basal = modelo.nodos.find((n) => n.id === r.origen)?.tipo !== 'causa';
+  // J2: en «horas», una relación congelada, con el origen y las dosis de la partida.
+  if (escala === 'horas' && momento === 'antes' && base && congeladaEnHoras(r))
+    return entradaEfectiva(r, origenVisto(lista, base[r.origen] ?? 0, base, basal));
   // En la sesión, como en `simularSesion`: las lentas con el origen de reposo y
   // las que se reajustan, sobre el cambio respecto al reposo.
   const sesion = momento !== 'antes' && base;

@@ -199,6 +199,15 @@ export interface RelacionBloquea extends RelacionBase {
    * exceso de una vía, no la vía).
    */
   soloExceso?: boolean;
+  /**
+   * Fase IC6b (J9 de docs/insuficiencia-cardiaca/revision-ic6-fable.md): escala
+   * mínima en la que actúa el bloqueo. Con `desde: 'estable'`, solo en estado
+   * estable y en la sesión de ejercicio (el paciente lleva meses con el
+   * fármaco); no en «minutos», «horas» ni «días» (la 359: el betabloqueante
+   * devuelve parte de la contractilidad perdida solo mantenido). Sin `desde`,
+   * en todas.
+   */
+  desde?: Escala;
 }
 
 export type Relacion = RelacionSuma | RelacionModula | RelacionFija | RelacionBloquea;
@@ -282,6 +291,13 @@ export interface Modelo {
    * relación original y no vale para la copia. Las demás usan la frase común.
    */
   frases?: Record<number, Frase[]>;
+  /**
+   * Fase IC6b (J3 de docs/insuficiencia-cardiaca/revision-ic6-fable.md): la
+   * escala «horas» del tema. `desencadenantes`: causas que en «horas» no lleva
+   * la partida y se ponen encima, como un tratamiento (la fibrilación que
+   * empieza); en las otras escalas actúan como siempre.
+   */
+  horas?: { desencadenantes?: string[] };
 }
 
 /**
