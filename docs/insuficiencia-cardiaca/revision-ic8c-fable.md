@@ -1,5 +1,7 @@
 # Insuficiencia cardíaca — Revisión de Fable 5.2 de los textos de la IC8b (uso docente)
 
+**Aprobada por Edu el 27 nov 2026 con las opciones principales** (Y1–Y27, Z1–Z19, D1–D6 y las fuentes del reto 5 en `Reto.fuentes`, apartado 5). **Aplicada en la IC8d** (27 nov 2026, rama `insuficiencia-cardiaca`): sin tocar el modelo, las claves de los 13 retos ni las instantáneas.
+
 27 nov 2026 · Fable 5.2 · rama `insuficiencia-cardiaca`, commit `2811368` · revisión fisiológica y docente de los textos de la IC8b tal como quedan en la interfaz: los 13 retos y los textos del modo reto, las 9 notas entre causas, las interacciones I3–I7, los valores orientativos con sus aclaraciones y su nota fija, y la línea de la ficha del perfil. **Solo este documento:** no se ha tocado código, datos, tests ni otros documentos. **Pendiente de aprobar por Edu.**
 
 Los cambios van numerados: **Y1–Y27** (retos y modo reto), **Z1–Z19** (notas, interacciones, avisos y valores) y **D1–D6** (dudas de interfaz). Cada uno lleva texto actual → propuesto y motivo, con opción principal y alternativa donde la hay. **[VISTA]** marca lo que cambia la interfaz y no solo un texto; **[DATOS]** lo que cambia un dato de los valores o de un reto; **[MODELO]** lo que tocaría el modelo o la regla de un aviso. **Ninguna opción principal es [MODELO]:** las claves de los retos, las relaciones y las reglas de los avisos no cambian.

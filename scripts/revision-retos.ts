@@ -29,9 +29,9 @@ if (tema.id === 'natremia') {
   L.push('**Reglas de redacción:** si el enunciado da 65 años o más, la edad va en la solución; si dice que come muy poco, la dieta pobre en solutos; si dice que no puede beber o bebe poco, el acceso al agua; si dice que bebe mucho, la polidipsia (T22; esta última no la puede comprobar el test).', '');
 }
 if (tema.id === 'insuficiencia-cardiaca') {
-  L.push('Fase IC8b. Borrador en `docs/insuficiencia-cardiaca/propuesta-ic8.md` y revisión de Fable 5.2 en `docs/insuficiencia-cardiaca/revision-ic8-fable.md` (T1–T13), aprobada por Edu el 27 nov 2026 con las opciones principales: la estenosis aórtica (reserva R2) en el sitio del 5. Textos provisionales hasta la IC8c.', '');
+  L.push('Fase IC8b. Borrador en `docs/insuficiencia-cardiaca/propuesta-ic8.md` y revisión de Fable 5.2 en `docs/insuficiencia-cardiaca/revision-ic8-fable.md` (T1–T13), aprobada por Edu el 27 nov 2026 con las opciones principales: la estenosis aórtica (reserva R2) en el sitio del 5. Textos revisados por Fable 5.2 en la IC8c (`docs/insuficiencia-cardiaca/revision-ic8c-fable.md`, Y1–Y27 y D1), aprobada por Edu el 27 nov 2026 con las opciones principales y aplicada en la IC8d.', '');
   L.push('**Reglas** (vigiladas por `tests/retos-insuficiencia-cardiaca.test.ts`): ningún reto es una «Combinación hipotética»; las claves son flechas del modelo en la escala, la partida y el momento del reto, y ningún valor vigilado está en el tope de escala (tampoco en la partida ni en el reposo); el aviso de potasio alto sale solo en el reto 9 y «La presión no sube con el esfuerzo» solo en el 12; «Sesión no indicada» en ninguno; el perfil de cada reto, salvo el del 4 (el gasto está a 0,04 del corte).', '');
-  L.push('**Reglas de redacción:** si el enunciado da 65 años o más, la edad va en la solución; si dice que el paciente toma un tratamiento, está en la pestaña «Tratamientos» (si no, está vacía: en el reto 7 es la pista); el tipo de insuficiencia no se nombra si es la respuesta (T3); «Lo que lo delataba» no cita números de caso ni valores del modelo (T4).', '');
+  L.push('**Reglas de redacción:** si el enunciado da 65 años o más, la edad va en la solución; si dice que el paciente toma un tratamiento, está en la pestaña «Tratamientos» (si no, está vacía: en el reto 7 es la pista); el tipo de insuficiencia no se nombra si es la respuesta (T3: retos 6, 7, 8, 9, 11, 12 y 13); «Lo que lo delataba» no cita números de caso ni valores del modelo (T4); si la palabra de la flecha choca con la cifra orientativa, se dice con el verbo («sube mucho», Y7 de la IC8c); un dato del enunciado o de la solución que no está en las fichas lleva su frase en `fuentes`, cotejada como las de los casos (el reto 5).', '');
   L.push('**Reto 7:** marcar también «sal alta» da «A medias», con «Sobra: sal alta»: es la lección (T7). **Reto 11:** tres causas (el nivel «dos» es «más de una», P4); la respuesta admite hasta tres.', '');
 }
 const conExtremos = tema.id !== 'hipertension' || retos.some((r) => Object.values(r.causas).some((x) => x < 0));
@@ -64,6 +64,8 @@ for (const r of retos) {
   // En la natremia, con el valor del modelo (los márgenes son estrechos en algunos retos).
   const valor = (id: string) => (tema.id === 'hipertension' ? '' : ` (${(v[id] ?? 0).toFixed(2).replace('.', ',').replace('-', '−')})`);
   L.push(`**Claves (se marcan al corregir):** ${Object.entries(r.claves).map(([id, f]) => `${nombre(id)} ${f}${valor(id)}`).join(' · ')}`, '');
+  // Fase IC8d: las frases del reto (`Reto.fuentes`).
+  if (r.fuentes?.length) L.push('**Fuentes:**', '', ...r.fuentes.map((f) => `- PMID [${f.pmid}](https://pubmed.ncbi.nlm.nih.gov/${f.pmid}/): «${f.frase}»`), '');
   if (tema.id === 'hipertension') L.push(`**Presión en el modelo:** sistólica ${flecha(v.pas)}, diastólica ${flecha(v.pad)}`, '');
 }
 L.push('## Qué se oculta durante el reto', '');
@@ -73,6 +75,8 @@ if (retos.some((r) => r.ocultas?.length)) L.push('- En los retos del día de la 
 if (retos.some((r) => r.ocultas?.length)) L.push('- En los retos del día de la prueba, también la flecha de «Bebida» del dibujo, el ritmo de sus gotas y la fila «Gotas de la bebida»: llevan «?» y las gotas caen al ritmo normal. La sed se ve.');
 if (tema.id !== 'hipertension') L.push(`- Se puede cambiar la escala y la partida (T3)${retos.some((r) => r.momento) ? ' y el momento de la sesión' : ''}: si no son las del reto, una línea lo dice y un botón vuelve a ellas.`);
 if (m.nodos.some((n) => n.variantes?.length)) L.push('- La franja de la lateralidad de la estenosis y la variante en su placa (fase 7).');
+// Y26 de la revisión de la IC8c.
+if (tema.id === 'insuficiencia-cardiaca') L.push('- En el dibujo, las palabras que nombran la causa («estrecha» en la válvula aórtica, «fibrila» en la aurícula). El dibujo no cambia.');
 L.push('- El selector de casos, «Compartir», la «Combinación hipotética», los avisos de interacción y las notas entre causas (nombrarían la causa).');
 L.push('- En las fichas, el valor de todas las causas (activas o no, para que no se adivinen por eliminación), su peso en «La mueven» y «Mueve a», y su nombre en «En este caso» («una causa oculta»).');
 L.push('- Al corregir aparece todo, y las claves se marcan en violeta en la analítica, los mecanismos y la leyenda del dial.', '');
