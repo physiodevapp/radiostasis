@@ -16,15 +16,23 @@
  * Fase IC6b: `npm run instantanea -- insuficiencia-cardiaca` guarda la de los
  * casos 1–15 de la insuficiencia cardíaca, generada el 27 nov 2026 antes de los
  * tratamientos. Tampoco se regenera sin el visto bueno de Edu.
+ *
+ * Fase IC7b: `npm run instantanea -- insuficiencia-cardiaca-tratamientos` guarda
+ * la de los casos 16–40, generada el 27 nov 2026 antes del ejercicio. Tampoco se
+ * regenera sin el visto bueno de Edu.
  */
 import { writeFileSync } from 'node:fs';
 import { calcularInstantanea } from '../tests/instantaneas/calcular';
 import { simulacionesInsuficienciaCardiaca } from '../tests/instantaneas/insuficiencia-cardiaca';
 import { simulacionesNatremia } from '../tests/instantaneas/natremia';
+import { simulacionesTratamientosIC } from '../tests/instantaneas/insuficiencia-cardiaca-tratamientos';
 
 if (process.argv[2] === 'natremia') {
   writeFileSync(new URL('../tests/instantaneas/natremia.json', import.meta.url), JSON.stringify(simulacionesNatremia()) + '\n');
   console.log('tests/instantaneas/natremia.json generado');
+} else if (process.argv[2] === 'insuficiencia-cardiaca-tratamientos') {
+  writeFileSync(new URL('../tests/instantaneas/insuficiencia-cardiaca-tratamientos.json', import.meta.url), JSON.stringify(simulacionesTratamientosIC()) + '\n');
+  console.log('tests/instantaneas/insuficiencia-cardiaca-tratamientos.json generado');
 } else if (process.argv[2] === 'insuficiencia-cardiaca') {
   writeFileSync(new URL('../tests/instantaneas/insuficiencia-cardiaca.json', import.meta.url), JSON.stringify(simulacionesInsuficienciaCardiaca()) + '\n');
   console.log('tests/instantaneas/insuficiencia-cardiaca.json generado');

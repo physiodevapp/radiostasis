@@ -17,6 +17,14 @@ export interface SimulacionIC {
   convergido: boolean;
 }
 
+/**
+ * Fase IC7b: nodos nuevos que pueden valer distinto de 0 en las instantáneas
+ * (el músculo y la capacidad: salen del simpático, la edad, la contractilidad y
+ * la rigidez en estado estable, y no vuelven al resto del modelo fuera de la
+ * sesión; tests/insuficiencia-cardiaca-ejercicio.test.ts lo vigila).
+ */
+export const NODOS_SIN_VUELTA = ['musculo', 'capacidad'];
+
 /** Casos de la insuficiencia cardíaca anteriores a la IC6. */
 export const ULTIMO_CASO_ANTERIOR = 15;
 
