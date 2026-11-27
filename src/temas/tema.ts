@@ -80,21 +80,24 @@ export interface VistaTema {
   capasVaso: { id: string; vaso: 'arteria' | 'arteriola'; nombre: string; texto: string }[];
   /** Dibujo central del tema. */
   central: VistaCentralTema;
-  /** Indicador principal (bajo el dibujo central). */
-  indicador: 'presion' | 'natremia';
+  /** Indicador principal (bajo el dibujo central). Fase IC5: `perfil`, el perfil hemodinámico (congestión × perfusión). */
+  indicador: 'presion' | 'natremia' | 'perfil';
   /** Textos de la interfaz que dependen del tema. */
   textos: TextosTema;
 }
 
 /**
- * Dibujo central. `vasos`: arteria grande y arteriola. `agua-sodio` (natremia):
+ * Dibujo central. `vasos`: arteria grande y arteriola. `corazon` (insuficiencia
+ * cardíaca): el ventrículo en corte, la aurícula, el pulmón y la circulación. `agua-sodio` (natremia):
  * tres depósitos de agua y una célula del cerebro; la bebida sale de los aportes
  * del modelo al agua corporal por las relaciones `bebida`, normalizados con la
  * intensidad de `referenciaBebida` (la ingesta basal que se pierde sin agua).
  */
 export type VistaCentralTema =
   | { tipo: 'vasos' }
-  | { tipo: 'agua-sodio'; bebida: number[]; referenciaBebida: number };
+  | { tipo: 'agua-sodio'; bebida: number[]; referenciaBebida: number }
+  /** Fase IC5 (insuficiencia cardíaca): el ventrículo, la aurícula, el pulmón y la circulación (docs/insuficiencia-cardiaca/vista-ic4.md). */
+  | { tipo: 'corazon' };
 
 export interface TextosTema {
   /** Línea bajo el título de la cabecera. */

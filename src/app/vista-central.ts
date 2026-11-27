@@ -60,6 +60,11 @@ export interface IndicadorPrincipal {
   marcarFuera(saturado: (id: string) => boolean, marcar: (el: Element, si: boolean) => void): void;
   /** Lo que se anuncia al lector de pantalla tras un cambio (sin la escala). */
   anuncio(v: Estado): string;
+  /**
+   * Fase IC5 (el perfil hemodinámico): estela de las escalas anteriores a la
+   * elegida, con las mismas causas. La página la calcula después de pintar.
+   */
+  ponerEstela?(puntos: { escala: Escala; valores: Estado }[], escala: Escala): void;
   /** Pastilla del móvil cuando el dial sale de la vista: su contenido y cómo se actualiza. */
   pastilla: { nodos: Node[]; poner(v: Estado): string };
 }

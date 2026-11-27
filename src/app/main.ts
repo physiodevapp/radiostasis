@@ -152,13 +152,14 @@ const partidaEfectiva = (): Partida => (diaDePrueba() ? 'cronica' : partida);
 let resultado: Resultado = simular(modelo, {}, escala);
 
 const cache = new Map<string, Resultado>();
-function calcular(): Resultado {
+/** Fase IC5: `e`, otra escala con los mismos mandos (la estela del perfil hemodinámico). */
+function calcular(e: Escala = escala): Resultado {
   const activas = Object.fromEntries(Object.entries(entradas()).filter(([, v]) => v !== 0));
   const p = partidaEfectiva();
-  const clave = `${escala}|${escala === 'horas' ? p : ''}|${momento}|${JSON.stringify(activas)}|${JSON.stringify(variantes)}`;
+  const clave = `${e}|${e === 'horas' ? p : ''}|${momento}|${JSON.stringify(activas)}|${JSON.stringify(variantes)}`;
   let r = cache.get(clave);
   if (!r) {
-    r = simular(modelo, activas, escala, escala === 'horas' ? { momento, variantes, partida: p } : { momento, variantes });
+    r = simular(modelo, activas, e, e === 'horas' ? { momento, variantes, partida: p } : { momento, variantes });
     if (cache.size > 300) cache.clear();
     cache.set(clave, r);
   }
@@ -1905,6 +1906,27 @@ function pintarValores(v: Record<string, number>) {
   }
 }
 
+/**
+ * Fase IC5 (regla 11 de docs/insuficiencia-cardiaca/vista-ic4.md): la estela
+ * del perfil hemodinámico, con las mismas causas en las escalas anteriores a
+ * la elegida (en «Días», «Minutos»; en «Estado estable», «Minutos» y «Días»).
+ * Cuesta hasta dos simulaciones más: se calculan después de pintar el
+ * resultado principal. Solo con un indicador que la tenga.
+ */
+let temporizadorEstela = 0;
+function pintarEstela() {
+  const poner = dial.ponerEstela?.bind(dial);
+  if (!poner) return;
+  window.clearTimeout(temporizadorEstela);
+  const orden = ESCALAS_TEMA.filter((e) => e !== 'horas');
+  const anteriores = enSesion() || escala === 'horas' || !hayEntradas() ? [] : orden.slice(0, Math.max(0, orden.indexOf(escala)));
+  if (!anteriores.length) {
+    poner([], escala);
+    return;
+  }
+  temporizadorEstela = window.setTimeout(() => poner(anteriores.map((e) => ({ escala: e, valores: calcular(e).valores })), escala), 60);
+}
+
 function actualizar() {
   resultado = calcular();
   const v = resultado.valores;
@@ -1923,6 +1945,7 @@ function actualizar() {
   for (const [id, ind] of ventanasMecanismo) ind.poner(v[id]);
   for (const [id, ind] of ventanasSalida) ind.poner(v[id]);
   dial.poner(v, resultado.base);
+  pintarEstela();
   // Y18 (revisión de la N8c): con la bebida oculta del reto sin corregir, el dibujo no la enseña.
   vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0 });
   for (const p of listaVaso) {

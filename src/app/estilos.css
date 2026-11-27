@@ -2006,6 +2006,12 @@ p {
 .an-cortisol { fill: #e8955a; }
 .an-cortisona { fill: #8a8178; }
 .an-regaliz { fill: #7cc47a; }
+/* Fase IC5: Frank-Starling (ficha de la precarga). */
+.an-cavidad { fill: #3a1214; stroke: #ede6d6; stroke-width: 1.4; }
+.an-eje { fill: none; stroke: var(--tenue); stroke-width: 1.4; }
+.an-curva-sana { fill: none; stroke: var(--texto); stroke-width: 2.4; }
+.an-curva-danada { fill: none; stroke: var(--acento); stroke-width: 2.4; stroke-dasharray: 6 4; }
+.an-punto { fill: var(--acento); stroke: #1c1916; stroke-width: 2; }
 .an-pared-vaso { fill: var(--arteria-media); }
 .an-luz { fill: #5e1517; }
 .an-capsula { fill: #2f2420; stroke: var(--tenue); stroke-width: 2; }
@@ -4068,6 +4074,10 @@ button.analito .chip-fuera {
   align-items: center;
   gap: 8px;
 }
+/* Fase IC5: un tema sin retos (la insuficiencia cardíaca hasta la IC8) no enseña el botón. */
+.boton-reto[hidden] {
+  display: none;
+}
 .boton-reto[aria-pressed='true'] {
   border-color: var(--reto);
   color: var(--reto);
@@ -5310,6 +5320,147 @@ button.analito .chip-fuera {
    cabecera para que no toque las tarjetas. */
 #app:not(.en-movil) .cabecera:has(.grupo-partida:not([hidden])) {
   padding-bottom: 10px;
+}
+
+/* ─────────── Insuficiencia cardíaca (fase IC5): vista «corazón» y perfil hemodinámico ───────────
+   docs/insuficiencia-cardiaca/vista-ic4.md. El dibujo es el mismo en Retro y en
+   Clásico; la vista no pasa de 880 px de ancho para que el perfil la siga en 1920. */
+.vista-corazon .vasos-cuerpo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.vista-corazon .vasos-cuerpo .lista-vaso {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.figura-corazon {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 880px;
+  min-width: 0;
+}
+.vista-corazon-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  font-family: var(--letra);
+}
+.cz-texto { fill: #EDE6D6; font-size: 13px; }
+.cz-tenue { fill: #A89F91; }
+.cz-pequeno { font-size: 11px; }
+.cz-doce { font-size: 12px; }
+.cz-diminuto { font-size: 10px; }
+.cz-mono { font-family: var(--mono); }
+.cz-mov { font-size: 20px; }
+.cz-mov-chico { font-size: 17px; }
+.cz-chip { font-size: 16px; }
+.cz-latido { transform-box: fill-box; transform-origin: center; }
+.cz-chorro { transform-origin: left center; }
+.en-movil .vista-corazon-svg { border-radius: 6px; }
+.en-movil .vista-corazon.cz-movil {
+  display: block;
+  position: relative;
+}
+.en-movil .vista-corazon.cz-movil .botones-vasos {
+  position: static;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dial-perfil {
+  width: 100%;
+  max-width: 360px;
+  gap: 4px;
+}
+.cz-perfil-titulo {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--texto-2);
+}
+.cz-perfil-etiqueta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.2;
+}
+.cz-perfil-nombre {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--texto);
+}
+.cz-perfil-cerca {
+  font-size: 15px;
+  color: var(--acento);
+}
+.cz-perfil-boton {
+  width: 100%;
+  border-radius: 10px;
+}
+.cz-perfil-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--letra);
+}
+.cz-perfil-texto { fill: #EDE6D6; font-size: 12px; }
+.cz-perfil-texto.cz-mono { fill: #CFC6B6; font-family: var(--mono); }
+.cz-perfil-texto.cz-tenue { fill: #A89F91; }
+.cz-diez { font-size: 10px; }
+.cz-cuadrante { fill: #A89F91; font-size: 10px; font-weight: 600; letter-spacing: 1px; }
+.cz-estela-letra { fill: #F2B544; font-size: 7px; font-weight: 600; }
+.cz-perfil-corte { stroke-width: 1.5; }
+.cz-perfil-bola { fill: #F2B544; stroke: #1C1916; }
+.cz-perfil-punto { transition: transform 0.45s ease-out; }
+.dial-perfil.cz-movil .cz-esc { display: none; }
+.dial-perfil.cz-movil .cz-perfil-corte { stroke-width: 3; }
+.dial-perfil.cz-movil .cz-estela-letra { font-size: 9px; }
+.dial-perfil.cz-movil .cz-perfil-nombre { font-size: 18px; }
+.muestra.cz-muestra-cong {
+  height: 5px;
+  background: var(--acento);
+}
+.muestra.cz-muestra-perf {
+  height: 3px;
+  background: var(--texto);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cz-perfil-punto { transition: none; }
+}
+/* El perfil no es un dial: en el móvil va a todo el ancho, con las salidas debajo en dos columnas. */
+.en-movil .presion:has(> .dial-perfil) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.en-movil .presion > .dial-perfil {
+  display: flex;
+  margin: 0 auto;
+  max-width: 420px;
+}
+.en-movil .presion > .dial-perfil .dial-leyenda {
+  flex-direction: row;
+  justify-content: center;
+  column-gap: 18px;
+}
+.en-movil .presion:has(> .dial-perfil) > .determinantes {
+  max-width: none;
+  width: 100%;
+}
+.en-movil .presion:has(> .dial-perfil) > .determinantes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.en-movil .presion:has(> .dial-perfil) > .determinantes h3 {
+  grid-column: 1 / -1;
 }
 
 /* ─────────── Letra grande del navegador (fase N7c) ───────────

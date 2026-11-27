@@ -475,7 +475,55 @@ const osmolitos: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { adh, aldosterona, regaliz, renina, placa, osmolitos };
+// ─────────────── Frank-Starling (insuficiencia cardíaca, fase IC5) ───────────────
+
+const frankStarling: Definicion = {
+  titulo: 'La curva de Frank-Starling',
+  descripcion:
+    'Animación en tres pasos: a la izquierda, el ventrículo se llena más; a la derecha, dos curvas de lo que sale por latido según el llenado. En la sana, llenarse más da mucho más; en la del corazón dañado, más baja y plana, da poco y se queda en congestión.',
+  duracion: 10000,
+  pasos: [
+    { texto: 'Poco llenado: los dos ventrículos sacan algo.', desde: 0, hasta: 0.25 },
+    { texto: 'Se llena más (precarga ↑): el sano saca mucho más en cada latido.', desde: 0.25, hasta: 0.62 },
+    { texto: 'El dañado, en su curva plana, saca poco: lo que no sale sube la presión de llenado.', desde: 0.62, hasta: 1 },
+  ],
+  nota: 'Esquema simplificado: las curvas son cualitativas, sin unidades.',
+  dibujar(svg, p) {
+    svg.append(s('rect', { x: 0, y: 0, width: 400, height: 240, class: 'an-fondo' }));
+    // Ventrículo que se llena (izquierda).
+    svg.append(s('ellipse', { cx: 80, cy: 118, rx: 34, ry: 54, fill: 'none', class: 'an-guia', 'stroke-dasharray': '2 4' }));
+    const cavidad = s('g', { style: 'transform-box: fill-box; transform-origin: center' },
+      s('ellipse', { cx: 80, cy: 118, rx: 34, ry: 54, class: 'an-cavidad' }),
+    );
+    svg.append(cavidad);
+    p.propiedad(cavidad, [
+      { offset: 0, transform: 'scale(0.82)' }, { offset: 0.25, transform: 'scale(0.82)' }, { offset: 0.5, transform: 'scale(1.2)' },
+      { offset: 0.95, transform: 'scale(1.2)' }, { offset: 1, transform: 'scale(0.82)' },
+    ]);
+    svg.append(texto(80, 198, 'se llena más', 'an-texto', 'middle'));
+    // Ejes y curvas (derecha): x 170–380, y 200–30.
+    svg.append(s('path', { d: 'M170 30V200H385', class: 'an-eje' }));
+    svg.append(s('path', { d: 'M172 190C230 120 270 60 380 44', class: 'an-curva-sana' }));
+    svg.append(s('path', { d: 'M172 196C240 170 300 160 380 156', class: 'an-curva-danada' }));
+    svg.append(
+      texto(330, 38, 'sano', 'an-texto', 'middle'),
+      texto(330, 148, 'dañado (plana)', 'an-texto', 'middle'),
+      texto(385, 218, 'llenado (precarga) →', 'an-texto-tenue', 'end'),
+      s('text', { transform: 'translate(160 30) rotate(-90)', 'text-anchor': 'end', class: 'an-texto-tenue' }, 'sale por latido →'),
+    );
+    // Puntos que suben por cada curva a la vez que se llena el ventrículo.
+    const sano = s('circle', { r: 6, class: 'an-punto' });
+    const danado = s('circle', { r: 6, class: 'an-punto' });
+    svg.append(sano, danado);
+    p.ruta(sano, [[0, 205, 150], [0.25, 205, 150], [0.5, 320, 58], [0.95, 320, 58], [1, 205, 150]]);
+    p.ruta(danado, [[0, 205, 184], [0.25, 205, 184], [0.5, 320, 162], [0.95, 320, 162], [1, 205, 184]]);
+    const congestion = texto(250, 186, 'lo que no sale: congestión', 'an-texto-acento', 'start');
+    svg.append(congestion);
+    p.opacidad(congestion, [[0, 0], [0.62, 0], [0.68, 1], [0.95, 1], [1, 0]]);
+  },
+};
+
+export const animaciones: Record<string, Definicion> = { adh, aldosterona, regaliz, renina, placa, osmolitos, frankStarling };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {
