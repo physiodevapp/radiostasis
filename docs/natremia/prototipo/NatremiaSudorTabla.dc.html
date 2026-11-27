@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sudor · valor del modelo a propiedad visual</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#1C1916}
+a{color:#F2B544}a:hover{color:#F7CF7A}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1700px; box-sizing: border-box; padding: 48px; background: #1C1916; color: #EDE6D6; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 600">Sudor · valor del modelo → propiedad visual</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 1.4; color: #CFC6B6">Filas nuevas de la tabla de la N4. Valores de 0 a +1 (sudor) o de −1 a +1. Coordenadas en el viewBox de la vista (800 × 380); el móvil usa las mismas, recortadas a 14 14 782 340. Nada existente se mueve.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: 220px 180px minmax(0, 1fr) 150px; border: 1px solid #3A342E; border-radius: 12px; overflow: hidden; font-size: 15px; line-height: 1.4">
+    <div style="padding: 10px 14px; background: #26221E; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; color: #CFC6B6">Elemento</div>
+    <div style="padding: 10px 14px; background: #26221E; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; color: #CFC6B6">Valor del modelo</div>
+    <div style="padding: 10px 14px; background: #26221E; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; color: #CFC6B6">Fórmula y coordenadas</div>
+    <div style="padding: 10px 14px; background: #26221E; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; color: #CFC6B6">Animación</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Sudor: cuándo se ve</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor y escala</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Solo en «Horas» y con sudor &gt; 0,01. En «Minutos», «Días» y «Estado estable», nada (el modelo da sudor 0 y la vista no lo dibuja).</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Poros activos</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">n = 1 si sudor &lt; 0,15; 2 hasta 0,5; 3 desde 0,5 (los umbrales de las flechas). Poros en y = 168, 140 y 112, en ese orden. La forma (cuántos poros) dice la intensidad, además del ritmo y la flecha.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Gotas del sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Dos gotas por poro, en x = 571 y la altura del poro + 1. Forma: <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">M0 -5q-5 7-5 11a5 5 0 0 0 10 0q0-4-5-11z</span> (algo mayor que las de la bebida). Clara: relleno #DCEBF2 al 16 %, borde #DCEBF2 1,2 (1,6 en el móvil).</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">«caer», 28 px; periodo = 1,8 / (0,4 + sudor) s; retraso = medio periodo en la segunda gota + 0,37 s por poro</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Sodio del sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Ninguno (fijo)</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Un punto crema (#EDE6D6, r 1,5; 1,8 en el móvil) en (0, 6,5) de cada gota del sudor. Opcional: las gotas de las pérdidas digestivas pasan a esta forma con cuatro puntos (r 1,2 en ±2,2 · 4,4 y ±2,2 · 8,4): «agua con su sodio» frente a «agua con poco sodio», una cuarta parte.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Con la gota</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Glándula y conducto</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor (n)</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">M490 214H522c-7 0-7-6 0-6s7-6 0-6s-7-6 0-6V{poro más alto}</span> y una rama <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">M522 {y}H561</span> por poro. Tubo claro: trazo #B9D3E0 de 5 (7 en el móvil) y dentro #2A3A44 de 2,2 (3,2). Sale del vaso bajo el nivel más bajo posible del plasma (y = 201).</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Piel</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Ninguno</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">rect x 550, y 96, 8 × 90 (9 en el móvil), rx 2, relleno #7A5E48, borde #C9A27A. Se dibuja antes del conducto, que la atraviesa.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Rótulos en escritorio</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">«Sudor <span style="font-family: 'IBM Plex Mono', monospace">↑</span>» en (496, 60), 13 px, flecha en Plex Mono · «lleva poco sodio» en (496, 74), 11 px, tenue · «piel» en (554, 91), 10 px, tenue, centrado. Todos en .nv-esc.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Rótulos en el móvil</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">«Sudor <span style="font-family: 'IBM Plex Mono', monospace">↑↑</span>» en (494, 46), 21 px · «poco sodio» en (494, 70), 18 px, tenue. Ocupan x 494–580: a la derecha del grifo (x 430–454) y lejos del arco del cráneo (x ≥ 650 a esa altura). «Bebida · sin agua» crece hacia la izquierda y no los toca.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">Agua célula → intersticio</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Osmolaridad efectiva</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Sin regla nueva: visible si |osm| ≥ 0,15, hacia fuera si osm &gt; 0. Con el sudor sale sola porque la osmolaridad sube: caso 40 (+0,45), 46 (+0,21), calor sin prueba (+0,22). En el 41 (+0,15 justo por debajo del umbral) no sale, como su natremia «=». En el 38 y el 47 va hacia dentro.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Chevrones, 1,6 s (como siempre)</div>
+
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; font-weight: 600">«Qué muestra la vista»</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E">Sudor</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">Fila nueva «Gotas del sudor · sudor» con flecha(sudor), entre la bebida y la orina, solo cuando el sudor se dibuja.</div>
+    <div style="padding: 12px 14px; border-top: 1px solid #3A342E; color: #CFC6B6">—</div>
+  </div>
+  <p style="margin: 0; font-size: 15px; line-height: 1.45; color: #CFC6B6">Reglas comunes: las gotas del sudor usan la misma pausa y se paran con prefers-reduced-motion. El dibujo es igual en Retro y en Clásico. Subir o bajar nunca solo por color: el sudor lleva siempre su flecha y el número de poros.</p>
+  <p style="margin: 0; font-size: 13px; color: #A89F91">Modelo cualitativo con fines docentes. No es un simulador clínico.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

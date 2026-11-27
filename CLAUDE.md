@@ -54,6 +54,7 @@ Como en `physiodevapp/dualkinema` y `physiodevapp/orbicula`.
 | `docs/natremia/encargo-n4-diseno.md` | Encargo para el modo diseño de claude.ai de la fase N4 (vista de la natremia): sistema visual, distribución, estados del modelo y entregables |
 | `docs/natremia/revision-fichas.md` | Textos de la natremia (fichas, «Qué mirar», textos de la vista y animación) para revisarlos con Fable 5.2. Se genera con `npm run revision-fichas -- natremia`; no se edita a mano |
 | `docs/natremia/prototipo/*.dc.html` | Copia del lienzo de diseño de la N4 (cinco pantallas). Referencia visual, como `docs/prototipo/` |
+| `docs/natremia/vista-n7.md` | Diseño de la salida «sudor» de la natremia (fase N7c): enlace al artefacto de diseño, decisiones, filas nuevas de la tabla «valor del modelo → propiedad visual», reglas para programarlo sin chocar con los rótulos del móvil, textos provisionales y dudas. Copia del lienzo en `docs/natremia/prototipo/NatremiaSudor*.dc.html` |
 | `docs/natremia/vista-n4.md` | Diseño de la vista de la natremia (fase N4): enlaces al lienzo y al sistema de diseño, tabla «valor del modelo → propiedad visual» y correcciones para programarla en la N5 |
 | `docs/natremia/revision-cerebro-fable.md` | Revisión de Fable 5.2 de la célula del cerebro en «Días» (B1–B8); aplicada el 25 nov 2026 (227 por debajo de 0 en 1,35; 229 en 1) |
 | `docs/natremia/propuesta-n6.md` | Fase N6 (tratamientos): borrador de la escala «Horas», los 8 tratamientos, las relaciones 237–250, el aviso de corrección rápida y los casos 15–33 |
