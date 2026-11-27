@@ -158,6 +158,12 @@ export const nombreCorto: Record<string, string> = {
   tiazida: 'Tiazida',
   asaIntravenosa: 'Asa intra\u00ADvenosa',
   nitroglicerina: 'Nitro\u00ADglicerina IV',
+
+  // Fase IC7c: ejercicio.
+  sesionAerobica: 'Aeróbica',
+  entrenoAerobico: 'Aeróbico',
+  musculo: 'Músculo periférico',
+  capacidad: 'Capacidad funcional',
 };
 
 /** Nombre en el panel de analítica, si difiere del corto. */
@@ -200,18 +206,19 @@ export const ordenCausas = [
   'caidaFiltracion',
 ];
 
-/** Los 21 mecanismos en tres grupos (diseño de la IC4). */
+/** Los 21 mecanismos en tres grupos (diseño de la IC4); desde la IC7c, el músculo (X23) en «La bomba». */
 export const gruposMecanismos: { nombre: string; nodos: string[] }[] = [
-  { nombre: 'La bomba', nodos: ['contractilidad', 'fc', 'precarga', 'poscarga', 'rigidezVentricular', 'remodelado'] },
+  { nombre: 'La bomba', nodos: ['contractilidad', 'fc', 'precarga', 'poscarga', 'rigidezVentricular', 'remodelado', 'musculo'] },
   { nombre: 'Neurohormonas', nodos: ['simpatico', 'renina', 'angII', 'aldo', 'mineralo', 'adh', 'peptidos'] },
   { nombre: 'Riñón y agua', nodos: ['vce', 'perfRenal', 'tfg', 'reabNa', 'reabAgua', 'diuresis', 'sed', 'osmP'] },
 ];
 
 /**
  * Salidas en ventanas anchas junto al perfil: la bomba, la congestión y los
- * volúmenes (el agua y el sodio, para ver el tope de los casos 3 y 11).
+ * volúmenes (el agua y el sodio, para ver el tope de los casos 3 y 11). Fase
+ * IC7c (X23): el medidor de la capacidad funcional.
  */
-export const determinantes = ['gc', 'presionLlenado', 'presionVenosa', 'pam', 'rvp', 'vec', 'agua', 'sodio'];
+export const determinantes = ['gc', 'presionLlenado', 'presionVenosa', 'pam', 'rvp', 'vec', 'agua', 'sodio', 'capacidad'];
 
 /** Sin retos todavía (IC8). */
 export const evitaEnPista: string[] = [];
@@ -277,6 +284,22 @@ export const queMirar: Record<number, string> = {
   38: 'El abandono: el corazón del caso 16 sin los pilares. Vuelve el tope del sodio, el remodelado sube a «↑» y la congestión a «↑↑». Dejar el tratamiento es una causa frecuente de ingreso. Compara con el caso 16.',
   39: 'Control: la nitroglicerina en «Horas» sin congestión. Baja la precarga y, con ella, el gasto; la presión de llenado no tenía de qué bajar. Compara con el caso 28.',
   40: 'El asa intravenosa desde el estado estable del caso 3, en el tope. Sale sodio por la orina (sodio urinario «↑↑»), pero la presión de llenado no se mueve: desde el tope el simulador no distingue cuánto líquido sobra. Por eso «Horas» se abre con la descompensación reciente (caso 27).',
+  // Fase IC7c: casos de ejercicio (provisionales, para la revisión de Fable 5.2).
+  41: 'Un corazón sano en una sesión moderada. Mira la tira de ritmo y el chorro: la frecuencia y el gasto suben mucho («↑↑») y la banda ámbar se ensancha (contractilidad «↑»). La aurícula no se tensa: la presión de llenado sigue en «=», seco y caliente. Las arterias se abren (resistencia «↓») y la sistólica sube. Es la referencia: compara con los casos 42, 43 y 44.',
+  42: 'El corazón compensado del caso 4 en la misma sesión que el 41. La banda ámbar apenas se ensancha: el miocardio dañado no tiene reserva y el gasto sube menos que en el sano. La presión de llenado, ya alta, sube más: la aurícula se tensa y el pulmón se moja. Es la disnea de esfuerzo. El simpático sube más que en el sano: el músculo de este paciente pide más (ergorreflejo).',
+  43: 'La FE conservada del caso 6 en la misma sesión. El ventrículo no se agranda (precarga casi igual), pero la presión de llenado sube mucho más que en el sano: el ventrículo rígido se vuelve aún más rígido con el esfuerzo. El gasto sube, y por eso el perfil pasa de «frío» a «caliente»: lo que se compara es cuánto sube, con el caso 41. No sale ningún aviso: este paciente puede entrenar.',
+  44: 'La edad sola. En reposo (primera situación) la presión de llenado está en «=»: nada en la exploración. En la sesión (segunda) sube más que en el sano: es la disnea de esfuerzo «inexplicada» de la FE conservada, la que solo se ve al moverse. Mira el Borg y la disnea, no solo la frecuencia.',
+  45: 'El corazón descompensado del caso 3 en la sesión. El gasto no sube («↓»), la sistólica casi no se mueve y el simpático se dispara: salen los dos avisos. Primero, que este paciente no debería entrenar: retiene sodio y agua sin equilibrio. Segundo, que la presión no sube con el esfuerzo: es un signo de alarma. Compara con el caso 42 (cuándo sí) y con el 46.',
+  46: 'La descompensación por sal del caso 11 en la sesión. Aquí la presión sí responde y el gasto sube («↑↑»): el aviso de la presión no sale. Pero el sodio sigue en el tope y sale el aviso de sesión no indicada: tampoco se entrena hasta tratar la congestión. Compara con el caso 45.',
+  47: 'Al terminar la sesión del caso 42. La sistólica, la media y la resistencia quedan por debajo de las de reposo («↓»): el músculo ejercitado sigue dilatado y el simpático baja. Por eso la vuelta a la calma importa, y más con vasodilatadores. Cambia a «Antes» y a «Durante» para comparar.',
+  48: 'El corazón del caso 4 tras meses de rehabilitación. Mira la capacidad: de «↓» a «↑». Sale sobre todo del músculo, que pasa de «↓» a «↑»; la contractilidad casi no cambia. El remodelado y el NT-proBNP bajan algo y la frecuencia de reposo baja («↓»). El corazón cambia poco y la capacidad mucho: no se adivina con la FEVI.',
+  49: 'La FE conservada del caso 6, entrenada. La capacidad sube casi tanto como en el caso 48, pero por el músculo: la pared sigue igual de gruesa (rigidez como en el 6) y la aurícula igual de tensa (presión de llenado igual). El entrenamiento no descongestiona. Compara con el caso 43.',
+  50: 'El paciente del caso 48 en la sesión del caso 42. La misma sesión le cuesta menos: el simpático, la frecuencia y la presión de llenado suben menos. La sistólica sigue subiendo: el aviso de la presión no sale.',
+  51: 'Control: el sano entrenado. Bradicardia de reposo («↓») y más capacidad («↑»); el gasto, la presión de llenado y el sodio no cambian: el corazón entrenado llena más en cada latido.',
+  52: 'El caso 42 con el betabloqueante. La frecuencia es más baja durante la sesión (sigue «↑»), aunque sube lo mismo desde el reposo; la banda ámbar se ensancha menos (la contractilidad sube menos). El gasto y la sistólica sí suben: el aviso no sale. Con betabloqueante, la frecuencia no sirve sola para dosificar: frecuencia y Borg juntos.',
+  53: 'El sano a tope (sesión vigorosa). El gasto casi al máximo y la frecuencia «↑↑», pero la aurícula no se tensa: la presión de llenado en «=», seco y caliente. El corazón sano se llena deprisa en el esfuerzo sin que suba la presión.',
+  54: 'La descompensación por sal del caso 11 con el entrenamiento a tope. La capacidad sube, pero el sodio y la presión de llenado siguen en «↑↑»: el entrenamiento no compensa la sal. La congestión se trata con los fármacos y con la sal.',
+  55: 'La estenosis aórtica grave del caso 7 en la sesión. Sale el aviso: con síntomas, el esfuerzo está contraindicado hasta que se trate la válvula. Lo que dibuja el simulador (el gasto y la sistólica suben como en el sano) no es fiable: el modelo no tiene el obstáculo fijo de la válvula.',
 };
 
 export const notaRetencion = '';

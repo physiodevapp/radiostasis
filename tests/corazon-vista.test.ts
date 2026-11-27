@@ -51,8 +51,8 @@ describe('lo que el dibujo tiene que distinguir', () => {
     expect(dibujo(11).edema).toBeGreaterThan(0.9);
   });
 
-  it('la válvula estrecha solo en el 7', () => {
-    for (const c of m.casos) expect(dibujo(c.id).apertura < 22, `caso ${c.id}`).toBe(c.id === 7);
+  it('la válvula estrecha solo en el 7 (y en el 55, que es el 7 con la sesión)', () => {
+    for (const c of m.casos) expect(dibujo(c.id).apertura < 22, `caso ${c.id}`).toBe(c.id === 7 || c.id === 55);
   });
 
   it('las arterias más estrechas en el 5 que en el 7', () => expect(dibujo(5).calibreArt).toBeLessThan(dibujo(7).calibreArt));
@@ -141,18 +141,18 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
     expect(tema.vista.indicador).toBe('perfil');
   });
 
-  it('IC6c: los 10 tratamientos en la pestaña «Tratamientos», con «Horas» (partida por defecto, la descompensación reciente); sin ejercicio, retos ni valores orientativos todavía (IC7–IC8)', () => {
+  it('IC6c: los 10 tratamientos en la pestaña «Tratamientos», con «Horas» (partida por defecto, la descompensación reciente); IC7c: la sesión y el entrenamiento aeróbicos; sin retos ni valores orientativos todavía (IC8)', () => {
     expect([...tema.mandos.farmacos].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id).sort());
     for (const id of tema.mandos.farmacos) expect(vista.farmacosVista[id], id).toBeTruthy();
     expect(vista.textos.farmacos?.pestana).toBe('Tratamientos');
     expect(vista.textos.horas?.porDefecto).toBe('aguda');
     expect(vista.textos.horas?.notaTope?.nodos).toEqual(['sodio', 'vec']);
-    expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual([]);
+    expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual(['sesionAerobica', 'entrenoAerobico']);
     expect(tema.retos).toEqual([]);
     expect(Object.keys(tema.valores.orientativos)).toEqual([]);
   });
 
-  it('los 7 mandos son las causas y los grupos contienen los 21 mecanismos una vez', () => {
+  it('los 7 mandos son las causas y los grupos contienen los 22 mecanismos una vez (el músculo desde la IC7c)', () => {
     expect([...vista.ordenCausas].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'causa').map((n) => n.id).sort());
     const enGrupos = vista.gruposMecanismos.flatMap((g) => g.nodos);
     expect(enGrupos.sort()).toEqual(m.nodos.filter((n) => n.tipo === 'mecanismo').map((n) => n.id).sort());
@@ -176,7 +176,9 @@ describe('datos de vista y textos del tema de insuficiencia cardíaca', () => {
     const casos = new Set(m.casos.map((c) => c.id));
     for (const c of m.casos) {
       // En los de tratamiento basta uno de sus tratamientos (con los cuatro pilares, el texto va en el que cambia el caso).
-      if (c.farmacos) expect(Object.keys(c.farmacos).some((id) => fichas[id].enCaso?.[c.id]), `caso ${c.id}`).toBe(true);
+      // IC7c: en los de ejercicio, alguna de sus ruedas de ejercicio.
+      if (c.ejercicio) expect(Object.keys(c.ejercicio).some((id) => fichas[id].enCaso?.[c.id]), `caso ${c.id}`).toBe(true);
+      else if (c.farmacos) expect(Object.keys(c.farmacos).some((id) => fichas[id].enCaso?.[c.id]), `caso ${c.id}`).toBe(true);
       else for (const id of Object.keys(c.causas)) expect(fichas[id].enCaso?.[c.id], `${id} · caso ${c.id}`).toBeTruthy();
     }
     for (const [id, f] of Object.entries(fichas)) for (const c of Object.keys(f.enCaso ?? {})) expect(casos, `${id} · caso ${c}`).toContain(Number(c));

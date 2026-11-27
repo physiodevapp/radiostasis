@@ -12,7 +12,8 @@ import {
  * `#tema=insuficiencia-cardiaca`. Vista central «corazón» e indicador «perfil»
  * (docs/insuficiencia-cardiaca/vista-ic4.md). Sin tratamientos, ejercicio, retos
  * ni valores orientativos todavía (IC6–IC8): la interfaz oculta lo que el tema
- * no tiene.
+ * no tiene. Fase IC7c: la pestaña «Ejercicio» (la sesión aeróbica, con su
+ * momento, y el entrenamiento aeróbico).
  */
 export const temaInsuficienciaCardiaca: Tema = {
   id: 'insuficiencia-cardiaca',
@@ -30,5 +31,5 @@ export const temaInsuficienciaCardiaca: Tema = {
   valores: { orientativos: {}, nota: '' },
   retos: [],
   terminos,
-  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: [], entrenamiento: [] },
+  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: ['sesionAerobica'], entrenamiento: ['entrenoAerobico'] },
 };

@@ -1,5 +1,5 @@
 import { casoDelEnlace } from './caso-enlace';
-import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoPotasioAlto, combinacionHipotetica, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
+import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
@@ -553,6 +553,8 @@ function datosFicha(pregunta: string): DatosFicha {
   // Fase IC6c: el aviso de potasio alto y la nota de tope de «Horas», también en la ficha de estudio.
   const potasio = avisoPotasioAlto(reglasAvisos, entradas(), v);
   if (potasio) avisos.unshift({ titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' });
+  // Fase IC7c: los avisos de la sesión de ejercicio, también en la ficha de estudio.
+  avisos.unshift(...avisosSesion().map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel })));
   const tope = notaTopeHoras();
   if (tope) avisos.push({ titulo: tope.titulo, texto: tope.texto, nivel: 'nota' });
   const queMirarFicha: DatosFicha['queMirar'] = caso
@@ -743,6 +745,21 @@ quitarTratamiento.addEventListener('click', () => {
   actualizar();
 });
 
+/**
+ * Fase IC7c: avisos de la sesión de ejercicio (X17–X20): la sesión (o el
+ * programa) no indicada y la presión que no sube con el esfuerzo. Miran el
+ * reposo del paciente (`resultado.base` en la sesión).
+ */
+function avisosSesion(): Interaccion[] {
+  const v = resultado.valores;
+  const lista: Interaccion[] = [];
+  const noIndicada = avisoSesionNoIndicada(reglasAvisos, entradas(), momento, v, resultado.base);
+  if (noIndicada) lista.push({ id: `sesionNoIndicada-${noIndicada.motivo}`, todas: [], titulo: noIndicada.titulo, texto: noIndicada.texto, nivel: 'contraindicado' });
+  const presion = avisoPresionNoSube(reglasAvisos, entradas(), momento, v, resultado.base);
+  if (presion) lista.push({ id: 'presionNoSube', todas: [], titulo: presion.titulo, texto: presion.texto, nivel: 'contraindicado' });
+  return lista;
+}
+
 // --- Ejercicio (fase 5): mandos de cobre de la sesión y del entrenamiento ---
 const mandosEjercicio = new Map<string, Mando>();
 for (const id of ordenEjercicio) {
@@ -757,6 +774,8 @@ for (const id of ordenEjercicio) {
       // Girar una rueda de la sesión con el momento en «Antes» pasa a «Durante»:
       // si no, la rueda no haría nada a la vista.
       if (sesion && v > 0 && momento === 'antes') momento = 'durante';
+      // Fase IC7c (X3): la sesión no tiene escala; girarla saca de «Horas» (la sesión parte del estado estable).
+      if (sesion && v > 0 && escala === 'horas') escala = 'estable';
       // Fase N7c: las ruedas de la prueba solo actúan en «Horas» (como los sueros):
       // girarlas en otra escala pasa a «Horas», con la persona en su estado habitual.
       if (prueba && v !== 0 && escala !== 'horas') {
@@ -779,6 +798,8 @@ const botonesMomento = (['antes', 'durante', 'despues'] as Momento[]).map((mo) =
   const b = h('button', { type: 'button', 'data-momento': mo, 'aria-pressed': 'false' }, NOMBRE_MOMENTO[mo]);
   b.addEventListener('click', () => {
     momento = mo;
+    // Fase IC7c (X3): con «Durante» o «Al terminar», fuera de «Horas».
+    if (mo !== 'antes' && escala === 'horas') escala = 'estable';
     // Sin ninguna sesión puesta, «Durante» y «Al terminar» empiezan con una sesión aeróbica moderada.
     if (mo !== 'antes' && ordenSesion.every((id) => ejercicio[id] === 0)) {
       ejercicio.sesionAerobica = 0.5;
@@ -2009,10 +2030,14 @@ function actualizar() {
   // este exige la natremia de partida «=» y el de corrección rápida, «↓» o «↓↓».
   const ejercicioHipo = enReto() || enSesion() || avisoRapido ? undefined : avisoHiponatremiaEjercicio(reglasAvisos, entradas(), v, resultado.base, escala);
   // Fase IC6c (J8): aviso de potasio alto, junto al dibujo del corazón.
+  // Fase IC7c: los avisos de la sesión de ejercicio; el primero, junto al dibujo, y los demás en «Qué mirar».
+  const sesionAvisos = enReto() || avisoRapido || ejercicioHipo ? [] : avisosSesion();
   const potasio = enReto() || avisoRapido || ejercicioHipo ? undefined : avisoPotasioAlto(reglasAvisos, entradas(), v);
+  const potasioAviso: Interaccion | undefined = potasio && { id: 'potasioAlto', todas: [], titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' };
   const avisoCelula: Interaccion | undefined = avisoRapido ?? (ejercicioHipo && {
     id: 'hiponatremiaEjercicio', todas: [], titulo: ejercicioHipo.titulo, texto: ejercicioHipo.texto, nivel: 'contraindicado',
-  }) ?? (potasio && { id: 'potasioAlto', todas: [], titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' });
+  }) ?? sesionAvisos[0] ?? potasioAviso;
+  for (const a of [...sesionAvisos.slice(1), ...(sesionAvisos.length && potasioAviso ? [potasioAviso] : [])].reverse()) interacciones.unshift(a);
   // Fase IC6c (J1): en «Horas», desde el tope el tratamiento intravenoso no se ve; la nota lo dice.
   const tope = enReto() ? undefined : notaTopeHoras();
   if (tope) interacciones.unshift(tope);
