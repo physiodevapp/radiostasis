@@ -156,9 +156,14 @@ for (const c of conEjercicio) {
   l.push(`### ${c.id} · ${c.nombre}`, '', `**Qué mirar.** ${queMirar[c.id] ?? '—'}`, '', `**El ejercicio.** ${c.nota ?? '—'}`, '');
 }
 const interacciones = modelo.avisos?.interacciones ?? [];
-if (interacciones.length) l.push('## Avisos de interacción (fases 4 y 5)', '');
-for (const i of interacciones) l.push(`- **${i.titulo}** (${i.nivel}; ${[...i.todas, ...(i.alguna ? [`alguno de ${i.alguna.join(' o ')}`] : []), ...(i.requiere ? [`alguno de ${i.requiere.join(' o ')}`] : []), ...(i.ninguna ? [`sin ${i.ninguna.join(', ')}`] : []), ...(i.momentos ? [`solo ${i.momentos.join(' o ')}`] : [])].join(' + ')}): ${i.texto}`);
+const condiciones = (i: (typeof interacciones)[number]) =>
+  [...i.todas, ...(i.alguna ? [`alguno de ${i.alguna.join(' o ')}`] : []), ...(i.requiere ? [`alguno de ${i.requiere.join(' o ')}`] : []), ...(i.ninguna ? [`sin ${i.ninguna.join(', ')}`] : []), ...(i.momentos ? [`solo ${i.momentos.join(' o ')}`] : []), ...(i.escalas ? [`solo en ${i.escalas.join(' o ')}`] : [])].join(' + ');
+if (interacciones.length) l.push(tema.id === 'hipertension' ? '## Avisos de interacción (fases 4 y 5)' : '## Interacciones de los tratamientos (fase N8)', '');
+for (const i of interacciones) l.push(`- **${i.titulo}** (${i.nivel}; ${condiciones(i)}): ${i.texto}`);
 if (interacciones.length) l.push('');
+// Fase N8: en la natremia, también las notas entre causas (en la hipertensión están en docs/notas-interaccion.md).
+const notasTema = tema.id === 'hipertension' ? [] : modelo.avisos?.notas ?? [];
+if (notasTema.length) l.push('## Notas entre causas (fase N8)', '', ...notasTema.map((i) => `- **${i.titulo}** (${condiciones(i)}${i.signo ? `; extremo: ${Object.entries(i.signo).map(([id, x]) => `${id} ${x > 0 ? '+' : '−'}`).join(', ')}` : ''}): ${i.texto}`), '');
 
 if (capasVaso.length) {
   l.push('## Rotular capas', '');
@@ -200,7 +205,7 @@ if (tema.id !== 'hipertension') {
   const cr = modelo.avisos?.correccionRapida;
   if (cr) {
     l.push('## Aviso de corrección rápida (fase N6c)', '');
-    for (const n of cr.niveles) l.push(`- **${n.titulo}** (${n.nivel}; natremia de partida ${n.natremiaPartida.join(' o ')}): ${n.texto}`);
+    for (const n of cr.niveles) l.push(`- **${n.titulo}** (${n.nivel}; natremia de partida ${n.natremiaPartida.join(' o ')}${n.subidaMinima !== undefined ? ` y subida de ${String(n.subidaMinima).replace('.', ',')} o más` : ''}): ${n.texto}`);
     l.push('');
   }
   const he = modelo.avisos?.hiponatremiaEjercicio;

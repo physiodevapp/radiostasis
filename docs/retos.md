@@ -71,7 +71,7 @@ Once pacientes con las causas ocultas: cuatro de una causa, cuatro de dos y dos 
 
 ## Reto 4 · una causa
 
-**Solución:** Hormonas tiroideas (1)
+**Solución:** Hormonas tiroideas (1, hipertiroidismo)
 
 **Enunciado:** Mujer de 31 años. Ha perdido 5 kilos sin hacer dieta, no aguanta el calor, duerme mal y nota el corazón acelerado. Presión 150/62.
 
@@ -113,7 +113,7 @@ Once pacientes con las causas ocultas: cuatro de una causa, cuatro de dos y dos 
 
 ## Reto 6 · dos causas
 
-**Solución:** Caída de la filtración renal (0.7) + Ingesta de sal (0.7)
+**Solución:** Caída de la filtración renal (0.7) + Ingesta de sal (0.7, alta)
 
 **Enunciado:** Mujer de 57 años con los tobillos hinchados por la tarde. Come a menudo precocinados y embutido. Presión 168/102.
 
@@ -155,7 +155,7 @@ Once pacientes con las causas ocultas: cuatro de una causa, cuatro de dos y dos 
 
 ## Reto 8 · dos causas
 
-**Solución:** Edad (0.7) + Hormonas tiroideas (0.7)
+**Solución:** Edad (0.7) + Hormonas tiroideas (0.7, hipertiroidismo)
 
 **Enunciado:** Mujer de 77 años. En los últimos meses ha perdido peso, está inquieta y duerme mal. Presión 178/60.
 
@@ -197,7 +197,7 @@ Once pacientes con las causas ocultas: cuatro de una causa, cuatro de dos y dos 
 
 ## Reto 10 · con fármaco
 
-**Solución:** Hormonas tiroideas (1) · fármaco: Betabloqueante
+**Solución:** Hormonas tiroideas (1, hipertiroidismo) · fármaco: Betabloqueante
 
 **Enunciado:** Mujer de 35 años. Por palpitaciones le han pautado un betabloqueante (míralo en la pestaña «Fármacos»). Ahora el pulso es lento, pero sigue con calor, ha perdido peso y la diastólica está baja.
 
