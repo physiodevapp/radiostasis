@@ -8,6 +8,7 @@ import type { Biblioteca } from './importar';
 import { nodosBase } from './nodos';
 import { relacionesEdad, relacionesLateralidad, relacionesPropuestas, relacionesV21 } from './relaciones';
 import { nodosTratamientos, relacionesTratamientos } from './tratamientos';
+import { nodosTratamientosCorazon, relacionesTratamientosCorazon } from './tratamientos-corazon';
 
 /**
  * Biblioteca común de fisiología (fase N2): los nodos y las relaciones que
@@ -18,11 +19,12 @@ import { nodosTratamientos, relacionesTratamientos } from './tratamientos';
  * tratamientos, `tratamientos.ts`, relaciones 237–250; fase N7: ejercicio,
  * `ejercicio-agua.ts`, relaciones 251–260) y de la insuficiencia cardíaca (fase
  * IC2: la bomba, la congestión, el remodelado y los péptidos, `corazon.ts`,
- * relaciones 301–343).
+ * relaciones 301–345; fase IC6b: tratamientos, `tratamientos-corazon.ts`,
+ * relaciones 350–369).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon, ...nodosTratamientosCorazon],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon, ...relacionesTratamientosCorazon],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));

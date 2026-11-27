@@ -8,7 +8,8 @@ import type { Relacion } from './tipos';
  */
 export interface Ajuste {
   n: number;
-  campo: 'intensidad' | 'intensidadNegativa';
+  /** Fase IC6b: `maximo`, la fracción bloqueada con la dosis plena de un bloqueo. */
+  campo: 'intensidad' | 'intensidadNegativa' | 'maximo';
   antes: number | undefined;
   despues: number;
   motivo: string;
@@ -24,9 +25,15 @@ export function aplicarAjustes(base: Relacion[], lista: readonly Ajuste[]): Rela
       if (propios.some((a) => a.campo !== 'intensidad')) throw new Error(`La relación ${r.n} solo tiene intensidad`);
       return { ...r, intensidad: propios[propios.length - 1].despues };
     }
+    // Fase IC6b: la fracción de un bloqueo.
+    if (r.tipo === 'bloquea') {
+      if (propios.some((a) => a.campo !== 'maximo')) throw new Error(`La relación ${r.n} solo tiene máximo`);
+      return { ...r, maximo: propios[propios.length - 1].despues };
+    }
     if (r.tipo !== 'suma') throw new Error(`La relación ${r.n} no tiene intensidad`);
+    if (propios.some((a) => a.campo === 'maximo')) throw new Error(`La relación ${r.n} no es un bloqueo`);
     const copia = { ...r };
-    for (const a of propios) copia[a.campo] = a.despues;
+    for (const a of propios) copia[a.campo as 'intensidad' | 'intensidadNegativa'] = a.despues;
     return copia;
   });
 }

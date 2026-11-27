@@ -336,6 +336,8 @@ export interface AvisosTema {
   correccionRapida?: CorreccionRapida;
   /** Fase N7: aviso de hiponatremia del ejercicio (solo en «horas», con la prueba encima). */
   hiponatremiaEjercicio?: HiponatremiaEjercicio;
+  /** Fase IC6b: aviso de potasio alto con el antagonista de mineralocorticoides (J8). */
+  potasioAlto?: PotasioAlto;
   fueraDeRango: {
     /** Texto del chip. */
     etiqueta: string;
@@ -401,6 +403,26 @@ export interface HiponatremiaEjercicio {
   bebida?: string;
   /** Nodo de la natremia. */
   natremia: string;
+  titulo: string;
+  texto: string;
+  /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */
+  fuentes: Frase[];
+}
+
+/**
+ * Fase IC6b (J8 de docs/insuficiencia-cardiaca/revision-ic6-fable.md): sale
+ * con el potasio en «↑↑» (desde `umbral`) y el fármaco que lo retiene girado
+ * (desde `dosisMinima`). Mira el potasio y el fármaco, no la combinación: en el
+ * modelo el IECA no suma al potasio, y el texto cuenta la combinación como
+ * hecho clínico.
+ */
+export interface PotasioAlto {
+  /** Nodo del potasio. */
+  potasio: string;
+  /** Fármaco que retiene potasio (el antagonista de mineralocorticoides). */
+  farmaco: string;
+  umbral: number;
+  dosisMinima: number;
   titulo: string;
   texto: string;
   /** Frases que respaldan el aviso (se cotejan como las de las relaciones). */

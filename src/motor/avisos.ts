@@ -1,5 +1,5 @@
 import { flecha } from './motor';
-import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, Nodo, Partida, Variantes } from './tipos';
+import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, Nodo, Partida, PotasioAlto, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
 export function frecuenciaDe(nodo: Nodo, valor: number): Frecuencia | undefined {
@@ -127,4 +127,15 @@ export function avisoHiponatremiaEjercicio(
   if (a.bebida && (entradas[a.bebida] ?? 0) <= 0) return undefined;
   if (!['↓', '↓↓'].includes(flecha(valores[a.natremia] ?? 0))) return undefined;
   return flecha(base[a.natremia] ?? 0) === '=' ? a : undefined;
+}
+
+/**
+ * Fase IC6b (J8): aviso de potasio alto. Sale con el potasio desde el umbral del
+ * tema (la flecha «↑↑») y el fármaco que lo retiene desde su dosis mínima, en
+ * cualquier escala.
+ */
+export function avisoPotasioAlto(reglas: AvisosTema, entradas: Estado, valores: Estado): PotasioAlto | undefined {
+  const a = reglas.potasioAlto;
+  if (!a || (entradas[a.farmaco] ?? 0) < a.dosisMinima - 1e-9) return undefined;
+  return (valores[a.potasio] ?? 0) >= a.umbral - 1e-9 ? a : undefined;
 }

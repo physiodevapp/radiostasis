@@ -1,9 +1,11 @@
 import { biblioteca } from '../../fisiologia';
+import { FRACCION_EJE_PARTIDA } from '../../fisiologia/tratamientos-corazon';
 import { filtrarReferencias, importarNodos, importarRelaciones, type ImportacionRelacion } from '../../fisiologia/importar';
 import { aplicarAjustes } from '../../motor/ajustes';
 import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
 import { ajustes } from './calibracion';
 import { casos } from './casos';
+import { casosTratamiento } from './casos-tratamiento';
 import { frasesInsuficienciaCardiaca } from './frases';
 
 /**
@@ -70,6 +72,16 @@ export const nodos = importarNodos(biblioteca, [
   { id: 'creatinina', codigo: 'A4' },
   { id: 'potasio', codigo: 'A5' },
   { id: 'sodioU', codigo: 'A6' },
+  // Fase IC6b: 10 tratamientos (J16), en el orden de la clínica: pilares, diuréticos y, solo en «horas», los intravenosos.
+  'arni',
+  { id: 'ieca', explicacion: 'Inhibidor de la enzima convertidora de angiotensina (enalapril, ramipril…). En la insuficiencia con FE reducida, si no se da el ARNI.' },
+  { id: 'ara2', explicacion: 'Antagonista del receptor AT1 de la angiotensina II (en la insuficiencia, candesartán, valsartán, losartán). Si no se toleran el IECA ni el ARNI.' },
+  { id: 'betabloqueante', explicacion: 'Los de la insuficiencia (bisoprolol, carvedilol, metoprolol de liberación prolongada, nebivolol). Se empiezan a dosis baja y se suben despacio.' },
+  { id: 'espironolactona', nombre: 'Antagonista de mineralocorticoides', explicacion: 'Ocupa el receptor mineralocorticoide (espironolactona, eplerenona).' },
+  'isglt2',
+  { id: 'diureticoAsa', explicacion: 'Furosemida o torasemida por boca, a diario.' },
+  { id: 'tiazida', explicacion: 'Diurético tiazídico. En la insuficiencia se añade al asa cuando no basta (bloqueo secuencial de la nefrona).' },
+  'asaIntravenosa', 'nitroglicerina',
 ]);
 
 /**
@@ -159,6 +171,27 @@ const importadas: (number | ImportacionRelacion)[] = [
   81,
   { n: 225, cambios: { intensidad: 0.86, intensidadNegativa: 1.47 } },
   { n: 230, cambios: { intensidad: 0.57 } },
+
+  // Fase IC6b: tratamientos (docs/insuficiencia-cardiaca/propuesta-ic6.md, v0.2), con los pesos de partida
+  // de la v0.2. Sin la 86, la 90, la 92 ni la 93 (calcioantagonista y alfabloqueante, J17) ni la 246 (J12).
+  // Diuréticos: la tiazida de la biblioteca; el asa por debajo de 0,8 (F6); la 248 con su 0,6 de la natremia (C12).
+  82, 83,
+  { n: 84, cambios: { intensidad: 0.69 } },
+  { n: 85, cambios: { intensidad: 0.07 } },
+  { n: 248, cambios: { intensidad: 0.6 } },
+  // Un eje, una fracción (J6): la 87, la 88, la 350 y la 352, el mismo máximo (test).
+  { n: 87, cambios: { maximo: FRACCION_EJE_PARTIDA } },
+  { n: 88, cambios: { maximo: FRACCION_EJE_PARTIDA } },
+  350, 352, 353, 354,
+  { n: 89, cambios: { maximo: 0.26 } },
+  351, 358, 359,
+  { n: 91, cambios: { maximo: 0.25 } },
+  356,
+  355, 357,
+  // Freno del remodelado que sigue al daño: los que van juntos, como mucho 0,6 (J5).
+  360, 361, 362, 363, 364,
+  // Solo en «horas»: la descompensación aguda.
+  365, 366, 367, 368, 369,
 ];
 
 /** Relaciones del tema con las intensidades de partida de la propuesta (sin calibrar). */
@@ -176,6 +209,8 @@ export const parametros: ParametrosMotor = {
   amortiguacion: 0.15,
   paso: 0.005,
   horizonteDias: 0.45,
+  // Fase IC6b: «horas» = las primeras horas de una descompensación aguda en urgencias (como en la natremia).
+  horizonteHoras: 0.2,
   tolerancia: 1e-6,
   maxIteraciones: 200000,
 };
@@ -193,6 +228,34 @@ export const avisos: AvisosTema = {
     minRaras: 2,
     minNoComunes: 3,
   },
+  // Fase IC6b (J8): el potasio y el antagonista, no la combinación (en el modelo el IECA no suma al potasio).
+  potasioAlto: {
+    potasio: 'potasio',
+    farmaco: 'espironolactona',
+    umbral: 0.5,
+    dosisMinima: 0.15,
+    titulo: 'Potasio muy alto',
+    texto: 'El antagonista de mineralocorticoides retiene potasio, y más con un IECA, un ARA-II o un ARNI y si el riñón filtra poco. Hay que medirlo.',
+    fuentes: [
+      { pmid: '15295047', frase: 'However, life-threatening hyperkalemia can occur when these drugs are used together.' },
+      { pmid: '24716680', frase: 'Treatment with spironolactone was associated with increased serum creatinine levels and a doubling of the rate of hyperkalemia (18.7%, vs. 9.1% in the placebo group) but reduced hypokalemia.' },
+    ],
+  },
+  // Fase IC6b (J21): combinaciones que no se hacen. Son de interfaz: no miran ningún valor del modelo.
+  interacciones: [
+    {
+      id: 'ieca-arni', nivel: 'contraindicado', titulo: 'IECA con ARNI',
+      texto: 'El IECA y el ARNI no se dan juntos: los dos suben la bradicinina y el riesgo de angioedema.',
+      todas: ['ieca', 'arni'],
+      frases: [{ pmid: '30283782', frase: 'Peptidase inhibitor therapies such as angiotensin converting enzyme (ACE) and neprilysin inhibitors increase bradykinin levels, and the challenge for such therapies is to achieve the beneficial cardiovascular and renal effects without the adverse consequences such as angioedema that may result from increased bradykinin levels.' }],
+    },
+    {
+      id: 'ara2-arni', nivel: 'contraindicado', titulo: 'ARA-II con ARNI',
+      texto: 'El ARNI ya lleva un ARA-II (el valsartán): juntos doblan el bloqueo.',
+      todas: ['ara2', 'arni'],
+      frases: [{ pmid: '25176015', frase: 'We compared the angiotensin receptor-neprilysin inhibitor LCZ696 with enalapril in patients who had heart failure with a reduced ejection fraction.' }],
+    },
+  ],
   fueraDeRango: {
     etiqueta: 'tope de escala',
     texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',
@@ -207,10 +270,12 @@ const base: Omit<Modelo, 'relaciones'> = {
   id: 'insuficiencia-cardiaca',
   nombre: 'Insuficiencia cardíaca',
   nodos,
-  casos,
+  casos: [...casos, ...casosTratamiento],
   parametros,
   avisos,
   frases: frasesInsuficienciaCardiaca,
+  // J3: en «horas» la fibrilación es «la que empieza»: la partida no la lleva y se pone encima.
+  horas: { desencadenantes: ['fibrilacionAuricular'] },
 };
 
 export const insuficienciaCardiaca: Modelo = { ...base, relaciones: aplicarAjustes(relacionesSinCalibrar, ajustes) };

@@ -16,6 +16,8 @@ import { CORTE_PERFIL, perfilHemodinamico } from '../src/temas/insuficiencia-car
  */
 const NOMBRE_ESCALA = { minutos: 'minutos', horas: 'horas', dias: 'días', estable: 'estado estable' } as const;
 const caso = (id: number) => m.casos.find((c) => c.id === id)!;
+/** Los 15 casos del modelo (IC2–IC3c); los de tratamiento (16–40) tienen sus tests en tests/insuficiencia-cardiaca-tratamientos.test.ts. */
+const casosModelo = m.casos.filter((c) => c.id <= 15);
 const valoresDe = (id: number) => simular(m, caso(id).causas, caso(id).esperado[0].escala).valores;
 
 describe('modelo de insuficiencia cardíaca: datos', () => {
@@ -24,9 +26,11 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 21, 10, 6]);
   });
 
-  it('tiene 101 relaciones: 56 reutilizadas (8 con asterisco) y 45 nuevas, de la 301 a la 345 (con los moduladores 321, 343 y 344)', () => {
-    const ns = m.relaciones.map((r) => r.n);
+  it('tiene 101 relaciones del modelo: 56 reutilizadas (8 con asterisco) y 45 nuevas, de la 301 a la 345 (con los moduladores 321, 343 y 344); con los tratamientos (IC6b), 130', () => {
+    const tratamiento = new Set(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id));
+    const ns = m.relaciones.filter((r) => !tratamiento.has(r.origen)).map((r) => r.n);
     expect(new Set(ns).size).toBe(101);
+    expect(m.relaciones).toHaveLength(130);
     expect(ns.filter((n) => n < 300)).toHaveLength(56);
     expect(ns.filter((n) => n > 300).sort((a, b) => a - b)).toEqual(Array.from({ length: 45 }, (_, i) => 301 + i));
     expect(m.relaciones.filter((r) => r.n > 300 && r.tipo === 'modula').map((r) => r.n)).toEqual([321, 343, 344]);
@@ -61,14 +65,14 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
     for (const a of ajustes) {
       const r = relacionesSinCalibrar.find((x) => x.n === a.n);
       expect(r, `relación ${a.n}`).toBeDefined();
-      const valor = r!.tipo === 'modula' ? (r as RelacionModula).intensidad : (r as RelacionSuma)[a.campo];
+      const valor = r!.tipo === 'modula' ? (r as RelacionModula).intensidad : r!.tipo === 'bloquea' ? r!.maximo : (r as RelacionSuma)[a.campo as 'intensidad' | 'intensidadNegativa'];
       expect(valor, `relación ${a.n} ${a.campo}`).toBe(a.antes);
       expect(a.motivo.length, `motivo de la ${a.n}`).toBeGreaterThan(20);
     }
   });
 
   it('todos los casos convergen en las tres escalas', () => {
-    for (const c of m.casos)
+    for (const c of casosModelo)
       for (const e of ['minutos', 'dias', 'estable'] as const)
         expect(simular(m, c.causas, e).convergido, `caso ${c.id} ${e}`).toBe(true);
   });
@@ -76,7 +80,7 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
   it('banda de amortiguación (G3): los 15 casos convergen en las tres escalas también con 0,1 y 0,2', () => {
     for (const amortiguacion of [0.1, 0.2]) {
       const otro = { ...m, parametros: { ...m.parametros, amortiguacion } };
-      for (const c of m.casos)
+      for (const c of casosModelo)
         for (const e of ['minutos', 'dias', 'estable'] as const)
           expect(simular(otro, c.causas, e).convergido, `amortiguación ${amortiguacion}, caso ${c.id} ${e}`).toBe(true);
     }
@@ -85,7 +89,7 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
   it('el estado estable no cambia con medio paso de integración, y «días» apenas', () => {
     const p = m.parametros;
     const medio = { ...m, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
-    for (const c of m.casos)
+    for (const c of casosModelo)
       for (const e of ['dias', 'estable'] as const) {
         const a = simular(m, c.causas, e).valores;
         const b = simular(medio, c.causas, e).valores;
@@ -102,7 +106,7 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
 });
 
 describe('los casos de la insuficiencia cardíaca (docs/insuficiencia-cardiaca/propuesta-modelo.md)', () => {
-  for (const c of m.casos) {
+  for (const c of casosModelo) {
     describe(`${c.id}. ${c.nombre}`, () => {
       for (const e of c.esperado) {
         const titulo = NOMBRE_ESCALA[e.escala];
@@ -131,7 +135,7 @@ describe('perfil hemodinámico (C41, C42)', () => {
     it(`caso ${id}: ${perfil}`, () => expect(perfilHemodinamico(valoresDe(Number(id))).perfil).toBe(perfil));
 
   it('ningún caso de la tabla da «seco y frío» (lo da la sal muy baja y, en la IC6, el diurético de más: G24)', () => {
-    for (const c of m.casos) for (const e of c.esperado) expect(perfilHemodinamico(simular(m, c.causas, e.escala).valores).perfil, `caso ${c.id}`).not.toBe('seco-frio');
+    for (const c of casosModelo) for (const e of c.esperado) expect(perfilHemodinamico(simular(m, c.causas, e.escala).valores).perfil, `caso ${c.id}`).not.toBe('seco-frio');
   });
 });
 
@@ -160,7 +164,7 @@ describe('reglas de la v0.2', () => {
 
   it('los péptidos frenan la retención, no vacían al paciente: ninguna causa sin sal baja deja el volumen extracelular ↓ (C5)', () => {
     const causas: Record<string, number>[] = [{ fibrilacionAuricular: 1 }, { estenosisAortica: 1 }, { hipertensionCronica: 1 }, { edad: 1 }, { caidaFiltracion: 1 }, { fibrilacionAuricular: 1, edad: 1, hipertensionCronica: 0.6 }];
-    for (const c of [...causas, ...m.casos.map((x) => x.causas)])
+    for (const c of [...causas, ...casosModelo.map((x) => x.causas)])
       for (const e of ['dias', 'estable'] as const) expect(simular(m, c, e).valores.vec, `${JSON.stringify(c)} ${e}`).toBeGreaterThan(-0.15);
   });
 

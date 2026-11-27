@@ -22,6 +22,11 @@ import type { Ajuste } from '../../motor/ajustes';
  * partiendo de los pesos de su apartado 9: la 344 y la 345 nuevas, el umbral
  * 0,25 de las 329–331, la 340 en 0,15, la 343 en 1,2 y la 305 en 1,5 (fijas en
  * la búsqueda), margen objetivo 0,03 y poda que no baja ningún margen de 0,03.
+ *
+ * IC6b (27 nov 2026): los tratamientos (docs/insuficiencia-cardiaca/propuesta-ic6.md,
+ * v0.2, J1–J24). Solo relaciones cuyo origen es un tratamiento: los casos 1–15
+ * no cambian de valor (tests/instantanea-insuficiencia-cardiaca.test.ts). Las
+ * fracciones de los bloqueos (`maximo`) también son ajustes desde la IC6b.
  */
 export const ajustes: Ajuste[] = [
   { n: 21, campo: 'intensidad', antes: 0.21, despues: 0.19, motivo: 'Ajuste fino de márgenes: sin él no falla ninguna celda, pero varias se acercan a su frontera' },
@@ -79,4 +84,26 @@ export const ajustes: Ajuste[] = [
   { n: 343, campo: 'intensidad', antes: 0.6, despues: 1.2, motivo: 'G7: desajuste de poscarga (C7). En el corazón que falla, bajar la presión (vasodilatadores) devuelve gasto; con la presión sostenida, apenas resta (en los casos 1–3 la poscarga sigue a la PAM y vale ≈ 0,03). Con 2,4 el bucle rápido de la estenosis rozaba la oscilación y el factor se anulaba con la contractilidad en +0,42 (inotrópicos y ejercicio, IC6 e IC7). Con 1,2 los casos convergen con amortiguación 0,1 y 0,2' },
   { n: 344, campo: 'intensidad', antes: 1.2, despues: 1.38, motivo: 'G2 (modulador nuevo): en el ventrículo rígido el volumen se convierte en presión. Con la sal en −1, 0 y +1 sobre el caso 6 la presión de llenado va de menos a más (la sal congestiona y la dieta sin sal alivia). Con la rigidez en 0 no hace nada: el corazón sano y el caso 13 no cambian' },
   { n: 345, campo: 'intensidad', antes: 0.4, despues: 0.42, motivo: 'G4 (relación nueva): la fibrilación resta gasto sin pasar por la precarga, y la 321 no la aplana. Con ella, la fibrilación rápida encima de un corazón dañado (casos 1, 2, 3, 4 y 11) no sube el gasto ni baja la presión de llenado (test), y en el corazón sano el gasto sigue «=» (caso 8)' },
+
+  // Fase IC6b (27 nov 2026): tratamientos (350–369 y 82–91 del tema), con la revisión de Fable 5.2 (J1–J24).
+  { n: 87, campo: 'maximo', antes: 0.2, despues: 0.1, motivo: 'J6: una fracción para el eje renina-angiotensina (la 87, la 88, la 350 y la parte AT1 de la 352, atadas). Con 0,2 los pilares bajaban de más la natremia y el gasto de la FE conservada (caso 30, J14) y el IECA solo no dejaba margen; la búsqueda la llevaba al suelo de J24 (0,1), y ahí se queda. Con 0,1 cada pilar del eje sigue sacando del tope al caso 38 y el IECA y el ARA-II dan lo mismo' },
+  { n: 88, campo: 'maximo', antes: 0.2, despues: 0.1, motivo: 'J6: la misma fracción que la 87 (ver la 87)' },
+  { n: 350, campo: 'maximo', antes: 0.2, despues: 0.1, motivo: 'J6: la misma fracción que la 87 (ver la 87)' },
+  { n: 352, campo: 'maximo', antes: 0.2, despues: 0.1, motivo: 'J6: la misma fracción que la 87 (ver la 87); el ARNI es un ARA-II con algo más (353 y 362)' },
+  { n: 84, campo: 'intensidad', antes: 0.69, despues: 0.79, motivo: 'El asa necesita algo más de fuerza para que el caso 29 dé «seco y frío» (G24) con margen y para que el caso 19 baje la presión de llenado 0,15 frente al 18. Sigue por debajo de 0,8 (F6)' },
+  { n: 85, campo: 'intensidad', antes: 0.07, despues: 0.17, motivo: 'Con 0,07 el sano con asa no perdía potasio (caso 37, «↓»: −0,10). Con 0,17, −0,18' },
+  { n: 89, campo: 'maximo', antes: 0.26, despues: 0.24, motivo: 'Ajuste fino: el betabloqueante en minutos resta gasto al corazón dañado (caso 23) sin subir el potasio del caso 16 por encima de «↑»' },
+  { n: 91, campo: 'maximo', antes: 0.25, despues: 0.1, motivo: 'El antagonista con 0,25 secaba de más con los otros pilares (natremia y gasto del caso 30, J14). Queda en el suelo de J24 (0,1): su acción principal en el modelo es el potasio (356) y el freno del remodelado (363)' },
+  { n: 353, campo: 'intensidad', antes: 0.15, despues: 0.17, motivo: 'J7: péptidos al menos 0,08 más altos con el ARNI que con el IECA (caso 22). Con 0,15 faltaba 0,01' },
+  { n: 354, campo: 'intensidad', antes: 0.15, despues: 0.17, motivo: 'J7: 354 = 353 × 336 (la 336 vale 1), atadas con un test' },
+  { n: 356, campo: 'intensidad', antes: 0.25, despues: 0.45, motivo: 'Con el antagonista a 0,1 (la 91) el potasio de la vía de la aldosterona no se mueve (F4): la 356 sube para que el caso 33 dé potasio «↑↑» con margen (y sin el antagonista, «↑»)' },
+  { n: 357, campo: 'maximo', antes: 0.1, despues: 0.11, motivo: 'J5: freno del remodelado del iSGLT2; con 0,1 su remodelado del caso 21 quedaba en el límite (0,03 menos que sin él). Por debajo de la 360 y dentro de la suma de 0,6' },
+  { n: 358, campo: 'maximo', antes: 0.6, despues: 0.68, motivo: 'Caso 34: la contractilidad con el betabloqueante, al menos 0,1 mejor que sin él (con 0,6 el margen era 0,01)' },
+  { n: 359, campo: 'maximo', antes: 0.3, despues: 0.47, motivo: 'J9: con el betabloqueante en estado estable la contractilidad del caso 24 tiene que mejorar 0,1 frente al 38 (con 0,3 le faltaba 0,02). Además saca del tope al caso 18 con los pilares y baja la presión de llenado del 19. Solo actúa donde hay daño y en estado estable' },
+  { n: 360, campo: 'maximo', antes: 0.15, despues: 0.18, motivo: 'J5: el IECA, el ARA-II (361) y el ARNI (362) frenan lo mismo; con el antagonista y el iSGLT2 algo más altos, todos por encima de ellos. Suma de los que van juntos: 0,6' },
+  { n: 361, campo: 'maximo', antes: 0.15, despues: 0.18, motivo: 'J5: igual que la 360 (test)' },
+  { n: 362, campo: 'maximo', antes: 0.2, despues: 0.18, motivo: 'J5: el ARNI ≥ el IECA y el ARA-II; con la suma de 0,6 baja a 0,18 para dejar sitio al antagonista y al iSGLT2' },
+  { n: 363, campo: 'maximo', antes: 0.1, despues: 0.11, motivo: 'J5: freno del remodelado del antagonista; con 0,1 su remodelado del caso 21 quedaba en el límite. Por debajo de la 360' },
+  { n: 365, campo: 'intensidad', antes: 2.5, despues: 4.3, motivo: 'Caso 27: el asa intravenosa baja la presión de llenado al menos 0,1 frente a las mismas horas sin tratar (con 2,5 el margen era 0,01). En «Horas» hay pocos pasos: hace falta una dosis de ataque fuerte' },
+  { n: 367, campo: 'intensidad', antes: 0.6, despues: 0.87, motivo: 'Caso 27: lo mismo que la 365, por el agua (sin el gradiente de la médula sale mucha orina poco concentrada) y sin bajar la natremia' },
 ];

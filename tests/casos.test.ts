@@ -24,7 +24,7 @@ describe('modelo de hipertensión: datos', () => {
     for (const a of ajustes) {
       const r = relacionesPropuestas.find((x) => x.n === a.n);
       expect(r?.tipo, `relación ${a.n}`).toBe('suma');
-      if (r?.tipo === 'suma') expect(r[a.campo], `relación ${a.n} ${a.campo}`).toBe(a.antes);
+      if (r?.tipo === 'suma') expect(r[a.campo as 'intensidad' | 'intensidadNegativa'], `relación ${a.n} ${a.campo}`).toBe(a.antes);
     }
   });
 

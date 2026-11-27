@@ -45,7 +45,7 @@ describe('modelo de natremia: datos', () => {
     for (const a of ajustes) {
       const r = relacionesSinCalibrar.find((x) => x.n === a.n);
       expect(r, `relación ${a.n}`).toBeDefined();
-      const valor = r!.tipo === 'modula' ? (r as RelacionModula).intensidad : (r as RelacionSuma)[a.campo];
+      const valor = r!.tipo === 'modula' ? (r as RelacionModula).intensidad : (r as RelacionSuma)[a.campo as 'intensidad' | 'intensidadNegativa'];
       expect(valor, `relación ${a.n} ${a.campo}`).toBe(a.antes);
       expect(a.motivo.length, `motivo de la ${a.n}`).toBeGreaterThan(20);
     }
