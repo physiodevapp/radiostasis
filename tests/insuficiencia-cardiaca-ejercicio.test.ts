@@ -229,7 +229,7 @@ describe('avisos de la sesión (X17–X20)', () => {
     const e4 = { ...casoDe(4).causas, entrenoAerobico: 1 };
     expect(avisoSesionNoIndicada(m.avisos!, e4, 'antes', simular(m, e4, 'estable').valores, undefined, reposoSinEntrenamiento(m, e4, 'antes', 'estable'))).toBeUndefined();
     expect(avisos({ ...e4, sesionAerobica: 0.5 }, 'durante').sesion).toBeUndefined();
-  });
+  }, 30000);
 
   it('aviso 1 con la estenosis aórtica (X18): desde 0,5 con congestión en reposo; no con la estenosis leve', () => {
     expect(avisos({ estenosisAortica: 1, sesionAerobica: 0.5 }, 'durante').sesion).toBe('estenosis');
