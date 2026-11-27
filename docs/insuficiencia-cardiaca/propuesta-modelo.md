@@ -1,6 +1,6 @@
 # Insuficiencia cardíaca — Fase IC1: alcance y modelo fisiológico (v0.2)
 
-**v0.2 · Aprobada por Edu el 27 nov 2026 con las opciones principales de la revisión de Fable (C1–C44).**
+**v0.2 · Aprobada por Edu el 27 nov 2026 con las opciones principales de la revisión de Fable (C1–C44).** Al día con la IC3c (revisión de la calibración, G1–G24 de `docs/insuficiencia-cardiaca/revision-ic3-fable.md`): relaciones 344 y 345, umbral 0,25 en las 329–331 y las flechas de G11 y G14–G20.
 
 27 nov 2026 · v0.1: propuesta de Opus 5.5 · 27 nov 2026 · **v0.2**: integra la revisión de Fable 5.2 (`docs/insuficiencia-cardiaca/revision-ic1-fable.md`). Edu pidió completar el tema siguiendo las recomendaciones sin consultarle cada paso: se aplican las opciones principales de C1–C44 (ver «Decisiones de Edu»). **No hay código**: este documento es la entrada de las fases IC2 e IC3. Sigue la estructura de `docs/natremia/propuesta-modelo.md`.
 
@@ -8,7 +8,7 @@
 
 El tercer tema del motor enseña **por qué falla el corazón como bomba y por qué el cuerpo, al intentar compensarlo, acaba empeorándolo**. Lo que los otros dos temas no podían enseñar es la bomba misma: **precarga, poscarga, contractilidad y Frank-Starling**, y la diferencia entre **un corazón que no se contrae** (fracción de eyección reducida) y **uno que no se llena** (fracción de eyección conservada). Encima va la respuesta neurohormonal (simpático, renina-angiotensina-aldosterona, ADH y péptidos natriuréticos), que primero sostiene el gasto y después remodela el ventrículo. Las salidas separan las dos caras de la clínica: la **congestión** (presión de llenado, pulmonar y sistémica) y el **bajo gasto**.
 
-Modelo: **7 ruedas de causa, 21 mecanismos, 10 salidas y 6 valores de analítica propios** (con la diuresis, 7 en el panel), unidos por **99 relaciones** (56 reutilizadas de la biblioteca común y 43 nuevas, 301–343), y **15 casos** con sus resultados esperados (12 de enseñanza y 3 de control), que serán la batería de tests.
+Modelo: **7 ruedas de causa, 21 mecanismos, 10 salidas y 6 valores de analítica propios** (con la diuresis, 7 en el panel), unidos por **101 relaciones** (56 reutilizadas de la biblioteca común y 45 nuevas, 301–345; la 344 y la 345, de la IC3c), y **15 casos** con sus resultados esperados (12 de enseñanza y 3 de control), que serán la batería de tests.
 
 Todo lo que entra viene de PubMed. Las relaciones reutilizadas conservan sus PMID y frases ya cotejadas (`docs/fuentes.md`, `docs/natremia/fuentes.md`); las 8 con asterisco llevan frase propia del tema. Las nuevas llevan PMID comprobados y una frase literal del resumen, **cotejada con un script contra E-utilities el 27 nov 2026** con la normalización de `scripts/cotejo.ts`: 74 frases en el resumen y 1 (la de la 56\*, ya en la bibliografía) en el texto completo de PubMed Central. La revisión de Fable 5.2 repitió el cotejo el mismo día (73 frases literales en el resumen y la de la 56\* en el texto completo) y añadió 16 artículos y 27 frases, todas literales en el resumen. **No hay ninguna relación sin frase**; quedan dos con respaldo solo o sobre todo en animales (316 y 319): ver «Respaldo débil».
 
@@ -81,7 +81,7 @@ Todo lo que entra viene de PubMed. Las relaciones reutilizadas conservan sus PMI
 
 - **En un caso que equilibra, las neurohormonas están casi en reposo**: gasto «= o ↓» y simpático, renina y aldosterona «= o ↑». La activación firme se ve en «días» y en los casos que no equilibran.
 - **Si ninguna de las dos maneras basta, no hay equilibrio**: es la **insuficiencia descompensada**, las neurohormonas siguen altas y el tope del acumulador es parte de la lección (caso 3). El caso 11 llega al tope del sodio por la sal, con la renina frenada. Por eso el remodelado por neurohormonas (329–331) solo progresa en la descompensada; en la compensada sale del daño (302).
-- **Hay un salto** entre compensada y descompensada. Objetivo de calibración: que la rueda «Daño del miocardio» equilibre con holgura hasta 0,6 y llegue al tope desde 0,7–0,8, para que el caso 4 (0,4) no quede al borde.
+- **Hay un salto** entre compensada y descompensada: la rueda «Daño del miocardio» equilibra con holgura hasta 0,5 y llega al tope desde 0,6; el salto está donde la precarga satura y la curva de Frank-Starling ya no da más (G23 de la revisión de la IC3; el objetivo de 0,6 y 0,7–0,8 de la v0.2 no cabía sin romper la C5).
 
 **Obstáculo al llenado.** Todo lo que dificulta el llenado baja la precarga y sube la presión de llenado: queda menos volumen en el ventrículo y más presión en la aurícula. Cada relación «X → Precarga (−)» por obstáculo lleva su pareja «X → Presión de llenado (+)», mayor que lo que le resta la 319: rigidez (317 y 318), fibrilación auricular (309 y 339) y taquicardia (320 y 341) (C3).
 
@@ -152,7 +152,7 @@ Quedan fuera la rigidez arterial y la placa (hipertensión) y los osmolitos cere
 
 El **indicador principal** que se propone es el **perfil hemodinámico**: un plano con la congestión (presión de llenado) en un eje y la perfusión (gasto cardíaco) en el otro, con los cuatro perfiles de Nohria y Stevenson: «seco y caliente», «húmedo y caliente», «húmedo y frío», «seco y frío» (PMID 12767667, frase cotejada). Enseña de un vistazo «congestión frente a bajo gasto». Ver P6.
 
-**Cómo se calcula (C42).** Es de interfaz y no toca el motor: una función pura del tema, con test. **Húmedo** si la presión de llenado está en ↑ o más (≥ 0,15); **frío** si el gasto cardíaco está en ↓ o menos (≤ −0,15). El plano es continuo (un punto que se mueve) y la etiqueta sale del cuadrante. La presión venosa y el volumen extracelular se enseñan aparte (edemas). En la clínica el perfil se estima con la exploración, no con un catéter: la ficha lo dice. Ninguna rueda de IC1 da «seco y frío»; llega en IC6 con el diurético.
+**Cómo se calcula (C42).** Es de interfaz y no toca el motor: una función pura del tema, con test. **Húmedo** si la presión de llenado está en ↑ o más (≥ 0,15); **frío** si el gasto cardíaco está en ↓ o menos (≤ −0,15). El plano es continuo (un punto que se mueve) y la etiqueta sale del cuadrante. La presión venosa y el volumen extracelular se enseñan aparte (edemas). En la clínica el perfil se estima con la exploración, no con un catéter: la ficha lo dice. «Seco y frío»: con la sal muy baja (falta de volumen) y, en la IC6, con el diurético de más (G24).
 
 ### Analítica: 7 valores
 
@@ -186,6 +186,7 @@ Escalas, intensidades y umbrales como en los otros temas: débil 0,3 · moderada
 | 339 | Fibrilación auricular → Presión de llenado | + | **Fuerte** | Minutos | 39189473, 36069129 | La aurícula no se vacía bien: sube su presión y da disnea, sobre todo con un ventrículo rígido. Es la pareja de la 309 y tiene que pesar más que lo que esta resta por la 319 |
 | 310 | Fibrilación auricular → Contractilidad | − | Débil | Estable | 31456374 | Taquimiocardiopatía: la taquicardia mantenida debilita el ventrículo (y es reversible) |
 | 338 | Fibrilación auricular → Péptidos natriuréticos | + | Débil | Minutos | 16919342 | Los péptidos suben con la fibrilación aunque la FEVI sea normal: es una de sus trampas |
+| 345 | Fibrilación auricular → Gasto cardíaco | − | Moderada (0,4) | Minutos | 9316536, 36069129, 29627355 | **Nueva (IC3c, G4).** El ritmo irregular y la pérdida del empuje de la aurícula restan gasto a igual frecuencia; no pasa por la precarga y la 321 no la aplana |
 | 41 | Enfermedad renal → TFG | − | Fuerte | Estable | (los de la 41) | Reutilizada tal cual; la ficha del tema habla de enfermedad renal crónica |
 | 204 | Ingesta de sal → Sodio corporal | + | Moderada | Días | (los de la 204) | Reutilizada de la natremia |
 
@@ -209,6 +210,7 @@ Escalas, intensidades y umbrales como en los otros temas: débil 0,3 · moderada
 | 311 | PAM → Poscarga | + | Fuerte | Minutos | 9822173 | La poscarga es la tensión de la pared al expulsar; en la clínica se sigue con la presión arterial |
 | 312 | Poscarga → Gasto cardíaco | − | Moderada | Minutos | 26124691, 128034 | El volumen sistólico depende de la carga arterial |
 | 343 | Contractilidad ⊗ 312 | modula (−0,6) | — | — | 128034, 12034145 | **Nuevo (C7).** Desajuste de poscarga: con la contractilidad baja, la misma poscarga resta más gasto. Es el precio de la vasoconstricción y la base de los vasodilatadores (IC6) |
+| 344 | Volumen extracelular ⊗ 318 | modula (+1,2) | — | — | 23172838, 2007704 | **Nuevo (IC3c, G2).** En el ventrículo rígido el volumen se convierte en presión: lo que se retiene pasa a la aurícula y al pulmón. Con la rigidez en 0 no hace nada |
 | 314 | Contractilidad → FEVI | + | Fuerte | Minutos | 26124691, 33605000 | La FEVI es el índice clínico de la contractilidad; sus cortes separan FE reducida, ligeramente reducida y conservada |
 | 313 | Poscarga → FEVI | − | Débil | Minutos | 128034, 36675622, 9822173 | La FEVI es un índice de la fase de eyección y depende de la carga: con una poscarga muy alta baja algo |
 | 322 | Gasto cardíaco → Volumen circulante efectivo | + | Fuerte | Minutos | 2193561, 26239456 | Si cae el gasto, las arterias quedan poco llenas aunque sobre volumen |
@@ -221,9 +223,9 @@ Escalas, intensidades y umbrales como en los otros temas: débil 0,3 · moderada
 
 | # | Relación | Signo | Intensidad | Tiempo | PMID | Por qué |
 | --- | --- | --- | --- | --- | --- | --- |
-| 329 | Angiotensina II → Remodelado | + | Moderada (solo por encima de 0) | Estable | 8682074, 27708278 | La angiotensina II y la aldosterona estimulan el colágeno del miocardio; mantenidas, dañan el corazón |
-| 330 | Actividad mineralocorticoide → Remodelado | + | Moderada (solo por encima de 0) | Estable | 17683282 | El receptor mineralocorticoide activado da inflamación y fibrosis. Sale de la actividad, no de la aldosterona, para que la espironolactona (91) lo frene sin tocar nada |
-| 331 | Simpático → Remodelado | + | Moderada (solo por encima de 0) | Estable | 24623099 | La hiperactividad adrenérgica mantenida es tóxica para el miocardio y empeora el remodelado (por eso protege el betabloqueante, IC6) |
+| 329 | Angiotensina II → Remodelado | + | Moderada (solo por encima de 0,25, G6) | Estable | 8682074, 27708278, 20234356 | La angiotensina II y la aldosterona estimulan el colágeno del miocardio; mantenidas, dañan el corazón |
+| 330 | Actividad mineralocorticoide → Remodelado | + | Moderada (solo por encima de 0,25, G6) | Estable | 17683282, 20234356 | El receptor mineralocorticoide activado da inflamación y fibrosis. Sale de la actividad, no de la aldosterona, para que la espironolactona (91) lo frene sin tocar nada |
+| 331 | Simpático → Remodelado | + | Moderada (solo por encima de 0,25, G6) | Estable | 24623099 | La hiperactividad adrenérgica mantenida es tóxica para el miocardio y empeora el remodelado (por eso protege el betabloqueante, IC6) |
 | 326 | Remodelado → Contractilidad | − | Moderada | Estable | 8829958, 41303447 | El ventrículo dilatado y con más tensión de la pared se contrae peor, también en el miocardio sano. Regla de calibración: el efecto neto del remodelado sobre el gasto es negativo (pesa más que 327 × 56\*, C11) |
 | 328 | Remodelado → Rigidez del ventrículo | + | Débil | Estable | 8682074 | La fibrosis del intersticio vuelve el miocardio rígido |
 
@@ -261,7 +263,7 @@ Escalas, intensidades y umbrales como en los otros temas: débil 0,3 · moderada
 | 40, 42, 43, 45, 66, 74, 37, 81 | Riñón, creatinina y potasio | | | | | Iguales |
 | 225, 230 | Sodio urinario | | | | | Iguales |
 
-**Cuentas:** 43 nuevas (301–343: 41 de suma y los moduladores 321 y 343) y 56 reutilizadas (8, 9, 11, 12, 13\*, 16, 19\*, 21, 22, 23, 26, 27, 28, 29, 30, 31, 34, 36, 37, 40, 41, 42, 43, 45, 51, 52, 53, 54, 55, 56\*, 57, 58, 59, 60, 63\*, 64\*, 66, 69\*, 73, 74, 76\*, 77\*, 81, 204, 205, 207, 208, 210, 212, 213, 224, 225, 230, 232, 235, 236). De las 8 con asterisco, 7 ya están reasignadas así en la natremia (13, 19, 63, 64, 69, 76, 77: de la volemia al agua o al volumen circulante efectivo); la 56\* es nueva (de la volemia a la precarga).
+**Cuentas:** 45 nuevas (301–345: 42 de suma y los moduladores 321, 343 y 344; la 344 y la 345 entran en la IC3c, G2 y G4) y 56 reutilizadas (8, 9, 11, 12, 13\*, 16, 19\*, 21, 22, 23, 26, 27, 28, 29, 30, 31, 34, 36, 37, 40, 41, 42, 43, 45, 51, 52, 53, 54, 55, 56\*, 57, 58, 59, 60, 63\*, 64\*, 66, 69\*, 73, 74, 76\*, 77\*, 81, 204, 205, 207, 208, 210, 212, 213, 224, 225, 230, 232, 235, 236). De las 8 con asterisco, 7 ya están reasignadas así en la natremia (13, 19, 63, 64, 69, 76, 77: de la volemia al agua o al volumen circulante efectivo); la 56\* es nueva (de la volemia a la precarga).
 
 ### Relaciones que no pasan a este tema
 
@@ -394,9 +396,9 @@ En **estado estable** salvo que se indique. Flechas con los umbrales de siempre 
 | 9 | Fibrilación auricular en un ventrículo rígido | FA +1, edad +1, hipertensión +0,6 | Estable |
 | 10 | Taquimiocardiopatía | FA +1 | Estable |
 | 11 | Descompensación por sal | Daño +0,4, sal +1 | Estable (tope aceptado si no equilibra) |
-| 12 | Síndrome cardiorrenal | Daño +0,4, enfermedad renal +0,6 | Estable |
+| 12 | Síndrome cardiorrenal | Daño +0,4, enfermedad renal +1 (G11; antes +0,6 con la 41 más fuerte: mismos valores) | Estable |
 | 13 | Control: sal alta en un corazón sano | Sal +1 | Estable |
-| 14 | Control: enfermedad renal sola | Enfermedad renal +0,6 | Estable |
+| 14 | Control: enfermedad renal sola | Enfermedad renal +1 (G11) | Estable |
 | 15 | Control: edad sola | Edad +1 | Estable |
 
 El caso 9 va en estado estable porque la rigidez de la edad y la hipertensión es de estado estable: en «minutos» no existiría. La fibrilación que acaba de empezar sobre un ventrículo rígido se verá en «Horas» (IC6), con la partida crónica.
@@ -406,20 +408,20 @@ El caso 9 va en estado estable porque la rigidez de la edad y la hipertensión e
 | Caso | Contractilidad | Rigidez | Precarga | Presión de llenado | Presión venosa | Gasto cardíaco | PAM | FEVI | Remodelado | Vol. extracelular |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1. Falla de golpe · minutos | ↓↓ | = | ↑ | ↑ o ↑↑ | ↑ | ↓↓ | = o ↓ | ↓↓ | = | = |
-| 2. Compensación · días | ↓↓ | = | ↑↑ | ↑↑ | ↑↑ | ↓ | = o ↓ | ↓↓ | = | ↑ |
+| 2. Compensación · días | ↓↓ | = | ↑↑ | ↑↑ | **↑** (G14) | **↓ o ↓↓** (G17) | = o ↓ | ↓↓ | = | ↑ |
 | 3. Remodelado · estable | ↓↓ | ↑ | ↑↑ | ↑↑ | ↑↑ | ↓↓ | = o ↓ | ↓↓ | ↑↑ | ↑↑ |
 | 4. FE reducida compensada | ↓ | = | ↑ | ↑ | = o ↑ | = o ↓ | = | ↓ | ↑ | ↑ |
-| 5. Hipertensión | = | ↑↑ | = o ↓ | ↑ | = o ↑ | = o ↓ | ↑↑ | = o ↓ | = | = o ↑ |
+| 5. Hipertensión | = | ↑↑ | = o ↓ | **↑ o ↑↑** (G15) | = o ↑ | = o ↓ | ↑↑ | = o ↓ | = | = o ↑ |
 | 6. FE conservada del mayor | = | ↑↑ | = o ↓ | ↑↑ | ↑ | = o ↓ | ↑ | = | = o ↑ | = o ↑ |
-| 7. Estenosis aórtica | = o ↓ | ↑ o ↑↑ | = o ↑ | ↑↑ | ↑ | = o ↓ | **= o ↓** | = o ↓ | ↑ | ↑ o ↑↑ |
-| 8. FA en corazón sano · minutos | = | = | ↓ o ↓↓ | ↑ | = o ↑ | = o ↓ | = o ↓ | = | = | = |
-| 9. FA en ventrículo rígido | = o ↓ | ↑↑ | ↓ o ↓↓ | ↑↑ | ↑ | = o ↓ | = o ↑ | = o ↓ | = o ↑ | ↑ |
+| 7. Estenosis aórtica | = o ↓ | ↑ o ↑↑ | = o ↑ | ↑↑ | ↑ | = o ↓ | **= o ↓** | = o ↓ | **= o ↑** (G16) | ↑ o ↑↑ |
+| 8. FA en corazón sano · minutos | = | = | ↓ o ↓↓ | ↑ | = o ↑ | **=** (G18) | = o ↓ | = | = | = |
+| 9. FA en ventrículo rígido | = o ↓ | ↑↑ | **= o ↓** (G20) | ↑↑ | ↑ | = o ↓ | = o ↑ | = o ↓ | = o ↑ | ↑ |
 | 10. Taquimiocardiopatía | ↓ | = | — | ↑ | = o ↑ | = o ↓ | = o ↓ | ↓ | = o ↑ | = o ↑ |
 | 11. Descompensación por sal | ↓ | = | ↑↑ | ↑↑ | ↑↑ | = o ↓ | = | ↓ | ↑ | ↑↑ |
 | 12. Cardiorrenal | ↓ | = | ↑↑ | ↑↑ | ↑ | = o ↓ | = | ↓ | ↑ | ↑ o ↑↑ |
 | 13. Control: sal | = | = | ↑ | = o ↑ | = o ↑ | = o ↑ | = o ↑ | = | = | ↑ |
 | 14. Control: renal | = | = | = o ↑ | = o ↑ | = o ↑ | = | = | = | = | = o ↑ |
-| 15. Control: edad | = | ↑ | = | = o ↑ | = | = | = | = | = | = |
+| 15. Control: edad | = | ↑ | = | **=** (G19) | = | = | = | = | = | = |
 
 ### Neurohormonas y analítica
 
@@ -429,7 +431,7 @@ El caso 9 va en estado estable porque la rigidez de la edad y la hipertensión e
 | 2. Compensación · días | ↑ | ↑ | ↑↑ | ↑↑ | ↑ | ↑↑ | = o ↓ | = o ↑ | = | ↓ |
 | 3. Remodelado · estable | ↑ | ↑↑ | ↑↑ | ↑↑ | ↑ o ↑↑ | ↑↑ | ↓ | ↑ o ↑↑ | — | ↓ |
 | 4. FE reducida compensada | = o ↑ | = o ↑ | = o ↑ | = o ↑ | = o ↑ | ↑ | = | = | = | = |
-| 5. Hipertensión | = | = | = o ↓ | = | = | ↑ | = | = | = | = |
+| 5. Hipertensión | = | = | = o ↓ | = | = | **↑ o ↑↑** (G15) | = | = | = | = |
 | 6. FE conservada del mayor | = | = o ↑ | = o ↑ | = o ↑ | = | ↑↑ | = | = | = | = |
 | 7. Estenosis aórtica | = o ↑ | = o ↑ | = o ↑ | = o ↑ | = o ↑ | ↑↑ | = | = o ↑ | = | = o ↓ |
 | 8. FA en corazón sano · minutos | ↑↑ | = o ↑ | = | = | = | ↑ | = | = | = | — |
@@ -459,9 +461,11 @@ Con la definición del indicador (húmedo: presión de llenado ≥ 0,15; frío: 
 | 3. Remodelado · estable | Húmedo y frío |
 | 4. FE reducida compensada | Húmedo y caliente (congestión leve: compensada, no curada) |
 | 11. Descompensación por sal | Húmedo y caliente |
+| 8. FA en corazón sano · minutos | Húmedo y caliente (G18) |
 | 13 y 14. Controles de sal y renal | Seco y caliente |
+| 15. Control: edad | Seco y caliente (G19) |
 
-En los demás no se comprueba. «Seco y frío» no tiene caso hasta IC6.
+En los demás no se comprueba. «Seco y frío» no tiene caso en la tabla: lo da la sal muy baja (falta de volumen) y, en la IC6, el diurético de más (G24).
 
 **Las parejas que mejor enseñan a diferenciar:**
 
@@ -480,7 +484,7 @@ En los demás no se comprueba. «Seco y frío» no tiene caso hasta IC6.
 | Caso | Nota |
 | --- | --- |
 | 1 | El ventrículo dañado expulsa menos sangre en cada latido: cae el gasto y lo que no sale se queda dentro y sube la presión de llenado. El simpático sube la frecuencia y cierra las arterias y las venas: sostiene la presión y manda más sangre al corazón. Todavía no ha cambiado el volumen |
-| 2 | El riñón recibe menos sangre y «cree» que falta volumen: retiene sodio y agua. El volumen de más llena el ventrículo (precarga) y, por Frank-Starling, devuelve parte del gasto. El precio es la congestión |
+| 2 | El riñón recibe menos sangre y «cree» que falta volumen: retiene sodio y agua. El volumen de más llena el ventrículo (precarga) y, por Frank-Starling, devuelve algo de gasto; con tanto daño, poco. El precio es la congestión |
 | 3 | Las hormonas que sostenían el gasto, mantenidas, dañan el músculo: el ventrículo se dilata, se vuelve fibroso y se contrae aún peor. Es el círculo vicioso de la insuficiencia con FE reducida |
 | 4 | Con poco daño, un poco más de volumen basta para que el corazón recupere el gasto. La presión de llenado y el NT-proBNP quedan algo altos: la insuficiencia está compensada, no curada |
 | 5 | La presión alta mantenida engrosa la pared del ventrículo, que se vuelve rígida. Se contrae bien (FEVI normal), pero para llenarse necesita más presión: es la insuficiencia con FE conservada |
@@ -523,7 +527,7 @@ Mismo criterio que en los otros temas: el motor sigue la fisiología estándar y
 | Causas | 3 de 7 (sal, edad, enfermedad renal) | Mismo id; la enfermedad renal con nombre y explicación del tema |
 | Mecanismos | 16 de 21 | Mismo id y misma ficha «Qué es»; «La mueven» y «Mueve a» se calculan de las relaciones del tema |
 | Salidas y analítica | 12 de 16 (agua, sodio, volumen extracelular, gasto, RVP, PAS, PAD, PAM, natremia, creatinina, potasio, sodio urinario) | Igual |
-| Relaciones | 56 de 99 | Mismo número, signo y PMID; 8 con asterisco (7 como en la natremia y la 56\*) |
+| Relaciones | 56 de 101 | Mismo número, signo y PMID; 8 con asterisco (7 como en la natremia y la 56\*) |
 | Fármacos y ejercicio (IC6 e IC7) | 84, 85, 82, 83, 87, 88, 89, 91; 94–99, 107–111, 116 | Tal cual; bloqueos nuevos del remodelado en números propios |
 | Motor | Todo: suma, acumuladores (dos), modula con origen mecanismo (como la 236; aquí la 321 y la 343), bloquea, fija, umbrales, asimetría, tres escalas (y «Horas» en IC6) | Sin cambios de cálculo |
 | Interfaz | Registro de temas, mandos, fichas, analítica, casos, retos, avisos de tope declarados, letra grande, temas Retro y Clásico, PWA | Solo se añade lo de «Qué necesita el motor» |
@@ -633,7 +637,7 @@ Lo que queda abierto para IC3, sin volver a preguntar: si la 333 pasa a modulado
 - **Los péptidos natriuréticos** no tienen una resistencia a su acción que cambie con la gravedad (en la insuficiencia descompensada el riñón responde menos, PMID 12925036): la 333 es débil siempre. Tampoco dependen de la obesidad, que los baja.
 - **La FE conservada del simulador** es la del ventrículo rígido por presión y por edad; la de la obesidad y la diabetes queda fuera.
 - **La taquimiocardiopatía** baja la contractilidad, pero el modelo no ve su dilatación: la precarga del caso 10 no se comprueba.
-- **El perfil «seco y frío»** no lo da ninguna rueda de esta fase: llega con el diurético en IC6.
+- **El perfil «seco y frío»** no tiene caso en la tabla: lo da la sal muy baja (falta de volumen) y, en la IC6, el diurético de más (G24).
 - **El volumen circulante efectivo** junta en un nodo lo que ven los barorreceptores y el riñón (gasto y resistencia); no hay barorreflejo aparte ni natriuresis por presión.
 - **Precarga** es a la vez el tamaño del ventrículo y el estiramiento que da gasto: la dilatación del remodelado entra por ella.
 - **Isquemia aguda y shock cardiogénico** no se modelan como tales: el caso 1 es un daño súbito, no un infarto con su evolución.

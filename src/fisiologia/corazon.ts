@@ -12,9 +12,11 @@ import { INTENSIDAD, type Nodo, type Relacion, type RelacionSuma } from '../moto
  * que los usa.
  *
  * Las 338 y 339 van fuera de orden (las añadió la v0.1 al final del bloque); las
- * 340–343 son de la revisión de Fable 5.2 (C1, C3, C6 y C7). La 321 y la 343 son
- * moduladores: la contractilidad aplana la curva de Frank-Starling (56*) y hace
- * que la poscarga reste más gasto (312).
+ * 340–343 son de la revisión de Fable 5.2 (C1, C3, C6 y C7), y la 344 y la 345, de
+ * la de la IC3 (G2 y G4). La 321, la 343 y la 344 son moduladores: la
+ * contractilidad aplana la curva de Frank-Starling (56*) y hace que la poscarga
+ * reste más gasto (312); el volumen extracelular hace que la rigidez suba más la
+ * presión de llenado (318).
  */
 
 const { debil: D, moderada: M, fuerte: F } = INTENSIDAD;
@@ -80,7 +82,7 @@ function s(
   return { n, tipo: 'suma', origen, destino, signo, intensidad, tiempo, fuente: 'PubMed', pmid, explicacion, ...extra };
 }
 
-/** Relaciones 301–343 (43 nuevas: 41 de suma y los moduladores 321 y 343). */
+/** Relaciones 301–345 (45 nuevas: 42 de suma y los moduladores 321, 343 y 344). */
 export const relacionesCorazon: Relacion[] = [
   // Causas
   s(301, 'danoMiocardio', 'contractilidad', '-', F, 'minutos', ['22108726', '37716772'], 'Menos músculo que se contrae, o músculo que se contrae mal: es la insuficiencia con fracción de eyección reducida'),
@@ -94,6 +96,8 @@ export const relacionesCorazon: Relacion[] = [
   s(309, 'fibrilacionAuricular', 'precarga', '-', M, 'minutos', ['36069129', '8235402', '38560658'], 'Se pierde la contracción de la aurícula, que aporta parte del llenado'),
   s(339, 'fibrilacionAuricular', 'presionLlenado', '+', F, 'minutos', ['39189473', '36069129'], 'La aurícula no se vacía bien: sube su presión y da disnea, sobre todo con un ventrículo rígido. Pareja de la 309 (obstáculo al llenado)'),
   s(310, 'fibrilacionAuricular', 'contractilidad', '-', D, 'estable', ['31456374'], 'Taquimiocardiopatía: la taquicardia mantenida debilita el ventrículo (y es reversible)'),
+  // IC3c (G4): lo que la fibrilación quita sin pasar por el volumen del ventrículo; no la aplana la 321.
+  s(345, 'fibrilacionAuricular', 'gc', '-', 0.4, 'minutos', ['9316536', '36069129', '29627355'], 'El ritmo irregular y la pérdida del empuje de la aurícula restan gasto a igual frecuencia'),
   s(338, 'fibrilacionAuricular', 'peptidos', '+', D, 'minutos', ['16919342'], 'Los péptidos suben con la fibrilación aunque la fracción de eyección sea normal: es una de sus trampas'),
 
   // La bomba
@@ -111,7 +115,10 @@ export const relacionesCorazon: Relacion[] = [
   s(311, 'pam', 'poscarga', '+', F, 'minutos', ['9822173'], 'La poscarga es la tensión de la pared al expulsar; en la clínica se sigue con la presión arterial'),
   s(312, 'poscarga', 'gc', '-', M, 'minutos', ['26124691', '128034'], 'El volumen sistólico depende de la carga arterial'),
   { n: 343, tipo: 'modula', origen: 'contractilidad', destino: 'gc', relaciones: [312], signo: '-', intensidad: M, fuente: 'PubMed', pmid: ['128034', '12034145'],
-    explicacion: 'Desajuste de poscarga: con la contractilidad baja, la misma poscarga resta más gasto. Es el precio de la vasoconstricción' },
+    explicacion: 'Desajuste de poscarga: con la contractilidad baja, la misma poscarga resta más gasto. En el corazón que falla, bajar la presión (vasodilatadores) devuelve gasto; con la presión sostenida, apenas resta' },
+  // IC3c (G2 de docs/insuficiencia-cardiaca/revision-ic3-fable.md): en el ventrículo rígido el volumen se convierte en presión.
+  { n: 344, tipo: 'modula', origen: 'vec', destino: 'presionLlenado', relaciones: [318], signo: '+', intensidad: 1.2, fuente: 'PubMed', pmid: ['23172838', '2007704'],
+    explicacion: 'El ventrículo rígido no admite más volumen sin que suba la presión: lo que se retiene pasa a la aurícula y al pulmón' },
   s(314, 'contractilidad', 'fevi', '+', F, 'minutos', ['26124691', '33605000'], 'La fracción de eyección es el índice clínico de la contractilidad; sus cortes separan la reducida, la ligeramente reducida y la conservada'),
   s(313, 'poscarga', 'fevi', '-', D, 'minutos', ['128034', '36675622', '9822173'], 'La fracción de eyección es un índice de la fase de eyección y depende de la carga: con una poscarga muy alta baja algo'),
   s(322, 'gc', 'vce', '+', F, 'minutos', ['2193561', '26239456', '9834976'], 'Si cae el gasto, las arterias quedan poco llenas aunque sobre volumen'),
@@ -120,10 +127,11 @@ export const relacionesCorazon: Relacion[] = [
   s(324, 'vec', 'presionVenosa', '+', M, 'minutos', ['30370277', '36284079'], 'La presión de llenado de las venas depende del volumen; el corazón derecho que falla no la mantiene baja'),
   s(325, 'presionVenosa', 'tfg', '-', M, 'dias', ['19215833'], 'La congestión venosa es lo que más empeora la función renal en la insuficiencia descompensada, más que el bajo gasto'),
 
-  // Remodelado: compensa y después daña. Las 329–331 solo por encima de 0 (C4).
-  s(329, 'angII', 'remodelado', '+', M, 'estable', ['8682074', '27708278'], 'La angiotensina II y la aldosterona estimulan el colágeno del miocardio; mantenidas, dañan el corazón', { umbral: 0 }),
-  s(330, 'mineralo', 'remodelado', '+', M, 'estable', ['17683282'], 'El receptor mineralocorticoide activado da inflamación y fibrosis', { umbral: 0 }),
-  s(331, 'simpatico', 'remodelado', '+', M, 'estable', ['24623099'], 'La hiperactividad adrenérgica mantenida es tóxica para el miocardio y empeora el remodelado', { umbral: 0 }),
+  // Remodelado: compensa y después daña. Las 329–331 solo por encima de 0,25 (C4 y G6: el daño de
+  // las neurohormonas necesita un exceso inapropiado; la renina de la dieta sin sal no remodela).
+  s(329, 'angII', 'remodelado', '+', M, 'estable', ['8682074', '27708278', '20234356'], 'La angiotensina II y la aldosterona estimulan el colágeno del miocardio; mantenidas, dañan el corazón', { umbral: 0.25 }),
+  s(330, 'mineralo', 'remodelado', '+', M, 'estable', ['17683282', '20234356'], 'El receptor mineralocorticoide activado da inflamación y fibrosis', { umbral: 0.25 }),
+  s(331, 'simpatico', 'remodelado', '+', M, 'estable', ['24623099'], 'La hiperactividad adrenérgica mantenida es tóxica para el miocardio y empeora el remodelado', { umbral: 0.25 }),
   s(326, 'remodelado', 'contractilidad', '-', M, 'estable', ['8829958', '41303447'], 'El ventrículo dilatado y con más tensión de la pared se contrae peor, también en el miocardio sano'),
   s(328, 'remodelado', 'rigidezVentricular', '+', D, 'estable', ['8682074'], 'La fibrosis del intersticio vuelve el miocardio rígido'),
 

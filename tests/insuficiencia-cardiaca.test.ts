@@ -24,11 +24,12 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 21, 10, 6]);
   });
 
-  it('tiene 99 relaciones: 56 reutilizadas (8 con asterisco) y 43 nuevas, de la 301 a la 343', () => {
+  it('tiene 101 relaciones: 56 reutilizadas (8 con asterisco) y 45 nuevas, de la 301 a la 345 (con los moduladores 321, 343 y 344)', () => {
     const ns = m.relaciones.map((r) => r.n);
-    expect(new Set(ns).size).toBe(99);
+    expect(new Set(ns).size).toBe(101);
     expect(ns.filter((n) => n < 300)).toHaveLength(56);
-    expect(ns.filter((n) => n > 300).sort((a, b) => a - b)).toEqual(Array.from({ length: 43 }, (_, i) => 301 + i));
+    expect(ns.filter((n) => n > 300).sort((a, b) => a - b)).toEqual(Array.from({ length: 45 }, (_, i) => 301 + i));
+    expect(m.relaciones.filter((r) => r.n > 300 && r.tipo === 'modula').map((r) => r.n)).toEqual([321, 343, 344]);
     expect(m.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([13, 19, 56, 63, 64, 69, 76, 77]);
   });
 
@@ -43,9 +44,9 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
     for (const r of m.relaciones) expect([r.origen, r.destino], `relación ${r.n}`).not.toContain('volemia');
   });
 
-  it('el remodelado y la rigidez del ventrículo van de 0 a 1, y las neurohormonas solo lo mueven por encima de 0 (C4)', () => {
+  it('el remodelado y la rigidez del ventrículo van de 0 a 1, y las neurohormonas solo lo mueven por encima de 0,25 (C4 y G6)', () => {
     for (const id of ['remodelado', 'rigidezVentricular']) expect(m.nodos.find((n) => n.id === id)!.rango).toEqual([0, 1]);
-    for (const n of [329, 330, 331]) expect((m.relaciones.find((r) => r.n === n) as RelacionSuma).umbral).toBe(0);
+    for (const n of [329, 330, 331]) expect((m.relaciones.find((r) => r.n === n) as RelacionSuma).umbral).toBe(0.25);
   });
 
   it('la 77* actúa en minutos y sin umbral (C23); la 303 y la 305, en minutos (C8)', () => {
@@ -71,6 +72,15 @@ describe('modelo de insuficiencia cardíaca: datos', () => {
       for (const e of ['minutos', 'dias', 'estable'] as const)
         expect(simular(m, c.causas, e).convergido, `caso ${c.id} ${e}`).toBe(true);
   });
+
+  it('banda de amortiguación (G3): los 15 casos convergen en las tres escalas también con 0,1 y 0,2', () => {
+    for (const amortiguacion of [0.1, 0.2]) {
+      const otro = { ...m, parametros: { ...m.parametros, amortiguacion } };
+      for (const c of m.casos)
+        for (const e of ['minutos', 'dias', 'estable'] as const)
+          expect(simular(otro, c.causas, e).convergido, `amortiguación ${amortiguacion}, caso ${c.id} ${e}`).toBe(true);
+    }
+  }, 60000);
 
   it('el estado estable no cambia con medio paso de integración, y «días» apenas', () => {
     const p = m.parametros;
@@ -120,7 +130,7 @@ describe('perfil hemodinámico (C41, C42)', () => {
   for (const [id, perfil] of Object.entries(perfilesEsperados))
     it(`caso ${id}: ${perfil}`, () => expect(perfilHemodinamico(valoresDe(Number(id))).perfil).toBe(perfil));
 
-  it('ninguna rueda de la IC1 da «seco y frío» (llega con el diurético en la IC6)', () => {
+  it('ningún caso de la tabla da «seco y frío» (lo da la sal muy baja y, en la IC6, el diurético de más: G24)', () => {
     for (const c of m.casos) for (const e of c.esperado) expect(perfilHemodinamico(simular(m, c.causas, e.escala).valores).perfil, `caso ${c.id}`).not.toBe('seco-frio');
   });
 });
@@ -191,6 +201,36 @@ describe('reglas de la v0.2', () => {
     expect(valoresDe(14).peptidos).toBeLessThan(0.15);
     expect(valoresDe(12).ntprobnp).toBeGreaterThan(valoresDe(14).ntprobnp);
     expect(valoresDe(12).ntprobnp).toBeGreaterThan(valoresDe(4).ntprobnp);
+  });
+
+  it('el volumen devuelve gasto: con el mismo daño, más gasto en días que en minutos (casos 1 y 2, y daño 0,4; G17)', () => {
+    for (const d of [1, 0.4]) expect(simular(m, { danoMiocardio: d }, 'dias').valores.gc, `daño ${d}`).toBeGreaterThan(simular(m, { danoMiocardio: d }, 'minutos').valores.gc);
+  });
+
+  it('en el ventrículo rígido el volumen cuenta: la sal sube la presión de llenado del caso 6 al menos 0,08 y la sal baja la baja (G2, 344)', () => {
+    const c6 = caso(6).causas;
+    const [baja, normal, alta] = [-1, 0, 1].map((sal) => simular(m, { ...c6, sal }, 'estable').valores.presionLlenado);
+    expect(alta - normal).toBeGreaterThanOrEqual(0.08);
+    expect(baja).toBeLessThan(normal);
+  });
+
+  it('la fibrilación rápida no mejora al corazón dañado: no sube el gasto ni baja la presión de llenado de los casos 1, 2, 3, 4 y 11 (G4, 345)', () => {
+    for (const id of [1, 2, 3, 4, 11]) {
+      const c = caso(id);
+      const e = c.esperado[0].escala;
+      const sin = simular(m, c.causas, e).valores;
+      const con = simular(m, { ...c.causas, fibrilacionAuricular: 1 }, e).valores;
+      expect(con.gc, `caso ${id}, gasto`).toBeLessThanOrEqual(sin.gc);
+      expect(con.presionLlenado, `caso ${id}, presión de llenado`).toBeGreaterThanOrEqual(sin.presionLlenado);
+    }
+  });
+
+  it('la hipertensión sola no deja «frío»: con la rueda en 0,4, gasto por encima de −0,15 (G5)', () => {
+    expect(simular(m, { hipertensionCronica: 0.4 }, 'estable').valores.gc).toBeGreaterThan(-0.15);
+  });
+
+  it('la sal baja no remodela un corazón sano: remodelado por debajo de 0,15 con la sal en −1 (G6)', () => {
+    expect(simular(m, { sal: -1 }, 'estable').valores.remodelado).toBeLessThan(0.15);
   });
 
   it('congestión sin ganar líquido: en minutos la presión de llenado sube con el volumen extracelular en 0 (caso 1, IC-E13)', () => {

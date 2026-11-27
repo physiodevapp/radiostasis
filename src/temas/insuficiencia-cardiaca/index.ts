@@ -10,8 +10,8 @@ import { frasesInsuficienciaCardiaca } from './frases';
  * Tema de insuficiencia cardíaca (fases IC2 e IC3): el modelo como datos.
  * Todo sale de la biblioteca común (src/fisiologia/): 56 relaciones que ya
  * usaban la hipertensión y la natremia (8 con asterisco: 7 reasignadas como en
- * la natremia y la 56*, de la volemia a la precarga) y 43 nuevas (301–343,
- * `corazon.ts`). Encima, lo del tema: intensidades, umbrales y escalas de
+ * la natremia y la 56*, de la volemia a la precarga) y 45 nuevas (301–345,
+ * `corazon.ts`; la 344 y la 345, de la IC3c). Encima, lo del tema: intensidades, umbrales y escalas de
  * partida de la propuesta (docs/insuficiencia-cardiaca/propuesta-modelo.md,
  * v0.2) y la calibración (`calibracion.ts`, con su motivo).
  *
@@ -72,14 +72,14 @@ export const nodos = importarNodos(biblioteca, [
 ]);
 
 /**
- * Las 99 relaciones, en el orden de la propuesta. Las reutilizadas con
+ * Las 101 relaciones, en el orden de la propuesta. Las reutilizadas con
  * asterisco llevan `reasignar` y la explicación del tema; su frase está en
  * `frases.ts`. Los `cambios` del riñón, el agua y el sodio son las intensidades
  * calibradas de la natremia (C12); los demás, los de la v0.2.
  */
 const importadas: (number | ImportacionRelacion)[] = [
   // Causas
-  301, 302, 303, 304, 305, 306, 307, 308, 309, 339, 310, 338, 41,
+  301, 302, 303, 304, 305, 306, 307, 308, 309, 339, 345, 310, 338, 41,
   { n: 204, cambios: { intensidad: 0.35 } },
 
   // La bomba
@@ -92,7 +92,7 @@ const importadas: (number | ImportacionRelacion)[] = [
   // C2: fuerte de partida; con moderada el corazón dañado no perdía gasto.
   { n: 55, cambios: { intensidad: 1 } },
   { n: 56, reasignar: { volemia: 'precarga' }, explicacion: 'Frank-Starling: más llenado, más volumen sistólico. En la hipertensión sale de la volemia; aquí, de la precarga' },
-  321, 311, 312, 343, 314, 313, 322, 340, 323, 324, 325,
+  321, 311, 312, 343, 344, 314, 313, 322, 340, 323, 324, 325,
 
   // Remodelado: compensa y después daña
   329, 330, 331, 326, 328,
@@ -170,7 +170,8 @@ export const relacionesSinCalibrar = filtrarReferencias(importarRelaciones(bibli
 export const parametros: ParametrosMotor = {
   // IC3: 0,15 y no 0,3. Con la 77* en minutos, el simpático, la renina, la perfusión
   // renal y el volumen circulante efectivo forman un bucle rápido de mucha ganancia
-  // que oscila con 0,3 (el paso de los acumuladores no cambia nada).
+  // que oscilaba con 0,3. Es numérica: el estado estable no cambia, «días» algo (G3).
+  // Desde la IC3c (343 en 1,2) converge también con 0,1, 0,2 y 0,3 (test de banda).
   amortiguacion: 0.15,
   paso: 0.005,
   horizonteDias: 0.45,

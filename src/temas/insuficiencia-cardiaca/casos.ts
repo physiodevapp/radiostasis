@@ -24,8 +24,6 @@ const IGUAL_O_SUBE: Esperado = ['=', '↑'];
 const IGUAL_O_BAJA: Esperado = ['=', '↓'];
 const s = IGUAL_O_SUBE;
 
-/** Casos 5, 6 y 15: la misma vía (rigidez → presión de llenado → péptidos) con tres pesos que no caben a la vez. */
-const PENDIENTE_5_6 = 'En la FE conservada la presión de llenado y el NT-proBNP solo salen de la rigidez (318 y 332), que suman la hipertensión (304) y la edad (307). Para que el caso 6 (hipertensión 0,6 y edad) quede «↑↑» y el 5 (hipertensión 1) solo «↑», la edad tiene que pesar más de 0,4 veces la hipertensión; y entonces la edad sola (caso 15) sube la presión venosa por encima de «=». Con una rejilla de 304, 307, 318 y 323 el mejor punto deja las cinco celdas en la frontera, sin margen. El modelo da «↑↑» en el 5 y en el 6. Decide Edu: «↑ o ↑↑» en el caso 5, o «↑ o ↑↑» en el 6';
 const b = IGUAL_O_BAJA;
 
 export const casos: Caso[] = [
@@ -44,13 +42,11 @@ export const casos: Caso[] = [
     id: 2, nombre: 'La compensación', causas: { danoMiocardio: 1 },
     esperado: [{
       ...fila('dias',
-        ['↓↓', '=', '↑↑', '↑↑', '↑↑', '↓', b, '↓↓', '=', '↑'],
+        // G14: presión venosa «↑» (en días la congestión sistémica aún se está formando); G17: gasto «↓ o ↓↓».
+        ['↓↓', '=', '↑↑', '↑↑', '↑', ['↓', '↓↓'], b, '↓↓', '=', '↑'],
         ['↑', '↑', '↑↑', '↑↑', '↑', '↑↑', b, s, '=', '↓']),
-      pendientes: {
-        presionVenosa: 'La presión venosa solo sale de la presión de llenado (323) y del volumen extracelular (324). El caso 12 (cardiorrenal) llega a la misma presión de llenado (0,54 frente a 0,55) con algo más de volumen (0,32 frente a 0,31) y la tabla le pide «↑»; con las mismas entradas el modelo no puede dar «↑↑» aquí y «↑» allí. Da «↑» (0,38) en los dos. Decide Edu: «↑» en el caso 2, o «↑↑» en el 12',
-      },
     }],
-    nota: 'El riñón recibe menos sangre y «cree» que falta volumen: retiene sodio y agua. El volumen de más llena el ventrículo (precarga) y, por Frank-Starling, devuelve parte del gasto. El precio es la congestión.',
+    nota: 'El riñón recibe menos sangre y «cree» que falta volumen: retiene sodio y agua. El volumen de más llena el ventrículo (precarga) y, por Frank-Starling, devuelve algo de gasto; con tanto daño, poco. El precio es la congestión.',
     fuentes: [
       { pmid: '17113398', frase: 'However, elevated left ventricular (LV) filling pressures (hemodynamic congestion) may be present days or weeks before systemic and pulmonary congestion develop, resulting in hospital admission.' },
     ],
@@ -89,12 +85,9 @@ export const casos: Caso[] = [
     id: 5, nombre: 'Hipertensión mantenida: FE conservada', causas: { hipertensionCronica: 1 },
     esperado: [{
       ...fila('estable',
-        ['=', '↑↑', b, '↑', s, b, '↑↑', b, '=', s],
-        ['=', '=', b, '=', '=', '↑', '=', '=', '=', '=']),
-      pendientes: {
-        presionLlenado: PENDIENTE_5_6,
-        ntprobnp: PENDIENTE_5_6,
-      },
+        // G15: presión de llenado y NT-proBNP «↑ o ↑↑».
+        ['=', '↑↑', b, ['↑', '↑↑'], s, b, '↑↑', b, '=', s],
+        ['=', '=', b, '=', '=', ['↑', '↑↑'], '=', '=', '=', '=']),
     }],
     nota: 'La presión alta mantenida engrosa la pared del ventrículo, que se vuelve rígida. Se contrae bien (FEVI normal), pero para llenarse necesita más presión: es la insuficiencia con FE conservada.',
   },
@@ -109,25 +102,25 @@ export const casos: Caso[] = [
     id: 7, nombre: 'Estenosis aórtica', causas: { estenosisAortica: 1 },
     esperado: [{
       ...fila('estable',
-        [b, ['↑', '↑↑'], s, '↑↑', '↑', b, b, b, '↑', ['↑', '↑↑']],
+        // G16: remodelado «= o ↑» (la sobrecarga de presión se ve como rigidez).
+        [b, ['↑', '↑↑'], s, '↑↑', '↑', b, b, b, s, ['↑', '↑↑']],
         [s, s, s, s, s, '↑↑', '=', s, '=', b]),
-      pendientes: {
-        remodelado: 'La estenosis no tiene vía propia al remodelado (la 306 va a la rigidez): solo lo mueven el daño (302) y las neurohormonas (329–331). El caso 7 equilibra y, por la regla del estado estable (C9), la angiotensina II, la actividad mineralocorticoide y el simpático quedan casi en reposo (≈ 0,02–0,12): el remodelado se queda en «=» (≈ 0,1). Es la consecuencia (b) de la C9: en la compensada el remodelado sale del daño. Decide Edu: «= o ↑», o una relación Estenosis aórtica → Remodelado (otra fuente)',
-      },
     }],
     nota: 'La válvula estrecha obliga al ventrículo a apretar más para sacar la sangre. Se engrosa como en la hipertensión y se llena más para compensar, pero la presión de las arterias no sube: el obstáculo está antes de ellas.',
   },
   {
     id: 8, nombre: 'Fibrilación auricular rápida en un corazón sano', causas: { fibrilacionAuricular: 1 },
     esperado: [fila('minutos',
-      ['=', '=', ['↓', '↓↓'], '↑', s, b, b, '=', '=', '='],
+      // G18: gasto «=».
+      ['=', '=', ['↓', '↓↓'], '↑', s, '=', b, '=', '=', '='],
       ['↑↑', s, '=', '=', '=', '↑', '=', '=', '=', null])],
     nota: 'En la fibrilación la aurícula no se contrae y el ventrículo late deprisa e irregular: se llena menos. Un corazón sano lo tolera; el gasto apenas baja.',
   },
   {
     id: 9, nombre: 'Fibrilación auricular en un ventrículo rígido', causas: { fibrilacionAuricular: 1, edad: 1, hipertensionCronica: 0.6 },
     esperado: [fila('estable',
-      [b, '↑↑', ['↓', '↓↓'], '↑↑', '↑', b, s, b, s, '↑'],
+      // G20: precarga «= o ↓».
+      [b, '↑↑', b, '↑↑', '↑', b, s, b, s, '↑'],
       ['↑↑', s, s, s, s, '↑↑', '=', s, '=', b])],
     nota: 'Un ventrículo rígido necesita la contracción de la aurícula y tiempo para llenarse. La fibrilación le quita las dos cosas: el gasto cae y la presión de llenado se dispara. Una fibrilación puede descompensar a quien estaba estable.',
   },
@@ -147,7 +140,7 @@ export const casos: Caso[] = [
     topes: { sodio: 'Con el corazón enfermo, la sal de más no se excreta: el sodio sigue subiendo (descompensación)' },
   },
   {
-    id: 12, nombre: 'Síndrome cardiorrenal', causas: { danoMiocardio: 0.4, caidaFiltracion: 0.6 },
+    id: 12, nombre: 'Síndrome cardiorrenal', causas: { danoMiocardio: 0.4, caidaFiltracion: 1 },
     esperado: [fila('estable',
       ['↓', '=', '↑↑', '↑↑', '↑', b, '=', '↓', '↑', ['↑', '↑↑']],
       [s, s, s, s, s, '↑↑', b, '↑↑', '↑', b])],
@@ -161,7 +154,7 @@ export const casos: Caso[] = [
     nota: 'En un corazón sano, la sal de más sube un poco el volumen y la precarga; el gasto sube, las arterias se llenan y el riñón la excreta. La presión de llenado apenas cambia.',
   },
   {
-    id: 14, nombre: 'Control: enfermedad renal sola', causas: { caidaFiltracion: 0.6 },
+    id: 14, nombre: 'Control: enfermedad renal sola', causas: { caidaFiltracion: 1 },
     esperado: [fila('estable',
       ['=', '=', s, s, s, '=', '=', '=', '=', s],
       ['=', '=', s, '=', '=', '↑', '=', '↑↑', s, b])],
@@ -170,7 +163,9 @@ export const casos: Caso[] = [
   {
     id: 15, nombre: 'Control: edad sola', causas: { edad: 1 },
     esperado: [fila('estable',
-      ['=', '↑', '=', s, '=', '=', '=', '=', '=', '='],
+      // G19: presión de llenado «=» (en reposo la del mayor sano es normal). Rigidez «= o ↑»: con la
+      // presión de llenado en «=», la rigidez no pasa de 0,16 (G19, alternativa prevista en la IC3c).
+      ['=', s, '=', '=', '=', '=', '=', '=', '=', '='],
       ['=', '=', '=', '=', '=', s, '=', '=', '=', '='])],
     nota: 'Con los años el ventrículo se vuelve algo más rígido, pero la edad sola no da insuficiencia cardíaca.',
     fuentes: [
@@ -185,6 +180,8 @@ export const perfilesEsperados: Record<number, Perfil> = {
   3: 'humedo-frio',
   4: 'humedo-caliente',
   11: 'humedo-caliente',
+  8: 'humedo-caliente',
   13: 'seco-caliente',
   14: 'seco-caliente',
+  15: 'seco-caliente',
 };

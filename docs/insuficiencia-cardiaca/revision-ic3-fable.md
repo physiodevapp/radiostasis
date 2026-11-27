@@ -1,5 +1,7 @@
 # Insuficiencia cardíaca — Revisión de Fable 5.2 de las fases IC2 e IC3 (modelo como datos y calibración)
 
+**Aprobada por Edu el 27 nov 2026 con las opciones principales.** Aplicada en la IC3c (`docs/insuficiencia-cardiaca/calibracion.md`), con una alternativa prevista: la rigidez del caso 15 en «= o ↑» (G19).
+
 27 nov 2026 · revisión fisiológica y docente de `docs/insuficiencia-cardiaca/calibracion.md` y del modelo calibrado (`src/fisiologia/corazon.ts` y `src/temas/insuficiencia-cardiaca/`, commit `c5e7fd2`). Mismo formato que `docs/natremia/revision-n3-fable.md`. No se ha tocado código, datos ni tests: este documento es lo único que cambia.
 
 Las decisiones van numeradas **G1–G24**. Edu pidió completar el tema siguiendo las recomendaciones: la coordinadora aplica las **opciones principales** sin volver a consultarle (fase IC3b). **[MODELO]** marca todo cambio de modelo fisiológico (relación nueva, umbral, flecha esperada), para que Edu los tenga a la vista.
