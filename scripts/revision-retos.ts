@@ -58,6 +58,8 @@ for (const r of retos) {
 L.push('## Qué se oculta durante el reto', '');
 L.push('- Los mandos de las causas, su valor y la pastilla de frecuencia: el panel de causas pasa a «Respuesta» y sus placas se eligen.');
 if (retos.some((r) => r.ocultas?.length)) L.push('- En los retos del día de la prueba, la rueda de la bebida (en «Ejercicio»): su placa se elige como una causa, «Bebió de más» o «No bebió». La prueba y el calor se ven.');
+// Y19 de la revisión de la N8c.
+if (retos.some((r) => r.ocultas?.length)) L.push('- En los retos del día de la prueba, también la flecha de «Bebida» del dibujo, el ritmo de sus gotas y la fila «Gotas de la bebida»: llevan «?» y las gotas caen al ritmo normal. La sed se ve.');
 if (tema.id !== 'hipertension') L.push('- Se puede cambiar la escala y la partida (T3): si no son las del reto, una línea lo dice y un botón vuelve a ellas.');
 if (m.nodos.some((n) => n.variantes?.length)) L.push('- La franja de la lateralidad de la estenosis y la variante en su placa (fase 7).');
 L.push('- El selector de casos, «Compartir», la «Combinación hipotética», los avisos de interacción y las notas entre causas (nombrarían la causa).');

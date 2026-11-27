@@ -444,7 +444,7 @@ Qué revisar, además de los puntos 1, 2 y 4:
 
 **En este caso**
 
-- Caso 16 (SIADH crónico con salino hipertónico a dosis plena): A dosis plena la natremia vuelve casi a lo normal en 24 horas. La célula del cerebro, adaptada, se encoge: salta el aviso de corrección demasiado rápida.
+- Caso 16 (SIADH crónico con salino hipertónico a dosis plena): A dosis plena la natremia vuelve a lo normal en 24 horas. La célula del cerebro, adaptada, se encoge: salta el aviso de corrección demasiado rápida.
 - Caso 17 (SIADH crónico con salino hipertónico a dosis baja): A dosis baja la natremia sube poco a poco y la célula del cerebro mantiene su tamaño. Es la corrección que se busca.
 - Caso 18 (SIADH agudo con salino hipertónico a dosis plena): La misma dosis que en el caso 16, pero en una hiponatremia de menos de 48 horas: la célula aún no ha soltado osmolitos y vuelve a su tamaño sin encogerse. Aquí corregir deprisa es lo indicado.
 - Caso 32 (Control: salino hipertónico solo): En una persona sana sube la natremia y la célula del cerebro se encoge. Suben la sed y la ADH.
@@ -594,18 +594,18 @@ Qué revisar, además de los puntos 1, 2 y 4:
 
 - **Tiazida y mucha bebida** (precaucion; tiazida + polidipsia): La tiazida no deja diluir la orina. Quien bebe mucho (polidipsia, mucha cerveza) depende de diluirla para eliminar el agua: con la tiazida el agua se queda y la natremia baja. Mejor evitarla.
 - **Tiazida en la persona mayor** (precaucion; tiazida + edad): La edad es un factor de riesgo de la hiponatremia por tiazida: conviene vigilar el sodio. En el simulador la natremia apenas baja más con la edad.
-- **Tiazida con el sodio bajo en la insuficiencia cardíaca** (precaucion; tiazida + icCirrosis): Con una hiponatremia por agua retenida, la tiazida empeora la dilución; el diurético de asa no. En el simulador la natremia apenas baja más con la tiazida; con el diurético de asa mejora.
+- **Tiazida con el sodio bajo en la insuficiencia cardíaca** (precaucion; tiazida + icCirrosis): Con una hiponatremia por agua retenida, la tiazida no deja diluir la orina y se retiene más agua; el diurético de asa no. En el simulador la natremia apenas baja más con la tiazida; con el diurético de asa mejora.
 - **Desmopresina con mucha bebida** (contraindicado; desmopresina + polidipsia): La desmopresina retiene agua; si se sigue bebiendo mucho, el agua no sale: intoxicación por agua. Antes de darla hay que descartar la polidipsia primaria.
-- **Suero fisiológico en el SIADH** (precaucion; salinoIsotonico + adhAutonoma + solo en horas): En el SIADH la orina está más concentrada que el suero: su sodio sale por la orina y su agua se queda. La natremia no mejora o empeora.
+- **Suero fisiológico en el SIADH** (precaucion; salinoIsotonico + adhAutonoma + solo en horas): En el SIADH la orina está más concentrada que el suero: su sodio sale por la orina y su agua se queda. La natremia no mejora y puede bajar más.
 
 ## Notas entre causas (fase N8)
 
 - **Pocos solutos, poca orina** (polidipsia + dietaSolutos): Cada litro de orina necesita un mínimo de solutos. Quien bebe mucho y come muy poco (mucha cerveza, «té con tostadas») no puede orinar todo lo que bebe, aunque su orina sea la más diluida posible: el agua de más se queda y la natremia baja.
 - **La persona mayor diluye peor** (edad + polidipsia): Con los años el riñón diluye y concentra peor la orina. Si una persona mayor bebe mucho, elimina peor el agua de más y la natremia baja más que en una joven.
-- **Menos sed con la edad** (edad + accesoAgua): La persona mayor nota menos la sed y bebe menos de lo que pierde: con la misma falta de agua, la natremia sube más. El simulador no le baja la sed: hace que la misma falta de agua suba más la natremia.
+- **Menos sed con la edad** (edad + accesoAgua): La persona mayor nota menos la sed y bebe menos de lo que pierde: con la misma falta de agua, la natremia sube más. Límite del simulador: no le baja la sed, que sale muy alta; solo hace que la natremia suba más.
 - **La sed compensa la diabetes insípida** (accesoAgua + alguno de adhAutonoma o diNefrogenica; extremo: adhAutonoma −): Mientras pueda beber, la sed repone el agua que se orina y la natremia apenas sube. Si no puede beber (inconsciente, sin acceso al agua), la natremia sube deprisa. Vale para la central y para la nefrogénica.
 - **Sin agua, la diarrea sube el sodio** (perdidasDigestivas + accesoAgua): Lo que se pierde por el intestino lleva menos sodio que el plasma. Si se bebe agua, la natremia baja; si no se puede beber, se pierde más agua que sodio y la natremia sube.
-- **Hiperglucemia sin beber** (hiperglucemia + accesoAgua): La glucosa arrastra agua por la orina. Si no se repone, se pierde más agua que sodio: la natremia pasa de baja a alta y la osmolaridad se dispara. Es el estado hiperosmolar, sobre todo en personas mayores con diabetes tipo 2.
+- **Hiperglucemia sin beber** (hiperglucemia + accesoAgua): La glucosa arrastra agua por la orina. Si no se repone, se pierde más agua que sodio: la natremia pasa de baja a alta y la osmolaridad sube mucho. Es el estado hiperosmolar, sobre todo en personas mayores con diabetes tipo 2.
 - **Poca sal empeora el SIADH** (adhAutonoma + sal; extremo: adhAutonoma +, sal −): Con la ADH alta, el agua que sale depende de los solutos que se eliminan: con poca sal se orina menos y se retiene más agua. Además, el riñón sigue perdiendo algo de sodio que la dieta no repone. La natremia baja más y el sodio urinario deja de estar alto.
 - **La sal ayuda en el SIADH** (adhAutonoma + sal; extremo: adhAutonoma +, sal +): Más sal es más soluto que eliminar: el riñón lo saca con agua y la natremia sube. Por eso los comprimidos de sal son uno de los tratamientos del SIADH.
 - **Pocos solutos también cuentan en el SIADH** (adhAutonoma + dietaSolutos; extremo: adhAutonoma +): En el SIADH la orina no se diluye: cuantos menos solutos se eliminan, menos agua sale, y la natremia baja más. Por eso se trata con urea. El simulador no lo recoge: la dieta pobre en solutos solo actúa cuando la orina está diluida.
@@ -700,7 +700,7 @@ Qué revisar, además de los puntos 1, 2 y 4:
 
 ### 16 · SIADH crónico con salino hipertónico a dosis plena
 
-**Qué mirar.** Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia casi a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. El agua, el sodio y el volumen extracelular salen «↑↑» porque la dosis plena es excesiva a propósito. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).
+**Qué mirar.** Mira la célula del cerebro. Estaba adaptada: había soltado osmolitos. A dosis plena el salino hipertónico sube la natremia a lo normal en 24 horas, los osmolitos no vuelven a tiempo y la célula se encoge: sale el aviso. El agua, el sodio y el volumen extracelular salen «↑↑» porque la dosis plena es excesiva a propósito. Compara con el caso 17 (dosis baja) y con el 18 (partida aguda).
 
 ### 17 · SIADH crónico con salino hipertónico a dosis baja
 
@@ -854,8 +854,8 @@ Qué revisar, además de los puntos 1, 2 y 4:
 
 ## Aviso de corrección rápida (fase N6c)
 
-- **Corrección demasiado rápida** (riesgo; natremia de partida ↓↓ y subida de 0,4 o más): La natremia ha subido unos 8 mmol/L o más en 24 horas desde una hiponatremia crónica marcada. La célula del cerebro había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño. Riesgo de desmielinización osmótica. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto; el objetivo es quedarse por debajo. Se puede frenar: mira la ficha de la desmopresina.
-- **La célula se encoge** (precaucion; natremia de partida ↓ o ↓↓): La célula del cerebro, adaptada a la hiponatremia crónica, se encoge por debajo de su tamaño al subir la natremia: es lo que hace daño cuando se corrige demasiado deprisa. Con una subida pequeña o una natremia de partida poco baja, el riesgo de desmielinización es bajo. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto.
+- **Corrección demasiado rápida** (riesgo; natremia de partida ↓↓ y subida de 0,4 o más): En 24 horas la natremia ha subido el equivalente a unos 8 mmol/L o más desde una hiponatremia crónica con la natremia muy baja. La célula del cerebro había soltado osmolitos y no los recupera en horas: se encoge por debajo de su tamaño normal. Riesgo de desmielinización osmótica. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto; el objetivo es quedarse por debajo. Si se ha pasado, la natremia se puede volver a bajar: mira la ficha de la desmopresina.
+- **La célula del cerebro se encoge** (precaucion; natremia de partida ↓ o ↓↓): La célula del cerebro, adaptada a la hiponatremia crónica, se encoge por debajo de su tamaño normal al subir la natremia: es lo que hace daño cuando se corrige demasiado deprisa. Si la subida no llega al límite o la natremia de partida era poco baja, el riesgo de desmielinización es menor. Las guías ponen el límite en unos 10 mmol/L en las primeras 24 horas, y en 8 si el riesgo es alto.
 
 ## Aviso de hiponatremia del ejercicio (fase N7c)
 

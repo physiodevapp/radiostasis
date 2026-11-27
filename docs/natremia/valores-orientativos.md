@@ -37,7 +37,7 @@ Fecha: 27 nov 2026 · rama `n8-uso-docente` · modelo de la natremia completo (`
 | `natremia` | Sodio plasmático | Sí | Cifra (paso 1 mmol/L) | Es el indicador del tema; las lecciones son cifras (< 135, < 125, > 145, subida en 24 h) |
 | `osmP` | Osmolaridad plasmática efectiva (tonicidad) | Sí | Cifra (paso 5 mOsm/kg) | Separa la hiponatremia hipotónica (< 275) de la hiperglucemia (> 300) |
 | `osmU` | Osmolaridad urinaria | Sí | Banda; intervalo solo en «muy diluida» (≈ < 100) | El corte de 100 es la lección. El resto depende de lo que se bebe |
-| `sodioU` | Sodio urinario (muestra aislada) | Sí | Banda; intervalo solo en los extremos (< 30 y > 30) | El corte de 30 es la lección. El valor absoluto depende de la sal y del agua |
+| `sodioU` | Sodio urinario (muestra aislada) | Sí | Banda; intervalo en «muy bajo» (< 30) y en la banda normal (> 30) (U6 y Z5 de la N8c) | El corte de 30 es la lección. El valor absoluto depende de la sal y del agua |
 | `potasio` | Potasio plasmático | Sí | Cifra (paso 0,1) | Igual que en la hipertensión |
 | `creatinina` | Creatinina plasmática | Sí | Cifra (paso 0,1; por debajo de −0,15, «normal») | Igual que en la hipertensión |
 | `diuresis` | Diuresis | Sí | Banda (en «Horas», sin intervalo: V6) | Igual que en la hipertensión |
@@ -56,7 +56,7 @@ Interpolación lineal entre anclas. En el tope de escala (|v| ≥ 0,95) se usa e
 | Natremia | mmol/L | 135–145 | 120 | 130 | 140 | 146 | 160 | — | [1] [2] [3] [4] |
 | Osmolaridad plasmática efectiva | mOsm/kg | 275–295 | 245 | 265 | 285 | 297 | 325 | — | [13] [15] [34] [35] |
 | Osmolaridad urinaria | mOsm/kg | 50–1200 (según lo que se beba) | (100) | (250) | (600) | (800) | (1000) | muy diluida (≈ < 100) · diluida · intermedia · concentrada · muy concentrada | [14] [15] [18] [19] [20] [21] [23] |
-| Sodio urinario | mmol/L | Sin rango normal: depende de la sal y del agua | (10) | (20) | (50) | (100) | (150) | muy bajo (< 30) · bajo · normal · alto (> 30) · muy alto (> 30) | [15] [16] [17] |
+| Sodio urinario | mmol/L | Sin rango normal: depende de la sal y del agua | (10) | (20) | (50) | (100) | (150) | muy bajo (< 30) · bajo · normal (> 30) · alto · muy alto | [15] [16] [17] |
 | Potasio | mmol/L | 3,5–5,0 | 2,5 | 3,0 | 4,2 | 5,5 | 6,5 | — | [27] [28] [29] [30] |
 | Creatinina | mg/dL | ≈ 0,6–1,2 (**pendiente**) | 0,4 | 0,6 | 0,9 | 1,5 | 3,0 | — | [31] |
 | Diuresis | mL/día | ≈ 800–2000 | (400) | (800) | (1500) | (3000) | (6000) | oliguria (< 500) · escasa (≈ 500–800) · normal (≈ 800–2000) · abundante (≈ 2000–3000) · poliuria (> 3000) | [23] [24] |
@@ -156,14 +156,15 @@ Opciones en V3.
 ## Comprobación caso a caso
 
 Los 48 casos, cada uno en su escala y con su partida, traducidos con las anclas y bandas propuestas.
+- **Actualizada el 27 nov 2026 (N8c)** con los rótulos que enseña la aplicación tras la U6, la U7 y la Z5 de `revision-n8c-fable.md`: en el sodio urinario, «normal (> 30)» en la banda normal y «alto» y «muy alto» sin intervalo; en las filas de «Horas», la diuresis solo con la palabra («muy escasa», «escasa», «normal», «abundante», «muy abundante»). Las cifras no cambian.
 - «Na (A)» es la natremia con −0,5 = 130 (opción recomendada en V1) y «Na (B)», con −0,5 = 128 (alternativa de V2). El resto de columnas es igual con A y con B.
 - En «Horas», la última columna dice si salta el aviso (riesgo, precaución o ejercicio), la natremia de partida y cuánto sube o baja en 24 h con cada ancla.
 - Los valores del modelo (v) salen de `simular()` sobre `natremia`, con la rama en el commit `4398fe5`.
 
 | Caso | Escala | Na (A) | Na (B) | Osm P | Osm U | Na orina | K | Creat. | Diuresis | Renina | En «Horas» |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 · SIADH | estable | ≈ 128 | ≈ 127 | ≈ 260 | concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
-| 1 · SIADH | días | ≈ 131 | ≈ 129 | ≈ 265 | muy concentrada | muy alto (> 30) | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
+| 1 · SIADH | estable | ≈ 128 | ≈ 127 | ≈ 260 | concentrada | alto | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
+| 1 · SIADH | días | ≈ 131 | ≈ 129 | ≈ 265 | muy concentrada | muy alto | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
 | 2 · Diabetes insípida central | estable | ≈ 144 | ≈ 144 | ≈ 295 | muy diluida (≈ < 100) | bajo | ≈ 4,2 | ≈ 0,9 | poliuria (> 3000) | normal (≈ 0,5–3) |  |
 | 2 · Diabetes insípida central (sin agua) | días | ≈ 156 | ≈ 156 | ≈ 310 | muy diluida (≈ < 100) | muy bajo (< 30) | ≈ 4,0 | ≈ 1,1 | poliuria (> 3000) | alta (≈ 3–10) |  |
 | 3 · Diabetes insípida nefrogénica | estable | ≈ 144 | ≈ 144 | ≈ 295 | muy diluida (≈ < 100) | bajo | ≈ 4,2 | ≈ 0,9 | poliuria (> 3000) | normal (≈ 0,5–3) |  |
@@ -175,55 +176,55 @@ Los 48 casos, cada uno en su escala y con su partida, traducidos con las anclas 
 | 6 · Vómitos o diarrea (sin agua) | días | ≈ 154 | ≈ 154 | ≈ 310 | muy concentrada | bajo | ≈ 3,2 | ≈ 1,3 | oliguria (< 500) | muy alta (> 10) |  |
 | 7 · Insuficiencia cardíaca o cirrosis | estable | ≈ 136 | ≈ 135 | ≈ 275 | concentrada | muy bajo (< 30) | ≈ 4,4 | ≈ 1,4 | escasa (≈ 500–800) | muy alta (> 10) |  |
 | 7 · Insuficiencia cardíaca o cirrosis | días | ≈ 135 | ≈ 134 | ≈ 275 | intermedia | muy bajo (< 30) | ≈ 3,8 | ≈ 1,4 | escasa (≈ 500–800) | muy alta (> 10) |  |
-| 8 · Insuficiencia suprarrenal primaria | estable | ≈ 129 | ≈ 127 | ≈ 265 | intermedia | normal | ≈ 5,3 | ≈ 1,3 | normal (≈ 800–2000) | muy alta (> 10) |  |
-| 8 · Insuficiencia suprarrenal primaria | días | ≈ 135 | ≈ 134 | ≈ 275 | intermedia | muy alto (> 30) | ≈ 4,7 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
-| 9 · Hiperglucemia | estable | ≈ 135 | ≈ 134 | ≈ 300 | concentrada | normal | ≈ 4,3 | ≈ 1,1 | poliuria (> 3000) | alta (≈ 3–10) |  |
-| 9 · Hiperglucemia | minutos | ≈ 132 | ≈ 130 | ≈ 295 | concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
-| 10 · Falta de agua | estable | ≈ 158 | ≈ 158 | ≈ 310 | muy concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
-| 10 · Falta de agua | días | ≈ 155 | ≈ 155 | ≈ 310 | muy concentrada | normal | ≈ 4,0 | ≈ 1,1 | oliguria (< 500) | alta (≈ 3–10) |  |
-| 11 · Falta de agua en el mayor | estable | ≈ 158 | ≈ 158 | ≈ 310 | concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
+| 8 · Insuficiencia suprarrenal primaria | estable | ≈ 129 | ≈ 127 | ≈ 265 | intermedia | normal (> 30) | ≈ 5,3 | ≈ 1,3 | normal (≈ 800–2000) | muy alta (> 10) |  |
+| 8 · Insuficiencia suprarrenal primaria | días | ≈ 135 | ≈ 134 | ≈ 275 | intermedia | muy alto | ≈ 4,7 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
+| 9 · Hiperglucemia | estable | ≈ 135 | ≈ 134 | ≈ 300 | concentrada | normal (> 30) | ≈ 4,3 | ≈ 1,1 | poliuria (> 3000) | alta (≈ 3–10) |  |
+| 9 · Hiperglucemia | minutos | ≈ 132 | ≈ 130 | ≈ 295 | concentrada | alto | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
+| 10 · Falta de agua | estable | ≈ 158 | ≈ 158 | ≈ 310 | muy concentrada | alto | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
+| 10 · Falta de agua | días | ≈ 155 | ≈ 155 | ≈ 310 | muy concentrada | normal (> 30) | ≈ 4,0 | ≈ 1,1 | oliguria (< 500) | alta (≈ 3–10) |  |
+| 11 · Falta de agua en el mayor | estable | ≈ 158 | ≈ 158 | ≈ 310 | concentrada | alto | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
 | 11 · Falta de agua en el mayor | días | ≈ 156 | ≈ 156 | ≈ 310 | concentrada | bajo | ≈ 4,0 | ≈ 1,1 | oliguria (< 500) | alta (≈ 3–10) |  |
-| 11 · Falta de agua en el mayor (con edad 0) | estable | ≈ 145 | ≈ 145 | ≈ 295 | concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
-| 12 · Dieta alta en sal | estable | ≈ 141 | ≈ 141 | ≈ 285 | intermedia | muy alto (> 30) | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | suprimida (≈ 0,2–0,5) |  |
+| 11 · Falta de agua en el mayor (con edad 0) | estable | ≈ 145 | ≈ 145 | ≈ 295 | concentrada | alto | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
+| 12 · Dieta alta en sal | estable | ≈ 141 | ≈ 141 | ≈ 285 | intermedia | muy alto | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | suprimida (≈ 0,2–0,5) |  |
 | 13 · Control: dieta baja en sal | estable | ≈ 139 | ≈ 138 | ≈ 280 | intermedia | bajo | ≈ 4,3 | ≈ 1,0 | normal (≈ 800–2000) | alta (≈ 3–10) |  |
-| 14 · Control: edad sola | estable | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | normal | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
-| 15 · SIADH con restricción hídrica | estable | ≈ 132 | ≈ 131 | ≈ 270 | muy concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
-| 16 · SIADH crónico con salino hipertónico a dosis plena | horas, crónica | ≈ 138 | ≈ 138 | ≈ 280 | concentrada | muy alto (> 30) | ≈ 4,4 | ≈ 0,9 | escasa (≈ 500–800) | suprimida (≈ 0,2–0,5) | riesgo · partida ≈ 128 (A +10, B +11) |
-| 17 · SIADH crónico con salino hipertónico a dosis baja | horas, crónica | ≈ 131 | ≈ 129 | ≈ 265 | concentrada | muy alto (> 30) | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | suprimida (≈ 0,2–0,5) | no · partida ≈ 128 (A +3, B +2) |
-| 18 · SIADH agudo con salino hipertónico a dosis plena | horas, aguda | ≈ 138 | ≈ 138 | ≈ 280 | muy concentrada | muy alto (> 30) | ≈ 4,5 | ≈ 0,9 | oliguria (< 500) | suprimida (≈ 0,2–0,5) | no · partida ≈ 131 (A +7, B +9) |
-| 19 · SIADH con salino 0,9 % | horas, crónica | ≈ 128 | ≈ 127 | ≈ 260 | concentrada | muy alto (> 30) | ≈ 4,4 | ≈ 0,9 | escasa (≈ 500–800) | suprimida (≈ 0,2–0,5) | no · partida ≈ 128 (A −0, B −0) |
-| 20 · Vómitos con salino 0,9 % | horas, crónica | ≈ 133 | ≈ 131 | ≈ 270 | muy diluida (≈ < 100) | bajo | ≈ 4,1 | ≈ 0,9 | poliuria (> 3000) | normal (≈ 0,5–3) | no · partida ≈ 131 (A +2, B +2) |
-| 21 · Vómitos con salino 0,9 % y desmopresina | horas, crónica | ≈ 129 | ≈ 127 | ≈ 265 | concentrada | alto (> 30) | ≈ 4,1 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) | no · partida ≈ 131 (A −2, B −2) |
-| 22 · SIADH con vaptán | horas, crónica | ≈ 133 | ≈ 132 | ≈ 270 | muy diluida (≈ < 100) | muy bajo (< 30) | ≈ 4,2 | ≈ 0,9 | poliuria (> 3000) | normal (≈ 0,5–3) | no · partida ≈ 128 (A +5, B +5) |
-| 22 · SIADH con vaptán | estable | ≈ 141 | ≈ 141 | ≈ 285 | diluida | normal | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | normal (≈ 0,5–3) |  |
-| 23 · SIADH con urea | horas, crónica | ≈ 132 | ≈ 130 | ≈ 265 | concentrada | normal | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | normal (≈ 0,5–3) | no · partida ≈ 128 (A +3, B +3) |
-| 23 · SIADH con urea | estable | ≈ 134 | ≈ 133 | ≈ 275 | muy concentrada | alto (> 30) | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
-| 24 · Diabetes insípida central con desmopresina | estable | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | normal | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
+| 14 · Control: edad sola | estable | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | normal (> 30) | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
+| 15 · SIADH con restricción hídrica | estable | ≈ 132 | ≈ 131 | ≈ 270 | muy concentrada | alto | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) |  |
+| 16 · SIADH crónico con salino hipertónico a dosis plena | horas, crónica | ≈ 138 | ≈ 138 | ≈ 280 | concentrada | muy alto | ≈ 4,4 | ≈ 0,9 | escasa | suprimida (≈ 0,2–0,5) | riesgo · partida ≈ 128 (A +10, B +11) |
+| 17 · SIADH crónico con salino hipertónico a dosis baja | horas, crónica | ≈ 131 | ≈ 129 | ≈ 265 | concentrada | muy alto | ≈ 4,2 | ≈ 0,9 | escasa | suprimida (≈ 0,2–0,5) | no · partida ≈ 128 (A +3, B +2) |
+| 18 · SIADH agudo con salino hipertónico a dosis plena | horas, aguda | ≈ 138 | ≈ 138 | ≈ 280 | muy concentrada | muy alto | ≈ 4,5 | ≈ 0,9 | muy escasa | suprimida (≈ 0,2–0,5) | no · partida ≈ 131 (A +7, B +9) |
+| 19 · SIADH con salino 0,9 % | horas, crónica | ≈ 128 | ≈ 127 | ≈ 260 | concentrada | muy alto | ≈ 4,4 | ≈ 0,9 | escasa | suprimida (≈ 0,2–0,5) | no · partida ≈ 128 (A −0, B −0) |
+| 20 · Vómitos con salino 0,9 % | horas, crónica | ≈ 133 | ≈ 131 | ≈ 270 | muy diluida (≈ < 100) | bajo | ≈ 4,1 | ≈ 0,9 | muy abundante | normal (≈ 0,5–3) | no · partida ≈ 131 (A +2, B +2) |
+| 21 · Vómitos con salino 0,9 % y desmopresina | horas, crónica | ≈ 129 | ≈ 127 | ≈ 265 | concentrada | alto | ≈ 4,1 | ≈ 0,9 | escasa | normal (≈ 0,5–3) | no · partida ≈ 131 (A −2, B −2) |
+| 22 · SIADH con vaptán | horas, crónica | ≈ 133 | ≈ 132 | ≈ 270 | muy diluida (≈ < 100) | muy bajo (< 30) | ≈ 4,2 | ≈ 0,9 | muy abundante | normal (≈ 0,5–3) | no · partida ≈ 128 (A +5, B +5) |
+| 22 · SIADH con vaptán | estable | ≈ 141 | ≈ 141 | ≈ 285 | diluida | normal (> 30) | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | normal (≈ 0,5–3) |  |
+| 23 · SIADH con urea | horas, crónica | ≈ 132 | ≈ 130 | ≈ 265 | concentrada | normal (> 30) | ≈ 4,2 | ≈ 0,9 | abundante | normal (≈ 0,5–3) | no · partida ≈ 128 (A +3, B +3) |
+| 23 · SIADH con urea | estable | ≈ 134 | ≈ 133 | ≈ 275 | muy concentrada | alto | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
+| 24 · Diabetes insípida central con desmopresina | estable | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | normal (> 30) | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
 | 25 · Diabetes insípida nefrogénica con desmopresina | estable | ≈ 144 | ≈ 144 | ≈ 295 | muy diluida (≈ < 100) | bajo | ≈ 4,2 | ≈ 0,9 | poliuria (> 3000) | normal (≈ 0,5–3) |  |
-| 26 · Polidipsia con desmopresina | días | ≈ 126 | ≈ 125 | ≈ 260 | intermedia | muy alto (> 30) | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
-| 27 · Tiazida en el mayor | estable | ≈ 138 | ≈ 137 | ≈ 280 | intermedia | normal | ≈ 3,4 | ≈ 1,0 | normal (≈ 800–2000) | alta (≈ 3–10) |  |
-| 27 · Tiazida en el mayor | días | ≈ 138 | ≈ 138 | ≈ 280 | intermedia | alto (> 30) | ≈ 3,3 | ≈ 0,9 | normal (≈ 800–2000) | alta (≈ 3–10) |  |
+| 26 · Polidipsia con desmopresina | días | ≈ 126 | ≈ 125 | ≈ 260 | intermedia | muy alto | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) |  |
+| 27 · Tiazida en el mayor | estable | ≈ 138 | ≈ 137 | ≈ 280 | intermedia | normal (> 30) | ≈ 3,4 | ≈ 1,0 | normal (≈ 800–2000) | alta (≈ 3–10) |  |
+| 27 · Tiazida en el mayor | días | ≈ 138 | ≈ 138 | ≈ 280 | intermedia | alto | ≈ 3,3 | ≈ 0,9 | normal (≈ 800–2000) | alta (≈ 3–10) |  |
 | 28 · Tiazida con polidipsia | estable | ≈ 133 | ≈ 132 | ≈ 270 | diluida | bajo | ≈ 3,4 | ≈ 1,0 | abundante (≈ 2000–3000) | alta (≈ 3–10) |  |
 | 29 · Diurético de asa | estable | ≈ 141 | ≈ 141 | ≈ 285 | diluida | bajo | ≈ 3,6 | ≈ 1,1 | abundante (≈ 2000–3000) | alta (≈ 3–10) |  |
-| 30 · Insuficiencia cardíaca o cirrosis con diurético de asa | horas, aguda | ≈ 136 | ≈ 136 | ≈ 275 | diluida | muy bajo (< 30) | ≈ 3,2 | ≈ 1,4 | abundante (≈ 2000–3000) | muy alta (> 10) | no · partida ≈ 135 (A +2, B +2) |
-| 31 · Control: salino 0,9 % solo | horas, crónica | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | muy alto (> 30) | ≈ 4,4 | ≈ 0,9 | normal (≈ 800–2000) | suprimida (≈ 0,2–0,5) | no · partida ≈ 140 (A −0, B −0) |
-| 32 · Control: salino hipertónico solo | horas, crónica | ≈ 145 | ≈ 145 | ≈ 295 | concentrada | muy alto (> 30) | ≈ 4,4 | ≈ 0,9 | escasa (≈ 500–800) | suprimida (≈ 0,2–0,5) | no · partida ≈ 140 (A +5, B +5) |
+| 30 · Insuficiencia cardíaca o cirrosis con diurético de asa | horas, aguda | ≈ 136 | ≈ 136 | ≈ 275 | diluida | muy bajo (< 30) | ≈ 3,2 | ≈ 1,4 | abundante | muy alta (> 10) | no · partida ≈ 135 (A +2, B +2) |
+| 31 · Control: salino 0,9 % solo | horas, crónica | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | muy alto | ≈ 4,4 | ≈ 0,9 | normal | suprimida (≈ 0,2–0,5) | no · partida ≈ 140 (A −0, B −0) |
+| 32 · Control: salino hipertónico solo | horas, crónica | ≈ 145 | ≈ 145 | ≈ 295 | concentrada | muy alto | ≈ 4,4 | ≈ 0,9 | escasa | suprimida (≈ 0,2–0,5) | no · partida ≈ 140 (A +5, B +5) |
 | 33 · Control: vaptán solo | estable | ≈ 142 | ≈ 142 | ≈ 290 | diluida | bajo | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | normal (≈ 0,5–3) |  |
-| 34 · Control: desmopresina sola | estable | ≈ 135 | ≈ 134 | ≈ 275 | concentrada | normal | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
+| 34 · Control: desmopresina sola | estable | ≈ 135 | ≈ 134 | ≈ 275 | concentrada | normal (> 30) | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | normal (≈ 0,5–3) |  |
 | 35 · Diurético de asa con polidipsia | estable | ≈ 137 | ≈ 137 | ≈ 280 | muy diluida (≈ < 100) | bajo | ≈ 3,6 | ≈ 1,1 | poliuria (> 3000) | alta (≈ 3–10) |  |
-| 36 · Polidipsia crónica con salino hipertónico | horas, crónica | ≈ 140 | ≈ 139 | ≈ 285 | diluida | muy alto (> 30) | ≈ 4,3 | ≈ 0,9 | abundante (≈ 2000–3000) | suprimida (≈ 0,2–0,5) | precaución · partida ≈ 134 (A +5, B +6) |
-| 37 · Maratón en fresco bebiendo según la sed | horas, crónica | ≈ 139 | ≈ 139 | ≈ 280 | concentrada | normal | ≈ 4,2 | ≈ 0,9 | oliguria (< 500) | normal (≈ 0,5–3) | no · partida ≈ 140 (A −1, B −1) |
-| 38 · Maratón en fresco bebiendo de más | horas, crónica | ≈ 135 | ≈ 134 | ≈ 275 | intermedia | normal | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) | ejercicio · partida ≈ 140 (A −5, B −6) |
-| 39 · Control: el mismo hábito de bebida, un día sin prueba | horas, crónica | ≈ 138 | ≈ 138 | ≈ 280 | diluida | normal | ≈ 4,2 | ≈ 0,9 | abundante (≈ 2000–3000) | normal (≈ 0,5–3) | no · partida ≈ 140 (A −2, B −2) |
-| 40 · Calor sin beber | horas, crónica | ≈ 145 | ≈ 145 | ≈ 295 | muy concentrada | normal | ≈ 3,9 | ≈ 1,3 | oliguria (< 500) | alta (≈ 3–10) | no · partida ≈ 140 (A +5, B +5) |
-| 41 · Calor bebiendo según la sed | horas, crónica | ≈ 142 | ≈ 142 | ≈ 290 | muy concentrada | normal | ≈ 4,1 | ≈ 1,2 | oliguria (< 500) | alta (≈ 3–10) | no · partida ≈ 140 (A +2, B +2) |
-| 42 · Mayor en calor bebiendo según la sed | horas, crónica | ≈ 142 | ≈ 142 | ≈ 290 | concentrada | normal | ≈ 4,1 | ≈ 1,2 | oliguria (< 500) | alta (≈ 3–10) | no · partida ≈ 140 (A +2, B +2) |
-| 43 · Control: prueba corta en fresco bebiendo según la sed | horas, crónica | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | normal | ≈ 4,2 | ≈ 0,9 | normal (≈ 800–2000) | normal (≈ 0,5–3) | no · partida ≈ 140 (A +0, B +0) |
-| 44 · Hiponatremia del ejercicio con salino 0,9 % | horas, crónica | ≈ 135 | ≈ 134 | ≈ 275 | diluida | muy alto (> 30) | ≈ 4,3 | ≈ 0,9 | abundante (≈ 2000–3000) | suprimida (≈ 0,2–0,5) | ejercicio · partida ≈ 140 (A −5, B −6) |
-| 45 · Hiponatremia del ejercicio con salino hipertónico a dosis baja | horas, crónica | ≈ 138 | ≈ 137 | ≈ 280 | concentrada | muy alto (> 30) | ≈ 4,2 | ≈ 0,9 | escasa (≈ 500–800) | suprimida (≈ 0,2–0,5) | no · partida ≈ 140 (A −2, B −3) |
-| 46 · Maratón en fresco sin beber | horas, crónica | ≈ 142 | ≈ 142 | ≈ 290 | muy concentrada | normal | ≈ 4,2 | ≈ 1,0 | oliguria (< 500) | alta (≈ 3–10) | no · partida ≈ 140 (A +2, B +2) |
-| 47 · Ultra en fresco bebiendo de más | horas, crónica | ≈ 133 | ≈ 132 | ≈ 270 | concentrada | alto (> 30) | ≈ 4,2 | ≈ 1,1 | oliguria (< 500) | normal (≈ 0,5–3) | ejercicio · partida ≈ 140 (A −7, B −8) |
-| 48 · Hiponatremia del ejercicio con restricción hídrica | horas, crónica | ≈ 141 | ≈ 141 | ≈ 290 | muy concentrada | normal | ≈ 4,2 | ≈ 1,0 | oliguria (< 500) | alta (≈ 3–10) | no · partida ≈ 140 (A +1, B +1) |
+| 36 · Polidipsia crónica con salino hipertónico | horas, crónica | ≈ 140 | ≈ 139 | ≈ 285 | diluida | muy alto | ≈ 4,3 | ≈ 0,9 | abundante | suprimida (≈ 0,2–0,5) | precaución · partida ≈ 134 (A +5, B +6) |
+| 37 · Maratón en fresco bebiendo según la sed | horas, crónica | ≈ 139 | ≈ 139 | ≈ 280 | concentrada | normal (> 30) | ≈ 4,2 | ≈ 0,9 | muy escasa | normal (≈ 0,5–3) | no · partida ≈ 140 (A −1, B −1) |
+| 38 · Maratón en fresco bebiendo de más | horas, crónica | ≈ 135 | ≈ 134 | ≈ 275 | intermedia | normal (> 30) | ≈ 4,2 | ≈ 0,9 | normal | normal (≈ 0,5–3) | ejercicio · partida ≈ 140 (A −5, B −6) |
+| 39 · Control: el mismo hábito de bebida, un día sin prueba | horas, crónica | ≈ 138 | ≈ 138 | ≈ 280 | diluida | normal (> 30) | ≈ 4,2 | ≈ 0,9 | abundante | normal (≈ 0,5–3) | no · partida ≈ 140 (A −2, B −2) |
+| 40 · Calor sin beber | horas, crónica | ≈ 145 | ≈ 145 | ≈ 295 | muy concentrada | normal (> 30) | ≈ 3,9 | ≈ 1,3 | muy escasa | alta (≈ 3–10) | no · partida ≈ 140 (A +5, B +5) |
+| 41 · Calor bebiendo según la sed | horas, crónica | ≈ 142 | ≈ 142 | ≈ 290 | muy concentrada | normal (> 30) | ≈ 4,1 | ≈ 1,2 | muy escasa | alta (≈ 3–10) | no · partida ≈ 140 (A +2, B +2) |
+| 42 · Mayor en calor bebiendo según la sed | horas, crónica | ≈ 142 | ≈ 142 | ≈ 290 | concentrada | normal (> 30) | ≈ 4,1 | ≈ 1,2 | muy escasa | alta (≈ 3–10) | no · partida ≈ 140 (A +2, B +2) |
+| 43 · Control: prueba corta en fresco bebiendo según la sed | horas, crónica | ≈ 140 | ≈ 140 | ≈ 285 | intermedia | normal (> 30) | ≈ 4,2 | ≈ 0,9 | normal | normal (≈ 0,5–3) | no · partida ≈ 140 (A +0, B +0) |
+| 44 · Hiponatremia del ejercicio con salino 0,9 % | horas, crónica | ≈ 135 | ≈ 134 | ≈ 275 | diluida | muy alto | ≈ 4,3 | ≈ 0,9 | abundante | suprimida (≈ 0,2–0,5) | ejercicio · partida ≈ 140 (A −5, B −6) |
+| 45 · Hiponatremia del ejercicio con salino hipertónico a dosis baja | horas, crónica | ≈ 138 | ≈ 137 | ≈ 280 | concentrada | muy alto | ≈ 4,2 | ≈ 0,9 | escasa | suprimida (≈ 0,2–0,5) | no · partida ≈ 140 (A −2, B −3) |
+| 46 · Maratón en fresco sin beber | horas, crónica | ≈ 142 | ≈ 142 | ≈ 290 | muy concentrada | normal (> 30) | ≈ 4,2 | ≈ 1,0 | muy escasa | alta (≈ 3–10) | no · partida ≈ 140 (A +2, B +2) |
+| 47 · Ultra en fresco bebiendo de más | horas, crónica | ≈ 133 | ≈ 132 | ≈ 270 | concentrada | alto | ≈ 4,2 | ≈ 1,1 | muy escasa | normal (≈ 0,5–3) | ejercicio · partida ≈ 140 (A −7, B −8) |
+| 48 · Hiponatremia del ejercicio con restricción hídrica | horas, crónica | ≈ 141 | ≈ 141 | ≈ 290 | muy concentrada | normal (> 30) | ≈ 4,2 | ≈ 1,0 | muy escasa | alta (≈ 3–10) | no · partida ≈ 140 (A +1, B +1) |
 
 ### Lo que coincide con lo publicado
 

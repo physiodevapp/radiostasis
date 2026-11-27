@@ -16,7 +16,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Escala:** Estado estable
 
-**Enunciado:** Varón de 59 años, fumador, en estudio por una masa en el pulmón. Su familia lo nota despistado desde hace semanas. No tiene edemas ni parece deshidratado. Sodio en sangre bajo.
+**Enunciado:** Varón de 59 años, fumador, en estudio por una masa en el pulmón. Su familia lo nota despistado desde hace semanas. No tiene edemas ni parece deshidratado. Sodio en sangre muy bajo.
 
 **Pistas:**
 
@@ -37,7 +37,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Escala:** Estado estable
 
-**Enunciado:** Mujer de 34 años con tres días de diarrea y vómitos por una gastroenteritis. Bebe agua cuando tiene sed. Se marea al levantarse. Sodio en sangre algo bajo.
+**Enunciado:** Mujer de 34 años con tres días de diarrea y vómitos por una gastroenteritis. Bebe agua cuando tiene sed. Se marea al levantarse. Sodio en sangre bajo.
 
 **Pistas:**
 
@@ -89,7 +89,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Lo que lo delataba:**
 
-- Natremia baja con la osmolaridad del plasma alta: el sodio está diluido por el agua que la glucosa saca de las células.
+- La natremia baja y la osmolaridad del plasma sube: van en sentidos contrarios. El sodio está diluido por el agua que la glucosa saca de las células.
 - Diuresis y sed muy altas: la glucosa que se escapa por la orina arrastra agua.
 - Si no puede beber lo que pierde, se va más agua que sodio y la natremia pasa de baja a alta: es el estado hiperosmolar.
 
@@ -110,7 +110,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Lo que lo delataba:**
 
-- Orina muy abundante y muy diluida con la natremia alta: el riñón no concentra.
+- Orina muy abundante y muy diluida aunque la natremia tiende a subir: el riñón no concentra.
 - ADH muy baja: no se fabrica (central). En la diabetes insípida nefrogénica estaría alta.
 - La sed compensa: mientras pueda beber, la natremia solo sube un poco.
 
@@ -153,7 +153,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 **Lo que lo delataba:**
 
 - ADH muy baja y orina muy diluida: el riñón hace lo que debe.
-- Aun así, la natremia está muy baja: cada litro de orina necesita un mínimo de solutos, y quien apenas come excreta pocos. Con pocos solutos se orinan pocos litros, y lo que se bebe de más se queda.
+- Aun así, la natremia está muy baja: cada litro de orina necesita un mínimo de solutos, y quien apenas come excreta pocos. Con pocos solutos se orinan pocos litros, y lo que se bebe de más se queda. La célula del cerebro sigue algo hinchada.
 - Con la misma bebida y una dieta normal, la natremia apenas bajaría (en el simulador, de «↓↓» a «=»): son las dos causas juntas.
 
 **Claves (se marcan al corregir):** Natremia ↓↓ (−0,58) · Osmolaridad urinaria ↓↓ (−0,71) · ADH (vasopresina) ↓↓ (−0,87) · Volumen de las células del cerebro ↑ (0,20)
@@ -164,7 +164,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Escala:** Estado estable
 
-**Enunciado:** Mujer de 86 años con demencia, en una residencia. En las últimas semanas bebe poco si no se lo ofrecen. Está más adormilada. Sodio en sangre muy alto.
+**Enunciado:** Mujer de 86 años con demencia, en una residencia. En las últimas semanas solo bebe si se lo ofrecen, y poco. Está más adormilada. Sodio en sangre muy alto.
 
 **Pistas:**
 
@@ -194,7 +194,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Lo que lo delataba:**
 
-- Orina muy abundante y muy diluida con la natremia alta, como en el reto 5.
+- Orina muy abundante y muy diluida aunque la natremia tiende a subir, como en el reto 5.
 - Pero la ADH está alta: no falta, es el riñón el que no responde (nefrogénica). Por eso la desmopresina no hace nada.
 - El litio es una causa frecuente.
 
@@ -206,7 +206,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Escala:** Horas, partida crónica
 
-**Enunciado:** Mujer de 55 años, ingresada tras una neumonía, con el sodio bajo desde hace días. Pensando que estaba seca, le pusieron suero fisiológico (pestaña «Tratamientos»). Pasadas las horas, el sodio sigue igual de bajo.
+**Enunciado:** Mujer de 55 años, ingresada tras una neumonía, con el sodio bajo desde hace días. Pensando que le faltaba volumen, le pusieron suero fisiológico (pestaña «Tratamientos»). Pasadas las horas, el sodio sigue igual de bajo.
 
 **Pistas:**
 
@@ -215,9 +215,9 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Lo que lo delataba:**
 
-- La natremia no mejora con el suero: no faltaba volumen.
+- La natremia no mejora con el suero y el volumen extracelular sube mucho: no faltaba volumen.
 - El sodio del suero sale por la orina (sodio urinario muy alto), pero su agua se queda: la orina está más concentrada que el suero.
-- Con unos vómitos el mismo suero sí mejora la natremia (caso 20): por eso importa el diagnóstico antes de tratar.
+- Con unos vómitos el mismo suero sí mejora la natremia (caso 20, «Vómitos con salino 0,9 %»): por eso importa el diagnóstico antes de tratar.
 
 **Claves (se marcan al corregir):** Natremia ↓↓ (−0,59) · Sodio urinario ↑↑ (0,87) · Osmolaridad urinaria ↑ (0,30) · Volumen extracelular ↑↑ (0,71)
 
@@ -227,7 +227,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Escala:** Horas, partida crónica
 
-**Enunciado:** Varón de 62 años con el sodio bajo desde hace semanas por una causa que nadie había estudiado. Esta mañana le han puesto salino hipertónico a dosis plena. A las 24 horas el sodio está casi normal.
+**Enunciado:** Varón de 62 años con el sodio bajo desde hace semanas por una causa que nadie había estudiado. Ayer por la mañana le pusieron salino hipertónico a dosis plena. Hoy, a las 24 horas, el sodio es normal.
 
 **Pistas:**
 
@@ -236,8 +236,8 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Lo que lo delataba:**
 
-- La ADH sigue muy alta con la natremia ya casi normal y el volumen alto: nada la pide. Es un SIADH; antes del suero tenía la natremia muy baja, la orina concentrada y el volumen normal (míralo en «Estado estable»).
-- La natremia sube casi a la normalidad en 24 horas, pero la célula del cerebro se encoge por debajo de su tamaño: se había adaptado soltando osmolitos y no los recupera en horas.
+- La ADH sigue muy alta con la natremia ya normal y el volumen alto: nada la pide. Es un SIADH; antes del suero tenía la natremia muy baja, la orina concentrada y el volumen normal (míralo en «Estado estable»).
+- La natremia vuelve a lo normal en 24 horas, pero la célula del cerebro se encoge por debajo de su tamaño: se había adaptado soltando osmolitos y no los recupera en horas.
 - Es una hiponatremia crónica corregida demasiado deprisa: riesgo de desmielinización osmótica. Aparece el aviso «Corrección demasiado rápida».
 
 **Claves (se marcan al corregir):** Natremia = (−0,08) · Volumen de las células del cerebro ↓ (−0,42) · Osmolitos cerebrales ↓↓ (−0,57) · ADH (vasopresina) ↑↑ (1,00)
@@ -253,12 +253,12 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 **Pistas:**
 
 1. ¿Le falta agua o le sobra? Mira la célula del cerebro.
-2. Mira la sed y la ADH: ¿por qué no ha eliminado el riñón el agua de más?
+2. Con el plasma diluido, la ADH tendría que estar muy baja. ¿Lo está? Mira también la sed.
 
 **Lo que lo delataba:**
 
 - Natremia baja con la célula del cerebro hinchada: le sobra agua, no le falta.
-- Ha bebido más de lo que pedía la sed (la sed está baja), y la ADH del esfuerzo no se frena del todo: el riñón no elimina el exceso.
+- Ha bebido más de lo que pedía la sed (la sed está baja). Con la osmolaridad baja, la ADH tendría que estar muy baja y sale «=»: el esfuerzo no la deja frenarse del todo y el riñón no elimina el exceso.
 - Pesar más que en la salida es la señal de alarma. No se trata dando de beber ni con suero fisiológico.
 
 **Claves (se marcan al corregir):** Natremia ↓ (−0,25) · Volumen de las células del cerebro ↑ (0,36) · Osmolaridad plasmática efectiva (tonicidad) ↓ (−0,28) · Sed ↓ (−0,24)
@@ -269,7 +269,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Escala:** Horas (el día de la prueba)
 
-**Enunciado:** Varón de 45 años, corredor popular, en una maratón con calor húmedo. En la meta está confuso y muy cansado, y pesa menos que en la salida.
+**Enunciado:** Varón de 45 años, corredor popular, en una maratón con calor húmedo. Llega a la meta muy cansado y mareado, con mucha sed y la boca seca. Pesa bastante menos que en la salida.
 
 **Pistas:**
 
@@ -278,9 +278,9 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 **Lo que lo delataba:**
 
-- Natremia alta con la célula del cerebro encogida: le falta agua. La hipernatremia en una prueba con calor no es rara.
+- La natremia sube y la célula del cerebro se encoge: le falta agua. Ha perdido mucha agua (agua corporal «↓») y la sed está muy alta. Perder algo de peso en una maratón es lo normal; perder tanto, no.
 - Orina muy concentrada y creatinina alta: el riñón guarda el agua que puede y le llega menos sangre.
-- Compáralo con el reto 12: los dos llegan confusos a la meta, con el problema contrario. Por eso hace falta medir el sodio antes de tratar.
+- Compáralo con el reto 12: los dos llegan mal a la meta, con el problema contrario. La natremia alta no es rara en las pruebas con calor. Si además está confuso, hay que pensar en un golpe de calor. Por eso se mide el sodio antes de tratar.
 
 **Claves (se marcan al corregir):** Natremia ↑ (0,43) · Volumen de las células del cerebro ↓ (−0,38) · Osmolaridad urinaria ↑↑ (0,61) · Creatinina plasmática ↑ (0,32)
 
@@ -288,6 +288,7 @@ Fase N8. Borrador en `docs/natremia/propuesta-n8.md` y revisión de Fable 5.2 en
 
 - Los mandos de las causas, su valor y la pastilla de frecuencia: el panel de causas pasa a «Respuesta» y sus placas se eligen.
 - En los retos del día de la prueba, la rueda de la bebida (en «Ejercicio»): su placa se elige como una causa, «Bebió de más» o «No bebió». La prueba y el calor se ven.
+- En los retos del día de la prueba, también la flecha de «Bebida» del dibujo, el ritmo de sus gotas y la fila «Gotas de la bebida»: llevan «?» y las gotas caen al ritmo normal. La sed se ve.
 - Se puede cambiar la escala y la partida (T3): si no son las del reto, una línea lo dice y un botón vuelve a ellas.
 - El selector de casos, «Compartir», la «Combinación hipotética», los avisos de interacción y las notas entre causas (nombrarían la causa).
 - En las fichas, el valor de todas las causas (activas o no, para que no se adivinen por eliminación), su peso en «La mueven» y «Mueve a», y su nombre en «En este caso» («una causa oculta»).

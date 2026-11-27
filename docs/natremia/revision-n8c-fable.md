@@ -1,5 +1,7 @@
 # Natremia — Revisión de Fable 5.2 de los textos de la N8b (uso docente)
 
+**Aprobada por Edu el 27 nov 2026: Y1–Y19, Z1–Z12 y D1–D4 con las opciones principales.** Aplicada en la N8d (textos en `retos.ts`, `notas.ts`, `valores.ts`, `index.ts`, `vista.ts`, `fichas.ts` y `src/app/main.ts`; la Y18 en el dibujo, `src/app/natremia/`).
+
 27 nov 2026 · Fable 5.2 · rama `n8-uso-docente`, commit `198ffa2` · revisión fisiológica y docente de los textos de la N8b tal como quedan en la interfaz: los 13 retos y los textos del modo reto, las 9 notas entre causas, las 5 interacciones de los tratamientos, los valores orientativos con su nota fija y el aviso de corrección rápida en sus dos niveles. **Solo este documento:** no se ha tocado código, datos, tests ni otros documentos. **Pendiente de aprobar por Edu.**
 
 Los cambios van numerados: **Y1–Y19** (retos y modo reto) y **Z1–Z12** (notas, interacciones, valores y avisos). Cada uno lleva texto actual → propuesto y motivo. **[VISTA]** marca lo que cambia la interfaz y no solo un texto; **[DATOS]** lo que cambia una banda de los valores. Ningún cambio toca el modelo, las claves de los retos ni las reglas de los avisos.

@@ -1,4 +1,4 @@
-// Capturas de la fase N8b (uso docente de la natremia; la hipertensión, sin cambios). Uso:
+// Capturas de la fase N8b y N8d (uso docente de la natremia; la hipertensión, sin cambios). Uso:
 //   node scripts/capturas-n8.mjs <carpeta> [url] [filtro]
 // Necesita el servidor en marcha (npm run dev o npx vite preview) y Playwright. Es una herramienta de revisión.
 import { createRequire } from 'node:module';
@@ -17,6 +17,11 @@ const PROFESOR_AGUDA = 'reto=Yz1hZGhBdXRvbm9tYToxJmY9c2FsaW5vSGlwZXJ0b25pY286MSZ
 const pestana = (p) => (page) => page.evaluate((x) => (document.getElementById(`pestana-${x}`) ?? document.getElementById(`pestana-panel-${x}`))?.click(), p);
 const tocar = (sel) => (page) => page.evaluate((s) => document.querySelector(s)?.click(), sel);
 const comprobar = tocar('[data-accion="comprobar"]');
+// N8d (revisión de la N8c): con los valores, la analítica a la vista (en el móvil, su pestaña; en el escritorio, desplazada hasta ella).
+const verAnalitica = (page, vista) => page.evaluate((movil) => {
+  if (movil) document.getElementById('pestana-analitica')?.click();
+  else document.querySelector('.panel-analitica')?.scrollIntoView({ block: 'center' });
+}, vista === 'movil');
 const verNota = (page) => page.evaluate(() => document.querySelector('.barra-nota, .movil-barra')?.click());
 // [nombre, fragmento, acciones (en orden), valores orientativos activados]
 const ESCENAS = [
@@ -28,14 +33,21 @@ const ESCENAS = [
   ['n-reto-12-bebida-oculta', `${N}&reto=12`, [pestana('ejercicio'), tocar('.mando[data-causa="bebidaPrueba"] .placa')]],
   ['n-reto-12-corregido', `${N}&reto=12`, [tocar('.mando[data-causa="bebidaPrueba"] .placa'), comprobar]],
   ['n-reto-profesor-horas-aguda', `${N}&${PROFESOR_AGUDA}`, []],
-  ['n-valores-siadh-hipertonico-horas', `${N}&c=adhAutonoma:1&f=salinoHipertonico:1&t=horas`, [], true],
-  ['n-valores-maraton-de-mas-horas', `${N}&e=pruebaResistencia:0.6,bebidaPrueba:1&t=horas`, [], true],
-  ['n-valores-suprarrenal', `${N}&c=suprarrenal:1`, [], true],
+  // N8d: Y18 (la bebida neutralizada en el dibujo), Y1–Y3 y Y14 (reto 13 corregido con la respuesta equivocada).
+  ['n-reto-12-bebida-neutralizada', `${N}&reto=12`, []],
+  ['n-reto-13-sin-corregir', `${N}&reto=13`, []],
+  ['n-reto-13-corregido', `${N}&reto=13`, [tocar('.mando[data-causa="bebidaPrueba"] .placa'), comprobar]],
+  ['n-valores-siadh-hipertonico-horas', `${N}&c=adhAutonoma:1&f=salinoHipertonico:1&t=horas`, [verAnalitica], true],
+  ['n-valores-maraton-de-mas-horas', `${N}&e=pruebaResistencia:0.6,bebidaPrueba:1&t=horas`, [verAnalitica], true],
+  ['n-valores-suprarrenal', `${N}&c=suprarrenal:1`, [verAnalitica], true],
+  // N8d: Z2 y Z3, el aviso de «precaución» (SIADH con hipertónico a 0,7: sube ≈ 7), y Z4, la nota fija de Ajustes.
+  ['n-aviso-precaucion', `${N}&c=adhAutonoma:1&f=salinoHipertonico:0.7&t=horas`, [], true],
+  ['n-ajustes-nota-valores', `${N}&c=adhAutonoma:1`, [tocar('.boton-ajustes')], true],
   ['n-nota-poca-sal-siadh', `${N}&c=adhAutonoma:1,sal:-1`, []],
   ['n-interaccion-desmopresina-polidipsia', `${N}&c=polidipsia:1&f=desmopresina:1&t=dias`, []],
   ['h-hipertension-sin-cambios', 'c=hiperaldo:1&f=espironolactona:1', []],
   ['h-hipertension-reto-1', 'reto=1', []],
-  ['h-hipertension-valores', 'c=hiperaldo:1', [], true],
+  ['h-hipertension-valores', 'c=hiperaldo:1', [verAnalitica], true],
 ];
 
 const browser = await chromium.launch();
@@ -51,7 +63,7 @@ for (const [vista, opciones] of Object.entries(VISTAS)) {
     await page.waitForTimeout(800);
     await page.evaluate(() => document.querySelector('.tira-compartido:not([hidden]) .boton-ocultar')?.click());
     for (const a of acciones) {
-      await a(page);
+      await a(page, vista);
       await page.waitForTimeout(250);
     }
     await page.addStyleTag({ content: '*{animation-play-state:paused!important;transition:none!important}' });
