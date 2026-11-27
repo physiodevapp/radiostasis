@@ -1,5 +1,7 @@
 # Insuficiencia cardíaca — Revisión de Fable 5.2 de los textos de la fase IC5
 
+**Aprobada por Edu el 27 nov 2026 con las opciones principales.** Aplicada ese día (IC5b): F1–F3, V1–V14 y T1–T52 tal cual; P1–P10 con la opción principal (no las alternativas [MODELO] de P5 y P6); la ficha propia del perfil con el texto del apartado 5, que abre el plano; la etiqueta del cuadrante en la cabecera de «Corazón», como botón que baja al plano; los puntos de la estela a menos de un radio fundidos en «M·D»; las cinco fuentes del apartado 4, cotejadas. Las observaciones O1–O5 no cambian nada ahora: están en `calibracion.md` («Observaciones de la revisión de la IC5, para la IC6/IC7»). Ninguna relación, intensidad ni flecha esperada ha cambiado.
+
 27 nov 2026 · revisión fisiológica y docente de `docs/insuficiencia-cardiaca/revision-fichas.md` (fichas de los 46 nodos, «Qué mirar» de los 15 casos, textos de la vista y animaciones), de las notas de `src/temas/insuficiencia-cardiaca/casos.ts`, de `terminos.ts`, de los textos del perfil (`perfil.ts` y `src/app/corazon/perfil.ts`) y de las capturas de `capturas-ic5/`. No se ha tocado código, datos ni tests: este documento es lo único que cambia. **Lo marcado [MODELO] o [DATO] no es un cambio de texto: la opción principal nunca toca el modelo.**
 
 ## Resumen

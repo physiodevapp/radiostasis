@@ -2,6 +2,10 @@
 
 Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a partir de `src/temas/insuficiencia-cardiaca/fichas.ts`, `src/temas/insuficiencia-cardiaca/vista.ts` («Qué mirar», textos de la vista y de la interfaz), `src/temas/insuficiencia-cardiaca/casos.ts` (notas) y `src/app/animaciones.ts` (pasos). No lo edites a mano: corrige los datos y vuelve a generarlo.
 
+## Estado
+
+**Revisados por Fable 5.2** (`docs/insuficiencia-cardiaca/revision-ic5-fable.md`): F1–F3, V1–V14 y T1–T52, con la ficha del perfil hemodinámico (apartado 5) y las decisiones P1–P10. Aprobada por Edu el 27 nov 2026 con las opciones principales y aplicada ese día (fase IC5b). Fuentes nuevas: 29206701, 19781426, 28602367, 38704338 y una frase más de 12767667, cotejadas.
+
 ## Causas
 
 ### C1 · Daño del miocardio
@@ -12,32 +16,32 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **En este caso**
 
-- Caso 1 (El corazón que falla de golpe): En minutos: cae el gasto, sube la presión de llenado y el simpático cierra las arterias y las venas. La presión arterial se sostiene. El volumen aún no ha cambiado.
+- Caso 1 (El corazón que falla de golpe): En minutos: cae el gasto, sube la presión de llenado y el simpático cierra las arterias y las venas. La presión arterial media se sostiene («=»). El volumen aún no ha cambiado.
 - Caso 2 (La compensación): En días: el riñón ha retenido sodio y agua. El ventrículo se llena más, pero el gasto apenas se recupera: el precio es la congestión.
 - Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): En estado estable: el remodelado dilata el ventrículo y lo vuelve fibroso. No equilibra: el agua y el sodio llegan al tope del simulador.
-- Caso 4 (Insuficiencia con FE reducida leve, compensada): Con menos daño, algo más de volumen basta para recuperar el gasto. Queda una congestión leve: compensada, no curada.
-- Caso 11 (Descompensación por sal): El mismo daño leve que en el caso 4, pero con la sal alta: el corazón no puede excretarla y se descompensa.
+- Caso 4 (Insuficiencia con FE reducida leve, compensada): Con menos daño, algo más de volumen basta para recuperar el gasto. Queda congestión (presión de llenado «↑»): compensada, no curada.
+- Caso 11 (Descompensación por sal): El mismo daño leve que en el caso 4, pero con la sal alta: para excretarla, el cuerpo acumula sodio hasta el tope del simulador. Se descompensa.
 - Caso 12 (Síndrome cardiorrenal): El daño leve del caso 4 junto a la enfermedad renal: se suman la retención del riñón y la del corazón.
 
 > ⚠ Un error frecuente es pensar que la respuesta neurohormonal es el problema. Al principio compensa: sostiene la presión y el gasto. Mantenida, daña. Compara los casos 1, 2 y 3.
 
 ### C2 · Hipertensión mantenida
 
-**Qué es.** La presión arterial alta durante años: aquí es una causa, una resistencia alta mantenida. Por qué sube la presión lo explica el tema de la tensión arterial.
+**Qué es.** La presión arterial alta durante años. Aquí es una causa: una resistencia alta mantenida. Por qué sube la presión lo explica el simulador «Tensión arterial».
 
 **Qué hace.** Sube la poscarga: el ventrículo tiene que apretar más para sacar la sangre. Con los años la pared se engrosa y se vuelve rígida. Se contrae bien, pero para llenarse necesita más presión: es la insuficiencia con FE conservada.
 
 **En este caso**
 
-- Caso 5 (Hipertensión mantenida: FE conservada): Pared gruesa y rígida, ventrículo de tamaño normal y FEVI normal. La presión de llenado y el NT-proBNP están muy altos.
+- Caso 5 (Hipertensión mantenida: FE conservada): Pared gruesa y rígida, ventrículo de tamaño normal y FEVI normal. La presión de llenado y el NT-proBNP están muy altos. El gasto baja poco, pero el perfil sale frío.
 - Caso 6 (FE conservada en el mayor): Con la edad, la rigidez se suma: la misma lección con menos hipertensión.
 - Caso 9 (Fibrilación auricular en un ventrículo rígido): Prepara el ventrículo rígido sobre el que la fibrilación dispara la presión de llenado.
 
-> ⚠ Hipertensión y estenosis aórtica sobrecargan igual el ventrículo, pero la estenosis no sube la presión arterial: el obstáculo está antes de las arterias. Compara los casos 5 y 7.
+> ⚠ Hipertensión y estenosis aórtica sobrecargan el ventrículo de la misma forma (tiene que apretar más) y las dos lo vuelven rígido. Pero la estenosis no sube la presión arterial: el obstáculo está antes de las arterias. Compara los casos 5 y 7.
 
 ### C3 · Estenosis aórtica
 
-**Qué es.** La válvula aórtica se estrecha y no se abre del todo. En la vista, los velos se abren menos y el chorro es fino.
+**Qué es.** La válvula aórtica se estrecha y no se abre del todo. En la vista, los velos se abren menos y el chorro es estrecho.
 
 **Qué hace.** El ventrículo tiene que apretar mucho más para sacar la sangre por la válvula: sube mucho la poscarga. Se engrosa y se vuelve rígido como en la hipertensión, y sube la presión de llenado. Pero detrás de la válvula la presión de las arterias no sube.
 
@@ -49,28 +53,30 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **Qué es.** La aurícula deja de contraerse: tiembla sin orden y el ventrículo late deprisa e irregular. En la vista, la aurícula tiene el borde dentado y la tira de ritmo no tiene onda P.
 
-**Qué hace.** El ventrículo pierde el empujón de la aurícula, que en un corazón sano puede dar hasta un 30 % del gasto, y la frecuencia alta acorta el llenado. La presión de llenado sube. Un corazón sano lo tolera; un ventrículo rígido, que depende mucho de la aurícula, se descompensa. Mantenida semanas, la frecuencia alta debilita el ventrículo.
+**Qué hace.** El ventrículo pierde el empujón de la aurícula, que en un corazón sano puede dar hasta un 30 % del gasto, y la frecuencia alta acorta el llenado. La presión de llenado sube. Un corazón sano lo tolera. En un ventrículo rígido, que ya tiene la presión de llenado alta y depende más de la aurícula, se suma y puede descompensarlo. Mantenida semanas, la frecuencia alta debilita el ventrículo.
 
 **En este caso**
 
 - Caso 8 (Fibrilación auricular rápida en un corazón sano): En minutos, en un corazón sano: la presión de llenado sube algo y el gasto apenas baja.
-- Caso 9 (Fibrilación auricular en un ventrículo rígido): En un ventrículo rígido la presión de llenado se dispara y el gasto cae: compara con el caso 8.
+- Caso 9 (Fibrilación auricular en un ventrículo rígido): Se suma a la rigidez: la presión de llenado pasa de «↑» (caso 8) a «↑↑» y el gasto baja. Compara con el caso 8 y con el 6, que es el mismo ventrículo sin fibrilación.
 - Caso 10 (Taquimiocardiopatía): Mantenida, baja la contractilidad y la FEVI: es la taquimiocardiopatía. Al controlar la frecuencia o el ritmo, se recupera.
 
-> ⚠ Sube el NT-proBNP aunque el ventrículo esté bien: no todo NT-proBNP alto es insuficiencia cardíaca. Límite del simulador: no ve el riesgo de embolia ni la dilatación de la taquimiocardiopatía.
+> ⚠ Sube el NT-proBNP aunque el ventrículo esté bien: no todo NT-proBNP alto es insuficiencia cardíaca.
+>
+> Límite del simulador: no ve el riesgo de embolia ni la dilatación de la taquimiocardiopatía.
 
 ### C5 · Ingesta de sal
 
 **Qué es.** Cuánta sal (cloruro sódico) se toma con la dieta. Hacia la izquierda, dieta baja en sal.
 
-**Qué hace.** La sal aumenta el sodio del cuerpo y, con él, el volumen extracelular. Un corazón sano sube el gasto, las arterias se llenan y el riñón la excreta. Un corazón enfermo no puede: la sal se queda como volumen y sube la presión de llenado.
+**Qué hace.** La sal aumenta el sodio del cuerpo y, con él, el volumen extracelular. Un corazón sano sube el gasto, las arterias se llenan y el riñón la excreta. Un corazón enfermo necesita acumular mucho más sodio y volumen para excretar lo mismo: sube la presión de llenado.
 
 **En este caso**
 
-- Caso 11 (Descompensación por sal): Con el corazón enfermo la sal no se excreta: el ventrículo se llena mucho, sube la congestión y aparecen edemas. El sodio llega al tope del simulador.
-- Caso 13 (Control: sal alta en un corazón sano): En el corazón sano, el gasto sube y el riñón excreta la sal: el sodio urinario sube mucho y la presión de llenado casi no cambia.
+- Caso 11 (Descompensación por sal): El sodio urinario sale «↑↑», como en el caso 13: en estado estable sale la sal que entra. Pero para lograrlo el sodio del cuerpo llega al tope del simulador: el ventrículo se llena mucho, sube la congestión y aparecen edemas.
+- Caso 13 (Control: sal alta en un corazón sano): En el corazón sano, el gasto sube y el riñón excreta la sal: el sodio urinario sube mucho, el sodio del cuerpo sube poco y la presión de llenado casi no cambia.
 
-> ⚠ Gírala hasta «baja» sin otra causa: falta volumen, baja algo el gasto y el perfil se acerca a «seco y frío». Es el único perfil de este tema sin caso propio.
+> ⚠ Gírala hasta «baja» sin otra causa: falta volumen, baja algo el gasto y, en estado estable, el perfil sale «seco y frío» por poco. Es el único perfil de este tema sin caso propio.
 
 ### C6 · Edad
 
@@ -80,9 +86,9 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **En este caso**
 
-- Caso 6 (FE conservada en el mayor): Suma rigidez a la de la hipertensión: la FE conservada es la forma más frecuente en mayores.
+- Caso 6 (FE conservada en el mayor): Suma rigidez a la de la hipertensión: la mayoría de los mayores con insuficiencia tienen la FE conservada.
 - Caso 9 (Fibrilación auricular en un ventrículo rígido): Junto a la hipertensión, deja el ventrículo rígido sobre el que actúa la fibrilación.
-- Caso 15 (Control: edad sola): Sola, la presión de llenado se queda en «=»: la edad sola no es una enfermedad.
+- Caso 15 (Control: edad sola): Sola, la presión de llenado se queda en «=», cerca de «↑»: la edad no es una enfermedad, pero deja menos margen.
 
 > ⚠ En personas sanas los péptidos natriuréticos suben algo con la edad: un NT-proBNP algo alto en un mayor no basta para hablar de insuficiencia.
 
@@ -90,11 +96,11 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **Qué es.** Enfermedad renal crónica: los riñones filtran menos.
 
-**Qué hace.** Baja la TFG: sube la creatinina y el potasio, y el riñón retiene más sodio y agua. El NT-proBNP se elimina por el riñón: sube aunque el corazón esté bien.
+**Qué hace.** Baja la TFG: suben la creatinina y el potasio. Al riñón le cuesta más eliminar sodio y agua: sola apenas se nota, pero se suma a la retención del corazón enfermo. El NT-proBNP se elimina por el riñón: sube aunque el corazón esté bien.
 
 **En este caso**
 
-- Caso 12 (Síndrome cardiorrenal): Junto al daño del corazón, empeora la congestión y la creatinina sube mucho. Es el síndrome cardiorrenal.
+- Caso 12 (Síndrome cardiorrenal): Junto al daño del corazón, empeora la congestión (presión de llenado de «↑» a «↑↑») y la creatinina sube mucho. Es el síndrome cardiorrenal.
 - Caso 14 (Control: enfermedad renal sola): Sola, el NT-proBNP sube sin insuficiencia cardíaca. Mira la creatinina antes de leer el NT-proBNP.
 
 ## Mecanismos
@@ -108,7 +114,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 **En este caso**
 
 - Caso 1 (El corazón que falla de golpe): Muy baja: es el daño. El simpático la sostiene un poco.
-- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Aún más baja que en el caso 1: el remodelado empeora el músculo.
+- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Sigue en «↓↓»: el remodelado empeora el músculo, aunque la flecha ya no puede bajar más.
 - Caso 10 (Taquimiocardiopatía): Baja con la frecuencia alta mantenida.
 
 ### M2 · Frecuencia cardíaca
@@ -133,7 +139,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 **En este caso**
 
 - Caso 2 (La compensación): Muy alta: el riñón ha retenido volumen. Aun así el gasto apenas sube.
-- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Al máximo: el ventrículo dilatado del remodelado.
+- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Muy alta: el ventrículo dilatado del remodelado.
 - Caso 5 (Hipertensión mantenida: FE conservada): Normal o algo baja: el ventrículo rígido no se dilata, aunque la presión de llenado esté muy alta.
 - Caso 13 (Control: sal alta en un corazón sano): Sube algo con la sal, y el corazón sano saca más gasto.
 
@@ -141,13 +147,13 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### M4 · Poscarga
 
-**Qué es.** La tensión que tiene que hacer la pared para sacar la sangre. Se sigue con la presión arterial, y la sube mucho la estenosis aórtica.
+**Qué es.** La tensión que tiene que hacer la pared para sacar la sangre. Depende de la presión arterial y, mucho, de lo que abre la válvula aórtica.
 
 **Qué hace.** Más poscarga, menos sale en cada latido: baja el gasto y algo la FEVI. Mantenida, engrosa y endurece la pared. Con el músculo dañado, aunque suba poco, el ventrículo ya no la puede vencer.
 
 **En este caso**
 
-- Caso 5 (Hipertensión mantenida: FE conservada): Sube con la hipertensión.
+- Caso 5 (Hipertensión mantenida: FE conservada): Sube poco. Lo que más cambia es la pared, que se vuelve rígida.
 - Caso 7 (Estenosis aórtica): Muy alta: la válvula estrecha.
 
 ### M5 · Rigidez del ventrículo (función diastólica)
@@ -159,10 +165,10 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 **En este caso**
 
 - Caso 5 (Hipertensión mantenida: FE conservada): Muy alta: la hipertensión de años. Es la base de la FE conservada.
-- Caso 7 (Estenosis aórtica): Alta: la estenosis.
-- Caso 9 (Fibrilación auricular en un ventrículo rígido): Alta: la edad y la hipertensión. Sobre ella actúa la fibrilación.
+- Caso 7 (Estenosis aórtica): Muy alta: la estenosis.
+- Caso 9 (Fibrilación auricular en un ventrículo rígido): Muy alta: la edad y la hipertensión. A ella se suma la fibrilación.
 
-> ⚠ En la FE conservada la presión de la aurícula puede ser normal en reposo y subir con el esfuerzo: la disnea al caminar no es solo falta de forma. El ejercicio supervisado mejora la capacidad funcional (se verá en la fase IC7).
+> ⚠ En la FE conservada la presión de la aurícula puede ser normal en reposo y subir con el esfuerzo: la disnea al caminar no es solo falta de forma. El ejercicio supervisado mejora la capacidad funcional.
 
 ### M6 · Remodelado del ventrículo (dilatación y fibrosis)
 
@@ -175,7 +181,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 - Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Muy alto: el ventrículo dilatado y fibroso.
 - Caso 4 (Insuficiencia con FE reducida leve, compensada): Algo alto, sin el círculo vicioso: las neurohormonas casi están en reposo.
 
-> ⚠ Es lo que frenan algunos fármacos de la insuficiencia con FE reducida (se verá en la fase IC6).
+> ⚠ Es lo que frenan varios fármacos de la insuficiencia con FE reducida.
 
 ### M7 · Péptidos natriuréticos (BNP y ANP)
 
@@ -193,7 +199,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **En este caso**
 
-- Caso 1 (El corazón que falla de golpe): Sube en minutos: sostiene la presión y llena el ventrículo sin que cambie el volumen.
+- Caso 1 (El corazón que falla de golpe): Sube en minutos: sostiene la presión y, al cerrar las venas, llena el ventrículo sin que cambie el volumen.
 - Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Muy alto y mantenido: contribuye al remodelado.
 
 > ⚠ Un error frecuente es pensar que, si hay congestión, es que se ha ganado líquido. No siempre: el simpático cierra las venas y pasa sangre al tórax. Más de la mitad de los ingresos por insuficiencia descompensada llegan sin aumento de peso.
@@ -202,7 +208,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **Qué es.** Enzima del riñón que pone en marcha el sistema renina-angiotensina-aldosterona.
 
-**Qué hace.** Se libera cuando las arterias están poco llenas y llega poca sangre al riñón, y con el simpático. Forma angiotensina II, que estimula la aldosterona.
+**Qué hace.** Se libera cuando las arterias están poco llenas y llega poca sangre al riñón, y con el simpático. Pone en marcha la formación de angiotensina II, que estimula la aldosterona.
 
 **Animación:** renina
 
@@ -213,7 +219,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### M10 · Angiotensina II
 
-**Qué es.** Hormona que se forma en la sangre cuando actúa la renina.
+**Qué es.** Hormona que se forma a partir del angiotensinógeno, por la acción de la renina y de la enzima convertidora.
 
 **Qué hace.** Contrae las arteriolas, estimula la aldosterona y hace reabsorber sodio. Mantenida, favorece el remodelado y la fibrosis del ventrículo.
 
@@ -270,7 +276,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 **En este caso**
 
 - Caso 2 (La compensación): Bajo aunque el volumen extracelular suba: lo retenido se queda detrás del corazón.
-- Caso 13 (Control: sal alta en un corazón sano): Alto: el corazón sano saca el volumen de más y las arterias se llenan.
+- Caso 13 (Control: sal alta en un corazón sano): Sube: el corazón sano saca el volumen de más y las arterias se llenan.
 
 > ⚠ Un error frecuente: «si sobra líquido, el riñón debería eliminarlo». En la insuficiencia el líquido sobra en las venas, el pulmón y los tejidos, pero las arterias están poco llenas porque el gasto es bajo: el riñón retiene.
 
@@ -304,7 +310,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **Qué hace.** Baja con la ADH y cuando el riñón retiene sodio. En días, en la insuficiencia, se orina menos de lo que se bebe: es la retención.
 
-> ⚠ En estado estable sale tanta agua como entra. Una diuresis «=» no dice que el riñón esté bien: mira el volumen extracelular y la natremia.
+> ⚠ En estado estable, si el cuerpo equilibra, sale tanta agua como entra: una diuresis «=» no dice que el riñón esté bien. Mira el volumen extracelular y la natremia. En el caso 3 no equilibra y la diuresis sigue en «↓».
 
 ## Salidas
 
@@ -329,7 +335,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 **En este caso**
 
 - Caso 1 (El corazón que falla de golpe): Aún no cambia: la congestión de minutos no es líquido ganado.
-- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Al máximo: edemas.
+- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Muy alto: edemas marcados.
 
 ### S4 · Gasto cardíaco (GC)
 
@@ -341,9 +347,10 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 - Caso 1 (El corazón que falla de golpe): Muy bajo: es el daño.
 - Caso 4 (Insuficiencia con FE reducida leve, compensada): Casi normal: el volumen de más lo ha recuperado.
-- Caso 6 (FE conservada en el mayor): Baja poco, pero basta para que el perfil salga frío: en reposo, en la FE conservada el gasto apenas baja.
+- Caso 5 (Hipertensión mantenida: FE conservada): Baja poco, pero pasa el corte y el perfil sale frío. Es un límite del simulador: en la clínica, en reposo, la FE conservada suele estar «húmeda y caliente».
+- Caso 6 (FE conservada en el mayor): Baja poco, pero pasa el corte y el perfil sale frío. Es un límite del simulador: en la clínica, en reposo, la FE conservada suele estar «húmeda y caliente».
 
-> ⚠ En la clínica el perfil no se mide con un catéter: se estima explorando. Caliente o frío se mira en la piel, el pulso y la presión; húmedo o seco, en el pulmón, la yugular y los edemas.
+> ⚠ Un gasto bajo no se ve en la presión arterial: mira el caso 1.
 
 ### S5 · Presión de llenado izquierda (congestión pulmonar)
 
@@ -355,10 +362,10 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 - Caso 1 (El corazón que falla de golpe): Sube en minutos sin que cambie el volumen: húmedo y frío.
 - Caso 5 (Hipertensión mantenida: FE conservada): Muy alta con el ventrículo de tamaño normal: el problema es que no se deja llenar.
-- Caso 9 (Fibrilación auricular en un ventrículo rígido): Se dispara: la fibrilación en un ventrículo rígido.
+- Caso 9 (Fibrilación auricular en un ventrículo rígido): Muy alta: la fibrilación se suma a la rigidez.
 - Caso 15 (Control: edad sola): Se queda en «=», cerca de húmedo.
 
-> ⚠ Un error frecuente es pensar que la congestión empieza con los síntomas. La presión de llenado sube días o semanas antes. Los perfiles «seco o húmedo» y «caliente o frío» son los que se usan en la clínica para ordenar la insuficiencia.
+> ⚠ Un error frecuente es pensar que la congestión empieza con los síntomas. La presión de llenado sube días o semanas antes.
 
 ### S6 · Presión venosa (congestión sistémica)
 
@@ -369,7 +376,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 **En este caso**
 
 - Caso 2 (La compensación): Sube, pero menos que la presión de llenado: en días la congestión del cuerpo aún se está formando.
-- Caso 11 (Descompensación por sal): Muy alta: la sal retenida.
+- Caso 11 (Descompensación por sal): Muy alta: el volumen acumulado con la sal.
 
 ### S7 · Resistencia vascular periférica (RVP)
 
@@ -402,6 +409,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **En este caso**
 
+- Caso 1 (El corazón que falla de golpe): Se queda en «=»: la resistencia sube lo que baja el gasto.
 - Caso 5 (Hipertensión mantenida: FE conservada): Alta: es la hipertensión.
 - Caso 7 (Estenosis aórtica): Normal: el obstáculo está antes de las arterias.
 
@@ -411,7 +419,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### A1 · NT-proBNP
 
-**Qué es.** Un fragmento del BNP que se mide en sangre. Sale del ventrículo cuando se estira.
+**Qué es.** Fragmento sin acción que el ventrículo libera junto con el BNP cuando se estira. Se mide en sangre.
 
 **Qué hace.** Sigue a la presión de llenado y a los péptidos. Se elimina sobre todo por el riñón: sube también cuando baja la filtración.
 
@@ -455,72 +463,90 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 **En este caso**
 
-- Caso 12 (Síndrome cardiorrenal): Muy alta: el riñón enfermo y la congestión se suman.
+- Caso 12 (Síndrome cardiorrenal): Muy alta: sobre todo por el riñón enfermo. Es casi la del caso 14.
 
-> ⚠ Un error frecuente: «la creatinina sube por el bajo gasto». En la insuficiencia descompensada pesa más la congestión de las venas.
+> ⚠ Un error frecuente: «la creatinina sube solo por el bajo gasto». En la insuficiencia descompensada pesa más la congestión de las venas del riñón. Límite del simulador: aquí las dos bajan la filtración, pero pesa más la poca perfusión.
 
 ### A5 · Potasio plasmático
 
 **Qué es.** El potasio en sangre.
 
-**Qué hace.** Baja con la aldosterona y sube si cae mucho la filtración. Importa con los fármacos de la insuficiencia (fase IC6).
+**Qué hace.** Baja con la aldosterona y sube si cae mucho la filtración. Importa con los fármacos de la insuficiencia.
 
 **En este caso**
 
+- Caso 3 (El remodelado (insuficiencia con FE reducida, descompensada)): Sube aunque la aldosterona esté muy alta: la filtración ha caído mucho.
 - Caso 14 (Control: enfermedad renal sola): Sube: el riñón filtra menos.
 
 ### A6 · Sodio urinario
 
 **Qué es.** La concentración de sodio en la orina.
 
-**Qué hace.** Baja cuando el riñón retiene sodio y sube cuando lo excreta. Sirve para ver si un diurético hace efecto (fase IC6).
+**Qué hace.** Baja cuando el riñón retiene sodio y sube cuando lo excreta. Sirve para ver si un diurético hace efecto.
 
 **En este caso**
 
 - Caso 2 (La compensación): Baja: el riñón retiene.
+- Caso 11 (Descompensación por sal): «↑↑», como en el caso 13: la sal sale. Lo que cambia es el sodio que ha tenido que acumular el cuerpo.
 - Caso 13 (Control: sal alta en un corazón sano): Muy alto: el corazón sano excreta la sal.
+
+## Ficha del indicador principal
+
+### Perfil hemodinámico
+
+*Indicador principal · se lee solo.* La abren el indicador y «perfil hemodinámico».
+
+**Qué es.** Una forma de ordenar la insuficiencia cardíaca con dos preguntas. ¿Hay congestión? Húmedo o seco. ¿Llega bastante sangre a los tejidos? Caliente o frío. Salen cuatro perfiles.
+
+**Cómo se lee aquí.** El punto va a la derecha cuando sube la presión de llenado y hacia abajo cuando cae el gasto. «Húmedo» empieza donde la presión de llenado pasa a «↑»; «frío», donde el gasto pasa a «↓». En la franja rayada el punto está junto a un corte y la etiqueta añade «cerca de…». Las letras M y D marcan dónde estaba el punto, con las mismas causas, en minutos y en días.
+
+**En la clínica.** No se mide con un catéter: se estima explorando al paciente, buscando signos de congestión y de poca perfusión.
+
+**Se lee con:** Presión de llenado izquierda (congestión pulmonar) (Congestión: el eje horizontal (húmedo o seco)) · Gasto cardíaco (GC) (Perfusión: el eje vertical (caliente o frío))
+
+> ⚠ Límite del simulador: el corte de «frío» es la flecha «↓» del gasto. En la FE conservada (casos 5 y 6) el gasto baja poco y el punto cae en «frío» por poco; en la clínica, en reposo, suele ser «húmedo y caliente». Un perfil «caliente» tampoco es un corazón sano: mira el caso 4.
 
 ## Qué mirar en cada caso
 
 ### 1 · El corazón que falla de golpe
 
-**Qué mirar.** Mira el ventrículo: la banda ámbar es estrecha, se vacía poco (FEVI ↓↓) y cae el gasto. Lo que no sale se queda dentro: la aurícula se tensa y el pulmón empieza a mojarse. El perfil sale húmedo y frío. La presión arterial no baja: las arterias se cierran (resistencia ↑). Todavía no ha cambiado el volumen extracelular: la congestión llega sin ganar líquido. Cambia a «Días».
+**Qué mirar.** Mira el ventrículo: la banda ámbar es estrecha (FEVI ↓↓) y cae el gasto. Lo que no sale se queda dentro: la aurícula se tensa y el pulmón empieza a mojarse. El perfil sale húmedo y frío. La presión arterial media no baja: las arterias se cierran (resistencia ↑). El volumen extracelular aún no ha cambiado: la congestión llega sin ganar líquido. Cambia a «Días».
 
 **La fisiología.** El ventrículo dañado expulsa menos sangre en cada latido: cae el gasto y lo que no sale se queda dentro y sube la presión de llenado. El simpático sube la frecuencia y cierra las arterias y las venas: sostiene la presión y manda más sangre al corazón. Todavía no ha cambiado el volumen.
 
 ### 2 · La compensación
 
-**Qué mirar.** Las mismas causas que el caso 1, días después. El riñón recibe menos sangre y retiene: renina y aldosterona ↑↑, sodio urinario ↓, diuresis ↓. El volumen extracelular sube y el ventrículo se llena más (precarga ↑↑), pero se vacía igual de poco: el gasto apenas se recupera. Lo retenido se queda en la aurícula y el pulmón, y la natremia empieza a bajar. Mira la estela del perfil: de minutos a días el punto se va a la derecha, no hacia arriba.
+**Qué mirar.** Las mismas causas que el caso 1, días después. El riñón recibe menos sangre y retiene: renina y aldosterona ↑↑, sodio urinario ↓, diuresis ↓. El volumen extracelular sube y el ventrículo se llena más (precarga ↑↑), pero se vacía igual de poco: el gasto apenas se recupera. Lo retenido se queda en la aurícula y el pulmón, y la natremia empieza a bajar. Mira la estela del perfil: de minutos (M) a días el punto se va a la derecha, no hacia arriba.
 
 **La fisiología.** El riñón recibe menos sangre y «cree» que falta volumen: retiene sodio y agua. El volumen de más llena el ventrículo (precarga) y, por Frank-Starling, devuelve algo de gasto; con tanto daño, poco. El precio es la congestión.
 
 ### 3 · El remodelado (insuficiencia con FE reducida, descompensada)
 
-**Qué mirar.** El estado estable del mismo daño. Las hormonas, mantenidas, remodelan el ventrículo: la trama de fibrosis llena la pared, se dilata aún más y se contrae peor. El agua y el sodio llegan al tope del simulador: no equilibra, es la insuficiencia descompensada. Edemas a tope, yugular alta, natremia baja por dilución y creatinina alta. Compara con el caso 4.
+**Qué mirar.** El estado estable del mismo daño. Las hormonas, mantenidas, remodelan el ventrículo: la trama de fibrosis llena la pared, se dilata aún más y se contrae peor. No equilibra: el agua y el sodio llegan al tope del simulador y la diuresis sigue baja. Es la insuficiencia descompensada: edemas marcados, yugular alta, natremia baja por dilución y creatinina alta. Compara con el caso 4.
 
 **La fisiología.** Las hormonas que sostenían el gasto, mantenidas, dañan el músculo: el ventrículo se dilata, se vuelve fibroso y se contrae aún peor. Es el círculo vicioso de la insuficiencia con FE reducida.
 
 ### 4 · Insuficiencia con FE reducida leve, compensada
 
-**Qué mirar.** Con menos daño, algo más de volumen basta: el gasto vuelve casi a lo normal y las neurohormonas quedan casi en reposo. El perfil sale húmedo y caliente: la presión de llenado y el NT-proBNP siguen algo altos. Compensada no es curada.
+**Qué mirar.** Con menos daño, algo más de volumen basta: el gasto vuelve casi a lo normal y las neurohormonas quedan casi en reposo. El perfil sale húmedo y caliente: la presión de llenado y el NT-proBNP siguen altos (↑). Compensada no es curada.
 
-**La fisiología.** Con poco daño, un poco más de volumen basta para que el corazón recupere el gasto. La presión de llenado y el NT-proBNP quedan algo altos: la insuficiencia está compensada, no curada.
+**La fisiología.** Con poco daño, un poco más de volumen basta para que el corazón recupere el gasto. La presión de llenado y el NT-proBNP quedan altos: la insuficiencia está compensada, no curada.
 
 ### 5 · Hipertensión mantenida: FE conservada
 
-**Qué mirar.** La pared es gruesa y el ventrículo no es mayor de lo normal: se vacía bien (FEVI =), pero para llenarse necesita más presión. La aurícula está tensa y el pulmón, mojado. NT-proBNP ↑↑ con la FEVI normal: es la insuficiencia con FE conservada. La presión arterial está alta y las arterias, estrechas. Compara con el caso 3: congestión parecida, ventrículo muy distinto.
+**Qué mirar.** La pared es gruesa y el ventrículo no es mayor de lo normal: se vacía bien (FEVI =), pero para llenarse necesita más presión. La aurícula está tensa y el pulmón, mojado. NT-proBNP ↑↑ con la FEVI normal: es la insuficiencia con FE conservada. El gasto baja poco, pero el perfil sale frío: en la clínica suele ser «húmedo y caliente». Cambia a «Días»: la presión arterial ya está alta y aún no hay rigidez ni congestión; tarda años. Compara con el caso 3: congestión parecida, ventrículo muy distinto.
 
 **La fisiología.** La presión alta mantenida engrosa la pared del ventrículo, que se vuelve rígida. Se contrae bien (FEVI normal), pero para llenarse necesita más presión: es la insuficiencia con FE conservada.
 
 ### 6 · FE conservada en el mayor
 
-**Qué mirar.** La edad añade rigidez a la de la hipertensión. Como en el caso 5: pared gruesa, ventrículo de tamaño normal, FEVI normal y la presión de llenado alta. El gasto baja poco: el perfil sale frío por poco. Es la forma más frecuente en mayores.
+**Qué mirar.** La edad añade rigidez a la de la hipertensión: con menos hipertensión que en el caso 5, casi la misma congestión (presión de llenado ↑↑). Pared gruesa, ventrículo de tamaño normal y FEVI normal. El perfil sale frío por poco, como en el caso 5.
 
-**La fisiología.** La edad añade rigidez a la de la hipertensión. El ventrículo se contrae bien y no es mayor de lo normal, pero para llenarse necesita más presión: la FEVI es normal y aun así hay congestión. Es la forma más frecuente en mayores.
+**La fisiología.** La edad añade rigidez a la de la hipertensión. El ventrículo se contrae bien y no es mayor de lo normal, pero para llenarse necesita más presión: la FEVI es normal y aun así hay congestión. La mayoría de los mayores con insuficiencia cardíaca tienen la FE conservada.
 
 ### 7 · Estenosis aórtica
 
-**Qué mirar.** La válvula aórtica está estrecha y el chorro es fino. La pared se engrosa como en la hipertensión, pero las arterias tienen calibre normal y la presión arterial no sube: el obstáculo está antes de ellas. Compara con el caso 5. La presión de llenado y el NT-proBNP están muy altos.
+**Qué mirar.** La válvula aórtica está estrecha: el chorro es estrecho, pero casi igual de largo (gasto =). La pared se engrosa como en la hipertensión, pero las arterias tienen calibre normal y la presión arterial no sube: el obstáculo está antes de ellas. La presión de llenado y el NT-proBNP están muy altos y la FEVI baja algo. Compara con el caso 5.
 
 **La fisiología.** La válvula estrecha obliga al ventrículo a apretar más para sacar la sangre. Se engrosa como en la hipertensión y se llena más para compensar, pero la presión de las arterias no sube: el obstáculo está antes de ellas.
 
@@ -532,31 +558,31 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### 9 · Fibrilación auricular en un ventrículo rígido
 
-**Qué mirar.** La misma fibrilación en un ventrículo rígido (edad e hipertensión). Ese ventrículo necesita la contracción de la aurícula y una diástole larga para llenarse. Sin ellas, la presión de llenado se dispara (↑↑), el pulmón se moja mucho más que en el caso 8 y el gasto cae. Una fibrilación puede descompensar a quien estaba estable.
+**Qué mirar.** La misma fibrilación del caso 8 en un ventrículo rígido (edad e hipertensión). Ese ventrículo ya necesita mucha presión para llenarse (es el caso 6) y depende más de la aurícula. La fibrilación se suma: la presión de llenado pasa de «↑» en el caso 8 a «↑↑» aquí, el pulmón se moja mucho más y el gasto baja. Mantenida, además, baja algo la FEVI, como en el caso 10. Solo en «Estado estable»: la rigidez tarda años y en «Minutos» y «Días» este caso es igual que el 8.
 
-**La fisiología.** Un ventrículo rígido necesita la contracción de la aurícula y tiempo para llenarse. La fibrilación le quita las dos cosas: el gasto cae y la presión de llenado se dispara. Una fibrilación puede descompensar a quien estaba estable.
+**La fisiología.** Un ventrículo rígido necesita la contracción de la aurícula y tiempo para llenarse. La fibrilación le quita las dos cosas: el gasto baja y la presión de llenado sube aún más. Una fibrilación puede descompensar a quien estaba estable.
 
 ### 10 · Taquimiocardiopatía
 
-**Qué mirar.** La fibrilación mantenida, en estado estable: la frecuencia alta durante semanas baja la contractilidad y la FEVI (taquimiocardiopatía). La presión de llenado sube y el NT-proBNP también. El modelo no ve la dilatación de esta miocardiopatía: el tamaño del ventrículo casi no cambia.
+**Qué mirar.** La fibrilación mantenida, en estado estable: la frecuencia alta durante semanas baja la contractilidad y la FEVI (taquimiocardiopatía). La presión de llenado sube y el NT-proBNP también. El modelo no ve la dilatación de esta miocardiopatía: el tamaño del ventrículo casi no cambia. El gasto se queda en «=»: húmedo y caliente.
 
 **La fisiología.** Una frecuencia rápida durante semanas debilita el ventrículo (taquimiocardiopatía). Al controlar la frecuencia o el ritmo, se recupera.
 
 ### 11 · Descompensación por sal
 
-**Qué mirar.** La insuficiencia compensada del caso 4 con la sal alta. El corazón no la excreta: se queda como volumen, el ventrículo se llena mucho y suben la presión de llenado y la venosa. Edemas a tope y sodio en el tope del simulador. El gasto se mantiene: el perfil sale húmedo y caliente. Es una causa frecuente de ingreso. Compara con el caso 13.
+**Qué mirar.** La insuficiencia compensada del caso 4 con la sal alta. Mira el sodio urinario: ↑↑, como en el control (caso 13). La sal acaba saliendo, pero solo cuando el cuerpo ha acumulado mucho sodio: llega al tope del simulador. Ese volumen llena mucho el ventrículo y sube la presión de llenado y la venosa: edemas marcados. El gasto se mantiene: húmedo y caliente. Compara con el caso 13.
 
-**La fisiología.** Con el corazón enfermo, la sal de más no se excreta: se queda como volumen, sube la presión de llenado y aparece la congestión. Es una causa frecuente de ingreso.
+**La fisiología.** Con el corazón enfermo, la sal de más solo se excreta cuando el cuerpo ha acumulado mucho sodio y volumen: sube la presión de llenado y aparece la congestión. Saltarse la dieta o la medicación es un desencadenante frecuente de ingreso.
 
 ### 12 · Síndrome cardiorrenal
 
-**Qué mirar.** El riñón enfermo se suma al daño del corazón: retiene más sodio y agua, y la congestión de las venas lo empeora. La creatinina sube mucho, también el potasio. El NT-proBNP sube por el corazón y por el riñón. Compara con el caso 14.
+**Qué mirar.** El riñón enfermo se suma al daño del corazón: la presión de llenado pasa de «↑» (caso 4) a «↑↑». La creatinina y el potasio suben, sobre todo por el riñón: son casi los del caso 14. El NT-proBNP sube por el corazón y por el riñón. Compara con los casos 4 y 14.
 
-**La fisiología.** El riñón enfermo retiene más sodio y agua, y la congestión de las venas lo empeora a su vez. La creatinina sube por las dos cosas, y el NT-proBNP también por el riñón.
+**La fisiología.** El riñón enfermo retiene más sodio y agua, y la congestión de las venas lo empeora a su vez. La creatinina sube sobre todo por el riñón enfermo, y el NT-proBNP, por el corazón y por el riñón.
 
 ### 13 · Control: sal alta en un corazón sano
 
-**Qué mirar.** Control: la sal alta en un corazón sano. Sube algo el volumen, el ventrículo se llena un poco más y el gasto sube: las arterias se llenan y el riñón excreta la sal (sodio urinario ↑↑). La renina y la aldosterona bajan. La presión de llenado casi no cambia: el perfil sale seco y caliente.
+**Qué mirar.** Control: la sal alta en un corazón sano. Sube algo el volumen, el ventrículo se llena un poco más y el gasto sube: las arterias se llenan y el riñón excreta la sal (sodio urinario ↑↑). La renina y la aldosterona bajan. El sodio del cuerpo sube poco y la presión de llenado casi no cambia: seco y caliente.
 
 **La fisiología.** En un corazón sano, la sal de más sube un poco el volumen y la precarga; el gasto sube, las arterias se llenan y el riñón la excreta. La presión de llenado apenas cambia.
 
@@ -576,9 +602,9 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 - **Subtítulo:** Simulador de la insuficiencia cardíaca: la bomba, la congestión y el riñón · modelo cualitativo
 - **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera respuesta: el simpático sostiene la presión. «Días», lo que retiene el riñón. «Estado estable», el remodelado del ventrículo. Mira dónde cae el punto en el perfil hemodinámico: húmedo o seco, caliente o frío.
-- **Cómo leer la vista:** El ventrículo izquierdo, en corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. La presión de llenado se ve en la aurícula, que se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. El chorro de la válvula aórtica es el gasto. En la pantalla ancha se ven además las arterias (su calibre es la resistencia), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o con la animación reducida del sistema, todo esto se lee igual sin el latido.
+- **Cómo leer la vista:** El ventrículo izquierdo, en corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. La presión de llenado se ve en la aurícula, que se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. El chorro de la válvula aórtica: su largo es el gasto; su ancho, lo que abre la válvula. En la pantalla ancha se ven además las arterias (su calibre es la resistencia), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, todo se lee igual sin el latido.
 - **Nota bajo la vista:** **Grande no es lo mismo que congestionado.** El tamaño del ventrículo es su volumen; la congestión es su presión. Un ventrículo rígido puede tener la presión alta sin ser grande (casos 5 y 6). Las flechas son cualitativas: no son cifras de la ecografía ni de un catéter.
-- **Lo que muestra la vista:** Tamaño del ventrículo (precarga) · Cuánto se vacía (banda ámbar) (FEVI) · Grosor de la pared (rigidez) · Trama de la pared (remodelado) · Aurícula y líquido en el pulmón (presión de llenado) · Chorro de la válvula (gasto cardíaco) · Calibre de las arterias (resistencia) · Columna de la yugular (presión venosa) · Edema de los tobillos (vol. extracelular) · Ritmo (frecuencia cardíaca)
+- **Lo que muestra la vista:** Tamaño del ventrículo (precarga) · Cuánto se vacía (banda ámbar) (FEVI) · Grosor de la pared (rigidez) · Trama de la pared (remodelado) · Aurícula y líquido en el pulmón (presión de llenado) · Largo del chorro (gasto cardíaco) · Calibre de las arterias (resistencia) · Columna de la yugular (presión venosa) · Edema de los tobillos (vol. extracelular) · Ritmo (frecuencia cardíaca)
 - **Preguntas de la hoja de trabajo:**
   1. ¿El problema es que el ventrículo no se vacía, que no se llena o los dos? ¿Qué lo delata en la FEVI y en el tamaño del ventrículo?
   2. ¿En qué cuadrante del perfil está el paciente? ¿Qué signos de congestión y de bajo gasto buscarías en la exploración?
