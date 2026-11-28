@@ -1,6 +1,6 @@
 import { casoDelEnlace } from './caso-enlace';
-import { avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, reposoSinEntrenamiento, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
-import { aplicarVariantes, flecha, simular, tieneHoras, varianteDe, type Resultado } from '../motor/motor';
+import { avisoCetonas, avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoHipoglucemia, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, reposoSinEntrenamiento, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
+import { aplicarVariantes, flecha, simular, tieneHoras, tratamientosSoloEnHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Estado, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
@@ -557,6 +557,8 @@ function datosFicha(pregunta: string): DatosFicha {
   // Fase IC6c: el aviso de potasio alto y la nota de tope de «Horas», también en la ficha de estudio.
   const potasio = avisoPotasioAlto(reglasAvisos, entradas(), v);
   if (potasio) avisos.unshift({ titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' });
+  // Fase G6c: la hipoglucemia y las cetonas, también en la ficha de estudio.
+  avisos.unshift(...avisosCombustible(v).map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel })));
   // Fase IC7c: los avisos de la sesión de ejercicio, también en la ficha de estudio.
   avisos.unshift(...avisosSesion().map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel })));
   const tope = notaTopeHoras();
@@ -653,6 +655,23 @@ const abrirFicha = (id: string) =>
     ocultarCausas: enReto(),
   });
 
+/**
+ * Fase N6c: tratamientos que solo actúan en «Horas» (los sueros: todas sus
+ * relaciones acaban ahí). Fase G6c (J1): la regla del motor,
+ * `tratamientosSoloEnHoras` (los `modula` no cuentan), la misma que decide qué va
+ * encima de la partida.
+ */
+const soloHorasModelo = tratamientosSoloEnHoras(modelo);
+const soloHoras = new Set(ordenFarmacos.filter((id) => conHoras && soloHorasModelo.has(id)));
+/**
+ * Fase G6c (J1 y J29 de docs/glucemia/revision-g6-fable.md): en «Horas», los
+ * tratamientos de base van en la partida (con `horas.tratamientosEnPartida`) y
+ * los desencadenantes (la comida y el estrés) empiezan ahora: su pastilla lo dice.
+ */
+const enPartidaHoras = new Set(conHoras && modelo.horas?.tratamientosEnPartida && textosTema.horas?.enPartida ? ordenFarmacos.filter((id) => !soloHoras.has(id)) : []);
+const empiezanAhora = new Set(conHoras && textosTema.horas?.empiezaAhora ? modelo.horas?.desencadenantes ?? [] : []);
+const enHorasAhora = () => escala === 'horas' && !enSesion();
+
 // --- Causas ---
 const mandos = new Map<string, Mando>();
 for (const id of ordenCausas) {
@@ -669,6 +688,8 @@ for (const id of ordenCausas) {
       () => (enReto() ? alternarRespuesta(id) : abrirFicha(id)),
       {
         de: (v) => {
+          // Fase G6c (J29): en «Horas», la comida y el estrés empiezan ahora (encima de la partida).
+          if (empiezanAhora.has(id) && enHorasAhora() && v !== 0) return { texto: textosTema.horas!.empiezaAhora!, tipo: 'farmaco' };
           const f = frecuenciaDe(nodo(id), v);
           return f && f !== 'comun' ? { texto: reglasAvisos.frecuencia[f].pastilla, tipo: f } : undefined;
         },
@@ -678,13 +699,6 @@ for (const id of ordenCausas) {
   );
 }
 // --- Fármacos (fase 4): mandos de acero con su rueda de dosis ---
-/** Fase N6c: tratamientos que solo actúan en «Horas» (los sueros: todas sus relaciones acaban ahí). */
-const soloHoras = new Set(
-  ordenFarmacos.filter((id) => {
-    const salen = modelo.relaciones.filter((r) => r.origen === id);
-    return conHoras && salen.length > 0 && salen.every((r) => r.tipo === 'suma' && r.hasta === 'horas');
-  }),
-);
 const mandosFarmaco = new Map<string, Mando>();
 for (const id of ordenFarmacos) {
   const m = crearMando(
@@ -704,7 +718,9 @@ for (const id of ordenFarmacos) {
     () => abrirFicha(id),
     soloHoras.has(id)
       ? { de: () => ({ texto: textosTema.horas!.soloHoras, tipo: 'farmaco' }), titulo: textosTema.horas!.soloHorasFuera }
-      : { de: () => ({ texto: farmacosVista[id].pastilla, tipo: 'farmaco' }), titulo: 'Dónde actúa' },
+      : enPartidaHoras.has(id)
+        ? { de: () => ({ texto: enHorasAhora() ? textosTema.horas!.enPartida! : farmacosVista[id].pastilla, tipo: 'farmaco' }), titulo: 'Dónde actúa; en «Horas», va en la partida: el paciente ya lo tomaba' }
+        : { de: () => ({ texto: farmacosVista[id].pastilla, tipo: 'farmaco' }), titulo: 'Dónde actúa' },
   );
   m.raiz.classList.add('farmaco');
   mandosFarmaco.set(id, m);
@@ -727,6 +743,9 @@ function notaTopeHoras(): Interaccion | undefined {
 }
 function pintarSoloHoras() {
   const fuera = escala !== 'horas' || enSesion();
+  // Fase G6c (J1, J29): «en la partida» y «empieza ahora», solo en «Horas».
+  for (const id of enPartidaHoras) mandosFarmaco.get(id)?.repintarPastilla();
+  for (const id of empiezanAhora) mandos.get(id)?.repintarPastilla();
   let alguno = false;
   for (const id of soloHoras) {
     const inactivo = fuera && farmacos[id] !== 0;
@@ -748,6 +767,21 @@ quitarTratamiento.addEventListener('click', () => {
   for (const m of mandosFarmaco.values()) m.poner(0);
   actualizar();
 });
+
+/**
+ * Fase G6c (J15 y J16 de docs/glucemia/revision-g6-fable.md): los avisos del
+ * combustible. La hipoglucemia con un fármaco que la da (dos grados; el segundo,
+ * «importante», no «grave») y, después, las cetonas (la cetosis con un iSGLT2,
+ * de precaución; la cetoacidosis y la euglucémica, que leen el mapa).
+ */
+function avisosCombustible(v: Record<string, number>): Interaccion[] {
+  const lista: Interaccion[] = [];
+  const hipo = avisoHipoglucemia(reglasAvisos, entradas(), v);
+  if (hipo) lista.push({ id: 'hipoglucemia', todas: [], titulo: hipo.titulo, texto: hipo.texto, nivel: hipo.nivel === 'importante' ? 'contraindicado' : 'precaucion' });
+  const cet = avisoCetonas(reglasAvisos, entradas(), v);
+  if (cet) lista.push({ id: `cetonas-${cet.tipo}`, todas: [], titulo: cet.titulo, texto: cet.texto, nivel: cet.tipo === 'cetosis-isglt2' ? 'precaucion' : 'contraindicado' });
+  return lista;
+}
 
 /**
  * Fase IC7c: avisos de la sesión de ejercicio (X17–X20): la sesión (o el
@@ -2085,10 +2119,13 @@ function actualizar() {
   const sesionAvisos = enReto() || avisoRapido || ejercicioHipo ? [] : avisosSesion();
   const potasio = enReto() || avisoRapido || ejercicioHipo ? undefined : avisoPotasioAlto(reglasAvisos, entradas(), v);
   const potasioAviso: Interaccion | undefined = potasio && { id: 'potasioAlto', todas: [], titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' };
+  // Fase G6c (J15, J16): hipoglucemia y cetonas de la glucemia; primero la hipoglucemia (es lo que se trata en el momento).
+  const avisosGlucemia = enReto() || avisoRapido || ejercicioHipo ? [] : avisosCombustible(v);
+  const extras = [...sesionAvisos, ...(potasioAviso ? [potasioAviso] : []), ...avisosGlucemia];
   const avisoCelula: Interaccion | undefined = avisoRapido ?? (ejercicioHipo && {
     id: 'hiponatremiaEjercicio', todas: [], titulo: ejercicioHipo.titulo, texto: ejercicioHipo.texto, nivel: 'contraindicado',
-  }) ?? sesionAvisos[0] ?? potasioAviso;
-  for (const a of [...sesionAvisos.slice(1), ...(sesionAvisos.length && potasioAviso ? [potasioAviso] : [])].reverse()) interacciones.unshift(a);
+  }) ?? extras[0];
+  for (const a of extras.slice(1).reverse()) interacciones.unshift(a);
   // Fase IC6c (J1): en «Horas», desde el tope el tratamiento intravenoso no se ve; la nota lo dice.
   const tope = enReto() ? undefined : notaTopeHoras();
   if (tope) interacciones.unshift(tope);

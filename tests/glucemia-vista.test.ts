@@ -43,7 +43,7 @@ describe('lo que el dibujo tiene que distinguir', () => {
       const fuera = dibujo(2, e);
       expect(fuera.intestino.wSalida, e).toBe(0);
       expect(fuera.intestino.comidaFantasma, e).toBe(true);
-      expect(fuera.rotulos.intestino[1], e).toBe('comida: solo en Minutos');
+      expect(fuera.rotulos.intestino[1], e).toBe('comida: en Minutos y Horas');
     }
   });
 
@@ -173,6 +173,12 @@ describe('rótulos: caben en su banda y no se pisan (como la IC9)', () => {
     ...m.casos.flatMap((c) => (['minutos', 'dias', 'estable'] as const).map((e) => dibujo(c.id, e))),
     calcularDibujo(simular(m, { deficitInsulina: 1, estresAgudo: 1, caidaFiltracion: 1, resistenciaInsulina: 1 }, 'estable').valores, { deficitInsulina: 1, estresAgudo: 1, caidaFiltracion: 1, resistenciaInsulina: 1 }, 'estable'),
     calcularDibujo(simular(m, { ayuno: 1 }, 'minutos').valores, { ayuno: 1 }, 'minutos'),
+    // Fase G6c: los casos en «Horas» y la jeringa con lo más largo del páncreas.
+    ...m.casos.filter((c) => c.esperado.some((e) => e.escala === 'horas')).map((c) => {
+      const e = { ...c.causas, ...c.farmacos };
+      return calcularDibujo(simular(m, e, 'horas').valores, e, 'horas');
+    }),
+    calcularDibujo(simular(m, { deficitInsulina: 0.6, insulinaBasal: 0.5, insulinaRapida: 1, glucagonRescate: 1, glucosaIV: 1, glucosaOral: 1 }, 'horas').valores, { deficitInsulina: 0.6, insulinaBasal: 0.5, insulinaRapida: 1, glucagonRescate: 1, glucosaIV: 1, glucosaOral: 1 }, 'horas'),
     calcularDibujo(simular(m, { comida: 0.5, estresAgudo: 1, resistenciaInsulina: 1 }, 'minutos').valores, { comida: 0.5, estresAgudo: 1, resistenciaInsulina: 1 }, 'minutos'),
   ];
   const pisa = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

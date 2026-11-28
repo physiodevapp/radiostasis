@@ -20,6 +20,8 @@ export interface Mando {
   ponerVariante(texto: string | null): void;
   /** Fase N8: en el reto, el extremo elegido como respuesta («Diabetes insípida central»); null lo quita. */
   ponerRespuesta(texto: string | null): void;
+  /** Fase G6c: vuelve a pintar la pastilla (su texto depende de la escala: «en la partida», «empieza ahora»). */
+  repintarPastilla(): void;
 }
 
 const redondear = (v: number, paso: number) => Math.round(v / paso) * paso;
@@ -452,5 +454,5 @@ export function crearMando(
     textoRespuesta.textContent = texto ?? '';
   }
 
-  return { raiz, poner: (v) => fijar(v, false), ponerVariante, ponerRespuesta };
+  return { raiz, poner: (v) => fijar(v, false), ponerVariante, ponerRespuesta, repintarPastilla: pintarFrecuencia };
 }

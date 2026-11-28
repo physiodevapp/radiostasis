@@ -115,7 +115,7 @@ export type VistaCentralTema =
   | { tipo: 'glucemia'; notasEscala: Partial<Record<Escala, string>>; leyenda: { forma: FormaLeyenda; texto: string }[] };
 
 /** Formas de la leyenda de la vista de la glucemia. */
-export type FormaLeyenda = 'glucosa' | 'cetonas' | 'insulina' | 'glucagon' | 'acidos' | 'incretinas' | 'resiste' | 'reloj';
+export type FormaLeyenda = 'glucosa' | 'cetonas' | 'insulina' | 'glucagon' | 'acidos' | 'incretinas' | 'resiste' | 'reloj' | 'inyeccion';
 
 /** Ficha de interfaz del indicador principal (revisión de la IC5, P1). */
 export interface FichaIndicador {

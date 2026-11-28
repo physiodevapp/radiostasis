@@ -4,10 +4,10 @@ import { h, idUnico, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
 import {
-  calcularDibujo, COL, DISPOSICION, f1, HEMATIES, PIEZA, PIEZAS, PUERTO, ranurasTronco, repartoTronco, SITIO,
+  cajaInyeccion, calcularDibujo, COL, DISPOSICION, f1, HEMATIES, PIEZA, PIEZAS, PUERTO, ranurasTronco, repartoTronco, SITIO,
   type DibujoGlucemia, type Disposicion, type IdPieza,
 } from './calculo';
-import { aLoLargo, cruz, piezaGrasa, piezaHigado, piezaIntestino, piezaMusculo, piezaPancreas, piezaRinon, reloj, rombo, type Flujo, type Ids, type Pieza } from './piezas';
+import { aLoLargo, cruz, hex, tri, piezaGrasa, piezaHigado, piezaIntestino, piezaMusculo, piezaPancreas, piezaRinon, reloj, rombo, type Flujo, type Ids, type Pieza } from './piezas';
 
 /**
  * Vista «el combustible» de la glucemia (fase G5, diseño de la G4:
@@ -51,6 +51,11 @@ function muestra(forma: FormaLeyenda): SVGSVGElement {
       s('rect', { x: 1.5, y: 3, width: 13, height: 10, rx: 2, fill: 'none', stroke: COL.texto2, 'stroke-dasharray': '3 2' }),
       s('path', { d: 'M3 12L8 4M7 13L13 4', stroke: COL.texto2, 'stroke-width': 1.6 })),
     reloj: () => reloj(8, 8, 6),
+    // Fase G6c: la jeringa de lo que se inyecta.
+    inyeccion: () => s('g', {},
+      s('path', { d: 'M1 8H5', stroke: COL.texto2, 'stroke-width': 1.2 }),
+      s('rect', { x: 5, y: 5, width: 7, height: 6, rx: 1, fill: 'none', stroke: COL.texto2, 'stroke-width': 1.2 }),
+      s('path', { d: 'M12 8H15M15 5.5V10.5', stroke: COL.texto2, 'stroke-width': 1.3 })),
   };
   return s('svg', { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': 'true', class: 'gl-muestra' }, formas[forma]());
 }
@@ -90,6 +95,22 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
     // Cada número de cruces tiene su reparto a lo largo del carril; se crean las cinco posibles de cada uno.
     const cruces = [1, 2, 3, 4, 5].map((n) => s('g', {}, ...aLoLargo(n, x + 24, yIa - 4, x + 24, yIb + 14).map(([px, py]) => s('path', { d: cruz(px, py, 2.8), stroke: COL.incretina, 'stroke-width': 1.6 }))));
     const acidosN = [0, 1, 2, 3, 4, 5, 6].map((n) => aLoLargo(n, x + 4, yAGa - 6, x + 4, yAGb + 14));
+    // Fase G6c (duda 1 de vista-g4.md): la jeringa de lo que se inyecta, por el carril derecho, bajo el páncreas.
+    // Lo inyectado entra sin pasar por el islote: hexágonos (insulina), triángulos (glucagón) o círculos (glucosa).
+    const { x: xp, y: yp } = cajaInyeccion(D).punta;
+    const jeringa = s('g', { class: 'gl-inyeccion' },
+      s('path', { d: `M${xp} ${yp}H${xp + 10}`, stroke: COL.texto2, 'stroke-width': 1.2 }),
+      s('rect', { x: xp + 10, y: yp - 3.5, width: 16, height: 7, rx: 1.5, fill: COL.fondo, stroke: COL.texto2, 'stroke-width': 1.2 }),
+      s('path', { d: `M${xp + 26} ${yp}H${xp + 32}M${xp + 32} ${yp - 3}V${yp + 3}`, stroke: COL.texto2, 'stroke-width': 1.4 }),
+    );
+    const huecos = [0, 1, 2].map((i) => {
+      const cx = xp - 5 - 7 * i;
+      return {
+        insulina: s('path', { d: hex(cx, yp, 3.2), fill: COL.insulina, stroke: COL.fondo, 'stroke-width': 0.8 }),
+        glucagon: s('path', { d: tri(cx, yp, 3.4), fill: COL.glucagon, stroke: COL.fondo, 'stroke-width': 0.8 }),
+        glucosa: s('circle', { cx, cy: yp, r: 2.8, fill: COL.glucosa, stroke: COL.fondo, 'stroke-width': 0.8 }),
+      };
+    });
     const g = s('g', {},
       pared,
       ...hematies.map((x) => x.g),
@@ -98,6 +119,8 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
       ...acidos,
       carrilIncretinas,
       ...cruces,
+      jeringa,
+      ...huecos.flatMap((h) => [h.insulina, h.glucagon, h.glucosa]),
     );
     return {
       g,
@@ -119,6 +142,8 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
         });
         ver(carrilIncretinas, d.carriles.incretinas > 0);
         cruces.forEach((c, i) => ver(c, i + 1 === d.carriles.incretinas));
+        ver(jeringa, d.inyeccion.visible);
+        huecos.forEach((h, i) => (['insulina', 'glucagon', 'glucosa'] as const).forEach((k) => ver(h[k], d.inyeccion.contenido[i] === k)));
       },
     };
   };

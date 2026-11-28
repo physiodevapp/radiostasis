@@ -119,6 +119,13 @@ export interface DibujoGlucemia {
   musculo: { abiertas: number; wEntrada: number; tEntrada: number; insulina: number; resistencia: number };
   rinon: { nivel: number; rebosa: boolean; wRebose: number; tRebose: number; gotas: number; glucosaEnOrina: boolean; apagados: number; rayos: number; cortisol: number; relojCortisol: boolean };
   carriles: { acidos: number; incretinas: number };
+  /**
+   * Fase G6c (duda 1 de docs/glucemia/vista-g4.md): la entrada de lo que se
+   * inyecta (la insulina basal y, en «Horas», la rápida, el glucagón de rescate y
+   * la glucosa por vena) por el carril derecho del tronco, entre el páncreas y el
+   * intestino, sin pasar por el islote. `contenido`: una forma por cada cosa.
+   */
+  inyeccion: { visible: boolean; contenido: ('insulina' | 'glucagon' | 'glucosa')[] };
   /** Rótulos fuera de las piezas: la cabecera de la sangre y tres líneas por pieza (vacías si no hay nada que decir). */
   rotulos: { cabecera: string } & Record<IdPieza, [string, string, string]>;
   /** Texto para el lector de pantalla, con las flechas en palabras. */
@@ -172,15 +179,26 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
     insulina: ranuras4(ins), glucagon: ranuras4(glucag), resistencia: f1(0.85 * resist),
   };
 
-  const comidaActiva = escala === 'minutos' ? comida : 0;
+  // Fase G6c: la comida actúa en «Minutos» y en «Horas» (497 y 498); la glucosa oral, solo en «Horas», entra por el mismo sitio.
+  const enHoras = escala === 'horas';
+  const comidaActiva = escala === 'minutos' || enHoras ? comida : 0;
+  const glucosaOral = enHoras ? rueda('glucosaOral') : 0;
+  const entraPorBoca = Math.max(comidaActiva, glucosaOral);
+  const DOSIS = 0.02;
+  const contenido: DibujoGlucemia['inyeccion']['contenido'] = [];
+  if (rueda('insulinaBasal') > DOSIS || (enHoras && rueda('insulinaRapida') > DOSIS)) contenido.push('insulina');
+  if (enHoras && rueda('glucagonRescate') > DOSIS) contenido.push('glucagon');
+  if (enHoras && rueda('glucosaIV') > DOSIS) contenido.push('glucosa');
+  const inyeccion = { visible: contenido.length > 0, contenido };
+  const insulinaInyectada = contenido.includes('insulina');
   const pancreas = { betaVivas: Math.round(8 * (1 - deficit)), insulina: ranuras4(secr), glucagon: ranuras4(glucag), incretinas: comidaActiva };
   const intestino = {
     comidaActiva,
-    comidaFantasma: comida >= CORTE.activa && escala !== 'minutos',
+    comidaFantasma: comida >= CORTE.activa && escala !== 'minutos' && !enHoras,
     ayunoActivo: ayuno >= CORTE.activa && escala !== 'minutos',
     bocados: Math.round(10 * comida),
-    wSalida: comidaActiva > 0.02 ? f1(0.8 + 5 * comidaActiva) : 0,
-    tSalida: periodo(comidaActiva * 2 - 1),
+    wSalida: entraPorBoca > 0.02 ? f1(0.8 + 5 * entraPorBoca) : 0,
+    tSalida: periodo(entraPorBoca * 2 - 1),
     wIncretinas: comidaActiva > 0.02 ? f1(1 + 2.5 * comidaActiva) : 0,
   };
   const ayunoFantasma = ayuno >= CORTE.activa && escala === 'minutos';
@@ -204,7 +222,8 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
   if (comidaActiva >= CORTE.activa) {
     int2 = `entra glucosa ${F(comidaActiva)}`;
     int3 = 'incretinas al páncreas';
-  } else if (intestino.comidaFantasma) int2 = 'comida: solo en Minutos';
+  } else if (glucosaOral >= CORTE.activa) int2 = 'glucosa por boca';
+  else if (intestino.comidaFantasma) int2 = 'comida: en Minutos y Horas';
   else if (intestino.ayunoActivo) int2 = 'en ayuno: no entra nada';
   else if (ayunoFantasma) int2 = 'ayuno: desde Días';
   const resiste = resist >= CORTE.activa;
@@ -215,7 +234,14 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
     cabecera,
     // V2 de la revisión de la G5: la cetogénesis solo sale en «↑» o más; las cetonas no bajan de lo normal.
     higado: ['Hígado', `sale glucosa ${F(phg)}`, `glucógeno ${F(glucogeno)}${cetog >= CORTE.activa ? ` · cetonas ${F(cetog)}` : ''}`],
-    pancreas: ['Páncreas (islote)', `insulina ${F(secr)} · glucagón ${F(glucag)}`, deficit >= CORTE.activa ? (pancreas.betaVivas === 0 ? 'sin células β' : 'faltan células β') : ''],
+    // G6c: la insulina inyectada no sale del islote; el rótulo lo dice junto a las células β.
+    pancreas: ['Páncreas (islote)', `insulina ${F(secr)} · glucagón ${F(glucag)}`,
+      deficit >= CORTE.activa
+        ? insulinaInyectada
+          // Más corto con la inyección: cabe en la banda del móvil (180 px a 13 px).
+          ? (pancreas.betaVivas === 0 ? 'sin células β · inyectada' : 'pocas células β · inyectada')
+          : (pancreas.betaVivas === 0 ? 'sin células β' : 'faltan células β')
+        : insulinaInyectada ? 'insulina inyectada' : ''],
     intestino: ['Intestino', int2, int3],
     // D1 de la revisión de la G5: «resiste» delante, como en el músculo (el sujeto es la grasa).
     grasa: ['Grasa', `ácidos grasos ${F(lip)}`, `${resiste ? 'resiste · ' : ''}insulina ${F(ins)}`],
@@ -227,12 +253,14 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
     ],
   };
   const NOMBRE: Record<IdPieza, string> = { higado: 'Hígado', pancreas: 'Páncreas', grasa: 'Grasa', intestino: 'Intestino', musculo: 'Músculo', rinon: 'Riñón y suprarrenal' };
+  const QUE: Record<DibujoGlucemia['inyeccion']['contenido'][number], string> = { insulina: 'insulina', glucagon: 'glucagón', glucosa: 'glucosa' };
   const aria = enPalabrasRotulo([
     cabecera,
+    ...(inyeccion.visible ? [`Se inyecta ${contenido.map((c) => QUE[c]).join(', ')}`] : []),
     ...PIEZAS.map((p) => [NOMBRE[p], ...rotulos[p].slice(1).filter(Boolean)].join(', ')),
   ].join('. ') + '.');
   return {
-    escala, sangre, higado, pancreas, intestino, grasa, musculo, rinon, carriles, rotulos, aria,
+    escala, sangre, higado, pancreas, intestino, grasa, musculo, rinon, carriles, inyeccion, rotulos, aria,
     resumen: `glucosa ${F(g)} · cetonas ${F(k)} · insulina ${F(ins)}`,
   };
 }
@@ -296,11 +324,24 @@ export function cajasRotulos(D: Disposicion, rotulos: DibujoGlucemia['rotulos'])
   return cajas;
 }
 
-/** Caja de cada pieza y del tronco en una disposición. */
+/**
+ * Fase G6c: la jeringa de lo que se inyecta, en el carril derecho del tronco,
+ * justo bajo el páncreas (en el móvil, por encima del rótulo del intestino).
+ * `x`, `y`: la punta de la aguja, dentro del tronco.
+ */
+export function cajaInyeccion(D: Disposicion) {
+  const x = D.tronco.x + D.tronco.w;
+  const y = D.piezaY(0) + PIEZA.h + 4;
+  return { id: 'inyeccion', x: x - 8, y: y - 4, w: 34, h: 8, punta: { x: x - 8, y } };
+}
+
+/** Caja de cada pieza, del tronco y de la jeringa en una disposición. */
 export function cajasPiezas(D: Disposicion) {
+  const { punta, ...iny } = cajaInyeccion(D);
   return [
     ...PIEZAS.map((p) => ({ id: p, x: D.col[SITIO[p].col], y: D.piezaY(SITIO[p].fila), w: PIEZA.w, h: PIEZA.h })),
     { id: 'tronco', x: D.tronco.x, y: D.piezaY(0) - 6, w: D.tronco.w, h: D.piezaY(2) + PIEZA.h - D.piezaY(0) + 12 },
+    iny,
   ];
 }
 

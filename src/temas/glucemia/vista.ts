@@ -64,7 +64,7 @@ export const textos: TextosTema = {
     apartados: [
       { titulo: 'Qué es', texto: 'Dos analíticas en un plano: la glucemia y las cetonas de la sangre. Ordena el combustible con dos preguntas: ¿la glucosa está alta, normal o baja? ¿Hay cetosis? Un tercer dato, el bicarbonato, dice si la cetosis acidifica la sangre.' },
       { titulo: 'Cómo se lee aquí', texto: 'El punto va a la derecha cuando sube la glucemia y hacia arriba cuando suben las cetonas. Los cortes son los de la flecha «↑» o «↓» del simulador, no cifras de laboratorio. Por eso «hiperglucemia» aquí es solo «glucosa en ↑»: también sale en el sano después de comer.\n\nEn la franja rayada el punto está junto a un corte y la etiqueta añade «cerca de…». Un anillo discontinuo alrededor del punto es la cetoacidosis: cetonas altas y bicarbonato bajo. La muesca ámbar «riñón» es el umbral del riñón: desde ahí la glucosa pasa a la orina. Es la raya del rebosadero del dibujo.\n\nLa cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen dónde estaba el punto antes con las mismas causas: «M» en minutos, «D» en días; «M·D» si coinciden. En «Minutos» las cetonas aún no suben: tardan horas.' },
-      { titulo: 'En la clínica', texto: 'La cetosis del ayuno es fisiológica: lo que la separa de la cetoacidosis es el bicarbonato, no las cetonas solas. La cetoacidosis de la diabetes suele llevar la glucosa muy alta.' },
+      { titulo: 'En la clínica', texto: 'La cetosis del ayuno es fisiológica: lo que la separa de la cetoacidosis es el bicarbonato, no las cetonas solas. La cetoacidosis de la diabetes suele llevar la glucosa muy alta; con un iSGLT2, o con poca insulina y sin comer, puede llevarla poco alta o normal (euglucémica): el mapa la llama «Cetoacidosis con la glucosa poco alta» o «con glucosa normal».' },
     ],
     tituloEnlaces: 'Se lee con',
     enlaces: [
@@ -104,6 +104,7 @@ export const central: VistaCentralTema = {
     { forma: 'incretinas', texto: 'incretinas' },
     { forma: 'resiste', texto: 'resiste a la insulina' },
     { forma: 'reloj', texto: 'aún no se mueve' },
+    { forma: 'inyeccion', texto: 'se inyecta (sin pasar por el islote)' },
   ],
 };
 

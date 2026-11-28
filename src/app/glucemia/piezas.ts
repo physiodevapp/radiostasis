@@ -30,7 +30,7 @@ export interface Pieza {
 
 const ver = (el: Element, si: boolean) => el.setAttribute('display', si ? 'inline' : 'none');
 
-const hex = (x: number, y: number, r: number) => {
+export const hex = (x: number, y: number, r: number) => {
   let d = '';
   for (let i = 0; i < 6; i++) {
     const a = (Math.PI / 3) * i;
@@ -38,7 +38,7 @@ const hex = (x: number, y: number, r: number) => {
   }
   return d + 'Z';
 };
-const tri = (x: number, y: number, r: number) => `M${f1(x)} ${f1(y - r)}L${f1(x + r * 0.95)} ${f1(y + r * 0.7)}L${f1(x - r * 0.95)} ${f1(y + r * 0.7)}Z`;
+export const tri = (x: number, y: number, r: number) => `M${f1(x)} ${f1(y - r)}L${f1(x + r * 0.95)} ${f1(y + r * 0.7)}L${f1(x - r * 0.95)} ${f1(y + r * 0.7)}Z`;
 export const rombo = (x: number, y: number, r: number) => `M${f1(x)} ${f1(y - r)}L${f1(x + r * 0.8)} ${f1(y)}L${f1(x)} ${f1(y + r)}L${f1(x - r * 0.8)} ${f1(y)}Z`;
 export const cruz = (x: number, y: number, r: number) => `M${f1(x - r)} ${f1(y)}H${f1(x + r)}M${f1(x)} ${f1(y - r)}V${f1(y + r)}`;
 /** Puntos repartidos a lo largo de una recta. */
