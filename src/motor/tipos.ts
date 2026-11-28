@@ -304,7 +304,17 @@ export interface Modelo {
    * la partida y se ponen encima, como un tratamiento (la fibrilación que
    * empieza); en las otras escalas actúan como siempre.
    */
-  horas?: { desencadenantes?: string[] };
+  horas?: {
+    desencadenantes?: string[];
+    /**
+     * Fase G6c (J1 de docs/glucemia/revision-g6-fable.md): en «horas», los
+     * tratamientos que no son «solo en horas» van en la partida (el paciente ya
+     * los tomaba: la insulina basal y los fármacos de cada día); encima, solo
+     * los «solo en horas» (`tratamientosSoloEnHoras`). Sin ella, todos encima,
+     * como en la natremia y la insuficiencia cardíaca.
+     */
+    tratamientosEnPartida?: boolean;
+  };
 }
 
 /**

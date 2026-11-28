@@ -432,10 +432,26 @@ export const ejercicios = (modelo: Modelo): Set<string> => new Set(modelo.nodos.
  * no: actúan como en la hipertensión.
  */
 export function ejerciciosSoloEnHoras(modelo: Modelo): Set<string> {
-  const e = ejercicios(modelo);
+  return soloEnHoras(modelo, ejercicios(modelo));
+}
+
+/**
+ * Fase G6c (J1 de docs/glucemia/revision-g6-fable.md): tratamientos que solo
+ * actúan en «horas», con la misma regla que `ejerciciosSoloEnHoras` (alguna
+ * relación de suma y todas con `hasta: 'horas'`; los `modula` y los `bloquea`
+ * no cuentan): los sueros de la natremia, el asa y la nitroglicerina
+ * intravenosas de la insuficiencia cardíaca y, en la glucemia, la insulina
+ * rápida, el glucagón de rescate y la glucosa oral e intravenosa.
+ */
+export function tratamientosSoloEnHoras(modelo: Modelo): Set<string> {
+  return soloEnHoras(modelo, tratamientos(modelo));
+}
+
+/** Los de `ids` con alguna relación de suma y todas con `hasta: 'horas'`. */
+function soloEnHoras(modelo: Modelo, ids: Set<string>): Set<string> {
   const sumas = new Map<string, RelacionSuma[]>();
-  for (const r of modelo.relaciones) if (r.tipo === 'suma' && e.has(r.origen)) sumas.set(r.origen, [...(sumas.get(r.origen) ?? []), r]);
-  return new Set([...e].filter((id) => {
+  for (const r of modelo.relaciones) if (r.tipo === 'suma' && ids.has(r.origen)) sumas.set(r.origen, [...(sumas.get(r.origen) ?? []), r]);
+  return new Set([...ids].filter((id) => {
     const l = sumas.get(id);
     return !!l?.length && l.every((r) => r.hasta === 'horas');
   }));
@@ -447,9 +463,19 @@ export function ejerciciosSoloEnHoras(modelo: Modelo): Set<string> {
  * prueba, la bebida durante la prueba y el calor; IC7b, D1: no la sesión ni el
  * entrenamiento, que van en la partida). Fase IC6b (J3): y los desencadenantes
  * del tema (`Modelo.horas.desencadenantes`). La partida no los lleva.
+ *
+ * Fase G6c (J1 de docs/glucemia/revision-g6-fable.md): con
+ * `horas.tratamientosEnPartida` (opcional, solo la glucemia), de los
+ * tratamientos solo van encima los «solo en horas» (`tratamientosSoloEnHoras`);
+ * los demás (la insulina basal y los fármacos de cada día) van en la partida:
+ * el paciente ya los tomaba.
  */
 export const encimaDeHoras = (modelo: Modelo): Set<string> =>
-  new Set([...tratamientos(modelo), ...ejerciciosSoloEnHoras(modelo), ...(modelo.horas?.desencadenantes ?? [])]);
+  new Set([
+    ...(modelo.horas?.tratamientosEnPartida ? tratamientosSoloEnHoras(modelo) : tratamientos(modelo)),
+    ...ejerciciosSoloEnHoras(modelo),
+    ...(modelo.horas?.desencadenantes ?? []),
+  ]);
 
 /** Fase IC6b (J3): causas del tema que en «horas» se ponen encima de la partida (la fibrilación que empieza). */
 export const desencadenantes = (modelo: Modelo): Set<string> => new Set(modelo.horas?.desencadenantes ?? []);
@@ -468,7 +494,9 @@ export const tieneHoras = (modelo: Modelo): boolean => modelo.parametros.horizon
  * primeras horas de un tratamiento puesto sobre un paciente que ya tiene su
  * trastorno, con el patrón de la sesión de ejercicio:
  *
- * 1. Partida: las causas sin tratamientos ni ejercicio (`encimaDeHoras`), en
+ * 1. Partida: las causas sin tratamientos ni ejercicio (`encimaDeHoras`; en un
+ *    tema con `horas.tratamientosEnPartida`, la glucemia, con los tratamientos
+ *    de base, J1 de la G6), en
  *    «días» (aguda: menos de 48 h, la célula del cerebro sin adaptar) o en
  *    estado estable (crónica: adaptada).
  * 2. Encima, los tratamientos y el ejercicio (fase N7: con ruedas de ejercicio,

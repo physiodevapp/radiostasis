@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { aporteRelacion, bloqueoEnEscala, bloqueosActivos, encimaDeHoras, simular } from '../src/motor/motor';
+import { aporteRelacion, bloqueoEnEscala, bloqueosActivos, encimaDeHoras, simular, tratamientosSoloEnHoras } from '../src/motor/motor';
 import type { Modelo, Nodo, Relacion, RelacionBloquea, RelacionSuma } from '../src/motor/tipos';
 import { hipertension } from '../src/temas/hipertension';
 import { natremia } from '../src/temas/natremia';
+import { insuficienciaCardiaca } from '../src/temas/insuficiencia-cardiaca';
 
 /**
  * Fase IC6b: los tres cambios de motor de la revisión de la IC6
@@ -108,5 +109,49 @@ describe('los otros temas no usan nada de esto', () => {
   it('en la natremia ningún bloqueo apunta a una relación de estado estable (J2 no le cambia nada)', () => {
     const estables = new Set(natremia.relaciones.filter((r) => r.tipo === 'suma' && r.tiempo === 'estable').map((r) => r.n));
     for (const r of natremia.relaciones) if (r.tipo === 'bloquea') for (const n of r.relaciones) expect(estables.has(n), `${r.n} → ${n}`).toBe(false);
+  });
+});
+
+/**
+ * Fase G6c (J1 de docs/glucemia/revision-g6-fable.md): con
+ * `horas.tratamientosEnPartida`, los tratamientos que no son «solo en horas» van
+ * en la partida; encima, solo los «solo en horas». En el juguete: f (de base,
+ * c → m) y r (solo en «horas», con `hasta: 'horas'`).
+ */
+describe('J1 de la glucemia: tratamientos de base en la partida de «horas»', () => {
+  const nodos = (m: Modelo): Modelo => ({ ...m, nodos: [...m.nodos, { ...nodo('r', 'farmaco', 'entrada'), rango: [0, 1] }] });
+  const relaciones: Relacion[] = [
+    suma(1, 'c', 'm', 'minutos'), suma(2, 'm', 'lento', 'estable'), suma(3, 'f', 'm', 'minutos'),
+    { ...suma(5, 'r', 'm', 'horas'), hasta: 'horas' },
+    { n: 6, tipo: 'modula', origen: 'r', destino: 'r', relaciones: [1], fuente: 'PubMed', explicacion: '' },
+  ];
+  const con = nodos(juguete(relaciones, { tratamientosEnPartida: true }));
+  const sin = nodos(juguete(relaciones));
+
+  it('`tratamientosSoloEnHoras` sale del dato (un `modula` no cuenta) y `encimaDeHoras` solo los lleva a ellos', () => {
+    expect([...tratamientosSoloEnHoras(con)]).toEqual(['r']);
+    expect([...encimaDeHoras(con)]).toEqual(['r']);
+    expect([...encimaDeHoras(sin)].sort()).toEqual(['f', 'r']);
+  });
+
+  it('con la opción, «horas» crónica sin nada encima es el estado estable con el tratamiento de base', () => {
+    const h = simular(con, { c: 0.5, f: 1 }, 'horas', { partida: 'cronica' });
+    const e = simular(con, { c: 0.5, f: 1 }, 'estable').valores;
+    for (const id of ['m', 'lento', 'v']) {
+      expect(Math.abs(h.base![id] - e[id]), id).toBeLessThan(1e-9);
+      expect(Math.abs(h.valores[id] - e[id]), id).toBeLessThan(1e-6);
+    }
+    // Sin la opción, el tratamiento de base va encima y la partida no lo lleva.
+    expect(simular(sin, { c: 0.5, f: 1 }, 'horas', { partida: 'cronica' }).base!.lento).toBeCloseTo(simular(sin, { c: 0.5 }, 'estable').valores.lento, 9);
+  });
+
+  it('en las otras escalas no cambia nada', () => {
+    for (const e of ['minutos', 'dias', 'estable'] as const)
+      expect(simular(con, { c: 1, f: 1, r: 1 }, e).valores, e).toEqual(simular(sin, { c: 1, f: 1, r: 1 }, e).valores);
+  });
+
+  it('la natremia y la insuficiencia cardíaca no la declaran', () => {
+    expect(natremia.horas?.tratamientosEnPartida).toBeUndefined();
+    expect(insuficienciaCardiaca.horas?.tratamientosEnPartida).toBeUndefined();
   });
 });
