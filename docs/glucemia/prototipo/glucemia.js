@@ -167,7 +167,7 @@
     // Grasa
     const fa = cl((1 + lip) / 2, 0, 1);
     d.grasa = {
-      rGota: f1(15 * (1 - 0.18 * Math.max(0, lip))), acidos: Math.round(6 * fa), wAG: ancho(lip), tAG: periodo(lip),
+      rGota: f1(15 * (1 - 0.3 * Math.max(0, lip))), acidos: Math.round(6 * fa), wAG: ancho(lip), tAG: periodo(lip),
       insulina: ranuras4(ins), resistencia: f1(0.85 * resist),
     };
 
@@ -549,7 +549,12 @@
     const r = m ? 12 : 8, rh = m ? 9 : 6.5;
     const estela = puntos.filter((p) => p.letra);
     if (estela.length > 1) s += `<path d="${estela.map((p, i) => `${i ? 'L' : 'M'}${X(p.g)} ${Y(p.k)}`).join('')}" stroke="#F2B544" stroke-width="${m ? 2 : 1.4}" stroke-dasharray="4 3" fill="none"/>`;
+    // Marcas de la estela que caen bajo el punto lleno: se funden (como agruparEstela de la IC) y su letra sale al lado
+    const act = puntos.find((p) => p.actual);
+    const fundidas = act ? puntos.filter((p) => p.letra && Math.hypot(X(p.g) - X(act.g), Y(p.k) - Y(act.k)) < r + rh) : [];
+    if (act && fundidas.length) s += `<text x="${f1(X(act.g) - r - 4)}" y="${f1(Y(act.k) - r + 2)}" font-size="${m ? 13 : 10}" fill="#F2B544" text-anchor="end">${fundidas.map((p) => p.letra).join('·')}·</text>`;
     for (const p of puntos) {
+      if (fundidas.includes(p)) continue;
       const x = X(p.g), y = Y(p.k);
       if (p.actual) {
         if (p.acidosis) s += `<circle cx="${x}" cy="${y}" r="${r + (m ? 7 : 5)}" fill="none" stroke="#F2B544" stroke-width="${m ? 2.4 : 1.6}" stroke-dasharray="3 2.5"/>`;
@@ -558,7 +563,7 @@
         s += `<circle cx="${x}" cy="${y}" r="${p.letra ? rh : 4}" fill="#1C1916" stroke="${p.letra ? '#F2B544' : '#CFC6B6'}" stroke-width="1.4"/>`;
         if (p.letra) s += `<text x="${x}" y="${y + 3.5}" font-size="${m ? 11 : 9}" fill="#F2B544" text-anchor="middle">${p.letra}</text>`;
       }
-      if (p.etiqueta) s += `<text x="${x + 7}" y="${y - 6}" font-size="10" fill="#EDE6D6">${p.etiqueta}</text>`;
+      if (p.etiqueta) s += `<text x="${x + (p.dx ?? 7)}" y="${y + (p.dy ?? -6)}" text-anchor="${(p.dx ?? 7) < 0 ? 'end' : 'start'}" font-size="10" fill="#EDE6D6">${p.etiqueta}</text>`;
       // Muesca de tope si se sale del plano
       if (p.g > PLANO.gMax || p.k > PLANO.kMax || p.g < PLANO.gMin || p.k < PLANO.kMin) s += `<text x="${x + r + 2}" y="${y + 4}" font-size="12" fill="#F2B544">›</text>`;
     }

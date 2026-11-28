@@ -32,7 +32,7 @@ td.c{color:#F2B544}
 <script>
 const G = window.Glucemia, DAT = window.DATOS_GLUCEMIA.casos;
 const NOM = { minutos: 'Minutos', dias: 'Días', estable: 'Estable' };
-const pts = Object.entries(DAT).map(([id, c]) => { const L = G.leerMapa(c.valores[c.escala]); return { g: L.g, k: L.k, acidosis: L.acidosis, etiqueta: String(c.numero) }; });
+const pts = Object.entries(DAT).map(([id, c]) => { const L = G.leerMapa(c.valores[c.escala]); const off = { 1: [8, 14], 15: [-7, -6], 2: [-7, -6], 9: [7, -6], 11: [-8, 4] }[c.numero] || []; return { g: L.g, k: L.k, acidosis: L.acidosis, etiqueta: String(c.numero), dx: off[0], dy: off[1] }; });
 document.getElementById('todos').innerHTML = G.svgMapa(pts, {});
 document.getElementById('tabla').innerHTML = '<tr><th>Caso</th><th>Escala</th><th>Glucemia</th><th>Cetonas</th><th>Bicarb.</th><th>Zona</th><th>Franja</th></tr>' + Object.values(DAT).map((c) => {
   const v = c.valores[c.escala], L = G.leerMapa(v), n = (x) => (x >= 0 ? '+' : '') + x.toFixed(2).replace('.', ',');

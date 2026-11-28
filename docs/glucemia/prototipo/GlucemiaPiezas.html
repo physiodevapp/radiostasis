@@ -36,7 +36,7 @@ const P = [
 const caja = (id, d, espejo) => `<svg viewBox="-6 -6 188 132"><g transform="${espejo ? 'translate(176 0) scale(-1 1)' : ''}">${G.PIEZAS[id](d)}</g></svg>`;
 document.getElementById('r').innerHTML = P.map(([id, n, t, caso, e]) => {
   const c = DAT[caso];
-  const d0 = G.calcular({}, 'minutos', {}), d1 = G.calcular(c.valores[e], e, c.causas);
+  const d0 = G.calcular({}, 'estable', {}), d1 = G.calcular(c.valores[e], e, c.causas);
   return `<div class="tar"><h2>${n}</h2><p>${t}</p><div class="par"><div>${caja(id, d0)}<br>normal</div><div>${caja(id, d1)}<br>${c.nombre} · ${e === 'dias' ? 'Días' : e === 'minutos' ? 'Minutos' : 'Estable'}</div></div></div>`;
 }).join('');
 </script>
