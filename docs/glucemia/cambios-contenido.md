@@ -107,3 +107,19 @@ La G5 no cambia el modelo ni la instantánea; solo cómo se enseña. Límites vi
 - **La crisis hiperosmolar** de la tipo 2 no se distingue en el mapa de una hiperglucemia sin cetosis (aviso de la ficha del mapa).
 - **Sin «Horas», tratamientos ni ejercicio** hasta la G6 y la G7: el selector de escala solo tiene Minutos, Días y Estado estable.
 
+## G5c · Revisión de los textos de la G5, aplicada (28 nov 2026, rama `glucemia`)
+
+Revisión de Fable 5.2 (`docs/glucemia/revision-g5-fable.md`, F1–F34, V1–V9, T1–T18, M1–M8 y D1–D11) aprobada por Edu con las opciones principales. No cambia el modelo ni las instantáneas: solo lo que dicen los textos y algunos rótulos.
+
+- **Ocho errores corregidos** (el texto decía lo contrario de la flecha o del dibujo): la insulina del caso 8 sale «↑↑», no «tarde y escasa» (F1, T8); la glucosa de la prediabetes sube poco («↑»), no «casi normal», y la grasa sigue frenada (F2, T7, D4); el glucagón del ayuno sale «=» (F3, T4); en el caso 14 no hay glucosuria (F4); las cetonas gastan el bicarbonato, no al revés (F5); «Lo frena» (F6); el rótulo «sin células β» solo cuando el islote no dibuja ninguna viva (V1; el caso 11 dice ahora «faltan células β»); el hígado ya no dice «cetonas ↓↓» tras comer: la cetogénesis solo sale en su rótulo desde «↑» (V2).
+- **Límites dichos:** el caso 9 no se mira en «Estado estable» (ahí el simulador subiría la HbA1c: F16, T9); el mapa llama «Hiperglucemia» a la subida normal del sano tras comer (M1, M3, T2); con enfermedad renal la HbA1c puede engañar y el simulador no lo enseña (T14). «Pero no siempre» de la ficha del mapa se retira hasta tener frase (vuelve con la cetoacidosis euglucémica de la G6).
+- **Términos:** «cetosis fisiológica» en todo el tema (D5); «elimina menos» en vez de «aclara menos» (F31); «diabetes tipo 1/2» la primera vez de cada texto (F34); «glucosuria» se mantiene en el rótulo del riñón con la TFG baja (D2).
+- **Rótulos y lista:** en la grasa, «resiste · insulina ↑» (D1); la fila de la HbA1c de «Qué muestra la vista» dice «—» fuera del estado estable, como la analítica (D3). «Cómo leerla» explica las dos lecturas de «insulina» y de «cetonas» en los rótulos (V6). La ficha del mapa, en tres párrafos.
+- **Fuentes de los textos:** 17 frases en `fuentesDeTextos` (las de la propuesta y dos artículos nuevos: 15871546, la infección como desencadenante más frecuente de la cetoacidosis, y 43023699, el hígado retiene cerca de la mitad de la insulina al primer paso). La pregunta 3 de la hoja de trabajo ya no habla de hipoglucemia: vuelve con los tratamientos (T18).
+- **D8:** la zona «Hipoglucemia» del mapa sigue vacía con las causas de la G5; si la G5 se publica sin la G6, añadir al aviso de la ficha «Con estas causas el punto no llega a la hipoglucemia». **D9** (la barra «Qué mirar» sobre el nombre de la zona en el móvil): comprobarlo en el Pixel.
+
+### Cuestiones del modelo para Edu (observaciones O1 y O2 de la revisión; no se ha cambiado nada)
+
+- **O1 · Los casos 6 y 7 se parecen mucho en la pantalla.** Glucemia +0,28 y +0,35, HbA1c +0,27 y +0,34: las mismas flechas. Lo que separa la prediabetes de la diabetes tipo 2 es la insulina y el péptido C («↑» y «=»), y los textos lo dicen así (F2c, T7). Si Edu quiere que también lo diga la glucosa, es calibración, para la G6.
+- **O2 · El estrés agudo en «Estado estable» sube la HbA1c** (+0,34, como la diabetes tipo 2). El caso 9 solo se comprueba en «Minutos» y «Días», y el límite ya se dice en la ficha de la HbA1c y en «Qué mirar» (F16, T9). La alternativa del modelo sería que la rueda del estrés no actúe sobre la 446.
+
