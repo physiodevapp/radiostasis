@@ -35,3 +35,27 @@ Revisión de Fable 5.2 (`docs/glucemia/revision-g1-fable.md`, C1–C48) aprobada
 - La enfermedad renal no mueve el potasio y solo actúa en estado estable. El cortisol no hace al hígado resistente a la insulina.
 - Que el sano con estrés no haga cetosis va por regla; la frase que lo diga está por buscar en la G2.
 - La tabla de casos de la v0.2 no se ha pasado todavía por el prototipo: lo hace la G2.
+
+## G2 y G3 · Modelo como datos y calibración (28 nov 2026, rama `glucemia`)
+
+El modelo v0.2 como datos (`src/fisiologia/glucosa.ts`, `src/temas/glucemia/`), los casos y las reglas como tests y la calibración (`docs/glucemia/calibracion.md`). Pendiente de la revisión de Fable 5.2.
+
+### Lo que cambia lo esperable
+
+- **La tipo 1 sin insulina es «sin insulina» de verdad:** insulina y péptido C en −0,88 y −0,90 (antes −0,64), con la cetoacidosis claramente separada del ayuno (lipólisis +0,62 frente a +0,19; cetonas +0,60 frente a +0,19; bicarbonato −0,53 frente a 0). Para lograrlo, **la rueda del déficit quita secreción basal solo pasado un quinto de la célula β** (umbral 0,2 de la 401): por debajo, en la tipo 2 (déficit 0,3), lo que se pierde es sobre todo la respuesta a la glucosa y a las incretinas. Decisión de calibración, a revisar con Fable.
+- **La hiperglucemia de la tipo 1 no se apaga con el tiempo** (C5 resuelto, por poco): glucemia +0,70 → +0,64 → +0,62 de «minutos» a estado estable. El hígado saca menos glucosa del glucógeno en «minutos» y más de la gluconeogénesis (producción hepática 0,3 · glucogenólisis + 0,7 · gluconeogénesis, el extremo que permitía la revisión).
+- **El glucógeno de la tipo 1 sin insulina ya no llega al tope** en estado estable (−0,54), sin necesidad del supuesto C13: se quita el tope declarado del caso 4. El del ayuno (caso 3, estable) se mantiene.
+- **El ayuno:** glucosa en 0 o algo por debajo, insulina «↓», glucógeno casi vacío en «Días» (−0,90) y cetosis «↑» (+0,19) sin acidosis. Las cetonas del ayuno salen más bajas que en la propuesta (+0,40): siguen siendo cetosis y siguen por encima de las del sano con estrés (+0,13).
+- **La poliuria del debut se ve** (diuresis «↑» en el caso 4): la válvula del riñón pesa poco sobre la glucemia (435 en 0,15).
+- **El sano tras comer** sube a +0,27 (≈ 135 mg/dL con las anclas de C15), por debajo del umbral del riñón.
+
+### Celda que no cabe (pendiente de decisión)
+
+- **Glucogenólisis del caso 13** (corticoides con resistencia): la tabla pide «↑» y el modelo da +0,05. En estado estable la glucogenólisis solo depende de la insulina y del ritmo del depósito; subirla rompe la monotonía de la tipo 1. Opciones para Fable y Edu en `calibracion.md`.
+
+### Límites del simulador que conviene saber
+
+- La 203\* (glucosuria → diuresis) conserva los PMID de la biblioteca: su frase es la de 32984372, y las de Spira 1997 y de Israel 1989 respaldan el caso 4.
+- Con la amortiguación 0,3 el lazo glucosa–insulina no converge en la enfermedad renal sola; el tema usa 0,15 (converge con 0,1 y 0,2).
+- Varias relaciones del hígado y del músculo quedan muy por debajo de su peso de partida (415, 416, 420, 429): lo pide la monotonía de la tipo 1 y la convergencia del lazo. La G6 (insulina inyectada, glucagón de rescate) y la G7 (contracción) tienen que contar con ello.
+- Márgenes estrechos: la monotonía de la producción hepática (0,003) y la glucemia del caso 14 frente a la del 7 (0,006).
