@@ -52,7 +52,11 @@ export const nodos = importarNodos(biblioteca, [
  */
 const importadas: (number | ImportacionRelacion)[] = [
   // Páncreas e insulina
-  401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 495,
+  // G3: la 401 con umbral 0,2. La rueda empieza a quitar secreción basal pasado un quinto de la célula β:
+  // con una sola recta, la tipo 1 sin insulina (≤ −0,85, R1) y la insulina residual (≥ −0,45) no caben a la vez.
+  // Por debajo, el déficit quita solo la respuesta a la glucosa y a las incretinas (402). Ver calibracion.md.
+  { n: 401, cambios: { umbral: 0.2 } },
+  402, 403, 404, 405, 406, 407, 408, 409, 410, 495,
   // Glucagón y contrarregulación
   411, 412, 496, 413, 414,
   // Hígado

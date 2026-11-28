@@ -133,10 +133,10 @@ describe('R15: dos relaciones sobre el mismo par (436 y 494, insulina → lipól
     expect([arriba.origen, arriba.destino]).toEqual(['insulina', 'lipolisis']);
     expect(abajo.explicacion).not.toBe(arriba.explicacion);
     // Tramo de abajo: solo con la insulina por debajo de −0,3. Tramo de arriba: solo por encima de 0.
-    expect(entradaEfectiva(abajo, -0.2)).toBe(0);
+    expect(Math.abs(entradaEfectiva(abajo, -0.2))).toBe(0);
     expect(entradaEfectiva(abajo, -0.6)).toBeGreaterThan(0);
-    expect(entradaEfectiva(abajo, 0.5)).toBe(0);
-    expect(entradaEfectiva(arriba, -0.6)).toBe(-0);
+    expect(Math.abs(entradaEfectiva(abajo, 0.5))).toBe(0);
+    expect(Math.abs(entradaEfectiva(arriba, -0.6))).toBe(0);
     expect(entradaEfectiva(arriba, 0.5)).toBeLessThan(0);
   });
 
@@ -144,9 +144,9 @@ describe('R15: dos relaciones sobre el mismo par (436 y 494, insulina → lipól
     const comida = valoresDe({ caso: 2 });
     const tipo1 = valoresDe({ caso: 4 });
     expect(aporteRelacion(m, suma(494), comida)).toBeLessThan(-0.1);
-    expect(aporteRelacion(m, suma(436), comida)).toBe(0);
+    expect(Math.abs(aporteRelacion(m, suma(436), comida))).toBe(0);
     expect(aporteRelacion(m, suma(436), tipo1)).toBeGreaterThan(0.3);
-    expect(aporteRelacion(m, suma(494), tipo1)).toBe(-0);
+    expect(Math.abs(aporteRelacion(m, suma(494), tipo1))).toBe(0);
     // En la resistencia la 493 corta a medias la 494, no la 436.
     const resistencia = valoresDe({ caso: 6 });
     const sinBloqueo = entradaEfectiva(suma(494), resistencia.insulina);
@@ -225,11 +225,17 @@ describe('reglas con margen y comparaciones entre casos (R1–R14, C32)', () => 
     }
   });
 
-  it('R4 · monotonía de la tipo 1 (C5): con el déficit ≥ 0,8 la glucemia no baja más de 0,1 de «minutos» a «días»', () => {
+  it('R4 · monotonía de la tipo 1 (C5): con el déficit ≥ 0,8 la glucemia y la producción hepática no bajan más de 0,1 de «minutos» a «días»', () => {
     for (const d of [0.8, 0.9, 1]) {
       const [min, dias] = (['minutos', 'dias'] as const).map((e) => simular(m, { deficitInsulina: d }, e).valores);
-      expect(dias.glucemia, `déficit ${d}`).toBeGreaterThanOrEqual(min.glucemia - 0.1);
+      for (const id of ['glucemia', 'phg']) expect(dias[id], `déficit ${d}, ${id}`).toBeGreaterThanOrEqual(min[id] - 0.1);
     }
+  });
+
+  it('el glucógeno del ayuno se vacía casi del todo en «días» sin llegar al tope, y el de la tipo 1 sin insulina no llega al tope ni en estado estable (sin C13)', () => {
+    expect(valoresDe({ caso: 3 }).glucogeno).toBeLessThanOrEqual(-0.5);
+    expect(valoresDe({ caso: 3 }).glucogeno).toBeGreaterThan(-0.95);
+    expect(valoresDe({ caso: 4, fila: 1 }).glucogeno).toBeGreaterThan(-0.95);
   });
 
   it('R5 · en el ayuno la insulina baja en estado estable («↓»)', () => {

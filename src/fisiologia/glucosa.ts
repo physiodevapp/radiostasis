@@ -47,7 +47,8 @@ const mecanismo = (id: string, codigo: string, nombre: string, explicacion: stri
 /**
  * 11 mecanismos nuevos (el simpático, la TFG, la diuresis, la osmolaridad y la
  * sed son de la biblioteca). El glucógeno es un acumulador; la producción
- * hepática, un derivado: 0,4 · glucogenólisis + 0,6 · gluconeogénesis (C5).
+ * hepática, un derivado: 0,3 · glucogenólisis + 0,7 · gluconeogénesis (C5; 0,4 y 0,6
+ * de partida, 0,3 y 0,7 desde la G3).
  */
 const mecanismos: Nodo[] = [
   mecanismo('secrecionInsulina', 'M1', 'Secreción de insulina (célula β)',
@@ -66,8 +67,10 @@ const mecanismos: Nodo[] = [
   mecanismo('gluconeogenesis', 'M8', 'Gluconeogénesis',
     'El hígado fabrica glucosa nueva (a partir del glicerol de la grasa, el lactato y los aminoácidos).'),
   mecanismo('phg', 'M9', 'Producción hepática de glucosa',
-    'La glucosa que sale del hígado: 0,4 de glucogenólisis y 0,6 de gluconeogénesis. Tras la noche, la gluconeogénesis ya pone más de la mitad.',
-    { calculo: 'derivado', formula: { glucogenolisis: 0.4, gluconeogenesis: 0.6 } }),
+    'La glucosa que sale del hígado: 0,3 de glucogenólisis y 0,7 de gluconeogénesis. Tras la noche, la gluconeogénesis ya pone más de la mitad.',
+    // G3: 0,3 y 0,7, el extremo que permite C5 (de partida, 0,4 y 0,6): la hiperglucemia de la tipo 1
+    // no se apaga al vaciarse el glucógeno (R4) y la poliuria del debut se ve (docs/glucemia/calibracion.md).
+    { calculo: 'derivado', formula: { glucogenolisis: 0.3, gluconeogenesis: 0.7 } }),
   mecanismo('captacionMuscular', 'M10', 'Captación de glucosa por el músculo (GLUT4)',
     'La glucosa que entra en el músculo: la lleva la insulina (GLUT4) y, algo, la propia glucosa alta.'),
   mecanismo('lipolisis', 'M11', 'Lipólisis (ácidos grasos libres)',

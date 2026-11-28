@@ -30,9 +30,12 @@ const U: Esperado = ['↑', '↑↑'];
 const D: Esperado = ['↓', '↓↓'];
 const igual = (n: number): Celda[] => Array(n).fill('=');
 
-/** Topes declarados (regla 5): el glucógeno vacío del ayuno largo y del debut de semanas. */
+/**
+ * Topes declarados (regla 5): el glucógeno vacío del ayuno largo. El del debut
+ * de semanas (caso 4) ya no hace falta desde la G3 (glucógeno −0,54, sin C13):
+ * ver docs/glucemia/calibracion.md.
+ */
 const TOPE_AYUNO = 'Semanas de ayuno dejan el glucógeno del hígado vacío: la glucosa sale ya casi toda de la gluconeogénesis';
-const TOPE_TIPO1 = 'Sin insulina el hígado no guarda glucógeno: el depósito queda vacío. Se mantiene mientras Edu no valide el supuesto C13 (la 419 sobre la 415)';
 
 export const casos: Caso[] = [
   {
@@ -76,7 +79,6 @@ export const casos: Caso[] = [
       fila('estable', ['↓↓', '↓↓', '↑', '=', '=', '↑↑'], ['↓↓', null, '↑↑', U, '↓'], ['↑↑', U, '↑↑', '↓↓', '=', '↑↑', '↑', b, '↑', '=']),
     ],
     nota: 'Sin insulina, el hígado suelta glucosa sin freno y el músculo no la capta; el glucagón, sin la célula β al lado, no se frena. La grasa se rompe sin control y las cetonas se acumulan y acidifican la sangre. La glucosa pasa a la orina y arrastra agua: mucha orina y mucha sed.',
-    topes: { glucogeno: TOPE_TIPO1 },
     fuentes: [
       { pmid: '35254878', frase: 'This results in hyperglycemia and ketosis; thus, insulin replacement is vital to management.' },
       { pmid: '35254878', frase: 'Symptoms include polyuria, polydipsia, and weight loss.' },
