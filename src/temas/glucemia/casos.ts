@@ -91,7 +91,8 @@ export const casos: Caso[] = [
   },
   {
     id: 5, nombre: 'Insulina residual', causas: { deficitInsulina: 0.5 },
-    esperado: [fila('estable', ['↓', '↓', s, '=', '=', s], ['↓', null, '↑', s, '↓'], ['↑', s, s, '=', '=', '↑', '=', '=', '=', '='])],
+    // G19 (G3c): potasio «= o ↑» (la insulina baja lo sube, 445).
+    esperado: [fila('estable', ['↓', '↓', s, '=', '=', s], ['↓', null, '↑', s, '↓'], ['↑', s, s, '=', '=', '↑', s, '=', '=', '='])],
     nota: 'Con algo de insulina, la glucosa sube, pero la grasa sigue frenada: poca insulina basta para eso. Por eso la diabetes que conserva algo de célula β casi no hace cetosis.',
     fuentes: [
       { pmid: '8741810', frase: 'adipocyte lipolysis which are maximally inhibited by insulin concentrations within the low-physiological range.' },
@@ -99,7 +100,8 @@ export const casos: Caso[] = [
   },
   {
     id: 6, nombre: 'Resistencia a la insulina compensada (prediabetes)', causas: { resistenciaInsulina: 1 },
-    esperado: [fila('estable', [U, U, b, '=', '=', b], ['=', s, s, s, b], [s, '=', b, '=', '=', s, '=', '=', '=', '='])],
+    // G8 (G3c): las cetonas no bajan de lo normal: «=».
+    esperado: [fila('estable', [U, U, b, '=', '=', b], ['=', s, s, s, b], [s, '=', '=', '=', '=', s, '=', '=', '=', '='])],
     nota: 'El músculo, el hígado y la grasa responden menos a la insulina. El páncreas compensa fabricando más: la glucosa se queda casi normal a costa de una insulina alta.',
     fuentes: [
       { pmid: '22474039', frase: 'Hyperinsulinemia within the normal physiological range can compensate for both liver and adipose tissue insulin resistance, but not skeletal muscle insulin resistance, in obese people who have normal glucose tolerance.' },
@@ -133,6 +135,8 @@ export const casos: Caso[] = [
     fuentes: [
       { pmid: '19465235', frase: 'So-called stress hyperglycaemia is usually defined as hyperglycaemia resolving spontaneously after dissipation of acute illness.' },
       { pmid: '20053534', frase: 'Easily measurable metabolic consequences of these changes include hyperglycemia, hyperlactatemia, increased aspartate, glutamate and free fatty acid concentrations, hypokalemia, increased production of inflammatory cytokines, and increased consumption of complement and adhesion molecules.' },
+      // G18 (G3c): las cetonas del sano con estrés casi no suben (R7 y R19).
+      { pmid: '7042239', frase: 'Infusion of adrenaline (epinephrine) in conditions in which insulin secretion was not inhibited caused only a transient increase in plasma FFA concentrations and in ketone body production.' },
     ],
   },
   {
@@ -153,21 +157,22 @@ export const casos: Caso[] = [
   },
   {
     id: 12, nombre: 'Corticoides en una persona sana', causas: { corticoides: 1 },
-    esperado: [fila('estable', ['↑', '↑', b, '=', '↑↑', b], [U, s, s, s, '↓'], [s, '=', b, '=', '=', s, '=', '=', '=', '='])],
+    // G8 (G3c): cetonas «=».
+    esperado: [fila('estable', ['↑', '↑', b, '=', '↑↑', b], [U, s, s, s, '↓'], [s, '=', '=', '=', '=', s, '=', '=', '=', '='])],
     nota: 'El cortisol hace que el músculo responda menos a la insulina y que el hígado fabrique más glucosa. En el sano, el páncreas lo compensa con más insulina.',
   },
   {
     id: 13, nombre: 'Corticoides con resistencia (diabetes esteroidea)', causas: { corticoides: 1, resistenciaInsulina: 1 },
-    esperado: [fila('estable', [U, U, b, '=', '↑↑', b], [s, '↑', s, '↑', D], ['↑↑', s, b, '=', '=', U, '=', b, '=', '='], {
-      pendientes: {
-        glucogenolisis: 'En estado estable lo que sale del glucógeno es lo que entra: la glucogenólisis queda en (420 / 421) × insulina, sea cual sea el glucagón o el cortisol. Para «↑» con la insulina de este caso (+0,48) la razón tendría que pasar de 0,3, y con ella la tipo 1 sin insulina perdería producción hepática de «días» a estado estable (R4). Pregunta para Fable 5.2 (calibracion.md)',
-      },
-    })],
+    // G3c: glucogenólisis «= o ↑» (G17: en estado estable sale del glucógeno lo que entra, (420 / 421) × insulina;
+    // sin supuesto nuevo), cetonas «=» (G8), potasio «= o ↓» (G19: la insulina alta lo baja, 445) y diuresis
+    // «= o ↑» (G12: va con la glucosuria, que ya pedía «= o ↑»).
+    esperado: [fila('estable', [U, U, b, '=', '↑↑', b], [s, s, s, '↑', D], ['↑↑', s, '=', '=', '=', U, b, b, s, '='])],
     nota: 'Si ya había resistencia, el páncreas no compensa los corticoides y aparece la diabetes esteroidea.',
   },
   {
     id: 14, nombre: 'Diabetes tipo 2 con enfermedad renal', causas: { resistenciaInsulina: 1, deficitInsulina: 0.3, caidaFiltracion: 1 },
-    esperado: [fila('estable', [s, '↑', s, '=', '=', '='], ['↓', null, s, s, '↓'], ['↑', '=', '=', '=', '=', '↑', '=', b, '=', U])],
+    // G11 (G3c): glucógeno «= o ↓»: con la 407 en su partida, más insulina vacía algo menos el depósito que en el caso 7.
+    esperado: [fila('estable', [s, '↑', s, '=', '=', '='], [b, null, s, s, '↓'], ['↑', '=', '=', '=', '=', '↑', '=', b, '=', U])],
     nota: 'El riñón enfermo aclara menos insulina y péptido C: suben sin que el páncreas fabrique más. Antes de leerlos, mira la creatinina.',
     fuentes: [
       { pmid: '32455432', frase: 'Assessment of glycemia by glycated hemoglobin (HbA1c) is hampered by a variety of CKD-associated conditions that can bias the measure either to the low or high range.' },
@@ -181,22 +186,26 @@ export const casos: Caso[] = [
 ];
 
 /**
- * Mapa glucosa–cetonas esperado (P5, C33): test en los casos 1, 3, 4, 5, 7, 9
- * y 11, en la primera escala de cada uno salvo que se diga (caso 9: las dos).
- * `cetoacidosis`: además, bicarbonato en «↓» o menos. `fuera`: fuera de la
- * franja de «cerca del límite» (el caso 5 no está «al borde de la cetosis»).
+ * Mapa glucosa–cetonas esperado (P5, C33): test en los casos 1, 3, 4, 5, 7, 9,
+ * 10 y 11, en la primera escala de cada uno salvo que se diga (casos 1, 3, 4 y
+ * 9: las dos). `cetoacidosis`: cetonas por encima del umbral de la 442 y
+ * bicarbonato en «↓» o menos (G24). `fueraDeLaFranja`: fuera de la franja de
+ * «cerca del límite» (el caso 5 no está «al borde de la cetosis»; desde la G3c,
+ * R19: el ayuno, lejos de la raya, y el sano con estrés, fuera de la franja). El
+ * caso 10 es la única cetosis sin acidosis con la glucosa alta (G23).
  */
 export const mapasEsperados: { caso: number; fila?: number; zona: Zona; cetoacidosis?: boolean; fueraDeLaFranja?: boolean }[] = [
   { caso: 1, zona: 'normal' },
   { caso: 1, fila: 1, zona: 'normal' },
-  { caso: 3, zona: 'cetosis', cetoacidosis: false },
+  { caso: 3, zona: 'cetosis', cetoacidosis: false, fueraDeLaFranja: true },
   { caso: 3, fila: 1, zona: 'cetosis', cetoacidosis: false },
   { caso: 4, zona: 'hiperglucemia-cetosis', cetoacidosis: true },
   { caso: 4, fila: 1, zona: 'hiperglucemia-cetosis', cetoacidosis: true },
   { caso: 5, zona: 'hiperglucemia', fueraDeLaFranja: true },
   { caso: 7, zona: 'hiperglucemia' },
   { caso: 9, zona: 'hiperglucemia' },
-  { caso: 9, fila: 1, zona: 'hiperglucemia' },
+  { caso: 9, fila: 1, zona: 'hiperglucemia', fueraDeLaFranja: true },
+  { caso: 10, zona: 'hiperglucemia-cetosis', cetoacidosis: false },
   { caso: 11, zona: 'hiperglucemia-cetosis', cetoacidosis: true },
 ];
 
@@ -204,7 +213,8 @@ export const mapasEsperados: { caso: number; fila?: number; zona: Zona; cetoacid
 export type Situacion = { caso: number; fila?: number } | { causas: Record<string, number>; escala: Escala };
 
 /**
- * Comparaciones entre casos (C32 y reglas R1–R13 de la propuesta v0.2). `a`
+ * Comparaciones entre casos (C32, reglas R1–R13 de la propuesta v0.2 y R19 de
+ * la revisión de la calibración, docs/glucemia/revision-g3-fable.md). `a`
  * frente a `b` en un nodo: «mayor» pide a ≥ b + dif; «menor», a ≤ b − dif.
  * Con `b` un número, se compara con ese valor fijo.
  */
@@ -246,6 +256,9 @@ export const comparaciones: Comparacion[] = [
   // R7 (C16): las cetonas del sano con estrés, por debajo de las del ayuno.
   { regla: 'R7', texto: 'cetonas del caso 9 en días ≤ +0,3', nodo: 'cetonas', a: c(9, 1), tipo: 'menor', b: 0.3, dif: 0 },
   { regla: 'R7', texto: 'cetonas del caso 9 en días < las del caso 3 en días', nodo: 'cetonas', a: c(9, 1), tipo: 'menor', b: c(3), dif: 0 },
+  // R19 (G18 de la revisión de la G3): el ayuno, lejos de la raya del mapa; el estrés del sano, fuera de la franja.
+  { regla: 'R19', texto: 'cetonas del caso 3 en días ≥ +0,22', nodo: 'cetonas', a: c(3), tipo: 'mayor', b: 0.22, dif: 0 },
+  { regla: 'R19', texto: 'cetonas del caso 9 en días ≤ +0,12', nodo: 'cetonas', a: c(9, 1), tipo: 'menor', b: 0.12, dif: 0 },
   // R9 (C26, C33): la insulina residual no hace cetosis.
   { regla: 'R9', texto: 'cetonas del caso 5 ≤ +0,2', nodo: 'cetonas', a: c(5), tipo: 'menor', b: 0.2, dif: 0 },
   // R10 (C27): la resistencia sola frente a la diabetes.

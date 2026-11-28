@@ -11,7 +11,7 @@ import { frasesGlucemia } from './frases';
  * Todo sale de la biblioteca común (src/fisiologia/): 6 relaciones que ya
  * usaban otros temas (la 9, la 41 y la 45, y la 203*, la 209* y la 211*, que en
  * la natremia salen de la rueda «Hiperglucemia» y aquí de la glucosuria y de la
- * glucemia) y 54 nuevas (401–449 y 492–496, `glucosa.ts`). Encima, lo del
+ * glucemia) y 55 nuevas (401–449, 492–496 y 499, `glucosa.ts`). Encima, lo del
  * tema: los umbrales y las escalas de las reutilizadas y la calibración
  * (`calibracion.ts`, con su motivo).
  *
@@ -47,7 +47,7 @@ export const nodos = importarNodos(biblioteca, [
 ]);
 
 /**
- * Las 60 relaciones, en el orden de la propuesta. Las tres con asterisco llevan
+ * Las 61 relaciones, en el orden de la propuesta. Las tres con asterisco llevan
  * `reasignar`, la explicación del tema y su umbral; su frase está en `frases.ts`.
  */
 const importadas: (number | ImportacionRelacion)[] = [
@@ -55,6 +55,8 @@ const importadas: (number | ImportacionRelacion)[] = [
   // G3: la 401 con umbral 0,2. La rueda empieza a quitar secreción basal pasado un quinto de la célula β:
   // con una sola recta, la tipo 1 sin insulina (≤ −0,85, R1) y la insulina residual (≥ −0,45) no caben a la vez.
   // Por debajo, el déficit quita solo la respuesta a la glucosa y a las incretinas (402). Ver calibracion.md.
+  // Es la reserva de la célula β (G1 de revision-g3-fable.md): la tolerancia a la glucosa se altera con un 21 % de
+  // célula β perdida y la diabetes aparece hacia el 65 % (22286529); con medio páncreas, glucosa en ayunas normal (2179721).
   { n: 401, cambios: { umbral: 0.2 } },
   402, 403, 404, 405, 406, 407, 408, 409, 410, 495,
   // Glucagón y contrarregulación
@@ -66,12 +68,16 @@ const importadas: (number | ImportacionRelacion)[] = [
   // Comida, ayuno y riñón
   425, 431, 432, 433, 434, 435,
   // Grasa, cetonas y ácido-base
-  436, 494, 493, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446,
+  // G3c: la 499 (insulina ⊗ 439) y la 442 con umbral 0,35 (G6 y G7 de docs/glucemia/revision-g3-fable.md):
+  // el glucagón solo abre la cetogénesis cuando falta insulina, y la acidosis empieza con las cetonas
+  // en 0,35 (≈ 3 mmol/L de β-hidroxibutirato, 18184896) y es gradual, no un interruptor.
+  436, 494, 493, 437, 438, 439, 499, 440, 441, { n: 442, cambios: { umbral: 0.35 } }, 443, 444, 445, 446,
   // Estrés y corticoides
   447, 448, 449,
   // Reutilizadas
   41, 45,
-  { n: 203, reasignar: { hiperglucemia: 'glucosuria' }, cambios: { umbral: undefined, tiempo: 'minutos' },
+  // G12 (G3c): con peso 1, la orina de la diuresis osmótica sigue a la glucosa que sale (el 0,6 es de la natremia).
+  { n: 203, reasignar: { hiperglucemia: 'glucosuria' }, cambios: { umbral: undefined, tiempo: 'minutos', intensidad: 1 },
     explicacion: 'La glucosa en la orina arrastra agua (diuresis osmótica); la poliuria cede al bajar la glucosa hacia el umbral. Sin umbral propio: la glucosuria ya lo lleva' },
   { n: 209, reasignar: { hiperglucemia: 'glucemia' }, cambios: { umbral: 0.4 },
     explicacion: 'La glucosa saca agua de las células y diluye el sodio; con el umbral, la glucemia de una comida no la mueve' },

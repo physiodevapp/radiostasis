@@ -7,7 +7,9 @@ import { INTENSIDAD, type Nodo, type Relacion, type RelacionSuma } from '../moto
  * 401–449 modelo, 450–469 tratamientos, 470–489 ejercicio, 490–499 reserva; al
  * llenarse un bloque, 500–519, 520–539 y 540–559, sin renumerar). Lo que añadió
  * la revisión de Fable 5.2 (docs/glucemia/revision-g1-fable.md, C1–C48) está en
- * la reserva: 492–496. Las intensidades escritas aquí son las de partida de la
+ * la reserva: 492–496; la 499 (insulina ⊗ 439), de la revisión de la
+ * calibración (docs/glucemia/revision-g3-fable.md, G6). La 497 y la 498 quedan
+ * para la comida de «Horas» (fase G6). Las intensidades escritas aquí son las de partida de la
  * v0.2; los ajustes de la calibración están en src/temas/glucemia/calibracion.ts,
  * con su motivo. Los textos son los del tema de glucemia, el primero que los usa.
  *
@@ -79,12 +81,13 @@ const mecanismos: Nodo[] = [
     'El hígado convierte los ácidos grasos en cuerpos cetónicos. Pide grasa que llega y el hígado abierto por el glucagón.'),
 ];
 
-/** 4 salidas nuevas. La glucosuria va de 0 a 1: no baja de lo normal. */
+/** 4 salidas nuevas. La glucosuria y las cetonas van de 0 a 1: no bajan de lo normal. */
 const salidas: Nodo[] = [
   { id: 'glucemia', codigo: 'S1', nombre: 'Glucemia', tipo: 'salida', calculo: 'suma', rango: BI,
     explicacion: 'La glucosa en la sangre: sube con la que suelta el hígado y la de la comida; baja con la que entra en el músculo y la que se pierde por la orina.' },
-  { id: 'cetonas', codigo: 'S2', nombre: 'Cuerpos cetónicos (β-hidroxibutirato)', tipo: 'salida', calculo: 'suma', rango: BI,
-    explicacion: 'Combustible que el hígado fabrica con la grasa. Se acumulan en horas.' },
+  // G8 (revision-g3-fable.md): de 0 a 1, como la glucosuria. La lección «la insulina alta cierra el hígado» la da la cetogénesis.
+  { id: 'cetonas', codigo: 'S2', nombre: 'Cuerpos cetónicos (β-hidroxibutirato)', tipo: 'salida', calculo: 'suma', rango: UNI,
+    explicacion: 'Combustible que el hígado fabrica con la grasa. Se acumulan en horas. No bajan de lo normal: sin cetosis ya son casi cero.' },
   { id: 'lactato', codigo: 'S3', nombre: 'Lactato', tipo: 'salida', calculo: 'suma', rango: BI,
     explicacion: 'Lo sube la adrenalina del estrés, sin que falte oxígeno.' },
   { id: 'glucosuria', codigo: 'S4', nombre: 'Glucosuria', tipo: 'salida', calculo: 'suma', rango: UNI,
@@ -110,11 +113,11 @@ function s(
   return { n, tipo: 'suma', origen, destino, signo, intensidad, tiempo, fuente: 'PubMed', pmid, explicacion, ...extra };
 }
 
-/** Relaciones 401–449 y 492–496 (54 nuevas: 48 de suma, 3 `modula` y 3 `bloquea`). */
+/** Relaciones 401–449, 492–496 y 499 (55 nuevas: 48 de suma, 4 `modula` y 3 `bloquea`). */
 export const relacionesGlucosa: Relacion[] = [
   // Páncreas e insulina
-  s(401, 'deficitInsulina', 'secrecionInsulina', '-', F, 'minutos', ['40734585', '32872570', '27189025'],
-    'Tipo 1: destrucción autoinmune de las células β, déficit absoluto. Tipo 2: la secreción no alcanza'),
+  s(401, 'deficitInsulina', 'secrecionInsulina', '-', F, 'minutos', ['40734585', '32872570', '27189025', '22286529', '2179721'],
+    'Tipo 1: destrucción autoinmune de las células β, déficit absoluto. Tipo 2: la secreción no alcanza. La célula β tiene reserva: perder hasta un quinto no baja la insulina en ayunas, solo la respuesta a la comida'),
   { n: 402, tipo: 'modula', origen: 'deficitInsulina', destino: 'secrecionInsulina', relaciones: [403, 404, 405, 411], signo: '-', intensidad: 1,
     fuente: 'PubMed', pmid: ['33398164', '26876794', '16876586', '24367972', '12766131'],
     explicacion: 'La célula β perdida tampoco responde a la glucosa ni a las incretinas: se pierde la respuesta, no solo el tono. Sin célula β, la célula α no lee la glucosa y la adrenalina no tiene secreción que frenar' },
@@ -153,13 +156,14 @@ export const relacionesGlucosa: Relacion[] = [
   // Hígado
   s(415, 'insulina', 'glucogenolisis', '-', F, 'minutos', ['9502760', '8550823'],
     'La insulina frena la salida neta de glucosa del glucógeno; tras una comida la producción hepática se suprime en media hora'),
-  s(416, 'glucagon', 'glucogenolisis', '+', F, 'minutos', ['12626323'], 'El glucagón saca glucosa del glucógeno y frena su síntesis'),
+  s(416, 'glucagon', 'glucogenolisis', '+', F, 'minutos', ['12626323', '21824265'],
+    'El glucagón saca glucosa del glucógeno y frena su síntesis: la subida rápida de la producción hepática con el glucagón es glucogenólisis'),
   s(417, 'simpatico', 'glucogenolisis', '+', D, 'minutos', ['10855527', '9781319'],
     'La adrenalina sube la producción hepática; en las personas, su efecto directo es pequeño'),
   s(418, 'glucogeno', 'glucogenolisis', '+', 1.2, 'minutos', ['8203517'],
     'El glucógeno regula su propia salida: cuanto más hay, más se rompe'),
   { n: 419, tipo: 'modula', origen: 'glucogeno', destino: 'glucogenolisis', relaciones: [416, 417], signo: '+', intensidad: 1, soloNegativo: true,
-    fuente: 'PubMed', pmid: ['404888', '8203517', '27797928'],
+    fuente: 'PubMed', pmid: ['404888', '8203517', '27797928', '21824265'],
     explicacion: 'Con el glucógeno vacío, ni el glucagón ni la adrenalina sacan glucosa de él' },
   s(420, 'insulina', 'glucogeno', '+', 1.8, 'dias', ['11237214'],
     'La insulina llena el depósito: con la tipo 1 mal controlada el hígado guarda un 30 % de lo normal'),
@@ -179,7 +183,7 @@ export const relacionesGlucosa: Relacion[] = [
   s(428, 'glucemia', 'captacionMuscular', '+', D, 'minutos', ['12643178'],
     'Captación por la propia glucosa: si falla la de la insulina, la glucosa sube hasta que la compensa'),
   s(429, 'captacionMuscular', 'glucemia', '-', F, 'minutos', ['17403369'],
-    'La entrada en el músculo es lo que más baja la glucosa tras una comida'),
+    'El músculo es el mayor destino de la glucosa de una comida'),
   s(430, 'glucocorticoide', 'captacionMuscular', '-', M, 'minutos', ['26215992'],
     'Los glucocorticoides antagonizan la insulina en el músculo y la grasa: resistencia e hiperglucemia'),
 
@@ -207,16 +211,19 @@ export const relacionesGlucosa: Relacion[] = [
     explicacion: 'En la resistencia la grasa también responde menos a la insulina alta, y la hiperinsulinemia lo compensa justo' },
   s(437, 'simpatico', 'lipolisis', '+', M, 'minutos', ['10855527', '8896990'],
     'Las catecolaminas activan la lipólisis; su efecto cetogénico es solo a través de ella'),
-  s(438, 'lipolisis', 'cetogenesis', '+', M, 'minutos', ['24692138', '8896990'],
+  s(438, 'lipolisis', 'cetogenesis', '+', M, 'minutos', ['24692138', '8896990', '6134753'],
     'Más ácidos grasos en el hígado, más cuerpos cetónicos: por masa y porque se desvían hacia la cetogénesis'),
-  s(439, 'glucagon', 'cetogenesis', '+', M, 'minutos', ['6122545', '8896990', '42340294'],
-    'El glucagón abre la oxidación de los ácidos grasos en el hígado; lo que manda es la relación insulina/glucagón'),
-  s(440, 'insulina', 'cetogenesis', '-', M, 'minutos', ['6122545'],
+  s(439, 'glucagon', 'cetogenesis', '+', M, 'minutos', ['6122545', '8896990', '42340294', '7042239'],
+    'El glucagón abre la oxidación de los ácidos grasos en el hígado; lo que manda es la relación insulina/glucagón. Por encima de lo normal, solo abre si falta insulina (499); por debajo, cierra el hígado'),
+  { n: 499, tipo: 'modula', origen: 'insulina', destino: 'cetogenesis', relaciones: [439], signo: '-', intensidad: 2.3, soloNegativo: true,
+    fuente: 'PubMed', pmid: ['6134753', '7042239'],
+    explicacion: 'El glucagón abre la cetogénesis solo si falta insulina; si el glucagón baja, el hígado se cierra' },
+  s(440, 'insulina', 'cetogenesis', '-', M, 'minutos', ['6122545', '6134753'],
     'La insulina sube el malonil-CoA, frena la carnitina aciltransferasa I y revierte la cetogénesis'),
   s(441, 'cetogenesis', 'cetonas', '+', F, 'horas', ['42340294', '6122545'],
     'Acetoacetato, β-hidroxibutirato y acetona se acumulan en horas'),
-  s(442, 'cetonas', 'bicarbonato', '-', 3, 'minutos', ['42340294', '20308999'],
-    'Los cetoácidos consumen bicarbonato: la cetosis del ayuno no acidifica; la de la cetoacidosis, mucho', { umbral: 0.5 }),
+  s(442, 'cetonas', 'bicarbonato', '-', 3, 'minutos', ['42340294', '20308999', '18184896'],
+    'Los cetoácidos consumen bicarbonato: la cetosis del ayuno no acidifica; pasado el umbral, el bicarbonato baja cada vez más (cetoacidosis)', { umbral: 0.5 }),
   s(443, 'lactato', 'bicarbonato', '-', F, 'minutos', ['20308999'], 'Acidosis láctica: el lactato muy alto consume bicarbonato', { umbral: 0.4 }),
   s(444, 'simpatico', 'lactato', '+', D, 'minutos', ['24703052'],
     'El lactato del estrés es sobre todo producción aeróbica por estímulo adrenérgico, no falta de oxígeno'),

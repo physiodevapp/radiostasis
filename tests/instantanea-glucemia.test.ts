@@ -5,7 +5,9 @@ import { simulacionesGlucemia, type SimulacionGlucemia } from './instantaneas/gl
 /**
  * Fase G3: los casos 1–15 de la glucemia no cambian de valor al añadir los
  * tratamientos (G6) ni el ejercicio (G7). tests/instantaneas/glucemia.json se
- * generó el 28 nov 2026 al acabar la calibración de la G3. Cada valor de los
+ * generó el 28 nov 2026 al acabar la calibración de la G3 y se regeneró el mismo
+ * día en la G3c, con el visto bueno de Edu, por G6–G12, G15 y G18 de la revisión
+ * de la calibración (docs/glucemia/revision-g3-fable.md). Cada valor de los
  * nodos que ya existían tiene que coincidir (diferencia máxima 1e-12); los
  * nodos nuevos valen 0. No se regenera (`npm run instantanea -- glucemia`) sin
  * el visto bueno de Edu.

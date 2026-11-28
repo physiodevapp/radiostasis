@@ -4,7 +4,8 @@ import { glucemia } from '../../src/temas/glucemia';
 
 /**
  * Fase G3: instantánea numérica de los casos 1–15 de la glucemia, guardada el
- * 28 nov 2026 al acabar la calibración. Los tratamientos (G6) y el ejercicio
+ * 28 nov 2026 al acabar la calibración y regenerada en la G3c (revisión de la
+ * calibración, G6–G12, G15 y G18). Los tratamientos (G6) y el ejercicio
  * (G7) no deben cambiar estos valores. Cada caso se simula en cada una de sus
  * expectativas y, además, en las tres escalas de siempre. Se regenera con
  * `npm run instantanea -- glucemia`, solo con el visto bueno de Edu.

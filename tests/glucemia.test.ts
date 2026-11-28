@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { relacionDe } from '../src/fisiologia';
 import { comprobarExpectativa } from '../src/motor/evaluar';
-import { aporteRelacion, entradaEfectiva, simular } from '../src/motor/motor';
-import type { Modelo, RelacionBloquea, RelacionModula, RelacionSuma } from '../src/motor/tipos';
+import { UMBRAL_DOBLE, UMBRAL_IGUAL, aporteRelacion, entradaEfectiva, simular } from '../src/motor/motor';
+import type { Modelo, Nodo, RelacionBloquea, RelacionModula, RelacionSuma } from '../src/motor/tipos';
 import { glucemia as m, glucemiaSinCalibrar, relacionesSinCalibrar } from '../src/temas/glucemia';
 import { ajustes } from '../src/temas/glucemia/calibracion';
 import { comparaciones, mapasEsperados, type Situacion } from '../src/temas/glucemia/casos';
-import { CORTE_MAPA, LIMITE_MAPA, cercaDelLimite, mapaGlucosaCetonas } from '../src/temas/glucemia/mapa';
+import { CETONAS_ACIDOSIS, CORTE_MAPA, LIMITE_MAPA, NOMBRE_ZONA, cercaDelLimite, mapaGlucosaCetonas, nombreMapa, subtituloMapa } from '../src/temas/glucemia/mapa';
 
 /**
  * Fases G2 y G3: el modelo de glucemia (docs/glucemia/propuesta-modelo.md,
@@ -15,7 +15,9 @@ import { CORTE_MAPA, LIMITE_MAPA, cercaDelLimite, mapaGlucosaCetonas } from '../
  * batería de tests, con las reglas con margen R1–R15, las comparaciones entre
  * casos, la monotonía de la tipo 1, la convergencia y la banda de
  * amortiguación (C47). Los resultados que el modelo no puede cumplir sin una
- * decisión de Edu quedan como pendientes (omitidos).
+ * decisión de Edu quedan como pendientes (omitidos). Desde la G3c, también las
+ * reglas R16–R20 de la revisión de la calibración (G26 de
+ * docs/glucemia/revision-g3-fable.md) y el margen mínimo de 0,015 (G19).
  */
 const NOMBRE_ESCALA = { minutos: 'minutos', horas: 'horas', dias: 'días', estable: 'estado estable' } as const;
 const ESCALAS = ['minutos', 'dias', 'estable'] as const;
@@ -38,14 +40,14 @@ describe('modelo de glucemia: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 16, 4, 6]);
   });
 
-  it('tiene 60 relaciones: 6 reutilizadas (3 con asterisco) y 54 nuevas, 401–449 y 492–496', () => {
+  it('tiene 61 relaciones: 6 reutilizadas (3 con asterisco) y 55 nuevas, 401–449, 492–496 y 499', () => {
     const ns = m.relaciones.map((r) => r.n);
-    expect(ns).toHaveLength(60);
+    expect(ns).toHaveLength(61);
     expect(ns.filter((n) => n < 400).sort((a, b) => a - b)).toEqual([9, 41, 45, 203, 209, 211]);
-    const nuevas = [...Array.from({ length: 49 }, (_, i) => 401 + i), 492, 493, 494, 495, 496];
+    const nuevas = [...Array.from({ length: 49 }, (_, i) => 401 + i), 492, 493, 494, 495, 496, 499];
     expect(ns.filter((n) => n > 400).sort((a, b) => a - b)).toEqual(nuevas);
     expect(m.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([203, 209, 211]);
-    expect(m.relaciones.filter((r) => r.tipo === 'modula').map((r) => r.n).sort((a, b) => a - b)).toEqual([402, 419, 434]);
+    expect(m.relaciones.filter((r) => r.tipo === 'modula').map((r) => r.n).sort((a, b) => a - b)).toEqual([402, 419, 434, 499]);
     expect(m.relaciones.filter((r) => r.tipo === 'bloquea').map((r) => r.n).sort((a, b) => a - b)).toEqual([410, 493, 496]);
   });
 
@@ -54,6 +56,32 @@ describe('modelo de glucemia: datos', () => {
     expect([relacionDe(203).origen, relacionDe(209).origen, relacionDe(211).origen]).toEqual(['hiperglucemia', 'hiperglucemia', 'hiperglucemia']);
     expect([suma(203).umbral, suma(209).umbral, suma(211).umbral]).toEqual([undefined, 0.4, 0.4]);
     expect((relacionDe(203) as RelacionSuma).umbral).toBe(0.25);
+    // G12 (G3c): la 203* con peso 1 en los cambios del tema; la de la natremia no cambia.
+    expect(suma(203).intensidad).toBe(1);
+    expect((relacionDe(203) as RelacionSuma).intensidad).toBe(0.6);
+  });
+
+  it('las cetonas van de 0 a 1, como la glucosuria: no bajan de lo normal (G8)', () => {
+    for (const id of ['cetonas', 'glucosuria']) expect(m.nodos.find((n) => n.id === id)!.rango, id).toEqual([0, 1]);
+    for (const c of m.casos) for (const e of ESCALAS) expect(simular(m, c.causas, e).valores.cetonas, `caso ${c.id} ${e}`).toBeGreaterThanOrEqual(0);
+  });
+
+  it('la 499 (insulina ⊗ 439) solo actúa cuando falta insulina, y la 439 tiene dos tramos (G6)', () => {
+    const r = rel(499) as RelacionModula;
+    expect([r.origen, r.destino, r.signo, r.soloNegativo, r.relaciones]).toEqual(['insulina', 'cetogenesis', '-', true, [439]]);
+    expect(r.pmid).toEqual(['6134753', '7042239']);
+    // Por encima de lo normal el glucagón abre poco el hígado (y lo multiplica la 499); por debajo lo cierra.
+    expect(suma(439).intensidadNegativa!).toBeGreaterThan(suma(439).intensidad);
+  });
+
+  it('la 442 empieza en las cetonas del mapa (G24): CETONAS_ACIDOSIS es su umbral', () => {
+    expect(suma(442).umbral).toBe(CETONAS_ACIDOSIS);
+    expect(CETONAS_ACIDOSIS).toBe(0.35);
+  });
+
+  it('la 407 vuelve a su partida (G11): sin ajuste', () => {
+    expect(ajustes.some((a) => a.n === 407)).toBe(false);
+    expect(suma(407).intensidad).toBe(0.3);
   });
 
   it('el glucógeno es un acumulador (mecanismo) y la producción hepática, un derivado con la gluconeogénesis de más peso (C5: entre 0,4/0,6 y 0,3/0,7)', () => {
@@ -225,10 +253,13 @@ describe('reglas con margen y comparaciones entre casos (R1–R14, C32)', () => 
     }
   });
 
-  it('R4 · monotonía de la tipo 1 (C5): con el déficit ≥ 0,8 la glucemia y la producción hepática no bajan más de 0,1 de «minutos» a «días»', () => {
+  it('R4 · monotonía de la tipo 1 (C5 y G9): con el déficit ≥ 0,8, de «minutos» a «días» la glucemia no baja más de 0,1 y la producción hepática no más de 0,2', () => {
+    // El pico de glucogenólisis de «minutos» es real y se apaga con el tiempo (21824265): lo que no
+    // debe verse es que la glucosa de la tipo 1 mejore sola.
     for (const d of [0.8, 0.9, 1]) {
       const [min, dias] = (['minutos', 'dias'] as const).map((e) => simular(m, { deficitInsulina: d }, e).valores);
-      for (const id of ['glucemia', 'phg']) expect(dias[id], `déficit ${d}, ${id}`).toBeGreaterThanOrEqual(min[id] - 0.1);
+      expect(dias.glucemia, `déficit ${d}, glucemia`).toBeGreaterThanOrEqual(min.glucemia - 0.1);
+      expect(dias.phg, `déficit ${d}, producción hepática`).toBeGreaterThanOrEqual(min.phg - 0.2);
     }
   });
 
@@ -269,15 +300,124 @@ describe('reglas con margen y comparaciones entre casos (R1–R14, C32)', () => 
   });
 });
 
+/**
+ * Ruedas de ensayo de la revisión de la calibración (G26): la fase G6 las
+ * sustituye por sus tratamientos (la 450 para la insulina). Viven solo en el test.
+ */
+function conRuedasDeEnsayo(modelo: Modelo): Modelo {
+  const causa = (id: string): Nodo => ({ id, codigo: id, nombre: id, tipo: 'causa', calculo: 'entrada', rango: [0, 1], etiquetas: ['no', 'sí'], frecuencia: 'comun', explicacion: 'Rueda de ensayo' });
+  const ensayo = (n: number, origen: string, destino: string, intensidad: number): RelacionSuma =>
+    ({ n, tipo: 'suma', origen, destino, signo: '+', intensidad, tiempo: 'minutos', fuente: 'PubMed', pmid: [], explicacion: 'Rueda de ensayo' });
+  return {
+    ...modelo,
+    nodos: [...modelo.nodos, causa('insulinaEnsayo'), causa('glucagonEnsayo')],
+    relaciones: [...modelo.relaciones, ensayo(901, 'insulinaEnsayo', 'insulina', 2), ensayo(902, 'glucagonEnsayo', 'glucagon', 1.5)],
+  };
+}
+
+describe('reglas de la revisión de la calibración (R16–R20, G26)', () => {
+  const ensayo = conRuedasDeEnsayo(m);
+
+  it('R16 · la tipo 1 bien tratada no sale en cetosis (G6): con la dosis que deja la glucemia entre −0,05 y +0,05, cetonas ≤ 0,10 y zona «normal»', () => {
+    let mejor: { dosis: number; v: Record<string, number> } | undefined;
+    for (let i = 40; i <= 100; i++) {
+      const v = simular(ensayo, { deficitInsulina: 1, insulinaEnsayo: i / 100 }, 'estable').valores;
+      if (!mejor || Math.abs(v.glucemia) < Math.abs(mejor.v.glucemia)) mejor = { dosis: i / 100, v };
+    }
+    const { dosis, v } = mejor!;
+    expect(Math.abs(v.glucemia), `dosis ${dosis}`).toBeLessThanOrEqual(0.05);
+    expect(v.cetonas, `dosis ${dosis}`).toBeLessThanOrEqual(0.1);
+    expect(mapaGlucosaCetonas(v).zona).toBe('normal');
+    // Si se queda corta de insulina, las cetonas vuelven (el glucagón abre el hígado cuando falta insulina).
+    expect(simular(ensayo, { deficitInsulina: 1, insulinaEnsayo: dosis - 0.2 }, 'estable').valores.cetonas).toBeGreaterThan(v.cetonas + 0.1);
+  });
+
+  it('R17 · la acidosis es gradual (G7): en estado estable, bicarbonato «=» con el déficit en 0,6 y «↓» o más con 0,8', () => {
+    expect(Math.abs(simular(m, { deficitInsulina: 0.6 }, 'estable').valores.bicarbonato)).toBeLessThan(UMBRAL_IGUAL);
+    expect(simular(m, { deficitInsulina: 0.8 }, 'estable').valores.bicarbonato).toBeLessThanOrEqual(-UMBRAL_IGUAL);
+    // Y no de golpe: con 0,8 no está ya en el fondo de la tipo 1 sin insulina.
+    expect(simular(m, { deficitInsulina: 0.8 }, 'estable').valores.bicarbonato).toBeGreaterThan(simular(m, { deficitInsulina: 1 }, 'estable').valores.bicarbonato + 0.1);
+  });
+
+  it('R18 · el glucagón abre el grifo del glucógeno (G9): 416 ≥ 0,8; con glucagón de ensayo la glucogenólisis sube al menos 0,3 en «minutos» y no sube con el ayuno de «días» (depósito vacío, 419)', () => {
+    expect(suma(416).intensidad).toBeGreaterThanOrEqual(0.8);
+    const lleno = simular(ensayo, { glucagonEnsayo: 1 }, 'minutos').valores.glucogenolisis;
+    expect(lleno).toBeGreaterThanOrEqual(0.3);
+    const ayuno = simular(m, { ayuno: 1 }, 'dias').valores.glucogenolisis;
+    const vacio = simular(ensayo, { ayuno: 1, glucagonEnsayo: 1 }, 'dias').valores.glucogenolisis;
+    expect(vacio).toBeLessThanOrEqual(ayuno);
+  });
+
+  it('R20 · el músculo cuenta tras comer (G10): 429 ≥ 0,7', () => {
+    expect(suma(429).intensidad).toBeGreaterThanOrEqual(0.7);
+  });
+
+  it('G19 · ninguna celda ni comparación a menos de 0,015 de su frontera', () => {
+    const MARGEN = 0.015;
+    const banda = (f: string): [number, number] =>
+      f === '↑↑' ? [UMBRAL_DOBLE, Infinity] : f === '↑' ? [UMBRAL_IGUAL, UMBRAL_DOBLE] : f === '=' ? [-UMBRAL_IGUAL, UMBRAL_IGUAL] : f === '↓' ? [-UMBRAL_DOBLE, -UMBRAL_IGUAL] : [-Infinity, -UMBRAL_DOBLE];
+    const estrechos: string[] = [];
+    for (const { c, e } of filas)
+      for (const x of comprobarExpectativa(m, c, e)) {
+        const lo = Math.min(...x.esperado.map((f) => banda(f)[0]));
+        const hi = Math.max(...x.esperado.map((f) => banda(f)[1]));
+        if (Math.min(x.valor - lo, hi - x.valor) < MARGEN) estrechos.push(`caso ${c.id} ${e.escala} ${x.nodo}: ${x.valor.toFixed(3)}`);
+      }
+    for (const k of comparaciones) {
+      const a = valoresDe(k.a)[k.nodo];
+      const b = typeof k.b === 'number' ? k.b : valoresDe(k.b)[k.nodo];
+      if ((k.tipo === 'mayor' ? a - (b + k.dif) : b - k.dif - a) < MARGEN) estrechos.push(`${k.regla}: ${k.texto}`);
+    }
+    expect(estrechos).toEqual([]);
+  });
+
+  it('ninguna celda pendiente (G17: la glucogenólisis del caso 13, «= o ↑»)', () => {
+    for (const c of m.casos) for (const e of c.esperado) expect(e.pendientes, `caso ${c.id}`).toBeUndefined();
+  });
+});
+
 describe('mapa glucosa–cetonas (P5, C33)', () => {
   it('cortes en 0,15 y franja de 0,03', () => {
     expect([CORTE_MAPA, LIMITE_MAPA]).toEqual([0.15, 0.03]);
-    expect(mapaGlucosaCetonas({ glucemia: 0.15, cetonas: 0.15, bicarbonato: -0.15 })).toMatchObject({ zona: 'hiperglucemia-cetosis', cetoacidosis: true });
+    expect(mapaGlucosaCetonas({ glucemia: 0.15, cetonas: 0.35, bicarbonato: -0.15 })).toMatchObject({ zona: 'hiperglucemia-cetosis', cetoacidosis: true });
+    // G24: con las cetonas por debajo del umbral de la 442, el bicarbonato bajo no es cetoacidosis (el lactato, 443).
+    expect(mapaGlucosaCetonas({ glucemia: 0.15, cetonas: 0.2, bicarbonato: -0.5 })).toMatchObject({ zona: 'hiperglucemia-cetosis', cetoacidosis: false });
     expect(mapaGlucosaCetonas({ glucemia: 0.149, cetonas: 0.149, bicarbonato: -0.5 })).toMatchObject({ zona: 'normal', cetoacidosis: false });
     expect(mapaGlucosaCetonas({ glucemia: -0.15, cetonas: 0, bicarbonato: 0 }).zona).toBe('hipoglucemia');
     expect(mapaGlucosaCetonas({ glucemia: 0, cetonas: 0.3, bicarbonato: 0 }).zona).toBe('cetosis');
     expect(cercaDelLimite(mapaGlucosaCetonas({ glucemia: 0, cetonas: 0.13, bicarbonato: 0 }))).toBe('cerca de la cetosis');
+    expect(cercaDelLimite(mapaGlucosaCetonas({ glucemia: 0, cetonas: 0.16, bicarbonato: 0 }))).toBe('cetosis en el límite');
     expect(cercaDelLimite(mapaGlucosaCetonas({ glucemia: 0, cetonas: 0, bicarbonato: 0 }))).toBe('');
+    // G24: la franja del bicarbonato, solo con las cetonas por encima del umbral de la 442.
+    expect(cercaDelLimite(mapaGlucosaCetonas({ glucemia: 0.5, cetonas: 0.5, bicarbonato: -0.13 }))).toBe('cerca de la acidosis');
+    expect(cercaDelLimite(mapaGlucosaCetonas({ glucemia: 0.5, cetonas: 0.5, bicarbonato: -0.16 }))).toBe('acidosis en el límite');
+    expect(cercaDelLimite(mapaGlucosaCetonas({ glucemia: 0.5, cetonas: 0.3, bicarbonato: -0.13 }))).toBe('');
+  });
+
+  it('nombres de las zonas (G23): dicen siempre la glucosa y las cetonas; la cetoacidosis tiene los suyos', () => {
+    expect(NOMBRE_ZONA).toEqual({
+      normal: 'Glucosa normal, sin cetosis',
+      hiperglucemia: 'Hiperglucemia sin cetosis',
+      cetosis: 'Cetosis con glucosa normal',
+      'hiperglucemia-cetosis': 'Hiperglucemia con cetosis',
+      hipoglucemia: 'Hipoglucemia',
+      'hipoglucemia-cetosis': 'Hipoglucemia con cetosis',
+    });
+    const p = (glucemia: number, cetonas: number, bicarbonato: number) => mapaGlucosaCetonas({ glucemia, cetonas, bicarbonato });
+    expect(nombreMapa(p(0.6, 0.6, -0.5))).toBe('Cetoacidosis');
+    expect(nombreMapa(p(0, 0.6, -0.5))).toBe('Cetoacidosis con glucosa normal');
+    expect(nombreMapa(p(-0.3, 0.6, -0.5))).toBe('Cetoacidosis con glucosa baja');
+    expect(nombreMapa(p(0.6, 0.25, 0))).toBe('Hiperglucemia con cetosis');
+    expect(nombreMapa(p(0, 0, 0))).toBe('Glucosa normal, sin cetosis');
+    expect(subtituloMapa(p(0.6, 0.6, -0.5))).toBe('cetonas altas y bicarbonato bajo: la sangre se acidifica');
+    expect(subtituloMapa(p(0.6, 0.25, 0))).toBe('sin acidosis: el bicarbonato no baja');
+    expect(subtituloMapa(p(0.6, 0, 0))).toBe('');
+    // Los casos: el 4 y el 11, «Cetoacidosis»; el 10, hiperglucemia con cetosis sin acidosis; el 3, cetosis con glucosa normal.
+    expect(nombreMapa(mapaGlucosaCetonas(valoresDe({ caso: 4 })))).toBe('Cetoacidosis');
+    expect(nombreMapa(mapaGlucosaCetonas(valoresDe({ caso: 11 })))).toBe('Cetoacidosis');
+    const c10 = mapaGlucosaCetonas(valoresDe({ caso: 10 }));
+    expect([nombreMapa(c10), subtituloMapa(c10)]).toEqual(['Hiperglucemia con cetosis', 'sin acidosis: el bicarbonato no baja']);
+    expect(nombreMapa(mapaGlucosaCetonas(valoresDe({ caso: 3 })))).toBe('Cetosis con glucosa normal');
   });
 
   for (const x of mapasEsperados) {
