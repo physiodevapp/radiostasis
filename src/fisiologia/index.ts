@@ -4,6 +4,7 @@ import { nodosCorazon, relacionesCorazon } from './corazon';
 import { nodosEjercicio, relacionesEjercicio } from './ejercicio';
 import { nodosEjercicioAgua, relacionesEjercicioAgua } from './ejercicio-agua';
 import { nodosEjercicioCorazon, relacionesEjercicioCorazon } from './ejercicio-corazon';
+import { nodosGlucosa, relacionesGlucosa } from './glucosa';
 import { nodosFarmacos, relacionesFarmacos } from './farmacos';
 import type { Biblioteca } from './importar';
 import { nodosBase } from './nodos';
@@ -22,11 +23,12 @@ import { nodosTratamientosCorazon, relacionesTratamientosCorazon } from './trata
  * IC2: la bomba, la congestión, el remodelado y los péptidos, `corazon.ts`,
  * relaciones 301–345; fase IC6b: tratamientos, `tratamientos-corazon.ts`,
  * relaciones 350–369; fase IC7b: ejercicio, `ejercicio-corazon.ts`, relaciones
- * 370–388).
+ * 370–388) y de la glucemia (fase G2: el páncreas, el hígado, el músculo, la
+ * grasa y las cetonas, `glucosa.ts`, relaciones 401–449 y 492–496).
  */
 export const biblioteca: Biblioteca = {
-  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon, ...nodosTratamientosCorazon, ...nodosEjercicioCorazon],
-  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon, ...relacionesTratamientosCorazon, ...relacionesEjercicioCorazon],
+  nodos: [...nodosBase, ...nodosFarmacos, ...nodosEjercicio, ...nodosAguaSodio, ...nodosTratamientos, ...nodosEjercicioAgua, ...nodosCorazon, ...nodosTratamientosCorazon, ...nodosEjercicioCorazon, ...nodosGlucosa],
+  relaciones: [...relacionesV21, ...relacionesPropuestas, ...relacionesFarmacos, ...relacionesEjercicio, ...relacionesLateralidad, ...relacionesEdad, ...relacionesAguaSodio, ...relacionesTratamientos, ...relacionesEjercicioAgua, ...relacionesCorazon, ...relacionesTratamientosCorazon, ...relacionesEjercicioCorazon, ...relacionesGlucosa],
 };
 
 const porN = new Map(biblioteca.relaciones.map((r) => [r.n, r]));

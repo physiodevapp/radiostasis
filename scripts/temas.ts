@@ -12,6 +12,7 @@
 import { relacionesV21 } from '../src/fisiologia/relaciones';
 import type { Modelo } from '../src/motor/tipos';
 import { todosLosModelos, type ModeloDeTema } from '../src/temas/en-construccion';
+import { glucemiaSinCalibrar } from '../src/temas/glucemia';
 import { hipertensionSinCalibrar } from '../src/temas/hipertension';
 import { insuficienciaCardiacaSinCalibrar } from '../src/temas/insuficiencia-cardiaca';
 import { natremiaSinCalibrar } from '../src/temas/natremia';
@@ -57,6 +58,7 @@ const CONFIGURACION: Record<string, Omit<TemaScripts, 'tema'>> = {
   },
   natremia: { sinCalibrar: natremiaSinCalibrar, ...porDefecto('natremia') },
   'insuficiencia-cardiaca': { sinCalibrar: insuficienciaCardiacaSinCalibrar, ...porDefecto('insuficiencia-cardiaca') },
+  glucemia: { sinCalibrar: glucemiaSinCalibrar, ...porDefecto('glucemia') },
 };
 
 const idDelArgumento = (argv: readonly string[]) => (argv[0] && !argv[0].startsWith('--') ? argv[0] : TEMA_POR_DEFECTO.id);
