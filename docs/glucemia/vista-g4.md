@@ -261,6 +261,7 @@ Programado el 28 nov 2026 en `src/app/glucemia/` (fase G5). Textos provisionales
 | Rótulos del móvil | 17 / 13 / 13 px (antes 17 / 13,5 / 13,5) y la columna izquierda desde x 6 | Para que «adrenalina ↑↑ · cortisol ↑↑» quepa en la banda con la estimación del test (0,5 de la letra por carácter; las capturas lo miden con `getBBox`) |
 | Lector de pantalla | Las flechas en palabras («glucosa sube mucho») | Duda de la tabla «Textos nuevos» |
 | Título de la tarjeta | «El combustible» y, en la pantalla ancha, la zona del mapa al lado («Cetoacidosis»), que baja hasta el mapa | Decisión 4 |
+| Plano del mapa | Glucemia de **−0,7** a 1 (G25 c decía −0,6; las cetonas, de −0,05 a 0,8, sin cambios). Fuera del plano, el punto se queda en el borde con la muesca «›» | Con los tratamientos de la G6 la hipoglucemia llega a −0,62 (caso 23 de la propuesta): así cabe sin rehacer el plano. Test |
 | Analítica | HbA1c «—» y «solo en estable» fuera del estado estable | G-E6 |
 | Aviso de tope del glucógeno | Chip «glucógeno vacío» en el medidor del glucógeno; título: «Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis.» Solo con el tope por abajo | G3 de la revisión de la calibración |
 | Bajo el mapa | Nombre (G23), subtítulo, «cerca de…», y en «Minutos» «En Minutos las cetonas no se mueven: tardan horas.»; leyenda de la estela como la del perfil («+ normal», «M Minutos», «D·E Días y Estado estable coinciden») | Decisión 13 y la leyenda de la IC9 |
@@ -268,4 +269,4 @@ Programado el 28 nov 2026 en `src/app/glucemia/` (fase G5). Textos provisionales
 | «Cómo leerla», nota bajo la vista («Cetosis no es cetoacidosis»), «Cómo empezar», notas de las tres escalas, leyenda de formas, «Qué muestra la vista» (15 filas) y «Qué mirar» de los 15 casos | Nuevos o ajustados del diseño | — |
 | Fichas de los 33 nodos | Con los errores G-E1–G-E6, G-E8, G-E9 y G-E11–G-E16 en los avisos, G1 (aviso del déficit), G4 (la diuresis remite al caso 4) y G9 (glucogenólisis) | Revisión de la calibración |
 
-Sin cambios de fórmula: la tabla de arriba (con las correcciones de la G3b) es la de `calculo.ts`. El prototipo (`glucemia.js`, `leerMapa`) queda como referencia; la app lee el mapa de `src/temas/glucemia/mapa.ts`.
+Sin más cambios de fórmula: la tabla de arriba (con las correcciones de la G3b) es la de `calculo.ts`. El prototipo (`glucemia.js`, `leerMapa`) queda como referencia; la app lee el mapa de `src/temas/glucemia/mapa.ts`.

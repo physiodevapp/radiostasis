@@ -302,8 +302,12 @@ export function cajasPiezas(D: Disposicion) {
 }
 
 // ---------- Mapa glucosa–cetonas ----------
-/** G25 (c): el plano, con la glucemia de −0,6 a 1 y las cetonas de −0,05 a 0,8. viewBox 320 × 246 (móvil 320 × 252). */
-export const PLANO = { x0: 44, x1: 304, y0: 212, y1: 18, gMin: -0.6, gMax: 1, kMin: -0.05, kMax: 0.8 };
+/**
+ * G25 (c): el plano, con las cetonas de −0,05 a 0,8; la glucemia, de −0,7 a 1 (G25 decía −0,6: con los
+ * tratamientos de la G6 la hipoglucemia llega a −0,62, caso 23 de la propuesta, y así cabe con margen).
+ * Fuera del plano, el punto se queda en el borde con la muesca. viewBox 320 × 246 (móvil 320 × 252).
+ */
+export const PLANO = { x0: 44, x1: 304, y0: 212, y1: 18, gMin: -0.7, gMax: 1, kMin: -0.05, kMax: 0.8 };
 export const gx = (g: number) => f1(PLANO.x0 + ((recorte(g, PLANO.gMin, PLANO.gMax) - PLANO.gMin) / (PLANO.gMax - PLANO.gMin)) * (PLANO.x1 - PLANO.x0));
 export const ky = (k: number) => f1(PLANO.y0 - ((recorte(k, PLANO.kMin, PLANO.kMax) - PLANO.kMin) / (PLANO.kMax - PLANO.kMin)) * (PLANO.y0 - PLANO.y1));
 export { CETONAS_ACIDOSIS, CORTE_MAPA, LIMITE_MAPA };

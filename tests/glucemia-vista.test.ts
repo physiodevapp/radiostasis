@@ -316,3 +316,11 @@ describe('datos de vista y textos del tema de glucemia', () => {
     for (const t of textos) expect(t).not.toMatch(/\bfase G\d|\bG\d\b/);
   });
 });
+
+describe('el plano del mapa deja sitio a la G6', () => {
+  it('la hipoglucemia de los tratamientos (−0,62, caso 23 de la propuesta de la G6) cabe dentro del plano, sin muesca', () => {
+    const l = leerMapa({ glucemia: -0.62, cetonas: 0 });
+    expect(l.fuera).toBe(false);
+    expect(l.x).toBeGreaterThan(PLANO.x0);
+  });
+});
