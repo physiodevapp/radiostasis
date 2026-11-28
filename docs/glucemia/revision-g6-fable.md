@@ -108,7 +108,7 @@ La pista estaba en la propia tabla de la propuesta: el péptido C de los casos 1
 | Sano | **−0,23** (zona «Hipoglucemia» del mapa, sin aviso) | −0,17 |
 | Tipo 2 leve (resistencia 0,5, déficit 0,2) | **−0,20** | −0,12 |
 | Tipo 2 (resistencia 1, déficit 0,3) | −0,08 | −0,02 |
-| Sano con GLP-1 e iSGLT2 | −0,17 y **no converge** | −0,12, converge |
+| Sano con GLP-1 e iSGLT2 | −0,17 y **no converge** | −0,13, converge |
 
   Los tres «no dan hipoglucemia» en sus fichas y la tipo 2 leve con los tres es un paciente real. La regla que pido a la fase G6b: **≥ −0,13 en la tipo 2 y en la tipo 2 leve**; el sano con los tres (que no es un paciente) queda como límite declarado si no cabe.
 - **459 (TFG ⊗ 457 y 458): correcto.** El caso 36 enseña bien que con el riñón enfermo baja la mitad.
@@ -129,7 +129,7 @@ Y una observación docente: con la 460 en 0,2, **el GLP-1 no sube la insulina en
 - **460: GLP-1 ⊗ 404 y 498** (las relaciones del efecto incretina de la comida), no la 403. El agonista de GLP-1 *es* una incretina farmacológica, y la relación que el modelo ya tiene para «las incretinas potencian la insulina de la comida» es esa (29364588). No está dentro del lazo glucosa–insulina, así que no toca la convergencia; no hace nada en ayunas (sin hipoglucemia propia) ni sin célula β (la 402 ya modula la 404, y con J4 la 498). Con 0,5: tras la comida, la tipo 2 con GLP-1 tiene **casi la misma insulina con mucha menos glucosa** (+0,49 con +0,46, frente a +0,51 con +0,70), que es la forma honesta de enseñarlo.
 - **461 dentro de la lista de la 402.** Sin célula β el GLP-1 tampoco frena el glucagón: la tipo 1 con GLP-1 queda **exactamente** como sin él (comprobado), y en la tipo 2 pierde efecto cuanto menos célula β queda, que es cierto en clínica. **Es un supuesto para Edu** (S1 del final): hay un estudio en contra (20207828: en la tipo 1 sin péptido C, el GLP-1 baja el glucagón en hiperglucemia). La ficha lo dice: «en la tipo 1 el simulador no le da efecto; en la realidad frena algo el glucagón, pero no sustituye a la insulina».
 - **462 (vaciado gástrico): correcto.** Queda sobre la 431 y la 497.
-- **El hallazgo 2 no lo he podido arreglar del todo y queda como límite con test.** Lo correcto sería que el GLP-1 potenciara la 411 (la célula α lee más la glucosa: frena más con la glucosa alta y deja subir el glucagón con la baja, como en 15331551). Lo he probado: con 461 en 0,3 y GLP-1 ⊗ 411 en 1, todo sale como en las fuentes (sano con sulfonilurea y GLP-1, −0,28 frente a −0,27 sin él; sano con los tres fármacos, −0,13), **pero no converge con amortiguación 0,2** (14 de 2976, todas con 0,2 y con el GLP-1 en una persona sin resistencia; con 0,1 y 0,15, todas). Con pesos más bajos (0,5 y 0,7), tampoco. **Principal:** la 461 como suma, entre 0,4 y 0,5, con un test de límite (*el GLP-1 añadido a la insulina o a la sulfonilurea no baja la glucemia más de 0,1*) y sin ninguna frase en las fichas que diga que el GLP-1 quita la defensa del glucagón. **Alternativa:** GLP-1 ⊗ 411 (número 467, libre con J5) si la fase G6b encuentra pesos que converjan en toda la banda.
+- **El hallazgo 2 no lo he podido arreglar del todo y queda como límite con test.** Lo correcto sería que el GLP-1 potenciara la 411 (la célula α lee más la glucosa: frena más con la glucosa alta y deja subir el glucagón con la baja, como en 15331551). Lo he probado: con 461 en 0,3 y GLP-1 ⊗ 411 en 1, todo sale como en las fuentes (sano con sulfonilurea y GLP-1, −0,28 frente a −0,27 sin él; sano con los tres fármacos, −0,13), **pero no converge con amortiguación 0,2** (14 de 2976, todas con 0,2 y con el GLP-1 en una persona sin resistencia; con 0,1 y 0,15, todas). Con pesos más bajos (0,5 y 0,7), tampoco. **Principal:** la 461 como suma, entre 0,4 y 0,5, con un test de límite (*el GLP-1 añadido a la insulina o a la sulfonilurea no baja la glucemia más de 0,15*; hoy, 0,10 en el sano con sulfonilurea y 0,12 en la tipo 2 leve con sulfonilurea, que pasa de −0,05 a −0,17) y sin ninguna frase en las fichas que diga que el GLP-1 quita la defensa del glucagón. **Alternativa:** GLP-1 ⊗ 411 (número 467, libre con J5) si la fase G6b encuentra pesos que converjan en toda la banda. El resultado clínico del límite no es falso (añadir un GLP-1 a una sulfonilurea da más hipoglucemias y por eso se baja la dosis de la sulfonilurea); lo que no es cierto es el camino por el que sale en el modelo.
 
 ### 2.5 Sulfonilurea (463–465) (J11)
 
@@ -194,4 +194,230 @@ De acuerdo: inhibidores de la DPP-4, pioglitazona, premezclas, bombas, duales, a
 | 414 | Glucemia → Adrenalina, de 1 a 0,6 | — | — | — | **Aprobada, pero no basta** (apartado 6) |
 
 **P5: ampliar las listas, no crear moduladores gemelos (J5).** La propuesta prefería no tocar la 402 ni la 419. Pero J4 obliga a tocar la 402 de todos modos (la 498), y un `modula` nuevo «con el mismo peso que la 402» es la misma relación escrita dos veces, con un test más para que no se separen. Propongo: **lista de la 402 = 403, 404, 405, 411, 498, 463 y 461; lista de la 419 = 416, 417 y 466.** Cada una añade los PMID y la frase del tratamiento que cubre (15200348 y 19729529 en la 402; 27797928 y 29393039 ya están o se añaden a la 419). Las dos relaciones son solo de este tema y la instantánea de los casos 1–15 compara valores, no listas: **diferencia 0, comprobado** con el paquete entero. Quedan libres dos números del bloque (464 y 467), que es justo lo que hace falta para J7 y deja uno de reserva.
+
+## 4. Avisos
+
+### 4.1 Hipoglucemia: los umbrales, bien; el nombre del segundo grado, no [MODELO] [TEXTO] (J15)
+
+- **Umbrales −0,15 y −0,3 (P18): de acuerdo.** Corresponden a 70 y 54 mg/dL con las anclas de C15, y en «Horas» los dos se alcanzan (G21b hablaba del estado estable). La condición «con insulina o sulfonilurea ≥ 0,15» es correcta.
+- **El segundo grado no se puede llamar «grave».** En la clasificación que usan hoy los ensayos, el número separa el nivel 1 del nivel 2, y **grave (nivel 3) no es un número**: es la hipoglucemia que necesita la ayuda de otra persona («level 1 (54-69 mg/dL), level 2 (<54 mg/dl), or level 3 (any hypoglycemic episode characterized by altered mental and/or physical functioning requiring assistance)», 42383405; «a hypoglycemic episode requiring the assistance of another person», 27766794). El simulador no sabe si la persona está consciente. Si el aviso dice «grave» a −0,3, el alumno aprende que con 50 mg/dL se pone glucagón, y una persona con 50 mg/dL que habla y traga se trata con glucosa por boca.
+- **Principal:** dos grados con estos nombres y textos (para la revisión de textos de la fase G6c):
+  1. **«Hipoglucemia»** (≤ −0,15): «Glucosa baja con un fármaco que la baja (insulina o sulfonilurea). Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. No se empieza ni se sigue el ejercicio hasta que se recupere. Con muchos años de diabetes o hipoglucemias repetidas, los síntomas pueden faltar.»
+  2. **«Hipoglucemia importante»** (≤ −0,3, por debajo de 54 mg/dL): «Glucosa muy baja. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento, es una hipoglucemia grave: nada por boca, de lado, glucagón si lo lleva y 112. Con una sulfonilurea puede repetirse durante horas.»
+- **Test nuevo:** en toda la batería, zona «Hipoglucemia» del mapa ⇒ aviso (ningún caso con la glucemia ≤ −0,15 sin insulina ni sulfonilurea; es la regla de J7 vista desde el aviso).
+- **Alternativa:** un solo grado en esta fase y el segundo en la fase G8, con las anclas.
+
+### 4.2 Cetosis con iSGLT2
+
+De acuerdo con la condición (cetonas ≥ 0,15 con iSGLT2 ≥ 0,15, sin cetoacidosis) y con las fuentes. Al texto le añadiría los otros síntomas que la persona cuenta en una consulta: «náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida». El sano con iSGLT2 queda a 0,04 de este aviso en la propuesta (cetonas +0,11) y a 0,08 con J7 (+0,07).
+
+### 4.3 Cetoacidosis y cetoacidosis euglucémica: el mapa y el aviso dicen cosas distintas [MODELO] (J16)
+
+- **Atado a `CETONAS_ACIDOSIS`: bien, y mejor aún si no se repite la condición.** `mapaGlucosaCetonas(v).cetoacidosis` ya es «cetonas ≥ `CETONAS_ACIDOSIS` y bicarbonato ≤ −0,15». El aviso debe **llamar a esa función**, no volver a escribirla: así no hace falta el test de «usan la misma constante».
+- **El corte de «euglucémica» no es el mismo en los dos sitios.** El aviso de la propuesta usa glucemia < 0,4. El mapa de la rama (`nombreMapa`) llama «Cetoacidosis con glucosa normal» solo con la glucemia < 0,15. En el caso 37 (glucemia +0,37) el aviso diría «cetoacidosis con la glucosa casi normal» y el mapa, al lado, «Cetoacidosis» a secas.
+- **Y 0,4 no es el corte de las fuentes.** El criterio clásico es «plasma glucose concentration to be above 250 mg per dL» (15887449), y la euglucémica es la que no llega. Con las anclas de C15 (0,3 ≈ 140; 0,4 ≈ 180), 250 mg/dL cae hacia 0,5, que además es el corte de «↑↑».
+- **Principal:** una constante en `mapa.ts`, `GLUCEMIA_CETOACIDOSIS_CLASICA = 0,5`, que usan el mapa y el aviso. Nombres del mapa: glucemia ≥ 0,5, «Cetoacidosis»; entre 0,15 y 0,5, **«Cetoacidosis con la glucosa poco alta»**; por debajo de 0,15, «Cetoacidosis con glucosa normal» (y «con glucosa baja», como hoy). El aviso euglucémico sale en las dos últimas. Ningún caso 1–15 cambia de nombre (los únicos con cetoacidosis son el 4 y el 11, con la glucemia en +0,62 y +0,74). Con esto el caso 37 pasa de 0,03 de margen a **0,13** y deja de depender del peso de la 458; el mismo paciente sin iSGLT2 (+0,57) queda fuera con 0,07. El ancla de 250 mg/dL en 0,5 es de la fase G8: **supuesto para Edu** (S4).
+- **Alternativa:** 0,4 en los dos sitios (el umbral del riñón), con el caso 37 al filo.
+- **Texto del aviso euglucémico:** «Cetoacidosis sin la glucosa muy alta. Con un iSGLT2, o con poca insulina y sin comer, la glucosa no avisa: lo que manda son las cetonas. Es una urgencia.»
+
+### 4.4 Lo demás
+
+- **P17 (aviso de acidosis láctica): no**, de acuerdo. Es rara, el modelo la saca con tres ruedas a la vez y el caso 28 la cuenta. Sí pido que «Qué mirar» del caso 28b diga la palabra.
+- **Orden cuando coinciden dos:** primero el de hipoglucemia (es lo que se trata en el momento), después el de cetonas.
+- **Una cetosis que hoy no tiene aviso y un fisioterapeuta debería ver:** la tipo 1 con su insulina y una enfermedad (caso 44: glucosa alta y cetonas altas, sin acidosis todavía). Es el «cuándo no empezar» de la fase G7 (C42), que usa las cetonas de reposo: no lo adelanto, pero el «Qué mirar» del caso 44 lo tiene que decir ya.
+- **Expectativas:** `avisoHipoglucemia: 'no' | 'hipoglucemia' | 'importante'` y `avisoCetoacidosis: 'no' | 'cetosis-isglt2' | 'cetoacidosis' | 'euglucemica'`, con test en matriz, y **margen mínimo de 0,03** entre el valor del caso y el umbral de su aviso (es un titular: no puede aparecer o desaparecer con un retoque de pesos).
+
+## 5. Los casos 16–44
+
+### 5.1 Tabla
+
+«Paquete» = J3–J8 aplicados sobre los pesos de la v0.2 (461 en 0,5 dentro de la 402; 460 sobre la 404 y la 498 en 0,5; glucemia ⊗ 457 y 458 en 5; 455 en 0,1 y 456 en 3; estrés como desencadenante). No es una calibración.
+
+| N.º | Veredicto | Qué cambia | Valores (propuesta → paquete, si cambian) |
+| --- | --- | --- | --- |
+| 16 | **Bien** | Añadir el test «cetonas fuera de la franja también sin C40» | +0,06; péptido C −0,90 |
+| 17 | **Cambia** (J4) | Glucemia ↑↑ con margen; glucosuria ↑; **péptido C e insulina iguales a los de su partida** | +0,53 → **+0,71**; glucosuria +0,17 → +0,41 |
+| 18 | **Cambia** (J4) | Bolo de **0,6**. Celda: «glucemia ≤ +0,3, como el sano tras comer (R6), y al menos 0,3 más baja que en el 17; sin hipoglucemia». «= o ↑» no es una celda | Rápida 0,4: +0,32; **0,6: +0,17** |
+| 19 | **Bien** | El aviso es el del segundo grado («importante», J15) | −0,50; glucagón +0,03; adrenalina +0,20 |
+| 20 | **Bien** | — | −0,21; glucagón +0,18; diferencia con el 19, 0,29 |
+| 21 | **Cambia** (J13) | Dos filas: una toma (0,5), sigue en hipoglucemia; dos (1), sale | 0,5: **−0,31**; 1: −0,10 |
+| 22 | **Cambia** (J12) | 22a con rápida 0,25: **sale de la hipoglucemia**. 22b con rápida 0,4: sube 0,2 y sigue baja. Glucógeno «más bajo que sin rescate», sin flecha; glucogenólisis ↑↑ | 22a: −0,35 → **−0,11**. 22b: −0,50 → −0,27 |
+| 23 | **Bien**, con la rápida de 22a | Con y sin glucagón, iguales; glucógeno en el tope (declarado) | −0,48 y −0,48 |
+| 24 | **Bien**, con un límite que hay que escribir | En el modelo las cetonas se normalizan **antes** que la glucosa (con la rápida 0,6: cetonas +0,11 «=», glucemia +0,16 «↑»). En la clínica es al revés. Ver 7.1 | — |
+| 25 | **Cambia** | Glucosa intravenosa **0,7** (con 0,5 queda a 0,015 del aviso). Añadir: **potasio al menos 0,3 por debajo del de sin tratar** (G-E24 se ve mejor aquí que en el 24) | −0,13 → **+0,03**; potasio −0,16 (sin tratar, +0,26) |
+| 26 | **Bien** | — | +0,92; cetonas +0,63 |
+| 27 | **Cambia** (J8) | **Lactato «=»** | Lactato +0,20 → **+0,10** |
+| 28 | **Cambia** (J3, J8) | 28a (estable): lactato ↑, bicarbonato =. **28b en «Horas», crónica, con el estrés encima**: lactato más alto que en 28a (0,15) y bicarbonato ↓. Controles: 28c (sin metformina) y **28d (sin enfermedad renal)**, los dos con bicarbonato = | 28a +0,32. 28b: lactato +0,51, bicarbonato −0,21, HbA1c +0,21. 28d: +0,32 y 0 |
+| 29 | **Al filo** | Ver 5.3 | 0,109 de diferencia |
+| 30 | **Bien** | — | +0,20; insulina +0,67; péptido C 0,00 |
+| 31 | **Bien, con otro nombre** | Solo se puede montar en estado estable (la enfermedad renal no actúa en «Días»: 1.3), y ahí el ayuno son semanas: «persona mayor con enfermedad renal que lleva semanas comiendo poco», no «se ha saltado una comida». Glucógeno en el tope, declarado | −0,19; péptido C +0,68; glucagón +0,11 |
+| 32 | **Bien** | Sale por la lista de la 402 (J5): idéntico al 4 | — |
+| 33 | **Cambia** (J6) | Añadir la celda que enseña la insulina: **«insulina no más de 0,1 por debajo de la de la misma comida sin GLP-1, con la glucemia al menos 0,15 más baja»** | Glucemia +0,70 → +0,46; insulina +0,51 → +0,49; glucagón −0,37 → −0,52 |
+| 34 | **Bien** | Con el paquete queda al filo (0,106): lo calibra la 461 | +0,35 → +0,25; glucagón −0,32 |
+| 35, 36 | **Bien** | No cambian con J7 (el `modula` solo actúa por debajo de lo normal) | +0,17; +0,23 |
+| 37 | **Bien** (J16) | «Glucemia ↑ y < 0,5» | +0,37; cetonas +0,57; bicarbonato −0,53 |
+| 38 | **Cambia**: dos filas | 38a, la de la propuesta (tipo 2, iSGLT2, ayuno, «Días»): cetosis con aviso de precaución. **38b, la euglucémica de la tipo 2**: lo mismo con el **déficit en 0,5** (tipo 2 de muchos años, con poca reserva). **El glucógeno llega al tope en las dos (−1,00) y la propuesta no lo declara** | 38a: +0,10; cetonas +0,31. 38b: **+0,22; cetonas +0,50; bicarbonato −0,38**; sin iSGLT2: +0,42; +0,38; −0,08 |
+| 39 | **Bien** | Con J7, glucosuria algo menor | −0,10 → −0,07; glucosuria +0,38 → +0,26; cetonas +0,07 |
+| 40 | **Cambia** (J8) | Lactato «=» | +0,20 → +0,10 |
+| 41 | **Bien** | — | −0,09; glucagón −0,37 |
+| 42 | **Cambia** | Insulina basal **0,4** (con 0,3 la glucemia queda a 0,01 del umbral del aviso). Con la sulfonilurea, «aviso de hipoglucemia» sin fijar el grado | Basal 0,4: −0,21; péptido C −0,39. Sulfonilurea: −0,27; +0,43 |
+| 43 | **Al filo** | La comparación de glucemia tiene 0,012 de margen (menos que el mínimo de 0,015). Celda principal: **insulina más alta con la misma dosis (0,1)**, que es lo que dice la fuente; glucemia más baja (0,08) | Insulina −0,01 → +0,13; glucemia +0,06 → −0,06 |
+| 44 | **Cambia** (J3, P20) | Tres filas en «Horas», crónica, con **estrés 0,7** encima. 44a, con su insulina de siempre: glucemia ↑, cetonas ↑ y por debajo de 0,35, bicarbonato =. **44b, se pone la mitad «porque no come»** (basal 0,35): cetoacidosis. **44c, sube la dosis** (basal 0,9): glucemia y cetonas más bajas que en 44a | 44a: +0,46; +0,30; 0. 44b: +0,68; +0,61; −0,59. 44c: +0,19; +0,09; 0 |
+
+Además, cuatro filas de control que van como tests, sin número de caso: la tipo 1 sin insulina con GLP-1 es idéntica al caso 4; la regla de J7 (tres pacientes con los tres fármacos); el límite de J6 (GLP-1 con sulfonilurea); y la tipo 1 tratada con iSGLT2 (glucemia más baja, con aviso si llega).
+
+### 5.2 P20 y el caso 44
+
+Ninguna de las tres salidas de la propuesta me convence: «= o ↓» no es una celda, calibrar las cetonas contra un umbral que es de la base es frágil, y la basal 0,8 rompe la pareja. **No hay que tocar la celda ni los pesos: hay que tocar la rueda.** Con estrés 1 («una enfermedad grave», según la propia ficha de la rueda) es razonable que la tipo 1 esté en el borde de la acidosis; con **estrés 0,7** las cetonas quedan en +0,30, a 0,05 del umbral de la 442 y a 0,15 de la franja de cetosis.
+
+Y el caso gana lo que le faltaba. La propuesta lo resume como «no dejar la insulina en los días de enfermedad», pero el caso que monta **no deja la insulina**: la mantiene y aun así sube. La lección de los días de enfermedad son las tres filas juntas: con la de siempre, cetosis; con menos, cetoacidosis; con más, se controla. Tiene fuente: «In established T1D patients, DKA is frequently a result of insulin omission or inadequate insulin administration during illness or stress» (34838266).
+
+### 5.3 Márgenes (J20)
+
+| Celda | Margen en la propuesta | Qué hacer |
+| --- | --- | --- |
+| Caso 29, glucemia más baja que en el 7 (0,1) | 0,009 | La 463 entre 0,9 y 1 (0,13 de diferencia con 1). El precio es el sano con sulfonilurea en −0,31: por eso el caso 42 no fija el grado del aviso. Es una sobredosis en una persona sin diabetes; que llegue al segundo grado no es falso |
+| Caso 43, glucemia más baja que en el 16 (0,1) | 0,012 | Celda principal, la insulina (margen 0,04); la de glucemia, con 0,08 |
+| Caso 37, glucemia < 0,4 | 0,03 | J16: < 0,5, margen 0,13 |
+| Caso 25, glucemia fuera del aviso | 0,015 | Glucosa intravenosa 0,7 |
+| Caso 42, basal 0,3, glucemia dentro del aviso | 0,01 | Basal 0,4 |
+| Caso 44, bicarbonato «=» | 0,002 | Estrés 0,7 (5.2) |
+| Caso 17, glucemia «↑↑» | 0,03 | J4: +0,71 |
+| Caso 34 con el paquete | 0,006 | Calibración de la 461 |
+
+Regla para la fase G6b, como en la fase G3c: **margen mínimo 0,015 en celdas y comparaciones, y 0,03 en lo que decide un aviso.**
+
+### 5.4 Topes
+
+Declarados: el glucógeno de los casos 23 y 31 (propuesta) **y de las dos filas del 38**, que la propuesta no cuenta (tipo 2 con ayuno en «Días»: −1,00). Sin declarar, `topesNoDeclarados` fallaría.
+
+## 6. Convergencia (P19, F11)
+
+La propuesta comprobó 600 combinaciones al azar. Con la rejilla (apartado «Cómo lo he comprobado») sale más:
+
+| Configuración | Rejilla (2976) | Azar, tres semillas (3600) |
+| --- | --- | --- |
+| 414 en 1 (la base) | **101** | 20 |
+| 414 en 0,8 | 59 | 8 |
+| **414 en 0,6 (la propuesta, «0 de 1800»)** | **25** | 3 |
+| 414 en 0,4 | 4 | 1 |
+| 414 en 0,6 y el paquete de esta revisión (J5–J8) | **0** | 1 |
+
+- **Bajar la 414 a 0,6 ayuda y está bien de fisiología** (la adrenalina del caso 19 sigue en «↑», +0,20; en la diabetes de años responde de menos, 23506375). Los casos 1–15 no la alcanzan: diferencia 0, comprobado también con el paquete entero (1485 valores).
+- **Pero no basta.** Las 25 simulaciones que no convergen con la 414 en 0,6 tienen todas el **agonista de GLP-1 en una persona sin resistencia** (sano o enfermedad renal), solo o con insulina basal, metformina o iSGLT2, casi todas con amortiguación 0,2 y dos con 0,15, que es la del tema. Es F5: la 460 sobre la 403 mete ganancia en el lazo glucosa–insulina. Con la 460 en 0,1 quedan 4 de 744; con la 460 fuera del lazo (J6), ninguna.
+- **Queda una** con el paquete: sano con basal 0,2 y GLP-1 0,8, amortiguación 0,2, glucemia −0,21 (con 0,1 y 0,15 converge en −0,18). Es el codo de la 414 otra vez. La fase G6b tiene que cerrarla (la 461 algo más baja o la 414 en 0,5) o declararla.
+- **Principal (J21):** la 414 en 0,6 **y** J6. El test de convergencia de la fase G6b es la rejilla entera (con «Horas» y las dos partidas), no una muestra al azar, y con cero fallos en la banda 0,1–0,2.
+- **Alternativa:** estrechar la banda de amortiguación del tema a 0,1–0,15. No la recomiendo: «Días» depende de la amortiguación (G5 de la revisión anterior) y la banda es lo que vigila que el resultado no sea del método.
+
+## 7. Límites
+
+### 7.1 Las cetonas sin inercia (F10): se queda como límite, pero el modelo lo enseña al revés [TEXTO] (J22)
+
+De acuerdo en no convertir las cetonas en acumulador en esta fase (cambiaría «Días» de los casos 1–15). Pero hay que saber qué sale: al tratar la cetoacidosis con dosis crecientes de rápida, **las cetonas se normalizan antes que la glucosa**.
+
+| Rápida (partida aguda) | Glucemia | Cetonas | Bicarbonato |
+| --- | --- | --- | --- |
+| 0 | +0,63 | +0,63 | −0,63 |
+| 0,4 | +0,45 | +0,42 | −0,18 |
+| 0,6 (caso 24) | **+0,16 «↑»** | **+0,11 «=»** | 0 |
+| 0,8 | −0,20 | 0 | 0 |
+| 1 | −0,46 | 0 | 0 |
+
+En el paciente la glucosa baja primero y las cetonas tardan: por eso se sigue con la insulina y se añade glucosa («When the blood glucose falls below 14 mmol/l, 10% glucose should be added to allow the fixed-rate insulin to be continued», 21255074), y por eso el tratamiento se guía por las cetonas (28183452, 21255074). **Regla de redacción:** ningún texto de los casos 24–26 puede decir «mira cómo la glucosa se corrige antes»; el 24 dice «en el simulador las dos bajan a la vez; en el paciente las cetonas tardan horas más», y el 25 enseña la consecuencia (la insulina que hace falta para las cetonas es más de la que la glucosa aguanta sola).
+
+### 7.2 El resto
+
+| Límite | Qué decir |
+| --- | --- |
+| **El techo del rescate** (F7) | Es de estructura, no una lección (J12). «Con mucha insulina encima el glucagón se queda corto» sí lo es y tiene fuente |
+| **El glucagón «vacía» el depósito** | Cae a −0,70 con una dosis: exagerado. «Gasta parte del depósito» |
+| **GLP-1 con insulina o sulfonilurea** | El modelo hunde el glucagón en la hipoglucemia; en las personas se conserva (15331551). Test de límite (J6) |
+| **GLP-1 en la tipo 1** | Sin efecto en el simulador; en la realidad frena algo el glucagón (20207828) |
+| **Una curva por insulina; «Horas» es un final, no una película** | De acuerdo con la propuesta |
+| **La hipoglucemia que no avisa** | No se modela: de acuerdo. En el aviso y en la ficha |
+| **El sano con iSGLT2 y ayuno hace cetonas** (+0,38) | De acuerdo: pasa también sin diabetes (42882058), pero no es lo habitual |
+| **La cetoacidosis euglucémica de la tipo 1 pide bajar la insulina** (G21h) | De acuerdo. Y hay que decir lo que el caso 37 enseña de verdad: el iSGLT2 **no sube las cetonas** de la tipo 1 en el modelo (+0,57 con y sin él); **tapa la glucosa** (+0,57 → +0,37). «La glucosa no avisa» es exacto; «el iSGLT2 provoca la cetoacidosis» no sale del modelo en la tipo 1 (en la tipo 2 sí: caso 38) |
+| **La enfermedad renal no actúa en «Días»** | Es de la base (41). Los casos con enfermedad renal son de estado estable o de «Horas» crónica |
+| **Sin agua ni volumen** | La deshidratación del iSGLT2 y de la cetoacidosis, solo en el texto |
+
+## 8. «En la consulta de fisioterapia»
+
+Los borradores van bien de tono. Cambios de contenido, uno por tratamiento, y el texto que propongo (para la revisión de textos de la fase G6c; lo que no lleva PMID es consejo general sin artículo y va a los supuestos, S5):
+
+| Tratamiento | Qué falla en el borrador | Texto propuesto |
+| --- | --- | --- |
+| **Insulina basal** | «Sola, rara vez da una hipoglucemia» tranquiliza de más: el propio modelo la da con la dosis algo alta (sano con 0,4: −0,21), y el ejercicio la saca. Y el caso 44 no es «dejar la insulina» | «Da menos hipoglucemias que la rápida, pero las da: si la dosis es más de la que hace falta, si ha comido menos o con el ejercicio, también horas después y por la noche (37014379). Pregunta si le han cambiado la dosis hace poco. En la tipo 1 no se deja nunca, tampoco los días que está enfermo o no come: la cetoacidosis de quien ya está diagnosticado suele venir de dejar la insulina o de ponerse poca durante una enfermedad (34838266). Si la ha dejado y tiene náuseas, mucha sed o respira deprisa, no hay sesión: que mida las cetonas y consulte.» |
+| **Insulina rápida** | Falta lo que el fisioterapeuta pregunta y lleva | «Las horas que siguen al bolo son las de más riesgo, más si ha comido menos de lo previsto o si hace ejercicio con ese bolo todavía actuando: quien entrena después de comer suele tener que bajar el bolo de esa comida (37014379). Antes de empezar, tres preguntas: cuándo se puso la última dosis, qué ha comido y cuánto marca ahora. Ten glucosa a mano y que lleve la suya. La hipoglucemia de quien lleva insulina es más honda y puede avisar menos: la insulina inyectada no baja cuando baja la glucosa y el glucagón no responde (12766131).» |
+| **Metformina** | Bien. Falta decir que a dosis normales no sube el lactato (si no, el alumno lee el caso 28 como lo habitual) | «Sola no da hipoglucemia: no sube la insulina (32897388). A dosis normales tampoco sube el lactato (20393934). Lo frecuente son las molestias digestivas, sobre todo al empezar. La acidosis láctica es rara y pide dos cosas a la vez: riñón enfermo y un segundo golpe, como una infección grave, vómitos o deshidratación (26773926). En esos días su médico suele retirarla un tiempo (36470530), y no es momento de ejercicio.» |
+| **iSGLT2** | «Vigilar infecciones urinarias» no es lo que dicen las fuentes: suben las genitales por hongos; las de orina son raras. Falta que solo no da hipoglucemia y con insulina o sulfonilurea sí | «Orina glucosa y, con ella, más agua: que beba, y cuidado con el calor y con levantarse deprisa en personas mayores (25488697). Lo más frecuente son las infecciones genitales por hongos; las de orina son raras (26513131). Solo no da hipoglucemia; con insulina o sulfonilurea, sí (31081590). Lo importante para ti: si está enfermo, vomita, lleva días comiendo muy poco o va a operarse, **la glucosa normal no tranquiliza**; las cetonas pueden estar altas con la glucosa casi normal (42352947, 42882058). Con náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida: sin sesión, y que le midan las cetonas (26078479). En esos días suele retirarse un tiempo (36470530).» |
+| **Agonista de GLP-1** | «Pierde peso: es buen momento para el trabajo de fuerza» no dice por qué, y el porqué es lo que le importa a un fisioterapeuta | «No da hipoglucemia por sí solo (33068776); con insulina o sulfonilurea, sí. Al empezar o al subir la dosis da náuseas y quita el hambre: puede llegar a la sesión habiendo comido muy poco; pregúntalo. Con el peso que se pierde se va también músculo, y el entrenamiento de fuerza ayuda a conservarlo (38687506): es el momento de pautarlo.» |
+| **Sulfonilurea** | Bien. Falta lo práctico: vuelve después de corregirla | «Da hipoglucemias como la insulina (15200348), más en personas mayores, si come poco o tiene enfermedad renal (2645125). Pueden durar horas y volver después de corregirlas: tras la glucosa, que coma algo y que no se quede solo. Si se repiten, que lo sepa su médico: no todas las sulfonilureas tienen el mismo riesgo (27426428).» |
+| **Glucagón de rescate** | «…o ha bebido alcohol» afirma más que la fuente («**perhaps** 8-9 hours after ethanol intake», 29393039). Falta que funciona, que da náuseas y la postura | «Para quien no puede tragar, está confuso o ha perdido el conocimiento: nada por boca, de lado, glucagón (nasal o inyectado) si lo lleva y sabes usarlo, y 112 (35775070). En la hipoglucemia por insulina funciona (32115879). Funciona peor si lleva días comiendo muy pocos hidratos (27797928) y quizá tras beber alcohol (29393039), y se queda corto con mucha insulina actuando. Puede dar náuseas y vómitos (32115879): por eso de lado. Cuando despierte, que coma: el efecto se agota (21824265).» |
+| **Glucosa oral** | «Por debajo del umbral» no dice cuál | «La regla de los 15: 15 g de glucosa (pastillas de glucosa, un vaso de zumo o de refresco con azúcar), medir a los 15 minutos y repetir si sigue baja (41821607); después, algo de comer. Con la glucosa por debajo de 70 mg/dL no se empieza ni se sigue la sesión: se trata y se espera. Y si ese día ha tenido una hipoglucemia en la que necesitó ayuda de otra persona, no hay ejercicio.» |
+| **Glucosa intravenosa** | Bien | «Es del hospital: la hipoglucemia grave cuando hay una vía (35775070) y la cetoacidosis cuando la glucosa ya ha bajado, para poder seguir con la insulina (21255074). Un paciente con una perfusión de insulina y glucosa está en el tratamiento de una urgencia: no es momento de rehabilitación activa.» |
+
+**Lo que falta en conjunto y es de la fase G7** (no hay que adelantarlo, pero sí reservarle sitio): las cifras de «cuándo no empezar» (glucosa y cetonas antes de la sesión), los hidratos antes y durante, el sitio de la inyección y la hipoglucemia tardía. El consenso de 2017 (28126459) y la posición de la ADA (27926890) **no tienen esas cifras en el resumen de PubMed** (lo he mirado: el de 27926890 está vacío); harán falta frases del texto completo en PubMed Central o irán como supuestos.
+
+**Errores frecuentes (G-E17–G-E24):** de acuerdo con los ocho. Retoques: G-E19, «quizá con alcohol» y añadir que en la hipoglucemia por insulina sí funciona (32115879); G-E21, añadir 21255074; G-E22, «en la serie clásica de hipoglucemias por fármacos» (2645125 es de 1989: «la causa más frecuente» en presente pide una fuente de hoy); G-E23, añadir 34838266 y remitir a las tres filas del caso 44. Y dos nuevos: **G-E25**, «con metformina el lactato está alto» (no a dosis normales, 20393934; caso 27), y **G-E26**, «una hipoglucemia de 50 mg/dL es grave y pide glucagón» (grave es la que necesita ayuda; si traga, glucosa por boca: 42383405, 35775070; casos 19 y 21).
+
+## 9. ¿Deja la base hacer la fase G7 (ejercicio)?
+
+Sí, con cuatro avisos que salen de esta fase. He puesto una sonda (una rueda de sesión en «Horas» que sube la captación muscular 0,4–0,6 y el simpático 0,3; no es una propuesta):
+
+| Paciente | Sin sesión | Con sesión (captación 0,6) |
+| --- | --- | --- |
+| Sano | 0,00 | −0,01 |
+| Tipo 2 | +0,35 | +0,23 |
+| Tipo 2 con sulfonilurea | +0,25 | +0,11 |
+| Tipo 1 con basal 0,7 | +0,06 | **−0,18** (aviso) |
+| … con rápida 0,2 a bordo | −0,29 | **−0,45** |
+| … con rápida 0,2 y la comida | +0,33 | +0,21 |
+| … con glucosa oral 0,5 antes | +0,30 | +0,08 |
+| Tipo 1 con poca insulina (basal 0,3) | +0,53 | +0,31 (baja; C41 sigue en pie) |
+
+1. **La insulina rápida y la glucosa oral son «solo en Horas».** Si la sesión de la glucemia se hace como en la hipertensión y la insuficiencia cardíaca («Antes · Durante · Al terminar», fuera de «Horas»), **el bolo a bordo y los 15 g de antes no se pueden combinar con ella**, y son las dos situaciones que más le importan a un fisioterapeuta. La fase G7 tiene que decidirlo al principio: o la sesión de este tema es una rueda de «Horas», como la prueba de la natremia (lo que he sondeado, y sale lo que tiene que salir), o la 451, la 453 y la 468 necesitan actuar también en la sesión. Recomiendo lo primero. La fase G6 no lo condiciona más allá de esto.
+2. **En «Horas» las cetonas no se congelan** (C42 hablaba de la sesión): con la sonda, las cetonas del sano suben a +0,20–0,24 por la adrenalina y la insulina que baja. Si la sesión va en «Horas», hay que mirarlo desde el primer día.
+3. **La 414 en 0,6** no estorba: la adrenalina de la sesión entra por la rueda. **La 443 en 2** dobla lo que el lactato del ejercicio baja el bicarbonato (2.2).
+4. **Con el estrés como desencadenante** (J3), «sesión el día que está enfermo» se puede montar en «Horas» sobre el paciente tratado.
+
+Numeración: los casos de la fase G7 desde el 45 (P16), con las filas a, b y c de esta revisión dentro de su número.
+
+## 10. Fuentes
+
+### 10.1 Las de la propuesta
+
+Cotejadas de nuevo: 60 de 60 en el resumen. Tres observaciones: (a) 29393039 dice «**perhaps** 8-9 hours after ethanol intake»: el alcohol va siempre con «quizá» (ficha, G-E19, «En la consulta»); (b) 2645125 es de 1989: sirve para «la enfermedad renal y comer poco preparan la hipoglucemia», no para «es la causa más frecuente» en presente; (c) 33068776 dice que el glucagón se frena «at hyper- or euglycemia»: no respalda una 461 que actúe en la hipoglucemia (J6).
+
+### 10.2 Nuevas (cotejadas el 28 nov 2026: 24 de 24 en el resumen)
+
+| PMID | Frase literal | Para |
+| --- | --- | --- |
+| 15331551 | «Glucagon was suppressed in the exenatide arm during euglycemia and higher than placebo during hypoglycemia.» | 461 (J6), límite |
+| 15331551 | «In the presence of exenatide, there was a preserved, glucose-dependent insulin secretory response and counterregulatory response during hypoglycemia.» | 460, 461 |
+| 20207828 | «In type 1 diabetic patients without endogenous insulin secretion, GLP-1 decreases the glucagon secretion as well as the arginine-induced glucagon response during hyperglycemia.» | En contra del supuesto S1 (se cita para decirlo) |
+| 27878313 (ya en la bibliografía) | «their risk of causing hypoglycaemia is low because they naturally stop working when the filtered glucose load falls below ∼80 g/day and they do not otherwise interfere with metabolic counterregulation» | 464 nueva: glucemia ⊗ 457 y 458 (J7) |
+| 25488697 | «The amount of glucose excreted in the urine depends on both the level of hyperglycaemia and the glomerular filtration rate.» | 464 nueva, 459 |
+| 25488697 | «The risk of hypoglycaemia was much lower with SGLT2 inhibitors than with sulphonylureas and was similarly low as that reported with metformin, pioglitazone or sitagliptin.» | Regla de J7 |
+| 25488697 | «Caution is also recommended in the elderly population because of a higher risk of renal impairment, orthostatic hypotension and dehydration, even if the absence of hypoglycaemia represents an obvious advantage in this population.» | «En la consulta», iSGLT2 |
+| 26513131 | «An increased risk of genital mycotic infections is observed, but urinary tract infections are rare.» | «En la consulta», iSGLT2 |
+| 31081590 | «Hypoglycaemia can occur when an SGLT2i is added to agents that cause hypoglycaemia, such as insulin or sulphonylureas.» | «En la consulta», iSGLT2; 2.1 |
+| 20393934 | «There was no difference in lactate levels, either as mean treatment levels or as a net change from baseline, for metformin compared to non-metformin therapies.» | 455 (J8), caso 27, G-E25 |
+| 25536258 | «Although metformin is renally cleared, drug levels generally remain within the therapeutic range and lactate concentrations are not substantially increased when used in patients with mild to moderate chronic kidney disease (estimated glomerular filtration rates, 30-60 mL/min per 1.73 m2).» | 456 (J8), caso 28a |
+| 32115879 | «All NG- and IMG-treated patients achieved treatment success» | 466 (J12), G-E19 |
+| 32115879 | «Nasal glucagon was non-inferior to IMG for successful treatment of insulin-induced hypoglycaemia in Japanese patients with T1DM/T2DM, supporting use of NG as a rescue treatment for severe hypoglycaemia.» | «En la consulta», glucagón |
+| 32115879 | «Study drug-related treatment-emergent adverse events affecting >2 patients were rhinalgia, increased blood pressure, nausea, ear pain and vomiting in the NG group, and nausea and vomiting in the IMG group.» | «En la consulta», glucagón |
+| 21255074 | «When the blood glucose falls below 14 mmol/l, 10% glucose should be added to allow the fixed-rate insulin to be continued.» | Caso 25, G-E21, 469 |
+| 21255074 | «The method of choice for monitoring the response to treatment is bedside measurement of capillary blood ketones using a ketone meter.» | Caso 24, límite 7.1 |
+| 42383405 | «classified as level 1 (54-69 mg/dL), level 2 (<54 mg/dl), or level 3 (any hypoglycemic episode characterized by altered mental and/or physical functioning requiring assistance)» | Aviso de hipoglucemia (J15), G-E26 |
+| 27766794 | «severe hypoglycemia (SH), which is defined as a hypoglycemic episode requiring the assistance of another person to raise the patient's glucose level» | Aviso (J15) |
+| 36470530 | «There was consensus that renin-angiotensin system inhibitors, diuretics, nonsteroidal anti-inflammatory drugs, sodium/glucose cotransporter 2 inhibitors, and metformin should be temporarily stopped.» | «En la consulta», metformina e iSGLT2 |
+| 38687506 | «We propose that tailored resistance exercise training be recommended as an adjunct to incretin therapy to optimize changes in body composition by preserving lean mass while achieving fat loss.» | «En la consulta», GLP-1 |
+| 34838266 | «In established T1D patients, DKA is frequently a result of insulin omission or inadequate insulin administration during illness or stress.» | Caso 44, G-E23, «En la consulta» |
+| 37014379 | «individuals with type 1 diabetes exercising postprandially should substantially reduce insulin with the pre-exercise meal to avoid exercise-induced hypoglycaemia» | «En la consulta», insulina rápida |
+| 37014379 | «To protect against late-onset hypoglycaemia, a post-exercise meal with insulin adjustments might be advisable, especially for exercise in the evening or with a high-intensity component.» | «En la consulta», insulina basal |
+| 37014379 | «Nocturnal hypoglycaemia occurred after higher intensity postprandial exercise, a risk that could be diminished by a post-exercise snack with concomitant bolus insulin reduction.» | «En la consulta», insulina basal |
+
+**Citas para `bibliografia.ts`** (15 artículos nuevos): 15331551 · Degn KB, Brock B, Juhl CB, et al. Diabetes. 2004;53(9):2397-403. doi:10.2337/diabetes.53.9.2397 · 20207828 · Kielgast U, Asmar M, Madsbad S, Holst JJ. J Clin Endocrinol Metab. 2010;95(5):2492-6. doi:10.1210/jc.2009-2440 · 25488697 · Scheen AJ. Drugs. 2015;75(1):33-59. doi:10.1007/s40265-014-0337-y · 26513131 · Scheen AJ. Expert Opin Drug Saf. 2015;14(12):1879-904. doi:10.1517/14740338.2015.1100167 · 31081590 · Fitchett D. Diabetes Obes Metab. 2019;21 Suppl 2:34-42. doi:10.1111/dom.13611 · 20393934 · Salpeter SR, Greyber E, Pasternak GA, Salpeter EE. Cochrane Database Syst Rev. 2010;(4):CD002967. doi:10.1002/14651858.CD002967.pub4 · 25536258 · Inzucchi SE, Lipska KJ, Mayo H, Bailey CJ, McGuire DK. JAMA. 2014;312(24):2668-75. doi:10.1001/jama.2014.15298 · 32115879 · Matsuhisa M, Takita Y, Nasu R, et al. Diabetes Obes Metab. 2020;22(7):1167-1175. doi:10.1111/dom.14019 · 21255074 · Savage MW, Dhatariya KK, Kilvert A, et al. Diabet Med. 2011;28(5):508-15. doi:10.1111/j.1464-5491.2011.03246.x · 42383405 · Copur S, Mizrak B, Ozbek L, et al. Medeni Med J. 2026;41(2):203-211. doi:10.4274/MMJ.galenos.2026.35858 · 27766794 · Yun JS, Ko SH. Diabetes Metab J. 2016;40(6):423-432. doi:10.4093/dmj.2016.40.6.423 · 36470530 · Watson KE, Dhaliwal K, Robertshaw S, et al. Am J Kidney Dis. 2023;81(5):564-574. doi:10.1053/j.ajkd.2022.10.012 · 38687506 · Locatelli JC, Costa JG, Haynes A, et al. Diabetes Care. 2024;47(10):1718-1730. doi:10.2337/dci23-0100 · 34838266 · Dye AM, Alemzadeh R, Wang J, Tolley EA, Lahoti A. J Natl Med Assoc. 2022;114(1):30-37. doi:10.1016/j.jnma.2021.10.001 · 37014379 · Helleputte S, Yardley JE, Scott SN, et al. Diabetologia. 2023;66(7):1179-1191. doi:10.1007/s00125-023-05910-x. Los títulos completos, con `efetch` al cargarlos.
+
+**Lo que busqué y no tiene frase en el resumen:** las cifras de glucosa y cetonas para empezar el ejercicio (28126459, 27926890); una fuente actual de «la sulfonilurea es la causa más frecuente de hipoglucemia por fármacos»; y la clasificación de la hipoglucemia en su documento original (27872155, sin resumen: uso 42383405, que la reproduce literal).
 
