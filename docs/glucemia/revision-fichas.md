@@ -16,6 +16,19 @@ Qué revisar:
 
 Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, propuesta, motivo) para que Edu las valide antes de aplicarlas.
 
+**G5c:** revisados por Fable 5.2 (`docs/glucemia/revision-g5-fable.md`) y aplicados.
+
+### Fase G6c: tratamientos (SIN REVISAR)
+
+**Estado:** redactados por Opus 5.5 el 28 nov 2026, pendientes de Fable 5.2: las 9 fichas de los tratamientos (sección «Tratamientos», con «En la consulta de fisioterapia», los textos del apartado 8 de `docs/glucemia/revision-g6-fable.md` sin PMID y con lo que no tiene artículo, el supuesto S5, como consejo prudente), los «En este caso» de los casos 16–44 en las causas y los tratamientos, el «Qué mirar» de los casos 16–44, los textos de «Horas» (notas, interruptor de la partida, «en la partida», «empieza ahora», nota bajo el dibujo y la jeringa de la leyenda) y los avisos de hipoglucemia y de cetonas (abajo). Cambian además la ficha de la comida («en Minutos y en Horas»), la del estrés agudo y la del mapa (la euglucémica).
+
+Qué revisar, además de los puntos 1, 4 y 5:
+
+1. **Las reglas de la revisión de la G6:** el segundo grado de hipoglucemia nunca es «grave» (J15); el glucagón «gasta parte del depósito», nunca «lo vacía», y su techo es un límite (J12); el alcohol, siempre con «quizá» (29393039); las cetonas bajan a la vez que la glucosa en el simulador y en el paciente tardan más (J22, casos 24 y 25); en la tipo 1 el iSGLT2 tapa la glucosa y no sube las cetonas (caso 37).
+2. **Los errores frecuentes G-E17–G-E26** en los avisos de las fichas de los tratamientos (J25), con «en la serie clásica» para la sulfonilurea.
+3. **El supuesto S1 no aceptado:** la ficha del agonista de GLP-1 dice que en la tipo 1 frena algo el glucagón y no quita la cetoacidosis (20207828).
+4. **Los casos 44b y 44c** cambian respecto a la revisión por J1 (la basal va en la partida): «lleva unos días con la mitad» (partida aguda) y «un suplemento de insulina rápida».
+
 ## Causas
 
 ### C1 · Déficit de insulina (fallo de la célula β)
@@ -33,6 +46,30 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 10 (Estrés agudo en la tipo 2 (una infección)): La diabetes tipo 2 de base (resistencia y célula β que no alcanza) sobre la que caen las hormonas de estrés.
 - Caso 11 (Diabetes tipo 1 con una infección): Queda poca célula β: con la infección, la insulina no puede subir y se suma el estrés. Cetoacidosis.
 - Caso 14 (Diabetes tipo 2 con enfermedad renal): La diabetes tipo 2 de base, con el riñón enfermo encima.
+- Caso 16 (La tipo 1 con insulina basal): Sin célula β: toda la insulina es la inyectada. El péptido C sigue en el fondo.
+- Caso 17 (Comer sin el bolo): Sin célula β la comida no saca insulina propia: la glucosa se queda en la sangre.
+- Caso 18 (Comer con el bolo): Sin célula β, la insulina de la comida tiene que ser el bolo.
+- Caso 19 (El bolo sin comer: hipoglucemia): Sin célula β no hay insulina propia que baje ni glucagón que suba: falla la defensa contra la hipoglucemia.
+- Caso 21 (Glucosa por boca): La tipo 1 del caso 19: sin defensa propia, lo que la saca es la glucosa por boca.
+- Caso 22 (Glucagón de rescate): La tipo 1 del caso 19: el glucagón de rescate pone lo que su célula α ya no suelta.
+- Caso 23 (Glucagón con el depósito vacío): La tipo 1 con días comiendo poco: el depósito está vacío.
+- Caso 24 (Cetoacidosis: la insulina): La cetoacidosis de unos días sin insulina (la partida). Solo la insulina la cierra.
+- Caso 25 (… y la glucosa por vena): La cetoacidosis del caso 24.
+- Caso 26 (Glucosa sin insulina en la cetoacidosis): La cetoacidosis del caso 24, que sigue sin insulina.
+- Caso 27 (Tipo 2 con metformina): La diabetes tipo 2 de base: la célula β que no alcanza.
+- Caso 28 (Metformina, riñón y un segundo golpe): La diabetes tipo 2 de base, como en el caso 27.
+- Caso 29 (Tipo 2 con sulfonilurea): Queda célula β: la sulfonilurea tiene a quién estimular.
+- Caso 30 (Tipo 2 con insulina basal): La célula β que queda sigue igual: la insulina de más es inyectada.
+- Caso 31 (La hipoglucemia de la sulfonilurea): Queda célula β: la sulfonilurea la estimula aunque la glucosa baje.
+- Caso 32 (Sulfonilurea sin célula β): Sin célula β la sulfonilurea no tiene a quién estimular: como en el caso 4.
+- Caso 33 (GLP-1 y la comida): Queda célula β: el agonista de GLP-1 potencia la insulina que pide la comida.
+- Caso 34 (Tipo 2 con GLP-1): La diabetes tipo 2 de base.
+- Caso 35 (Tipo 2 con iSGLT2): La diabetes tipo 2 de base.
+- Caso 36 (iSGLT2 con enfermedad renal): La diabetes tipo 2 de base, con el riñón enfermo.
+- Caso 37 (Cetoacidosis euglucémica en la tipo 1): Sin célula β y con poca insulina inyectada: falta insulina y hay cetoacidosis, con el iSGLT2 y sin él.
+- Caso 38 (iSGLT2 y unos días sin comer): En 38a, la tipo 2 de siempre; en 38b, con menos reserva (0,5): sin comer, la insulina cae más y aparece la cetoacidosis.
+- Caso 43 (Insulina y enfermedad renal): Sin célula β: toda la insulina es la inyectada, y el riñón enfermo la elimina menos.
+- Caso 44 (Días de enfermedad con la insulina): La tipo 1 con su insulina: la infección pide más insulina de la que se pone.
 
 > ⚠ Por debajo de 0,2 solo se nota después de comer: gira también la comida. La célula β tiene reserva: una pérdida pequeña no baja la insulina en ayunas, solo la respuesta a la comida. El corte en 0,2 es del simulador.
 
@@ -50,12 +87,22 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 10 (Estrés agudo en la tipo 2 (una infección)): La resistencia de base se suma a la que añade el estrés.
 - Caso 13 (Corticoides con resistencia (diabetes esteroidea)): Con resistencia, el páncreas fabrica aún más insulina y no alcanza: diabetes esteroidea.
 - Caso 14 (Diabetes tipo 2 con enfermedad renal): La resistencia de la diabetes tipo 2, como en el caso 7.
+- Caso 27 (Tipo 2 con metformina): La diabetes tipo 2 de base: el músculo responde menos a la insulina. La metformina no lo cambia.
+- Caso 28 (Metformina, riñón y un segundo golpe): La diabetes tipo 2 de base.
+- Caso 29 (Tipo 2 con sulfonilurea): Con resistencia hace falta más insulina: la sulfonilurea la sube.
+- Caso 30 (Tipo 2 con insulina basal): Con resistencia, la insulina inyectada tiene que ser más que la que falta.
+- Caso 31 (La hipoglucemia de la sulfonilurea): Algo de resistencia: la diabetes tipo 2 de una persona mayor.
+- Caso 33 (GLP-1 y la comida): Con resistencia la comida sube mucho la glucosa; con el GLP-1, menos.
+- Caso 34 (Tipo 2 con GLP-1): La diabetes tipo 2 de base.
+- Caso 35 (Tipo 2 con iSGLT2): La diabetes tipo 2 de base: el iSGLT2 baja la glucosa sin tocar la resistencia.
+- Caso 36 (iSGLT2 con enfermedad renal): La diabetes tipo 2 de base.
+- Caso 38 (iSGLT2 y unos días sin comer): La diabetes tipo 2 de base.
 
 > ⚠ Un error frecuente es pensar que la diabetes tipo 2 es falta de insulina. Son dos defectos: resistencia y una secreción que no alcanza. La insulina suele estar normal o alta, y el péptido C separa los tipos. Compara los casos 6 y 7 con el 4.
 
 ### C3 · Comida rica en hidratos
 
-**Qué es.** Una comida con mucho almidón o azúcar. Solo actúa en «Minutos»: la primera hora tras comer.
+**Qué es.** Una comida con mucho almidón o azúcar. Actúa en «Minutos», la primera hora tras comer, y en «Horas», las horas que siguen: ahí es lo que empieza ahora, sobre el paciente de siempre.
 
 **Qué hace.** Entra glucosa por el intestino y salen incretinas, que avisan al páncreas. Sube la insulina: el hígado casi deja de soltar glucosa, el músculo capta más y la grasa suelta menos ácidos grasos. En el sano la glucosa sube un poco. El glucógeno se llena después: en «Minutos» el depósito lleva el reloj.
 
@@ -63,8 +110,11 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 - Caso 2 (Tras una comida rica en hidratos): Sale mucha insulina («↑↑» en el páncreas; a los tejidos llega «↑») y el glucagón baja: el hígado casi cierra los dos grifos y el músculo abre una puerta más. La glucosa sube un poco, sin llegar al umbral del riñón.
 - Caso 8 (Diabetes tipo 2 tras una comida): En la diabetes tipo 2, la misma comida sube mucho la glucosa: pasa el umbral del riñón y aparece glucosa en la orina.
+- Caso 17 (Comer sin el bolo): En «Horas», las horas que siguen a la comida: sin el bolo, la glucosa pasa la raya del riñón.
+- Caso 18 (Comer con el bolo): La misma comida del caso 17, cubierta con el bolo.
+- Caso 33 (GLP-1 y la comida): En la tipo 2 la comida sube mucho la glucosa; con el GLP-1, menos.
 
-> ⚠ Fuera de «Minutos» la comida no hace nada: en el dibujo, los bocados quedan en punteado. Las horas siguientes a la comida no están en el simulador.
+> ⚠ En «Días» y en estado estable la comida no hace nada: en el dibujo, los bocados quedan en punteado. En «Horas» se ve lo que deja la comida al final de esas horas: con insulina inyectada, si el bolo la cubre o no (casos 17 y 18).
 
 ### C4 · Ayuno
 
@@ -75,12 +125,15 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 **En este caso**
 
 - Caso 3 (Ayuno (cetosis fisiológica)): El depósito de glucógeno se vacía, la glucosa sale de la gluconeogénesis y aparecen cetonas sin que baje el bicarbonato: es una cetosis fisiológica, sin acidosis.
+- Caso 23 (Glucagón con el depósito vacío): Días comiendo poco: el glucógeno está vacío y el glucagón no tiene de dónde sacar glucosa.
+- Caso 31 (La hipoglucemia de la sulfonilurea): Aquí, semanas comiendo poco (estado estable): el depósito está vacío.
+- Caso 38 (iSGLT2 y unos días sin comer): Unos días sin comer: baja la insulina y la grasa se rompe. Con el iSGLT2, más.
 
 > ⚠ Un error frecuente es pensar que en ayunas la glucosa baja mucho. En el sano casi no baja: la insulina cae y el hígado fabrica glucosa. Quien lleva insulina inyectada no tiene esa defensa.
 
 ### C5 · Estrés agudo
 
-**Qué es.** Una enfermedad aguda: infección, cirugía, traumatismo o infarto. En +1, una enfermedad grave, no un susto.
+**Qué es.** Una enfermedad aguda: infección, cirugía, traumatismo o infarto. En +1, una enfermedad grave, no un susto. En «Horas» es la que empieza ahora, sobre el paciente de siempre (casos 28 y 44).
 
 **Qué hace.** Sube la adrenalina (en minutos) y el cortisol (en horas). Sacan glucosa del hígado, frenan la insulina y rompen grasa, y el músculo responde menos a la insulina. La glucosa sube y el lactato también.
 
@@ -89,6 +142,8 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 9 (Estrés agudo en una persona sana): En el sano, la glucosa sube sin pasar el umbral del riñón y las cetonas casi no suben: la insulina que queda frena la cetogénesis. Se corrige sola.
 - Caso 10 (Estrés agudo en la tipo 2 (una infección)): En la diabetes tipo 2 la glucosa sube mucho más que en el sano, con más orina y, en «Días», algo de cetosis sin acidosis.
 - Caso 11 (Diabetes tipo 1 con una infección): En la diabetes tipo 1, las hormonas de estrés se suman a la falta de insulina. La infección es el desencadenante más frecuente de la cetoacidosis.
+- Caso 28 (Metformina, riñón y un segundo golpe): En 28b, una infección grave que empieza ahora («Horas»): es el segundo golpe de la acidosis láctica.
+- Caso 44 (Días de enfermedad con la insulina): Una infección con fiebre (0,7) que empieza ahora («Horas»): la adrenalina y el cortisol suben la glucosa y abren la grasa.
 
 > ⚠ Un error frecuente es pensar que la hiperglucemia de estrés es solo la adrenalina. También cuentan el cortisol y una resistencia a la insulina que desaparece al curar la enfermedad.
 
@@ -115,6 +170,10 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 - Caso 14 (Diabetes tipo 2 con enfermedad renal): En la diabetes tipo 2, la insulina y el péptido C suben más que en el caso 7 sin que el páncreas fabrique más. La creatinina avisa.
 - Caso 15 (Control: enfermedad renal sola): Sola apenas mueve la glucosa, pero sube el péptido C: el riñón lo elimina menos.
+- Caso 28 (Metformina, riñón y un segundo golpe): Con el riñón enfermo la metformina se acumula: el lactato sube.
+- Caso 31 (La hipoglucemia de la sulfonilurea): El riñón enfermo prepara la hipoglucemia de la sulfonilurea.
+- Caso 36 (iSGLT2 con enfermedad renal): Se filtra menos glucosa: el iSGLT2 saca menos.
+- Caso 43 (Insulina y enfermedad renal): El riñón enfermo elimina menos insulina: con la misma dosis, hay más.
 
 > ⚠ Un error frecuente es leer la insulina o el péptido C altos como «el páncreas fabrica más». Antes, mira la creatinina: el riñón enfermo los elimina menos. Y la HbA1c puede engañar hacia arriba o hacia abajo.
 
@@ -434,6 +493,166 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 - Caso 14 (Diabetes tipo 2 con enfermedad renal): Alta: el riñón filtra menos.
 - Caso 15 (Control: enfermedad renal sola): Alta, sola: la enfermedad renal.
 
+## Tratamientos (fase G6c)
+
+### G1 · Insulina basal
+
+**Qué es.** Insulina de acción larga (glargina, degludec, detemir): una o dos inyecciones al día que cubren lo que el cuerpo necesita entre comidas. La rueda no tiene «dosis plena»: la insulina se ajusta. En este simulador, 0,7 repone lo que falta en la tipo 1.
+
+**Qué hace.** Llega a la sangre sin pasar por la célula β: sube la insulina y el péptido C no. Frena el hígado y la grasa, abre las puertas del músculo y frena algo el glucagón. No baja cuando baja la glucosa. En «Horas» va en la partida: el paciente ya la llevaba.
+
+**En este caso**
+
+- Caso 16 (La tipo 1 con insulina basal): Repone la insulina que falta: la glucosa y las cetonas vuelven a lo normal. El péptido C no sube.
+- Caso 17 (Comer sin el bolo): Cubre las horas entre comidas, no la comida.
+- Caso 18 (Comer con el bolo): La de siempre; la comida la cubre el bolo.
+- Caso 19 (El bolo sin comer: hipoglucemia): La de siempre; la hipoglucemia es del bolo sin comer.
+- Caso 21 (Glucosa por boca): La de siempre.
+- Caso 22 (Glucagón de rescate): La de siempre.
+- Caso 23 (Glucagón con el depósito vacío): La de siempre.
+- Caso 30 (Tipo 2 con insulina basal): Baja la glucosa como la sulfonilurea del caso 29, pero sube mucho la insulina sin subir el péptido C.
+- Caso 37 (Cetoacidosis euglucémica en la tipo 1): Poca (0,2): no alcanza y hay cetoacidosis.
+- Caso 42 (¿Insulina inyectada o sulfonilurea?): En una persona sin diabetes da una hipoglucemia y el péptido C baja: el páncreas deja de soltar la suya.
+- Caso 43 (Insulina y enfermedad renal): La misma dosis que en el caso 16: con el riñón enfermo hay más insulina y la glucosa baja algo más.
+- Caso 44 (Días de enfermedad con la insulina): En 44a y 44c, la de siempre; en 44b, la mitad desde hace unos días: cetoacidosis.
+
+**En la consulta de fisioterapia.** Da menos hipoglucemias que la rápida, pero las da: si la dosis es más de la que hace falta, si ha comido menos o con el ejercicio, también horas después y por la noche. Pregunta si le han cambiado la dosis hace poco. En la tipo 1 no se deja nunca, tampoco los días que está enfermo o no come: la cetoacidosis de quien ya está diagnosticado suele venir de dejar la insulina o de ponerse poca durante una enfermedad. Si la ha dejado y tiene náuseas, mucha sed o respira deprisa, no hay sesión: que mida las cetonas y consulte.
+
+> ⚠ Un error frecuente: «insulina alta en la analítica, el páncreas fabrica mucha». Con insulina inyectada la insulina sube y el péptido C está bajo (casos 30 y 42). Otro: «si no come, que no se la ponga»; en la tipo 1 la basal no se deja: sin ella, cetosis en horas o días (caso 44). Límites del simulador: una curva por insulina, sin pico ni horario; y en «Horas» la basal está en la partida, así que girarla cambia al paciente de siempre, no lo que pasa en esas horas.
+
+### G2 · Insulina rápida
+
+**Qué es.** Insulina de acción corta (lispro, aspart, glulisina; la regular por vena en la cetoacidosis): el bolo de la comida, la corrección o la perfusión. Solo actúa en «Horas».
+
+**Qué hace.** La misma insulina que la basal, en las horas que actúa: sube la insulina sin subir el péptido C, mete la glucosa en el músculo, frena el hígado y la grasa y baja el potasio. No baja cuando baja la glucosa: sin comida que cubrir, da hipoglucemia.
+
+**En este caso**
+
+- Caso 18 (Comer con el bolo): El bolo (0,6) cubre la comida: la glucosa sube como en el sano.
+- Caso 19 (El bolo sin comer: hipoglucemia): El bolo sin comer: hipoglucemia importante, sin glucagón que la defienda.
+- Caso 20 (El sano con la misma dosis): El mismo bolo en el sano: la glucosa baja menos, porque su páncreas deja de soltar insulina y el glucagón sube.
+- Caso 21 (Glucosa por boca): El bolo del caso 19.
+- Caso 22 (Glucagón de rescate): En 22a, un bolo menor (0,25); en 22b, el del caso 19: con más insulina actuando, el glucagón se queda corto.
+- Caso 23 (Glucagón con el depósito vacío): El bolo menor del caso 22a.
+- Caso 24 (Cetoacidosis: la insulina): La insulina de la cetoacidosis: cierra la grasa y las cetonas y baja el potasio.
+- Caso 25 (… y la glucosa por vena): Más insulina (1): para las cetonas hace falta más de la que la glucosa aguanta sola.
+- Caso 44 (Días de enfermedad con la insulina): En 44c, un suplemento de rápida (0,2) para los días de enfermedad: bajan la glucosa y las cetonas.
+
+**En la consulta de fisioterapia.** Las horas que siguen al bolo son las de más riesgo, más si ha comido menos de lo previsto o si hace ejercicio con ese bolo todavía actuando: quien entrena después de comer suele tener que bajar el bolo de esa comida. Antes de empezar, tres preguntas: cuándo se puso la última dosis, qué ha comido y cuánto marca ahora. Ten glucosa a mano y que lleve la suya. La hipoglucemia de quien lleva insulina es más honda y puede avisar menos: la insulina inyectada no baja cuando baja la glucosa y el glucagón no responde.
+
+> ⚠ Un error frecuente: «en la cetoacidosis, cuando la glucosa baja, se para la insulina». Se sigue con ella hasta que bajan las cetonas y se añade glucosa (caso 25). Límites del simulador: «Horas» es el final de esas horas, no una película, y el bolo no tiene pico ni cola. Al tratar la cetoacidosis, en el simulador las cetonas y la glucosa bajan a la vez; en el paciente las cetonas tardan horas más.
+
+### G3 · Metformina
+
+**Qué es.** Biguanida: el fármaco de primera línea de la diabetes tipo 2. Frena la producción de glucosa del hígado.
+
+**Qué hace.** Frena la gluconeogénesis: el hígado suelta menos glucosa y bajan la glucemia y la HbA1c. No sube la insulina: sola no da hipoglucemia. A dosis normales el lactato no sube; con el riñón enfermo, la metformina se acumula y sí.
+
+**En este caso**
+
+- Caso 27 (Tipo 2 con metformina): Baja la glucosa y la HbA1c sin subir la insulina. El lactato no sube.
+- Caso 28 (Metformina, riñón y un segundo golpe): Con el riñón enfermo, el lactato sube (28a); con una infección grave encima, el bicarbonato baja (28b): acidosis láctica. Sin metformina (28c) o sin enfermedad renal (28d), no.
+- Caso 40 (Control: sano con metformina): Sin diabetes apenas baja la glucosa: no hay hipoglucemia.
+
+**En la consulta de fisioterapia.** Sola no da hipoglucemia: no sube la insulina. A dosis normales tampoco sube el lactato. Puede dar molestias digestivas, sobre todo al empezar: si llega con ellas, pregúntalo. La acidosis láctica es rara y pide dos cosas a la vez: riñón enfermo y un segundo golpe, como una infección grave, vómitos o deshidratación. En esos días su médico suele retirarla un tiempo, y no es momento de ejercicio.
+
+> ⚠ Un error frecuente: «la metformina da hipoglucemias». Sola no la da: no sube la insulina (casos 27 y 40). Otro: «con metformina el lactato está alto»; no a dosis normales (caso 27). La acidosis láctica es rara y pide dos cosas a la vez: el riñón enfermo y un segundo golpe (caso 28).
+
+### G9 · iSGLT2
+
+**Qué es.** Inhibidor del cotransportador de sodio y glucosa 2 del túbulo proximal (dapagliflozina, empagliflozina): aquí, la glucosa que sale por la orina. Es el mismo fármaco que en la insuficiencia cardíaca.
+
+**Qué hace.** Baja el umbral del riñón: sale glucosa por la orina aunque la glucemia sea normal, y la glucemia baja sin subir la insulina. Saca la glucosa que se filtra: menos con el riñón enfermo y casi nada cuando la glucosa baja; por eso, solo, no da hipoglucemia. La insulina baja y el glucagón sube algo: con poca insulina, la grasa se rompe y suben las cetonas.
+
+**En este caso**
+
+- Caso 35 (Tipo 2 con iSGLT2): Baja la glucosa de la tipo 2 sacándola por la orina; el glucagón y la producción del hígado suben algo para compensar.
+- Caso 36 (iSGLT2 con enfermedad renal): Con el riñón enfermo se filtra menos glucosa: baja menos la glucemia.
+- Caso 37 (Cetoacidosis euglucémica en la tipo 1): Saca glucosa por la orina y la glucosa deja de avisar: la cetoacidosis es la misma con él y sin él.
+- Caso 38 (iSGLT2 y unos días sin comer): Sin comer, la insulina cae más: cetosis (38a) y, con poca reserva, cetoacidosis con la glucosa poco alta (38b).
+- Caso 39 (Control: sano con iSGLT2): Glucosa en la orina con la glucosa normal, sin hipoglucemia.
+
+**En la consulta de fisioterapia.** Orina glucosa y, con ella, más agua: que beba, y cuidado con el calor y con levantarse deprisa en personas mayores. Lo más frecuente son las infecciones genitales por hongos; las de orina son raras. Solo no da hipoglucemia; con insulina o sulfonilurea, sí. Lo importante para ti: si está enfermo, vomita, lleva días comiendo muy poco o va a operarse, la glucosa normal no tranquiliza: las cetonas pueden estar altas con la glucosa casi normal. Con náuseas, vómitos o malestar (también dolor de barriga, cansancio que no es el suyo o respiración rápida), sin sesión, y que le midan las cetonas. En esos días suele retirarse un tiempo.
+
+> ⚠ Un error frecuente: «con la glucosa normal no hay cetoacidosis». Con un iSGLT2 y poca insulina, cetoacidosis euglucémica (casos 37 y 38). Límites del simulador: cuenta dos veces la glucosa que sale por la orina (declarado); no tiene agua ni volumen, así que la deshidratación no se ve; en la tipo 1 el iSGLT2 tapa la glucosa, pero no sube las cetonas (caso 37); y el sano con iSGLT2 y días de ayuno también hace cetonas: pasa en personas sin diabetes, pero no es lo habitual.
+
+### G4 · Agonista de GLP-1
+
+**Qué es.** Agonista del receptor de GLP-1 (semaglutida, liraglutida, dulaglutida): imita la hormona del intestino que potencia la insulina de la comida. Los agonistas duales (tirzepatida) actúan también sobre el GIP; no están en el simulador.
+
+**Qué hace.** Potencia la insulina que pide la comida (el efecto incretina), frena el glucagón con la glucosa alta o normal y vacía el estómago más despacio. En ayunas no sube la insulina: solo, no da hipoglucemia. Sin célula β no tiene insulina que potenciar.
+
+**En este caso**
+
+- Caso 33 (GLP-1 y la comida): Con la comida, casi la misma insulina con mucha menos glucosa: frena el glucagón y el vaciado del estómago.
+- Caso 34 (Tipo 2 con GLP-1): En ayunas frena el glucagón: el hígado suelta menos glucosa.
+- Caso 41 (Control: sano con GLP-1): En el sano en ayunas baja el glucagón y no da hipoglucemia.
+
+**En la consulta de fisioterapia.** Por sí solo no da hipoglucemia; con insulina o sulfonilurea puede haberlas. Al empezar o al subir la dosis puede dar náuseas y quitar el hambre: puede llegar a la sesión habiendo comido muy poco; pregúntalo. Con el peso que se pierde se va también músculo, y el entrenamiento de fuerza ayuda a conservarlo: es el momento de pautarlo.
+
+> ⚠ Un error frecuente: «baja la glucosa porque sube la insulina». Sube la insulina de la comida, no la de ayunas: solo no da hipoglucemia (caso 41). Límites del simulador: no baja el peso ni la resistencia (un tratamiento no mueve una causa); añadido a la insulina o a la sulfonilurea frena de más el glucagón en la hipoglucemia, que en las personas se conserva; y en la tipo 1 frena algo el glucagón, pero no quita la cetoacidosis: no sustituye a la insulina.
+
+### G5 · Sulfonilurea
+
+**Qué es.** Gliclazida, glimepirida, glibenclamida: hacen que la célula β suelte insulina, aunque la glucosa no lo pida.
+
+**Qué hace.** Cierra el canal de potasio de la célula β: sale insulina propia, con su péptido C, también con la glucosa baja. Por eso da hipoglucemia, como la insulina. Sin célula β no hace nada. Con el riñón enfermo y comiendo poco, la hipoglucemia es más probable; cuánto, depende del fármaco: más con las que se acumulan, como la glibenclamida, y menos con la gliclazida.
+
+**En este caso**
+
+- Caso 29 (Tipo 2 con sulfonilurea): Sube la insulina y el péptido C: baja la glucosa.
+- Caso 31 (La hipoglucemia de la sulfonilurea): Sigue soltando insulina aunque la glucosa baje: hipoglucemia con el péptido C alto, y el glucagón no responde.
+- Caso 32 (Sulfonilurea sin célula β): Sin célula β no hace nada: la tipo 1 sigue en cetoacidosis.
+- Caso 42 (¿Insulina inyectada o sulfonilurea?): En una persona sin diabetes da una hipoglucemia con el péptido C alto.
+
+**En la consulta de fisioterapia.** Da hipoglucemias como la insulina, más en personas mayores, si come poco o tiene enfermedad renal. Pueden durar horas y volver después de corregirlas: tras la glucosa, conviene que coma algo y que no se quede solo. Si se repiten, que lo sepa su médico: no todas las sulfonilureas tienen el mismo riesgo.
+
+> ⚠ Un error frecuente: «solo la insulina da hipoglucemias». La sulfonilurea también; en la serie clásica de hipoglucemias por fármacos era la causa más frecuente (casos 31 y 42). El péptido C separa las dos: alto con la sulfonilurea, bajo con la insulina inyectada.
+
+### G6 · Glucagón de rescate
+
+**Qué es.** Glucagón inyectado o nasal para la hipoglucemia grave, cuando la persona no puede tragar, está confusa o ha perdido el conocimiento. Solo actúa en «Horas».
+
+**Qué hace.** Saca glucosa del glucógeno del hígado y la glucosa sube. Resuelve la hipoglucemia por insulina; con mucha insulina actuando se queda corto. Con el depósito vacío, tras días comiendo poco, no saca nada. Gasta parte del depósito y el efecto se agota: después hay que comer.
+
+**En este caso**
+
+- Caso 22 (Glucagón de rescate): Saca glucosa del glucógeno: con poca insulina encima sale de la hipoglucemia (22a); con mucha, sube, pero sigue baja (22b). Gasta parte del depósito.
+- Caso 23 (Glucagón con el depósito vacío): Con el depósito vacío no saca nada: la glucosa queda igual que sin él.
+
+**En la consulta de fisioterapia.** Para quien no puede tragar, está confuso o ha perdido el conocimiento: nada por boca, de lado, glucagón (nasal o inyectado) si lo lleva y sabes usarlo, y 112. En la hipoglucemia por insulina funciona. Funciona peor si lleva días comiendo muy pocos hidratos y quizá tras beber alcohol, y se queda corto con mucha insulina actuando. Puede dar náuseas y vómitos: por eso, de lado. Cuando despierte, que coma: el efecto se agota.
+
+> ⚠ Un error frecuente: «el glucagón siempre funciona». Funciona en la hipoglucemia por insulina, pero no con el depósito vacío tras días comiendo poco, quizá tampoco tras beber alcohol, y se queda corto con mucha insulina (casos 22 y 23). Otro: «si la glucosa está muy baja, es grave y pide glucagón»; grave es la que necesita ayuda de otra persona: si traga, glucosa por boca (casos 19 y 21). Límites del simulador: el hígado solo pasa a la sangre una parte de lo que sale del glucógeno, así que el rescate tiene un techo; y una dosis gasta más depósito que en la persona.
+
+### G7 · Glucosa oral
+
+**Qué es.** Glucosa por boca (pastillas de glucosa, un vaso de zumo o de refresco con azúcar) para la hipoglucemia de quien está consciente y puede tragar. Media rueda es una toma de 15 g; la rueda entera, dos. Solo actúa en «Horas».
+
+**Qué hace.** Sube la glucosa en minutos. Con una toma de 15 g a veces no basta: se vuelve a medir a los 15 minutos y se repite.
+
+**En este caso**
+
+- Caso 21 (Glucosa por boca): Una toma (15 g) sube la glucosa, pero con el bolo del caso 19 sigue baja; con dos, sale de la hipoglucemia.
+
+**En la consulta de fisioterapia.** La regla de los 15: 15 g de glucosa (pastillas de glucosa, un vaso de zumo o de refresco con azúcar), medir a los 15 minutos y repetir si sigue baja; después, algo de comer. Si el glucómetro marca una hipoglucemia, no se empieza ni se sigue la sesión: se trata y se espera. Si ese día ha tenido una hipoglucemia en la que necesitó ayuda de otra persona, lo prudente es no hacer ejercicio.
+
+> ⚠ Límites del simulador: la equivalencia de la rueda en gramos es orientativa. La glucosa por boca no quita la insulina que sigue actuando: después de recuperarse, algo de comer.
+
+### G8 · Glucosa intravenosa
+
+**Qué es.** Suero glucosado por vena: la hipoglucemia grave en el hospital, si hay vía, y la cetoacidosis cuando la glucosa ya ha bajado. Solo actúa en «Horas».
+
+**Qué hace.** Sube la glucosa por la vena. En la cetoacidosis deja seguir con la insulina, que es lo que cierra las cetonas, sin hipoglucemia. Sola, sin insulina, sube la glucosa y no toca las cetonas.
+
+**En este caso**
+
+- Caso 25 (… y la glucosa por vena): Con la insulina plena, la glucosa por vena evita la hipoglucemia y deja seguir con la insulina.
+- Caso 26 (Glucosa sin insulina en la cetoacidosis): Sin insulina, sube más la glucosa y las cetonas siguen: es el error.
+
+**En la consulta de fisioterapia.** Es del hospital: la hipoglucemia grave cuando hay una vía y la cetoacidosis cuando la glucosa ya ha bajado, para poder seguir con la insulina. Un paciente con una perfusión de insulina y glucosa está en el tratamiento de una urgencia: no es momento de rehabilitación activa.
+
+> ⚠ Un error frecuente: «la glucosa por vena arregla la cetoacidosis». Sin insulina no cierra las cetonas (caso 26). Límite del simulador: no hay agua ni volumen, y el suero de la cetoacidosis no se ve.
+
 ## Ficha del indicador principal
 
 ### Mapa glucosa–cetonas
@@ -448,7 +667,7 @@ En la franja rayada el punto está junto a un corte y la etiqueta añade «cerca
 
 La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen dónde estaba el punto antes con las mismas causas: «M» en minutos, «D» en días; «M·D» si coinciden. En «Minutos» las cetonas aún no suben: tardan horas.
 
-**En la clínica.** La cetosis del ayuno es fisiológica: lo que la separa de la cetoacidosis es el bicarbonato, no las cetonas solas. La cetoacidosis de la diabetes suele llevar la glucosa muy alta.
+**En la clínica.** La cetosis del ayuno es fisiológica: lo que la separa de la cetoacidosis es el bicarbonato, no las cetonas solas. La cetoacidosis de la diabetes suele llevar la glucosa muy alta; con un iSGLT2, o con poca insulina y sin comer, puede llevarla poco alta o normal (euglucémica): el mapa la llama «Cetoacidosis con la glucosa poco alta» o «con glucosa normal».
 
 **Se lee con:** Glucemia (El eje horizontal: hipoglucemia, normal o hiperglucemia) · Cuerpos cetónicos (β-hidroxibutirato) (El eje vertical: con cetosis o sin ella) · Bicarbonato (El anillo de la cetoacidosis)
 
@@ -546,10 +765,184 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 
 **La fisiología.** El péptido C se elimina por el riñón: con la enfermedad renal sube aunque el páncreas fabrique lo mismo. La glucosa apenas cambia.
 
+### 16 · La tipo 1 con insulina basal
+
+**Qué mirar.** La tipo 1 del caso 4 con su insulina basal. Mira el islote: sigue sin hexágonos y el péptido C en el fondo, pero hay llaves en el hígado, la grasa y el músculo: es la insulina inyectada. La glucosa, las cetonas y la HbA1c vuelven a lo normal y el punto vuelve a la cruz del mapa. Compara con el caso 4.
+
+**El tratamiento.** La insulina inyectada repone la que la célula β ya no fabrica: la glucosa, las cetonas y la HbA1c vuelven a lo normal. El péptido C sigue en el fondo: la insulina no es propia.
+
+### 17 · Comer sin el bolo
+
+**Qué mirar.** En «Horas», la tipo 1 del caso 16 come sin ponerse el bolo. El intestino mete glucosa, pero el islote no responde: la insulina y el péptido C se quedan como estaban. La glucosa sube mucho («↑↑»), pasa la raya del riñón y aparece glucosa en la orina. Compara con el caso 18.
+
+**El tratamiento.** Sin célula β, la comida no saca insulina propia: la glucosa de la comida se queda en la sangre y rebosa por el riñón. La basal cubre las horas entre comidas, no la comida.
+
+### 18 · Comer con el bolo
+
+**Qué mirar.** La misma comida con el bolo de insulina rápida. Las llaves aumentan sin que el islote suelte nada (el péptido C sigue en el fondo): el músculo abre puertas, el hígado cierra los grifos y la glucosa sube como en una persona sana tras comer. Compara con el caso 17.
+
+**El tratamiento.** El bolo de insulina rápida pone la insulina que la comida pedía: la glucosa sube como en una persona sana tras comer. El péptido C sigue en el fondo.
+
+### 19 · El bolo sin comer: hipoglucemia
+
+**Qué mirar.** El bolo sin comer. La insulina inyectada sigue actuando aunque la glucosa baje, y sin célula β el glucagón no sube sobre su partida: fallan las dos primeras defensas. Solo sube la adrenalina (rayos de la suprarrenal). Sale el aviso de hipoglucemia importante. Compara con el caso 20, el mismo bolo en una persona sana.
+
+**El tratamiento.** La insulina inyectada no baja cuando baja la glucosa y, sin célula β, el glucagón no sube: la primera y la segunda defensa fallan. Solo queda la adrenalina.
+
+### 20 · El sano con la misma dosis
+
+**Qué mirar.** El mismo bolo en una persona sin diabetes. La glucosa baja menos que en el caso 19: el páncreas deja de soltar insulina (el péptido C baja) y el glucagón sube. Sale el aviso de hipoglucemia, del primer grado.
+
+**El tratamiento.** El mismo bolo en una persona sin diabetes: el páncreas deja de soltar insulina (el péptido C baja) y el glucagón sube. La glucosa baja menos que en el caso 19.
+
+### 21 · Glucosa por boca
+
+**Qué mirar.** La hipoglucemia del caso 19 con glucosa por boca. Con una toma de 15 g la glucosa sube, pero sigue baja: se vuelve a medir y se repite. Con dos tomas (segunda situación) sale de la hipoglucemia. Después, algo de comer.
+
+**El tratamiento.** La regla de los 15: una toma de 15 g sube la glucosa, pero con este bolo no basta; se vuelve a medir y se repite. Con dos, sale de la hipoglucemia.
+
+### 22 · Glucagón de rescate
+
+**Qué mirar.** El glucagón de rescate. Mira el hígado: el grifo del glucógeno se abre del todo y gasta parte del depósito. Con un bolo menor (22a) la glucosa sale de la hipoglucemia. Con el bolo del caso 19 (22b) sube, pero sigue baja: con mucha insulina actuando, el glucagón se queda corto. Después, comer.
+
+**El tratamiento.** El glucagón saca glucosa del glucógeno del hígado y resuelve la hipoglucemia. Con mucha insulina actuando se queda corto: sube la glucosa, pero sigue baja. Después, comer: el efecto se agota.
+
+### 23 · Glucagón con el depósito vacío
+
+**Qué mirar.** La tipo 1 que lleva días comiendo poco: el depósito de glucógeno está vacío (aviso «glucógeno vacío»). El glucagón de rescate no tiene de dónde sacar: la glucosa queda igual que sin él y sigue el aviso de hipoglucemia importante. Hace falta glucosa. Compara con el caso 22.
+
+**El tratamiento.** Tras días comiendo poco el glucógeno está vacío: el glucagón no tiene de dónde sacar glucosa y no hace nada. Hace falta glucosa.
+
+### 24 · Cetoacidosis: la insulina
+
+**Qué mirar.** En «Horas», desde la cetoacidosis de unos días (partida aguda), con insulina rápida. Vuelven las llaves, la grasa se cierra y bajan las cetonas y la glucosa; el bicarbonato vuelve y el tronco deja de ser violeta. El potasio, que estaba alto, baja al entrar en las células. En el simulador las cetonas y la glucosa bajan a la vez; en el paciente las cetonas tardan horas más, y el tratamiento se guía por ellas.
+
+**El tratamiento.** La insulina cierra la grasa y el hígado: bajan las cetonas y la glucosa, y el bicarbonato vuelve. El potasio, que estaba alto, baja al entrar en las células. En el simulador las cetonas y la glucosa bajan a la vez; en el paciente las cetonas tardan horas más.
+
+### 25 · … y la glucosa por vena
+
+**Qué mirar.** La cetoacidosis con más insulina y glucosa por vena. La insulina que cierra las cetonas es más de la que la glucosa aguanta sola: sin la glucosa (segunda situación), hipoglucemia importante. Con ella se sigue con la insulina sin hipoglucemia. El potasio baja.
+
+**El tratamiento.** La insulina que hace falta para cerrar las cetonas es más de la que la glucosa aguanta sola: sin glucosa por vena, hipoglucemia. Con ella, se sigue con la insulina sin hipoglucemia.
+
+### 26 · Glucosa sin insulina en la cetoacidosis
+
+**Qué mirar.** El error: glucosa por vena sin insulina. La glucosa sube aún más, y las cetonas, el bicarbonato y el aviso de cetoacidosis siguen como sin tratar: lo que cierra la cetogénesis es la insulina.
+
+**El tratamiento.** El error: glucosa sin insulina. La glucosa sube más y las cetonas y el bicarbonato siguen igual: lo que cierra la cetogénesis es la insulina.
+
+### 27 · Tipo 2 con metformina
+
+**Qué mirar.** La diabetes tipo 2 del caso 7 con metformina. El engranaje del hígado gira menos: la glucosa y la HbA1c bajan sin que suba la insulina, y sin hipoglucemia. A dosis normales el lactato no sube. Compara con el caso 7.
+
+**El tratamiento.** La metformina frena la fábrica de glucosa del hígado: la glucosa y la HbA1c bajan sin subir la insulina. A dosis normales el lactato no sube.
+
+### 28 · Metformina, riñón y un segundo golpe
+
+**Qué mirar.** Metformina con el riñón enfermo (28a): el lactato sube («↑»), pero el bicarbonato no baja. En «Horas», con una infección grave que empieza (28b), el lactato llega a «↑↑» y el bicarbonato baja: es la acidosis láctica, rara, que pide el riñón enfermo y un segundo golpe. No es cetoacidosis: el mapa no dibuja el anillo. Sin metformina (28c) o sin enfermedad renal (28d), el bicarbonato no baja. La HbA1c es la del paciente: en «Horas» la infección empieza ahora.
+
+**El tratamiento.** Con el riñón enfermo la metformina se acumula y el lactato sube. La acidosis láctica pide además un segundo golpe, como una infección grave: entonces el bicarbonato baja. Es rara.
+
+### 29 · Tipo 2 con sulfonilurea
+
+**Qué mirar.** La diabetes tipo 2 con sulfonilurea: el islote suelta más insulina («↑↑» en el páncreas) y el péptido C sube con ella. La glucosa baja. Compara con el caso 30.
+
+**El tratamiento.** La sulfonilurea hace que la célula β suelte más insulina: suben la insulina y el péptido C, y la glucosa baja.
+
+### 30 · Tipo 2 con insulina basal
+
+**Qué mirar.** La misma diabetes tipo 2 con insulina basal: la glucosa baja como con la sulfonilurea, pero sube mucho la insulina y el péptido C no sube («=»). El péptido C separa la insulina propia de la inyectada. Compara con el caso 29.
+
+**El tratamiento.** La misma glucosa más baja que con la sulfonilurea, pero la insulina es inyectada: sube mucho la insulina y el péptido C no. Es lo que separa la insulina propia de la inyectada.
+
+### 31 · La hipoglucemia de la sulfonilurea
+
+**Qué mirar.** Una persona mayor con enfermedad renal que lleva semanas comiendo poco, con sulfonilurea. El islote sigue soltando insulina aunque la glucosa baje: hipoglucemia con el péptido C alto. El glucagón no responde: lo frena la insulina del propio islote. El depósito está vacío (aviso «glucógeno vacío»). Compara con el caso 20.
+
+**El tratamiento.** Una persona mayor con enfermedad renal que lleva semanas comiendo poco: la sulfonilurea sigue soltando insulina aunque la glucosa baje. El péptido C está alto y el glucagón no responde: lo frena la insulina del propio islote.
+
+### 32 · Sulfonilurea sin célula β
+
+**Qué mirar.** La sulfonilurea en la tipo 1: sin células β no hay a quién estimular. Todo es como en el caso 4: cetoacidosis.
+
+**El tratamiento.** Sin célula β la sulfonilurea no tiene a quién estimular: la tipo 1 sigue en cetoacidosis, como en el caso 4.
+
+### 33 · GLP-1 y la comida
+
+**Qué mirar.** En «Horas», la comida de la tipo 2 con el agonista de GLP-1. La glucosa sube mucho menos que con la misma comida sin él, con casi la misma insulina: frena el glucagón (triángulos del islote) y vacía el estómago más despacio. Pasa menos glucosa a la orina.
+
+**El tratamiento.** El agonista de GLP-1 vacía el estómago más despacio, frena el glucagón y potencia la insulina de la comida: casi la misma insulina con mucha menos glucosa.
+
+### 34 · Tipo 2 con GLP-1
+
+**Qué mirar.** La diabetes tipo 2 con el agonista de GLP-1, en ayunas. Baja el glucagón y el hígado suelta algo menos glucosa; la insulina casi no cambia: lo que potencia es la insulina de la comida (caso 33). La glucosa baja algo, sin hipoglucemia. Compara con el caso 7.
+
+**El tratamiento.** En ayunas el agonista de GLP-1 actúa sobre todo frenando el glucagón: el hígado suelta menos glucosa.
+
+### 35 · Tipo 2 con iSGLT2
+
+**Qué mirar.** La diabetes tipo 2 con iSGLT2. Mira el riñón: sale glucosa a la orina. La glucosa y la HbA1c bajan sin subir la insulina; el glucagón y la producción del hígado suben algo para compensar. Compara con el caso 7 y con el 36.
+
+**El tratamiento.** El iSGLT2 saca glucosa por la orina: la glucosa baja sin subir la insulina. El glucagón y la producción del hígado suben algo para compensar.
+
+### 36 · iSGLT2 con enfermedad renal
+
+**Qué mirar.** El iSGLT2 con el riñón enfermo (glomérulos apagados): se filtra menos glucosa, sale menos por la orina y la glucosa baja menos que en el caso 35. Compara con el caso 14.
+
+**El tratamiento.** El iSGLT2 saca la glucosa que se filtra: con el riñón enfermo se filtra menos y baja menos la glucosa.
+
+### 37 · Cetoacidosis euglucémica en la tipo 1
+
+**Qué mirar.** La tipo 1 con poca insulina y un iSGLT2: cetoacidosis (el tronco vira a violeta) con la glucosa poco alta. Sale el aviso de cetoacidosis sin la glucosa muy alta. Con la misma insulina y sin el iSGLT2 (segunda situación), las cetonas son las mismas y la glucosa, mucho más alta. En la tipo 1 el iSGLT2 no sube las cetonas: tapa la glucosa, que deja de avisar.
+
+**El tratamiento.** Con poca insulina hay cetoacidosis, con y sin el iSGLT2; lo que el iSGLT2 cambia es la glucosa, que sale por la orina y deja de avisar. En la tipo 1 se usa con mucha prudencia.
+
+### 38 · iSGLT2 y unos días sin comer
+
+**Qué mirar.** En «Días», la tipo 2 con un iSGLT2 que deja de comer. La insulina cae, la grasa se rompe y suben las cetonas con la glucosa casi normal: sale el aviso de cetosis con un iSGLT2 (38a). Con menos reserva de célula β (38b), cetoacidosis con la glucosa poco alta. El depósito está vacío (aviso «glucógeno vacío»).
+
+**El tratamiento.** Sin comer y con el iSGLT2, la glucosa baja, baja la insulina y sube el glucagón: la grasa se rompe y suben las cetonas con la glucosa casi normal. Con poca célula β, cetoacidosis.
+
+### 39 · Control: sano con iSGLT2
+
+**Qué mirar.** Control: el iSGLT2 en una persona sana. Sale glucosa por la orina con la glucosa normal y no hay hipoglucemia: cuando la glucosa baja, se filtra menos y deja de sacarla. Las cetonas apenas se mueven.
+
+**El tratamiento.** Glucosa en la orina con la glucosa normal. Cuando la glucosa baja se filtra menos y el iSGLT2 deja de sacarla: solo no da hipoglucemia.
+
+### 40 · Control: sano con metformina
+
+**Qué mirar.** Control: la metformina en una persona sana. La glucosa apenas baja y no hay hipoglucemia: no sube la insulina. El lactato no sube.
+
+**El tratamiento.** Sin diabetes, la metformina apenas mueve la glucosa: no sube la insulina y no da hipoglucemia.
+
+### 41 · Control: sano con GLP-1
+
+**Qué mirar.** Control: el agonista de GLP-1 en una persona sana en ayunas. Baja el glucagón; la glucosa apenas se mueve: por sí solo no da hipoglucemia.
+
+**El tratamiento.** En ayunas, sin comida que potenciar, el agonista de GLP-1 no da hipoglucemia.
+
+### 42 · ¿Insulina inyectada o sulfonilurea?
+
+**Qué mirar.** Las dos dan una hipoglucemia a una persona sin diabetes. Con la sulfonilurea (primera situación), el islote suelta insulina y el péptido C sube. Con la insulina basal (segunda), las llaves suben sin el islote y el péptido C baja: el páncreas deja de soltar la suya. Es la llave de la hipoglucemia «que no cuadra».
+
+**El tratamiento.** Las dos dan hipoglucemia a una persona sin diabetes. El péptido C las separa: alto con la sulfonilurea (insulina propia), bajo con la insulina inyectada.
+
+### 43 · Insulina y enfermedad renal
+
+**Qué mirar.** La tipo 1 del caso 16 con enfermedad renal. La misma dosis de insulina da más insulina en la sangre (el riñón la elimina menos) y la glucosa baja algo más. Con enfermedad renal la dosis se ajusta. Compara con el caso 16.
+
+**El tratamiento.** El riñón enfermo aclara menos la insulina: con la misma dosis hay más insulina y la glucosa baja más. Con enfermedad renal, la dosis se ajusta.
+
+### 44 · Días de enfermedad con la insulina
+
+**Qué mirar.** En «Horas», una infección con fiebre que empieza en la tipo 1 tratada. Con la insulina de siempre (44a), la glucosa y las cetonas suben, sin acidosis todavía: con cetonas altas no se hace ejercicio y hay que medirlas. Con la mitad de la dosis desde hace unos días (44b, partida aguda), cetoacidosis. Con un suplemento de insulina rápida (44c), la glucosa y las cetonas bajan. En los días de enfermedad la insulina no se deja.
+
+**El tratamiento.** Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con la mitad, cetoacidosis; con un suplemento de insulina rápida, se controla. En los días de enfermedad la insulina no se deja.
+
 ## Textos de la vista y de la interfaz
 
 - **Subtítulo:** Simulador de la glucemia: la insulina, el hígado, la grasa y las cetonas · modelo cualitativo
-- **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera hora: las hormonas y la comida. «Días», el glucógeno que se vacía y las cetonas que se acumulan. «Estado estable», semanas o meses: la HbA1c y el riñón enfermo. Mira dónde cae el punto en el mapa glucosa–cetonas.
+- **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera hora: las hormonas y la comida. «Horas», las que siguen a una comida, a un bolo o a una hipoglucemia, con los tratamientos de la pestaña «Tratamientos». «Días», el glucógeno que se vacía y las cetonas que se acumulan. «Estado estable», semanas o meses: la HbA1c y el riñón enfermo. Mira dónde cae el punto en el mapa glucosa–cetonas.
 - **Cómo leer la vista:** La sangre es el tronco del centro: los círculos son glucosa y los rombos, cetonas; si se acidifica, vira a violeta. El hígado suelta glucosa por dos grifos: uno sale del depósito de glucógeno y otro de la fábrica (la gluconeogénesis, el engranaje). Con la grasa que le llega hace cetonas (el matraz). El islote del páncreas suelta insulina (hexágonos) y glucagón (triángulos). La insulina es la llave que abre las puertas del músculo; si hay resistencia (rayado), las llaves están y las puertas no se abren. El riñón es un rebosadero: por encima de la raya ámbar, la glucosa pasa a la orina. Los hematíes llevan los gránulos de la HbA1c. El reloj marca lo que en esta escala todavía no se mueve. En los rótulos, «insulina» es la que sale del islote en el páncreas y la que llega a los tejidos en la grasa; «cetonas» es lo que fabrica el hígado en su rótulo y lo que hay en la sangre en el de arriba. Con la pausa, o con las animaciones reducidas, todo se lee igual sin movimiento.
 - **Nota bajo la vista:** **Cetosis no es cetoacidosis.** El ayuno también hace cetonas y la sangre no se acidifica: lo que las separa es el bicarbonato. Las flechas son cualitativas: no son cifras de la analítica.
 - **Lo que muestra la vista:** Depósito de glucógeno (glucógeno) · Grifos del hígado (producción hepática) · Matraz del hígado (cetogénesis) · Hexágonos del islote (secreción de insulina) · Triángulos del islote (glucagón) · Llaves de los tejidos (insulina) · Puertas del músculo (captación muscular) · Gota y ácidos grasos (lipólisis) · Rebose y orina (glucosuria) · Glomérulos (TFG) · Rayos de la suprarrenal (adrenalina) · Puntos de la suprarrenal (cortisol) · Círculos de la sangre (glucemia) · Rombos de la sangre (cetonas) · Gránulos de los hematíes (HbA1c)
@@ -560,6 +953,24 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 - **Nota bajo el dibujo (minutos):** Minutos: la primera hora. Se mueven las hormonas y la glucosa. El glucógeno, el cortisol y la HbA1c todavía no (reloj); las cetonas de la sangre, tampoco.
 - **Nota bajo el dibujo (dias):** Días: de uno a tres días. El glucógeno se vacía o se llena y las cetonas se acumulan; la HbA1c todavía no se mueve (reloj).
 - **Nota bajo el dibujo (estable):** Estado estable: semanas o meses. Solo aquí se mueve la HbA1c (gránulos en los hematíes) y actúa la enfermedad renal.
-- **Leyenda de formas:** glucosa · cetonas · insulina · glucagón · ácidos grasos · incretinas · resiste a la insulina · aún no se mueve
+- **Nota bajo el dibujo (horas):** Horas: las que siguen a una comida, a un bolo, a una hipoglucemia o al primer tratamiento de una cetoacidosis. El dibujo es el final de esas horas, no una película. La HbA1c no se mueve (reloj).
+- **Leyenda de formas:** glucosa · cetonas · insulina · glucagón · ácidos grasos · incretinas · resiste a la insulina · aún no se mueve · se inyecta (sin pasar por el islote)
 - **Analítica fuera del estado estable** (hba1c): «—» y «solo en estable»
 - **Aviso propio de tope (glucogeno, por abajo):** chip «glucógeno vacío»; texto: Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis.
+- **Escala «Horas», nota con partida crónica:** Las horas que siguen a una comida, a un bolo o a una hipoglucemia, desde su día a día. La insulina basal y los fármacos de cada día ya están en la partida; encima, solo lo de estas horas: la insulina rápida, los rescates, la comida y una enfermedad que empieza
+- **Escala «Horas», nota con partida aguda:** Desde hace unos días: un debut o una descompensación (la partida es «Días»). Encima, lo de estas horas: la insulina rápida, la glucosa por vena, la comida y una enfermedad que empieza. Sin tratamiento, la descompensación sigue su curso
+- **Interruptor de la partida:** Partida: Desde hace unos días (debut o descompensación) · Su día a día (estado estable). Ayuda: De dónde parte el paciente: su día a día, con sus tratamientos de siempre, o desde hace unos días (la cetoacidosis del debut o una descompensación). La HbA1c y la enfermedad renal no cambian en horas
+- **Sueros fuera de «Horas»:** pastilla «solo en Horas»; nota del panel: La insulina rápida, el glucagón de rescate y la glucosa oral e intravenosa solo actúan en «Horas»: son de unas horas. En esta escala no hacen nada.
+- **Tratamientos de base en «Horas» (fase G6c, J1):** pastilla «en la partida»
+- **La comida y el estrés en «Horas» (fase G6c, J29):** pastilla «empieza ahora»
+
+## Aviso de hipoglucemia (fase G6c)
+
+- **Hipoglucemia importante** (glucemia desde -0,3, con insulinaBasal, insulinaRapida, sulfonilurea desde 0,15): Glucosa muy baja. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento, es una hipoglucemia grave: nada por boca, de lado, glucagón si lo lleva y 112. Con una sulfonilurea puede repetirse durante horas.
+- **Hipoglucemia** (glucemia desde -0,15, con insulinaBasal, insulinaRapida, sulfonilurea desde 0,15): Glucosa baja con un fármaco que la baja (insulina o sulfonilurea). Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. No se empieza ni se sigue el ejercicio hasta que se recupere. Con muchos años de diabetes o hipoglucemias repetidas, los síntomas pueden faltar.
+
+## Avisos de cetonas (fase G6c)
+
+- **Cetosis con un iSGLT2** (cetosis-isglt2): Cetonas altas con un iSGLT2. Si además hay náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida, hay que medir las cetonas aunque la glucosa sea normal.
+- **Cetoacidosis** (cetoacidosis): Cetoacidosis: cetonas muy altas y la sangre se acidifica. Es una urgencia; no es momento de ejercicio.
+- **Cetoacidosis sin la glucosa muy alta** (euglucemica): Cetoacidosis sin la glucosa muy alta. Con un iSGLT2, o con poca insulina y sin comer, la glucosa no avisa: lo que manda son las cetonas. Es una urgencia.

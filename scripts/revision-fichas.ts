@@ -19,7 +19,8 @@ const TIPOS = {
   causa: 'Causas', mecanismo: 'Mecanismos', salida: 'Salidas', analitica: 'Analítica',
   // Fase N6c: la natremia llama «Tratamientos» a sus fármacos.
   // IC6d: en la insuficiencia cardíaca, la IC6c.
-  farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase ${tema.id === 'insuficiencia-cardiaca' ? 'IC6c' : 'N6c'})`,
+  // G6c: en la glucemia, la G6c.
+  farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase ${tema.id === 'insuficiencia-cardiaca' ? 'IC6c' : tema.id === 'glucemia' ? 'G6c' : 'N6c'})`,
   ejercicio: tema.id === 'hipertension' ? 'Ejercicio (fase 5)' : 'Ejercicio (fase N7c)',
 } as const;
 
@@ -134,6 +135,19 @@ if (tema.id === 'hipertension') {
           '5. **Tono y extensión**: español de España, frases cortas; sin cifras en mg/dL ni mmol/L (las trae la G8).',
           '',
           'Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, propuesta, motivo) para que Edu las valide antes de aplicarlas.',
+          '',
+          '**G5c:** revisados por Fable 5.2 (`docs/glucemia/revision-g5-fable.md`) y aplicados.',
+          '',
+          '### Fase G6c: tratamientos (SIN REVISAR)',
+          '',
+          '**Estado:** redactados por Opus 5.5 el 28 nov 2026, pendientes de Fable 5.2: las 9 fichas de los tratamientos (sección «Tratamientos», con «En la consulta de fisioterapia», los textos del apartado 8 de `docs/glucemia/revision-g6-fable.md` sin PMID y con lo que no tiene artículo, el supuesto S5, como consejo prudente), los «En este caso» de los casos 16–44 en las causas y los tratamientos, el «Qué mirar» de los casos 16–44, los textos de «Horas» (notas, interruptor de la partida, «en la partida», «empieza ahora», nota bajo el dibujo y la jeringa de la leyenda) y los avisos de hipoglucemia y de cetonas (abajo). Cambian además la ficha de la comida («en Minutos y en Horas»), la del estrés agudo y la del mapa (la euglucémica).',
+          '',
+          'Qué revisar, además de los puntos 1, 4 y 5:',
+          '',
+          '1. **Las reglas de la revisión de la G6:** el segundo grado de hipoglucemia nunca es «grave» (J15); el glucagón «gasta parte del depósito», nunca «lo vacía», y su techo es un límite (J12); el alcohol, siempre con «quizá» (29393039); las cetonas bajan a la vez que la glucosa en el simulador y en el paciente tardan más (J22, casos 24 y 25); en la tipo 1 el iSGLT2 tapa la glucosa y no sube las cetonas (caso 37).',
+          '2. **Los errores frecuentes G-E17–G-E26** en los avisos de las fichas de los tratamientos (J25), con «en la serie clásica» para la sulfonilurea.',
+          '3. **El supuesto S1 no aceptado:** la ficha del agonista de GLP-1 dice que en la tipo 1 frena algo el glucagón y no quita la cetoacidosis (20207828).',
+          '4. **Los casos 44b y 44c** cambian respecto a la revisión por J1 (la basal va en la partida): «lleva unos días con la mitad» (partida aguda) y «un suplemento de insulina rápida».',
           '',
         ]
       : []),
@@ -251,6 +265,8 @@ if (tema.id !== 'hipertension') {
       `- **Sueros fuera de «Horas»:** pastilla «${t.horas.soloHoras}»; nota del panel: ${t.horas.soloHorasFuera}`,
     );
     if (t.horas.notaTope) l.push(`- **Nota de tope en «Horas» (fase IC6c):** **${t.horas.notaTope.titulo}.** ${t.horas.notaTope.texto}`);
+    if (t.horas.enPartida) l.push(`- **Tratamientos de base en «Horas» (fase G6c, J1):** pastilla «${t.horas.enPartida}»`);
+    if (t.horas.empiezaAhora) l.push(`- **La comida y el estrés en «Horas» (fase G6c, J29):** pastilla «${t.horas.empiezaAhora}»`);
   }
   if (t.prueba) {
     l.push(
@@ -269,6 +285,18 @@ if (tema.id !== 'hipertension') {
   }
   const pa = modelo.avisos?.potasioAlto;
   if (pa) l.push('## Aviso de potasio alto (fase IC6c)', '', `- **${pa.titulo}** (con el potasio desde ${String(pa.umbral).replace('.', ',')} y ${pa.farmaco} desde ${String(pa.dosisMinima).replace('.', ',')}): ${pa.texto}`, '');
+  const hg = modelo.avisos?.hipoglucemia;
+  if (hg) {
+    l.push('## Aviso de hipoglucemia (fase G6c)', '');
+    for (const n of hg.niveles) l.push(`- **${n.titulo}** (glucemia desde ${String(n.umbral).replace('.', ',')}, con ${hg.farmacos.join(', ')} desde ${String(hg.dosisMinima).replace('.', ',')}): ${n.texto}`);
+    l.push('');
+  }
+  const ce = modelo.avisos?.cetonas;
+  if (ce) {
+    l.push('## Avisos de cetonas (fase G6c)', '');
+    for (const [k, x] of Object.entries(ce.textos)) l.push(`- **${x.titulo}** (${k}): ${x.texto}`);
+    l.push('');
+  }
   const he = modelo.avisos?.hiponatremiaEjercicio;
   if (he) l.push('## Aviso de hiponatremia del ejercicio (fase N7c)', '', `- **${he.titulo}** (en «Horas», con la prueba y la natremia de partida «=», si la natremia sale «↓» o menos): ${he.texto}`, '');
 }

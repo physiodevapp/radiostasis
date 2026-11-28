@@ -37,8 +37,8 @@ export const textos: TextosTema = {
   farmacos: { pestana: 'Tratamientos', grupoCasos: 'Tratamientos', rotuloNota: 'El tratamiento.', tipo: 'Tratamiento', quitar: 'Quitar tratamiento' },
   horas: {
     nota: {
-      cronica: 'Las horas que siguen a una comida, a un bolo o a una hipoglucemia, desde su día a día. La insulina basal y los fármacos de cada día ya están en la partida; encima, solo lo de estas horas: la insulina rápida, los rescates, la comida y una enfermedad que empieza',
-      aguda: 'Desde hace unos días: un debut o una descompensación (la partida es «Días»). Encima, lo de estas horas: la insulina rápida, la glucosa por vena, la comida y una enfermedad que empieza. Sin tratamiento, la descompensación sigue su curso',
+      cronica: 'Las horas tras una comida, un bolo o una hipoglucemia. Sus fármacos de cada día ya están en la partida',
+      aguda: 'Desde hace unos días: un debut o una descompensación. Sin tratamiento, sigue su curso',
     },
     partida: {
       titulo: 'Partida',

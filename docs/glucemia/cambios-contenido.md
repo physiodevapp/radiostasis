@@ -123,3 +123,44 @@ Revisión de Fable 5.2 (`docs/glucemia/revision-g5-fable.md`, F1–F34, V1–V9,
 - **O1 · Los casos 6 y 7 se parecen mucho en la pantalla.** Glucemia +0,28 y +0,35, HbA1c +0,27 y +0,34: las mismas flechas. Lo que separa la prediabetes de la diabetes tipo 2 es la insulina y el péptido C («↑» y «=»), y los textos lo dicen así (F2c, T7). Si Edu quiere que también lo diga la glucosa, es calibración, para la G6.
 - **O2 · El estrés agudo en «Estado estable» sube la HbA1c** (+0,34, como la diabetes tipo 2). El caso 9 solo se comprueba en «Minutos» y «Días», y el límite ya se dice en la ficha de la HbA1c y en «Qué mirar» (F16, T9). La alternativa del modelo sería que la rueda del estrés no actúe sobre la 446.
 
+
+## G6c · Tratamientos (28 nov 2026, rama `glucemia`)
+
+Propuesta `docs/glucemia/propuesta-g6.md` (v0.2) con la revisión de Fable 5.2 (`docs/glucemia/revision-g6-fable.md`, J1–J29), **aprobada por Edu con las opciones principales y aplicada**; la revisión manda sobre la propuesta. Detalle de pesos, celdas y márgenes en `calibracion.md`, sección «G6c».
+
+### Lo que cambia lo esperable
+
+- **Nueve tratamientos** (pestaña «Tratamientos»): insulina basal, metformina, iSGLT2 (el nodo de la insuficiencia cardíaca, sin duplicar), agonista de GLP-1 y sulfonilurea, en todas las escalas; y, **solo en «Horas»**, insulina rápida, glucagón de rescate y glucosa oral e intravenosa. Las insulinas van de «sin» a «dosis alta» (la insulina se ajusta; 0,7 repone la tipo 1 del simulador) y la glucosa oral, de «sin» a «dos tomas (30 g)».
+- **«Horas» en la glucemia**, con la partida por defecto de **su día a día** (estado estable) o **desde hace unos días** (debut o descompensación). **Los tratamientos de cada día van en la partida** (cambio de motor J1, solo de este tema): girar la basal en «Horas» cambia al paciente, no lo que pasa en esas horas; su pastilla dice «en la partida». **La comida y el estrés agudo empiezan ahora** (pastilla «empieza ahora»): el caso 28b y los días de enfermedad salen con la HbA1c del paciente, no la de una infección eterna.
+- **Las siete lecciones** de la propuesta, con los cambios de la revisión: el péptido C separa la insulina propia de la inyectada (casos 29, 30 y 42); la hipoglucemia del diabético es la dosis y la defensa que falla (19 frente a 20); cada rescate tiene su condición: la glucosa por boca necesita dos tomas con el bolo del caso 19 (21), **el glucagón sí saca de la hipoglucemia cuando la insulina no es mucha** (22a) y se queda corto con mucha (22b), y no hace nada con el depósito vacío (23); en la cetoacidosis se sigue con la insulina y se añade glucosa (24–26); **la metformina no sube el lactato a dosis normales** y la acidosis láctica pide el riñón enfermo y un segundo golpe (27–28); la glucosa normal no descarta la cetoacidosis (37 y 38b).
+- **La tipo 1 no segrega insulina al comer en «Horas»** (la 498 en la lista de la 402): sin el bolo, la comida sube a «↑↑» con glucosa en la orina (17); el bolo que la cubre es mayor (0,6).
+- **El agonista de GLP-1 potencia la insulina de la comida, no la de ayunas** (la 460 sobre la 404 y la 498): tras comer, casi la misma insulina con mucha menos glucosa (33); en ayunas no da hipoglucemia (41).
+- **El iSGLT2 pierde efecto con la glucosa baja** (relación nueva 464, glucemia ⊗ 457 y 458, con frase): solo no da hipoglucemia, y metformina + iSGLT2 + GLP-1 no la dan en la tipo 2 (regla con test).
+- **Avisos:** «Hipoglucemia» (≤ −0,15, con insulina o sulfonilurea) e **«Hipoglucemia importante»** (≤ −0,3; nunca «grave»: grave es la que necesita ayuda de otra persona); «Cetosis con un iSGLT2» (precaución); «Cetoacidosis» y «Cetoacidosis sin la glucosa muy alta» (euglucémica), que leen el mapa: **un solo corte de euglucémica, 0,5**, y el mapa llama «Cetoacidosis con la glucosa poco alta» a la que queda entre 0,15 y 0,5 (caso 37 y 38b). Junto al dibujo y en «Qué mirar»; primero la hipoglucemia.
+- **Días de enfermedad en tres filas (44):** con la insulina de siempre, glucosa y cetonas altas sin acidosis; con la mitad desde hace unos días, cetoacidosis; con un suplemento de insulina rápida, se controla. **Cambio respecto a la revisión** (por J1): la revisión subía la basal a 0,9 en 44c y bajaba la basal a la mitad «encima» en 44b. Con la basal en la partida, 44b es «lleva unos días con la mitad» (partida aguda) y 44c, un **suplemento de rápida** (0,2), que además es lo que dicen las reglas de los días de enfermedad.
+- **Dibujo:** la insulina inyectada entra por una **jeringa pequeña en el carril derecho del tronco**, bajo el páncreas, sin pasar por el islote (hexágonos; triángulos para el glucagón de rescate y círculos para la glucosa por vena); el rótulo del páncreas dice «insulina inyectada». La glucosa por boca entra por el intestino. La comida ya no dice «solo en Minutos»: «en Minutos y Horas».
+- **Errores frecuentes nuevos en las fichas:** G-E17–G-E26 (con los retoques de la revisión), en los avisos de las fichas de los tratamientos.
+
+### Supuesto que NO entra en el modelo (para que Edu decida)
+
+- **S1 · Sin célula β, el agonista de GLP-1 no frena el glucagón** (la 461 dentro de la lista de la 402). Es una modulación sin artículo, con uno en contra (20207828: en la tipo 1 sin péptido C el GLP-1 baja el glucagón en hiperglucemia). **Se aplica la alternativa de la revisión:** la 461 fuera de la 402, en 0,3. Consecuencias: (a) la tipo 1 sin insulina con GLP-1 sigue en cetoacidosis (test de límite; cetonas +0,49, bicarbonato −0,36), que es el mensaje seguro; (b) **el caso 34 baja 0,09 frente al 7, no 0,1** (dos celdas pendientes; con S1, 0,15); (c) el GLP-1 sobre la tipo 1 tratada frena el glucagón y baja la glucemia 0,16, sin hipoglucemia (test de límite). La ficha lo dice: «en la tipo 1 frena algo el glucagón, pero no quita la cetoacidosis: no sustituye a la insulina». Si Edu acepta S1: la 461 a 0,5 dentro de la 402 y el caso 34 cabe.
+
+### Supuestos usados, para validar
+
+- **S2 · La fuerza del freno del iSGLT2 por debajo de lo normal** (la 464 en 5; deja de actuar hacia −0,2). Es de calibración: la fuente dice que deja de actuar cuando lo filtrado cae por debajo de unos 80 g al día.
+- **S3 · Glucosa oral: 0,5 ≈ 15 g; 1 ≈ dos tomas.** Equivalencia orientativa (las anclas son de la G8).
+- **S4 · 250 mg/dL ≈ +0,5** (corte de la cetoacidosis clásica, `GLUCEMIA_CETOACIDOSIS_CLASICA`). Extrapolación de las anclas de C15.
+- **S5 · Frases de «En la consulta de fisioterapia» sin artículo**, redactadas como consejo propio prudente y sin datos: de lado si no está consciente; que no se quede solo y coma algo tras una hipoglucemia por sulfonilurea; que lleve su glucosa; las molestias digestivas de la metformina («puede dar…, pregúntalo»); las náuseas del GLP-1 («puede dar…»); «con insulina o sulfonilurea puede haber hipoglucemias» (GLP-1); «si ese día ha tenido una hipoglucemia en la que necesitó ayuda de otra persona, lo prudente es no hacer ejercicio». La cifra «por debajo de 70 mg/dL» de la revisión no va en la ficha (los textos del tema no llevan cifras de laboratorio hasta la G8): «si el glucómetro marca una hipoglucemia».
+- **S6 · Estrés 0,7 = «una infección con fiebre»** (caso 44). El caso 28b usa el estrés en 1 («una infección grave»), como el paquete de la revisión.
+
+### Límites del simulador que conviene saber
+
+- **Las cetonas no tienen inercia:** al tratar la cetoacidosis, en el simulador las cetonas y la glucosa bajan a la vez; en el paciente las cetonas tardan horas más (caso 24, con su texto). El caso 25 enseña la consecuencia por la dosis.
+- **El techo del glucagón de rescate es de estructura** (el hígado solo pasa a la sangre una parte de la glucogenólisis), no una lección; y **una dosis gasta más depósito** que en la persona (−0,72): los textos dicen «gasta parte del depósito».
+- **GLP-1 con insulina o sulfonilurea:** el simulador frena el glucagón también en la hipoglucemia (en las personas se conserva, 15331551); test de límite (no baja la glucemia más de 0,15).
+- **La enfermedad renal no actúa en «Días»:** los casos con riñón enfermo son de estado estable o de «Horas» crónica.
+- **En la tipo 1, el iSGLT2 no sube las cetonas en el simulador; tapa la glucosa** (caso 37). En la tipo 2 sí las sube (38).
+- **El sano con iSGLT2 y días de ayuno hace cetonas** (pasa sin diabetes, 42882058; no es lo habitual). **El sano con metformina, iSGLT2 y GLP-1 a la vez** queda en −0,15, justo fuera de la hipoglucemia (no es un paciente).
+- **Una curva por insulina** y «Horas» es el final de esas horas, no una película. Sin agua ni volumen (la deshidratación del iSGLT2 y de la cetoacidosis, solo en el texto). La hipoglucemia que no avisa no se modela.
+- **Al girar un tratamiento de base en «Horas» cambia la partida**: la HbA1c es la de quien lo lleva desde hace meses.
+- Casos 21a y 42a: el grado del aviso no se fija (en el borde de −0,3).

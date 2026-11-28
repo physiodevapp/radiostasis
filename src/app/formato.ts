@@ -42,7 +42,7 @@ export function tipoMando(n: Nodo): 'bipolar' | 'unipolar' | 'inverso' {
 
 /** Texto del valor en la placa del mando («normal», «no», «joven», «libre», «+1»…). */
 export function textoMando(n: Nodo, v: number): string {
-  if (n.tipo === 'farmaco') return textoDosis(v);
+  if (n.tipo === 'farmaco') return textoDosis(v, n.etiquetas?.[1]);
   if (n.niveles) return [...n.niveles].reverse().find(([desde]) => v >= desde - 1e-9)?.[1] ?? n.niveles[0][1];
   if (Math.abs(v) < 1e-9) {
     const tipo = tipoMando(n);
@@ -53,18 +53,24 @@ export function textoMando(n: Nodo, v: number): string {
   return numero(v);
 }
 
-/** Dosis de un fármaco: «sin», «50 %», «dosis plena». */
-export function textoDosis(v: number): string {
+/**
+ * Dosis de un fármaco: «sin», «50 %», «dosis plena». Fase G6c (J9, J13): el
+ * extremo de la rueda es la etiqueta del nodo si no es «dosis plena» (las
+ * insulinas, «dosis alta»; la glucosa oral, «dos tomas (30 g)»).
+ */
+export function textoDosis(v: number, maximo = 'dosis plena'): string {
   if (v < 0.005) return 'sin';
-  if (v > 0.995) return 'dosis plena';
+  if (v > 0.995) return maximo;
   return `${Math.round(v * 100)} %`;
 }
 
 /** Texto para `aria-valuetext`: valor y hacia qué extremo va. */
 export function textoAccesibleMando(n: Nodo, v: number): string {
   if (n.tipo === 'farmaco') {
-    const t = textoDosis(v);
-    return t.endsWith('%') ? `${t} de la dosis plena` : t;
+    const maximo = n.etiquetas?.[1] ?? 'dosis plena';
+    const t = textoDosis(v, maximo);
+    if (!t.endsWith('%')) return t;
+    return maximo === 'dosis plena' ? `${t} de la dosis plena` : `${t} de la rueda (al final, ${maximo})`;
   }
   if (n.niveles) return textoMando(n, v);
   const base = textoMando(n, v);

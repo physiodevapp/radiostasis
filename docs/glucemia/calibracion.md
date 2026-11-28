@@ -1,6 +1,85 @@
-# Calibración del tema de glucemia (fases G2, G3 y G3c)
+# Calibración del tema de glucemia (fases G2, G3, G3c y G6c)
 
 28 nov 2026 · modelo v0.2 de `docs/glucemia/propuesta-modelo.md` (con las decisiones C1–C48 de `docs/glucemia/revision-g1-fable.md`) como datos en `src/fisiologia/glucosa.ts` y `src/temas/glucemia/` · 15 casos (19 filas), reglas R1–R15 y comparaciones como tests (`tests/glucemia.test.ts`) · ajustes en `src/temas/glucemia/calibracion.ts` · tema en construcción (`src/temas/en-construccion.ts`), sin vista ni fichas. **Revisada por Fable 5.2** (`docs/glucemia/revision-g3-fable.md`, G1–G26), aprobada por Edu con las opciones principales y **aplicada en la G3c** (sección siguiente). Lo que sigue a la sección «G3c» es la G3 tal como quedó, con notas donde la G3c lo cambia.
+
+## G6c · Tratamientos (28 nov 2026)
+
+La G6c aplica `docs/glucemia/propuesta-g6.md` (v0.2) con las decisiones J1–J29 de `docs/glucemia/revision-g6-fable.md`, aprobadas por Edu con las opciones principales; la revisión manda sobre la propuesta. Código: `src/fisiologia/tratamientos-glucosa.ts` (450–469, sin la 467), la 497 y la 498 en `glucosa.ts`, las listas de la 402 y la 419, los avisos (`avisoHipoglucemia`, `avisoCetonas`), los casos 16–44 (`src/temas/glucemia/casos-tratamiento.ts`) y la calibración (`calibracion.ts`, al final). Tests: `tests/glucemia-tratamientos.test.ts` y `tests/glucemia-convergencia.test.ts` (la rejilla de J21).
+
+### Resumen
+
+- **Cambio de motor (J1):** `horas.tratamientosEnPartida`, opcional por tema. En «Horas» de la glucemia, la insulina basal, la metformina, el iSGLT2, el agonista de GLP-1 y la sulfonilurea van en la partida; encima, solo los cuatro «solo en Horas» por el dato (`tratamientosSoloEnHoras`, gemela de `ejerciciosSoloEnHoras`: la insulina rápida, el glucagón de rescate y la glucosa oral e intravenosa), la comida y el estrés agudo (desencadenantes, J3). La natremia y la insuficiencia cardíaca no la declaran: sus instantáneas pasan sin regenerar.
+- **Lo que se aplica de la revisión, como dice:** J3 (estrés y comida, desencadenantes), J4 (la 498 en la lista de la 402), J5 (listas: 402 = 403, 404, 405, 411, 498 y 463; 419 = 416, 417 y 466; la 464 y la 467 de la propuesta sobran), J6 (la 460 sobre la 404 y la 498, en 0,5), J7 (la 464 nueva: glucemia ⊗ 457 y 458, `soloNegativo`, en 5; la 458 declarada como doble cuenta de la 457), J8 (la 455 en 0,1, la 456 en 3, la 443 en 2), J9 (450 = 451 = 2 y 452 = 453 = 0,3, con test; etiqueta «sin · dosis alta»; `DOSIS_BASAL_T1` = 0,7), J12 (466 en 8; caso 22 en dos filas), J13 (rueda de la glucosa oral: 0,5 ≈ 15 g; caso 21 en dos filas), J14 (497 = 431 y 498 = 404, con test), J15 y J16 (avisos), J18 y J19 (casos), J20 (márgenes) y J21 (la 414 y la rejilla).
+- **Lo que no se aplica tal cual:** el **supuesto S1** (la 461 dentro de la lista de la 402) es una modulación sin artículo, con uno en contra (20207828): **no entra en el modelo**. Se aplica la alternativa de la revisión: la 461 fuera de la 402, en **0,3**, con el test de límite «la tipo 1 sin insulina con GLP-1 sigue en cetoacidosis» (cetonas +0,49, bicarbonato −0,36). Consecuencias: el caso 34 baja 0,09 frente al 7 (pendiente, abajo) y el GLP-1 sobre la tipo 1 tratada baja la glucemia 0,16 (sin hipoglucemia: test de límite). Para que Edu decida (`cambios-contenido.md`).
+- **Convergencia (J21):** la 414 en 0,6 y J6 dejan 2 de 2976 de la rejilla sin converger (el sano y la enfermedad renal con basal 0,3 y GLP-1 0,5 en «Días», amortiguación 0,2: el codo de la 414). Con la **414 en 0,55**, 0 fallos en la rejilla entera (8 pacientes × 31 combinaciones × 2 dosis × 3 amortiguaciones) en estado estable, «Días», «Horas» con las dos partidas y «Horas» con un bolo y con la comida y el glucagón encima (8928 simulaciones).
+- **Casos 1–15 idénticos:** `tests/instantanea-glucemia.test.ts` pasa sin regenerar (diferencia 0, las mismas iteraciones).
+
+### Tabla de ajustes de la G6c (relación, antes, después, motivo)
+
+«Antes» es el peso de partida (el de la biblioteca o el de la propuesta); los pesos que la revisión fija y se aplican tal cual van en la segunda tabla.
+
+| Relación | Antes | Después | Motivo |
+| --- | --- | --- | --- |
+| 414 · glucemia → adrenalina | 1 | **0,55** | P19 y J21: con 0,6 (la propuesta) quedan 2 de 2976 sin converger; con 0,55, ninguna. La adrenalina del caso 19 sigue en «↑» (+0,19). Ningún caso 1–15 llega al umbral (−0,15) |
+| 443 · lactato → bicarbonato | 1 | **2** | P10 y J8: con 1, la acidosis láctica del caso 28b no se ve (bicarbonato «=»). Ningún caso 1–15 llega al umbral 0,4 del lactato |
+| 463 · sulfonilurea → secreción | 0,8 | **0,9** | J11 y J20: con 0,8 el caso 29 baja 0,109 frente al 7 (margen 0,009); con 0,9, 0,119. El sano con sulfonilurea queda en −0,30, en el borde del segundo grado: el caso 42 no fija el grado del aviso |
+| 497 · comida → glucemia («Horas») | 1,6 (biblioteca) | **1,1** | J14: la misma que la 431 calibrada (test) |
+
+| Relación | Propuesta v0.2 | Aplicado (revisión) | Por qué |
+| --- | --- | --- | --- |
+| 455 · metformina → lactato | 0,2 | 0,1 | J8: a dosis normales el lactato no sube (20393934): caso 27 en «=» (+0,10) |
+| 456 · TFG ⊗ 455 | 1 | 3 | J8: con el riñón enfermo, «↑» (28a: +0,32) |
+| 460 · GLP-1 ⊗ … | 403, 0,2 | **404 y 498**, 0,5 | J6: fuera del lazo glucosa–insulina (F5); la insulina de la comida, no la de ayunas |
+| 461 · GLP-1 → glucagón | 0,5 | **0,3**, fuera de la 402 | Alternativa de S1 (arriba) |
+| 464 | déficit ⊗ 463 | glucemia ⊗ 457 y 458, 5, `soloNegativo` | J5 y J7 (S2: la intensidad es de calibración) |
+| 467 | glucógeno ⊗ 466 | libre | J5: la 466 entra en la lista de la 419 |
+| 402, 419 (listas) | — | + 498, 463; + 466 | J4 y J5 |
+
+### Cambios de casos que no son pesos
+
+| Caso | Revisión | Aplicado | Por qué |
+| --- | --- | --- | --- |
+| 19, 23, 25b | glucemia «↓↓» | «↓ o ↓↓» | Con la 414 en 0,55 quedan en −0,50, −0,48 y −0,47: el titular es el aviso «Hipoglucemia importante» (≤ −0,3, con margen), no la flecha |
+| 24 | glucemia «↑» | «= o ↑» | +0,163, a 0,013 del corte |
+| 28b | lactato «↑↑» | «↑ o ↑↑» | +0,506, a 0,006 del corte |
+| 29 | insulina y péptido C «↑» | «↑ o ↑↑» | +0,52 con la 463 en 0,9 |
+| 33 | glucagón «↓» | «↓ o ↓↓» | −0,485 |
+| 27 | HbA1c 0,1 más baja que en el 7 | 0,09 | 0,109 con 0,009 de margen; con 0,09, 0,019. Subir la 454 a 0,33 lo arregla, pero el sano con los tres fármacos entra en la hipoglucemia (−0,152) y rompe la regla de J7 |
+| 21a, 42a | aviso de hipoglucemia (grado fijado) | «Hipoglucemia» o «importante» | −0,309 y −0,299: en el borde del segundo grado (margen de J20 de 0,03 imposible); la revisión ya no fijaba el grado del 42 |
+| 44b | basal 0,35 encima, «Horas» crónica | basal 0,35, **«Horas» aguda** («lleva unos días con la mitad») | Con J1 la basal va en la partida: en la crónica, la partida sería meses con la mitad (HbA1c +0,46) |
+| 44c | basal 0,9 encima | **suplemento de insulina rápida 0,2** encima | Con J1 la basal 0,9 iría en la partida, y sin la infección esa partida es una hipoglucemia (−0,26). El suplemento de rápida es además lo que dicen las reglas de los días de enfermedad. Glucemia +0,16 y cetonas +0,09 (44a: +0,46 y +0,30) |
+
+### Celdas que no caben (`pendientes`)
+
+| Caso | Celda | Valor | Motivo |
+| --- | --- | --- | --- |
+| 34 | Glucemia al menos 0,1 más baja que en el caso 7 | 0,091 | S1 sin aceptar: con la 461 en 0,3 fuera de la 402 (para que la tipo 1 con GLP-1 siga en cetoacidosis) la tipo 2 en ayunas solo baja 0,09; con S1 (0,5 dentro de la 402), 0,15. Pasa la comparación de 0,07 (lo que cabe sin S1). Lo decide Edu |
+| 34 | HbA1c al menos 0,1 más baja que en el caso 7 | 0,083 | El mismo motivo |
+
+### Márgenes más estrechos (G6c)
+
+Todas las celdas a más de 0,015 de una frontera que las cambie de flecha aceptada a no aceptada; todas las comparaciones con al menos 0,015 (las «igual» de ±0,01 y ±0,02, por construcción); los avisos, a 0,03 o más de su umbral (tests). Los más justos: el caso 27 (glucemia y HbA1c, 0,018), el 29 (0,019), la HbA1c del 28b (igual a la de 28a, 0,020), el 34 con 0,07 (0,021), el 38a (0,021), el 35 (0,030) y el 43 (0,032).
+
+### Valores de los casos (G6c, con dos decimales)
+
+| Caso | Valores |
+| --- | --- |
+| 16 | glucemia +0,06, insulina −0,01, péptido C −0,90, glucagón +0,09, cetonas +0,04 (sin C40, +0,12: test) |
+| 17 · 18 | +0,71 y glucosuria +0,41 · +0,17 (el sano tras comer en «Horas», +0,24) |
+| 19 · 20 | −0,50 (glucagón +0,03, partida +0,09; adrenalina +0,19) · −0,21 (glucagón +0,18) |
+| 21 | una toma −0,31 · dos tomas −0,10 |
+| 22 | 22a −0,11 (sin glucagón −0,35; glucógeno −0,72, glucogenólisis +0,86) · 22b −0,27 |
+| 23 | −0,48 con y sin glucagón (glucógeno −1, declarado) |
+| 24 · 25 · 26 | +0,16, cetonas +0,11, potasio +0,06 (sin tratar +0,63, +0,63, +0,26) · +0,03 (sin glucosa −0,47), potasio −0,16 · +0,92, cetonas +0,63 |
+| 27 · 28 | +0,24, lactato +0,10 · 28a lactato +0,32; 28b lactato +0,51, bicarbonato −0,21, HbA1c +0,21; 28c y 28d, bicarbonato 0 |
+| 29 · 30 · 31 · 32 | +0,24, péptido C +0,52 · +0,20, insulina +0,67, péptido C 0 · −0,22, péptido C +0,72, glucagón +0,11 (sin ella +0,14) · igual al caso 4 |
+| 33 · 34 | +0,47 frente a +0,70 con casi la misma insulina (+0,50 y +0,51) · +0,26 frente a +0,35 (pendiente) |
+| 35 · 36 | +0,17, glucosuria +0,38, producción hepática +0,27 · +0,23 frente a +0,33 del 14 |
+| 37 | +0,37, cetonas +0,57, bicarbonato −0,53 (euglucémica); sin iSGLT2, +0,57 y las mismas cetonas |
+| 38 | 38a +0,10, cetonas +0,31 (cetosis con iSGLT2) · 38b +0,22, cetonas +0,50, bicarbonato −0,38 (euglucémica; sin iSGLT2, +0,42 y −0,08) |
+| 39–42 | −0,07, glucosuria +0,26 · −0,07, lactato +0,10 · −0,05, glucagón −0,22 · sulfonilurea −0,30, péptido C +0,47; basal 0,4 −0,21, péptido C −0,39 |
+| 43 · 44 | −0,06, insulina +0,13 · 44a +0,46, cetonas +0,30, bicarbonato 0 · 44b cetoacidosis (+0,68, cetonas +0,61) · 44c +0,16, cetonas +0,09 |
+| Regla de J7 | metformina, iSGLT2 y GLP-1 a dosis plena: tipo 2 leve −0,11, tipo 2 −0,02, sano −0,15 (fuera de la zona) |
 
 ## G3c · Revisión de Fable aplicada (28 nov 2026)
 

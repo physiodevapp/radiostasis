@@ -1,5 +1,7 @@
 # Glucemia, diabetes y ejercicio — Revisión de Fable 5.2 de la propuesta de la fase G6 (tratamientos)
 
+> **Aprobada por Edu con las opciones principales (28 nov 2026); aplicada en la G6c.** El supuesto S1 (la 461 dentro de la lista de la 402) no tiene artículo y no entra en el modelo: se aplica la alternativa (la 461 fuera de la 402, en 0,3, con su test de límite). S2–S6, usados como supuestos para validar. Lo que se aplicó y cómo, en `docs/glucemia/calibracion.md` (sección «G6c») y `docs/glucemia/cambios-contenido.md` (apartado «G6c»).
+
 28 nov 2026 · revisión fisiológica, farmacológica, docente y de fuentes de `docs/glucemia/propuesta-g6.md` (v0.2, sesión G6a' de Opus 5.5), sobre la base calibrada de la fase G3c. No se ha tocado código, datos ni tests: solo este documento. **Lo marcado [MODELO] cambia contenido docente (relaciones, pesos, casos, avisos); [MOTOR], un cambio pequeño de `src/motor/motor.ts`; [TEXTO], solo redacción.** Las decisiones van numeradas J1–J29, con opción principal y alternativa, y al final están mis respuestas a P1–P20, los supuestos para Edu y «Qué cambia lo esperable».
 
 ## Resumen

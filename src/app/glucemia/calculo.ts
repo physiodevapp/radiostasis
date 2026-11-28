@@ -331,7 +331,7 @@ export function cajasRotulos(D: Disposicion, rotulos: DibujoGlucemia['rotulos'])
  */
 export function cajaInyeccion(D: Disposicion) {
   const x = D.tronco.x + D.tronco.w;
-  const y = D.piezaY(0) + PIEZA.h + 4;
+  const y = D.piezaY(0) + PIEZA.h + 2.5;
   return { id: 'inyeccion', x: x - 8, y: y - 4, w: 34, h: 8, punta: { x: x - 8, y } };
 }
 
