@@ -409,21 +409,25 @@ export function agruparEstela<T extends { x: number; y: number; letra: string }>
 export const NOMBRE_ESCALA: Record<Escala, string> = { minutos: 'Minutos', horas: 'Horas', dias: 'Días', estable: 'Estado estable' };
 
 /**
- * Leyenda corta bajo el plano del perfil (IC9; TEXTOS PROVISIONALES para Fable 5.2):
- * la cruz de lo normal, las letras de la estela que salen (en su orden), el
- * punto lleno (la escala elegida) y, si dos o más puntos coinciden y se funden
- * («M·D»), cuáles.
+ * Leyenda corta bajo el plano del perfil (IC9; textos revisados por Fable 5.2 en la IC9b,
+ * docs/insuficiencia-cardiaca/revision-ic9-fable.md, L1–L4): la cruz de lo normal, las marcas
+ * de la estela tal como salen en el plano y en su orden (una letra suelta, o las letras
+ * fundidas, «M·D», con las escalas que coinciden) y el punto lleno (la escala elegida).
+ * Una letra fundida no sale además suelta: la leyenda solo enseña marcas que están en el plano.
  */
 export function leyendaPerfil(grupos: { letras: string[]; actual: boolean }[], escala: Escala): { marca: string; texto: string }[] {
   const porLetra = Object.fromEntries(Object.entries(LETRA_ESCALA).map(([e, l]) => [l, e as Escala]));
-  const actual = LETRA_ESCALA[escala];
+  const fundidas = (letras: string[]) => {
+    const nombres = letras.map((l) => NOMBRE_ESCALA[porLetra[l]]);
+    return { marca: letras.join('·'), texto: `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]} coinciden` };
+  };
   const items: { marca: string; texto: string }[] = [{ marca: '+', texto: 'normal' }];
-  for (const g of grupos) for (const l of g.letras) if (l !== actual) items.push({ marca: l, texto: NOMBRE_ESCALA[porLetra[l]] });
-  items.push({ marca: '●', texto: `${NOMBRE_ESCALA[escala]} (la escala elegida)` });
   for (const g of grupos) {
-    if (g.letras.length < 2) continue;
-    const nombres = g.letras.map((l) => NOMBRE_ESCALA[porLetra[l]].toLowerCase());
-    items.push({ marca: g.letras.join('·'), texto: `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]} en el mismo sitio` });
+    if (g.actual) continue;
+    items.push(g.letras.length > 1 ? fundidas(g.letras) : { marca: g.letras[0], texto: NOMBRE_ESCALA[porLetra[g.letras[0]]] });
   }
+  items.push({ marca: '●', texto: `${NOMBRE_ESCALA[escala]} (la escala elegida)` });
+  // Las letras que coinciden con el punto lleno van escritas encima de él: después de su entrada.
+  for (const g of grupos) if (g.actual && g.letras.length > 1) items.push(fundidas(g.letras));
   return items;
 }

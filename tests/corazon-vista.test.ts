@@ -319,16 +319,19 @@ describe('IC9: leyenda del plano del perfil', () => {
     expect(textos(leyendaPerfil(g, 'estable'))).toEqual(['+ normal', 'M Minutos', 'D Días', '● Estado estable (la escala elegida)']);
   });
 
-  it('«M·D»: explica que coinciden', () => {
+  it('«M·D»: explica que coinciden, y las letras fundidas no salen además sueltas', () => {
     const g = [{ letras: ['M', 'D'], actual: false }, { letras: ['E'], actual: true }];
-    expect(textos(leyendaPerfil(g, 'estable')).at(-1)).toBe('M·D minutos y días en el mismo sitio');
+    expect(textos(leyendaPerfil(g, 'estable'))).toEqual(['+ normal', 'M·D Minutos y Días coinciden', '● Estado estable (la escala elegida)']);
   });
 
-  it('«M·D·E» con el punto actual: la letra de la escala elegida no se repite', () => {
+  it('«D·E» sobre el punto actual: va después del punto lleno', () => {
+    const g = [{ letras: ['M'], actual: false }, { letras: ['D', 'E'], actual: true }];
+    expect(textos(leyendaPerfil(g, 'estable'))).toEqual(['+ normal', 'M Minutos', '● Estado estable (la escala elegida)', 'D·E Días y Estado estable coinciden']);
+  });
+
+  it('«M·D·E» con el punto actual: solo marcas que están en el plano', () => {
     const g = [{ letras: ['M', 'D', 'E'], actual: true }];
-    expect(textos(leyendaPerfil(g, 'estable'))).toEqual([
-      '+ normal', 'M Minutos', 'D Días', '● Estado estable (la escala elegida)', 'M·D·E minutos, días y estado estable en el mismo sitio',
-    ]);
+    expect(textos(leyendaPerfil(g, 'estable'))).toEqual(['+ normal', '● Estado estable (la escala elegida)', 'M·D·E Minutos, Días y Estado estable coinciden']);
   });
 
   it('la ficha del perfil explica la cruz y «M·D»', () => {

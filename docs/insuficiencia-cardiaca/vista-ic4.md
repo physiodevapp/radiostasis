@@ -169,17 +169,21 @@ Edu probó la vista en su Pixel 8 y vio dos problemas: en el móvil solo se veí
 
 ### 2. Leyenda del plano del perfil
 
-- Bajo el plano, en HTML (crece con la letra del navegador), una línea con lo que sale: «+ normal», cada letra de la estela con su escala («M Minutos», «D Días»), el punto lleno con la escala elegida («● Estado estable (la escala elegida)») y, si dos puntos se funden, qué quiere decir («M·D minutos y días en el mismo sitio»). Función pura `leyendaPerfil` con tests.
+- Bajo el plano, en HTML (crece con la letra del navegador), una línea con lo que sale: «+ normal», cada marca de la estela con su escala («M Minutos», «D Días»; si dos se funden, solo la marca fundida: «M·D Minutos y Días coinciden») y el punto lleno con la escala elegida («● Estado estable (la escala elegida)»). Función pura `leyendaPerfil` con tests.
 - La ficha del perfil («Cómo se lee aquí») explica la cruz, el punto lleno y «M·D»; «Cómo leerla» de la vista ya no dice que la circulación sea solo de la pantalla ancha.
 
-### Textos nuevos de la IC9 (provisionales, para una revisión rápida de Fable 5.2)
+### Textos nuevos de la IC9 (revisados por Fable 5.2 en la IC9b)
+
+Revisión en `revision-ic9-fable.md` (F1–F2, L1–L4, P1–P4, C1–C3 y B1), aplicada el 28 nov 2026. Así quedan:
 
 | Dónde | Texto |
 | --- | --- |
-| Franja del móvil | «Gasto ↓↓» · «lo que sale por la válvula» · «Arterias ↑» · «presión =» · «tejidos» · «Ritmo ↑↑ · irregular» · «Venas ↑» · «yugular» · «corazón derecho» · «Tobillos ↑↑» (los mismos del escritorio) |
-| Leyenda del perfil | «+ normal» · «M Minutos» · «H Horas» · «D Días» · «● … (la escala elegida)» · «M·D minutos y días en el mismo sitio» |
-| Ficha del perfil, «Cómo se lee aquí» (añadido) | «La cruz «+» es lo normal. Las letras M y D marcan dónde estaba el punto, con las mismas causas, en minutos y en días; el punto lleno es la escala elegida. Si dos coinciden, se funden en una sola marca: «M·D» quiere decir que en minutos y en días el punto estaba en el mismo sitio. La leyenda bajo el plano dice qué letras salen.» |
-| «Cómo leerla» (cambiado) | «Desde la aorta, el gasto llega a las arterias (su calibre es la resistencia) y a los tejidos; la sangre vuelve por las venas, con la columna de la yugular (la presión venosa) y los tobillos (los edemas), y la tira de ritmo enseña la frecuencia. En el móvil, todo esto va en una segunda franja, debajo del corazón.» |
+| Franja del móvil | «Gasto ↓↓» · «lo que sale por la válvula» · «Arterias ↑» · «presión =» · «tejidos» · «Ritmo ↑↑ · irregular» · «Venas ↑» · «yugular» · «corazón derecho» · «Tobillos ↑↑» (los mismos del escritorio; sin cambios) |
+| Leyenda del perfil | «+ normal» · «M Minutos» · «D Días» · «● … (la escala elegida)» · «M·D Minutos y Días coinciden» (las letras fundidas no salen además sueltas; «H» no sale nunca: la estela no pasa por «Horas») |
+| Ficha del perfil, «Cómo se lee aquí» (añadido) | «La cruz «+» es lo normal; el punto lleno, el perfil en la escala elegida. Las letras marcan dónde estaba el punto antes, con las mismas causas: «M» en minutos y «D» en días. Si dos marcas coinciden, se funden en una: «M·D» quiere decir que en minutos y en días el punto estaba en el mismo sitio. La leyenda de debajo del plano nombra las marcas que hay en cada momento.» |
+| «Cómo leerla» (cambiado) | «Desde la aorta, la sangre va por las arterias (su calibre es la resistencia) a los tejidos y vuelve por las venas. La columna de la yugular es la presión venosa; los tobillos, los edemas; la tira de ritmo, la frecuencia. En el móvil, esta parte va debajo del corazón.» |
+
+La barra de «Qué mirar» no tapa la leyenda en la app (B1): era la captura, y el script centra ya cada elemento antes de capturarlo.
 
 Capturas antes (`capturas-ic9/antes/`) y después (`capturas-ic9/`): móvil 412 × 915, escritorio 1366 × 768 y escritorio con letra grande; casos 1, 2, 3, 9 (fibrilación) y 13, reto 5 sin corregir, ficha del perfil, natremia e hipertensión; por escena, la página, `-dibujo`, `-perfil` y `-ficha` (`node scripts/capturas-ic9.mjs <carpeta>`).
 

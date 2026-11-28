@@ -68,6 +68,8 @@ for (const [vista, { letraGrande, ...opciones }] of Object.entries(VISTAS)) {
     await page.screenshot({ path: `${carpeta}/${vista}-${nombre}.png`, fullPage: vista === 'movil' });
     for (const [sel, sufijo] of [['.vista-corazon', 'dibujo'], ['.dial-perfil', 'perfil']]) {
       const el = page.locator(sel).first();
+      // IC9b: centrado antes de capturar, para que la barra fija de «Qué mirar» del móvil no tape el pie del elemento.
+      if (await el.count()) await el.evaluate((e) => e.scrollIntoView({ block: 'center' }));
       if (await el.count()) await el.screenshot({ path: `${carpeta}/${vista}-${nombre}-${sufijo}.png` }).catch(() => {});
     }
     const abierta = page.locator('dialog.ficha[open]').first();
