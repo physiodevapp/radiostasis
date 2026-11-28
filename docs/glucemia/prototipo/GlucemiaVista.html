@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucemia — galería de estados (G4)</title>
+<!-- La vista y el mapa en los estados que más enseñan, en la disposición del escritorio y del móvil. VALORES PROVISIONALES (datos.js) hasta la G3. -->
+<style>
+body{margin:0;background:#141210;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow','Liberation Sans Narrow',sans-serif}
+h1{font-size:22px;margin:20px 24px 4px}
+.prov{color:#F2B544;margin:0 24px 12px;font-size:14px}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(620px,1fr));gap:20px;padding:0 24px 24px}
+.tar{background:#1C1916;border:1px solid #3A342E;border-radius:12px;padding:12px}
+.tar h2{margin:0 0 2px;font-size:17px;font-weight:600}.tar p{margin:0 0 8px;color:#CFC6B6;font-size:14px}
+.fila{display:grid;grid-template-columns:1fr 210px;gap:10px;align-items:end}
+.zona{font-size:15px;font-weight:600;margin-top:4px}.zona i{display:block;font-style:normal;color:#F2B544;font-weight:400;font-size:13px}
+.movil{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;padding:0 24px 24px}
+</style>
+</head>
+<body>
+<h1>Vista de la glucemia: estados (escritorio y móvil)</h1>
+<p class="prov">Valores provisionales, aproximados según las flechas de la propuesta v0.2: se sustituyen por los del motor tras la calibración (G3).</p>
+<div class="rejilla" id="esc"></div>
+<h1>Disposición del móvil (viewBox 400 × 562)</h1>
+<div class="movil" id="mov"></div>
+<script src="./datos.js"></script>
+<script src="./glucemia.js"></script>
+<script>
+const G = window.Glucemia, DAT = window.DATOS_GLUCEMIA.casos;
+document.head.insertAdjacentHTML('beforeend', `<style>${G.CSS}</style>`);
+const NOM = { minutos: 'Minutos', dias: 'Días', estable: 'Estado estable' };
+const ESTADOS = [['sano', 'minutos'], ['comida', 'minutos'], ['ayuno', 'dias'], ['ayuno', 'estable'], ['tipo1', 'minutos'], ['tipo1', 'dias'], ['tipo1', 'estable'], ['residual', 'estable'], ['tipo2', 'estable'], ['tipo2comida', 'minutos'], ['estres', 'minutos'], ['estres', 'dias'], ['tipo1infeccion', 'dias'], ['renal', 'estable'], ['comida', 'dias'], ['ayuno', 'minutos']];
+const tarjeta = (id, e, movil) => {
+  const c = DAT[id], v = c.valores[e], L = G.leerMapa(v);
+  const r = G.svgVista(v, e, c.causas, { movil });
+  return `<div class="tar"><h2>${c.numero} · ${c.nombre}</h2><p>${NOM[e]}</p>${movil ? r.svg : `<div class="fila"><div>${r.svg}</div><div>${G.svgMapa([{ g: L.g, k: L.k, acidosis: L.acidosis, actual: true }], { escala: e })}<div class="zona">${L.nombre}${L.cerca ? `<i>${L.cerca}</i>` : ''}</div></div></div>`}</div>`;
+};
+document.getElementById('esc').innerHTML = ESTADOS.map(([id, e]) => tarjeta(id, e, false)).join('');
+document.getElementById('mov').innerHTML = [['comida', 'minutos'], ['ayuno', 'estable'], ['tipo1', 'estable'], ['tipo2', 'estable'], ['estres', 'dias'], ['renal', 'estable']].map(([id, e]) => tarjeta(id, e, true)).join('');
+window.comprobarTodo = () => [...document.querySelectorAll('.gl-vista')].flatMap((s, i) => G.comprobar(s).map((f) => `vista ${i}: ${f}`));
+</script>
+</body>
+</html>

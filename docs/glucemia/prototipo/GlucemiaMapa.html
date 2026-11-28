@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucemia — mapa glucosa–cetonas (G4)</title>
+<!-- El indicador principal con todos los casos, la franja de límite y la estela. VALORES PROVISIONALES (datos.js) hasta la G3. -->
+<style>
+body{margin:0;background:#141210;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow','Liberation Sans Narrow',sans-serif}
+h1{font-size:22px;margin:20px 24px 4px}.prov{color:#F2B544;margin:0 24px 12px;font-size:14px}
+.lienzo{display:flex;flex-wrap:wrap;gap:28px;padding:0 24px 24px;align-items:flex-start}
+.tar{background:#1C1916;border:1px solid #3A342E;border-radius:12px;padding:12px}
+.tar h2{margin:0 0 8px;font-size:16px;font-weight:600}
+table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #3A342E;padding:4px 8px;text-align:left}th{color:#A89F91;font-weight:500}
+td.c{color:#F2B544}
+.tel{width:412px;background:#1C1916;border:1px solid #3A342E;border-radius:22px;padding:12px 16px}
+.tel .nom{font-size:19px;font-weight:600}.tel .cerca{color:#F2B544;font-size:15px}
+</style>
+</head>
+<body>
+<h1>Mapa glucosa–cetonas</h1>
+<p class="prov">Valores provisionales (datos.js) hasta la calibración (G3). Cortes: hiperglucemia ≥ 0,15 · hipoglucemia ≤ −0,15 · cetosis ≥ 0,15 · cetoacidosis: cetosis con bicarbonato ≤ −0,15. Franja de límite ± 0,03 (rayada).</p>
+<div class="lienzo">
+  <div class="tar" style="width:520px"><h2>Todos los casos en su escala (escritorio, 320 × 246)</h2><div id="todos"></div></div>
+  <div class="tar"><h2>Lectura de cada caso</h2><table id="tabla"></table></div>
+  <div class="tar" style="width:360px"><h2>Estela: tipo 1 (M → D → E)</h2><div id="estela1"></div></div>
+  <div class="tar" style="width:360px"><h2>Estela: estrés (M → D)</h2><div id="estela9"></div></div>
+  <div class="tel"><h2 style="font-size:15px;margin:0 0 6px;color:#A89F91">Móvil · ayuno en estado estable</h2><div id="movil"></div></div>
+</div>
+<script src="./datos.js"></script>
+<script src="./glucemia.js"></script>
+<script>
+const G = window.Glucemia, DAT = window.DATOS_GLUCEMIA.casos;
+const NOM = { minutos: 'Minutos', dias: 'Días', estable: 'Estable' };
+const pts = Object.entries(DAT).map(([id, c]) => { const L = G.leerMapa(c.valores[c.escala]); return { g: L.g, k: L.k, acidosis: L.acidosis, etiqueta: String(c.numero) }; });
+document.getElementById('todos').innerHTML = G.svgMapa(pts, {});
+document.getElementById('tabla').innerHTML = '<tr><th>Caso</th><th>Escala</th><th>Glucemia</th><th>Cetonas</th><th>Bicarb.</th><th>Zona</th><th>Franja</th></tr>' + Object.values(DAT).map((c) => {
+  const v = c.valores[c.escala], L = G.leerMapa(v), n = (x) => (x >= 0 ? '+' : '') + x.toFixed(2).replace('.', ',');
+  return `<tr><td>${c.numero} · ${c.nombre}</td><td>${NOM[c.escala]}</td><td>${n(L.g)}</td><td>${n(L.k)}</td><td>${n(L.b)}</td><td>${L.nombre}</td><td class="c">${L.cerca}</td></tr>`;
+}).join('');
+const estela = (id, hasta) => { const c = DAT[id], o = ['minutos', 'dias', 'estable'], i = o.indexOf(hasta); return o.slice(0, i + 1).map((e, j) => { const L = G.leerMapa(c.valores[e]); return { g: L.g, k: L.k, acidosis: L.acidosis, actual: j === i, letra: j === i ? '' : e[0].toUpperCase() }; }); };
+document.getElementById('estela1').innerHTML = G.svgMapa(estela('tipo1', 'estable'), { escala: 'estable' });
+document.getElementById('estela9').innerHTML = G.svgMapa(estela('estres', 'dias'), { escala: 'dias' });
+const La = G.leerMapa(DAT.ayuno.valores.estable);
+document.getElementById('movil').innerHTML = G.svgMapa(estela('ayuno', 'estable'), { movil: true, escala: 'estable' }) + `<div class="nom">${La.nombre}</div><div style="color:#CFC6B6">${La.sub}</div>`;
+</script>
+</body>
+</html>

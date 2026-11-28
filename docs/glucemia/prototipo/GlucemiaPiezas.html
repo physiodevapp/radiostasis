@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glucemia — piezas reaprovechables (G4)</title>
+<!-- Catálogo de las seis piezas para el rediseño común (punto 9 del plan): cada una en su caja de 176 × 120, en lo normal y en un extremo, con lo que la mueve. -->
+<style>
+body{margin:0;background:#141210;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow','Liberation Sans Narrow',sans-serif}
+h1{font-size:22px;margin:20px 24px 4px}.prov{color:#CFC6B6;margin:0 24px 12px;font-size:14px;max-width:900px}
+.rejilla{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0 24px 24px}
+.tar{background:#1C1916;border:1px solid #3A342E;border-radius:12px;padding:12px}
+.tar h2{margin:0;font-size:17px}.tar p{margin:4px 0 8px;font-size:13px;color:#CFC6B6}
+.par{display:grid;grid-template-columns:1fr 1fr;gap:8px}.par div{font-size:12px;color:#A89F91;text-align:center}
+svg{width:100%;height:auto;display:block;background:#1C1916;border:1px dashed #3A342E}
+</style>
+</head>
+<body>
+<h1>Piezas reaprovechables</h1>
+<p class="prov">Cada pieza se dibuja en su caja (176 × 120), sin texto dentro y con el puerto de la sangre a la derecha (en la columna derecha, en espejo). Recibe los valores del modelo y no sabe dónde va: la disposición la coloca. Así sirven para el rediseño común (punto 9 del plan) encima de un fondo anatómico. Izquierda: lo normal; derecha: el extremo indicado.</p>
+<div class="rejilla" id="r"></div>
+<script src="./datos.js"></script>
+<script src="./glucemia.js"></script>
+<script>
+const G = window.Glucemia, DAT = window.DATOS_GLUCEMIA.casos;
+document.head.insertAdjacentHTML('beforeend', `<style>${G.CSS}</style>`);
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${G.DEFS}</svg>`);
+const P = [
+  ['higado', 'Hígado', 'Gránulos = glucógeno; grifos = glucogenólisis y gluconeogénesis (engranaje); matraz y rombos = cetogénesis; hexágonos = insulina; triángulos = glucagón; rayado = resistencia. Reutilizable: depósito y grifos (punto 9).', 'tipo1', 'dias'],
+  ['pancreas', 'Páncreas (islote)', 'Células β (centro, verdes; perdidas en punteado) y α (periferia). Lo que sale: insulina (hexágonos) y glucagón (triángulos). Cruces = incretinas de la comida.', 'tipo1', 'dias'],
+  ['intestino', 'Intestino', 'Bocados de glucosa (solo en Minutos); en otra escala, en punteado. Salida de glucosa a la sangre e incretinas al páncreas. En ayuno, estómago vacío y en punteado.', 'comida', 'minutos'],
+  ['grasa', 'Grasa', 'Adipocitos con su gota (encoge con la lipólisis); ácidos grasos que salen hacia el hígado.', 'ayuno', 'estable'],
+  ['musculo', 'Músculo', 'Seis puertas GLUT4 en la membrana: abiertas = 3 + 3 · captación; llaves de insulina; rayado = resistencia. En la G7, la contracción abre puertas sin llave.', 'tipo2', 'estable'],
+  ['rinon', 'Riñón y suprarrenal', 'Rebosadero: el nivel es la glucemia, la raya ámbar el umbral (0,4); por encima, glucosa en la orina. Glomérulos apagados = TFG baja. Suprarrenal: rayos = adrenalina; puntos = cortisol.', 'tipo1infeccion', 'dias'],
+];
+const caja = (id, d, espejo) => `<svg viewBox="-6 -6 188 132"><g transform="${espejo ? 'translate(176 0) scale(-1 1)' : ''}">${G.PIEZAS[id](d)}</g></svg>`;
+document.getElementById('r').innerHTML = P.map(([id, n, t, caso, e]) => {
+  const c = DAT[caso];
+  const d0 = G.calcular({}, 'minutos', {}), d1 = G.calcular(c.valores[e], e, c.causas);
+  return `<div class="tar"><h2>${n}</h2><p>${t}</p><div class="par"><div>${caja(id, d0)}<br>normal</div><div>${caja(id, d1)}<br>${c.nombre} · ${e === 'dias' ? 'Días' : e === 'minutos' ? 'Minutos' : 'Estable'}</div></div></div>`;
+}).join('');
+</script>
+</body>
+</html>
