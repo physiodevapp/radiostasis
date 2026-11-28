@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glucemia — mapa glucosa–cetonas (G4)</title>
-<!-- El indicador principal con todos los casos, la franja de límite y la estela. VALORES PROVISIONALES (datos.js) hasta la G3. -->
+<!-- El indicador principal con todos los casos, la franja de límite y la estela. Valores del motor calibrado (datos.js, G3c). -->
 <style>
 body{margin:0;background:#141210;color:#EDE6D6;font-family:'IBM Plex Sans Condensed','Arial Narrow','Liberation Sans Narrow',sans-serif}
 h1{font-size:22px;margin:20px 24px 4px}.prov{color:#F2B544;margin:0 24px 12px;font-size:14px}
@@ -19,7 +19,7 @@ td.c{color:#F2B544}
 </head>
 <body>
 <h1>Mapa glucosa–cetonas</h1>
-<p class="prov">Valores provisionales (datos.js) hasta la calibración (G3). Cortes: hiperglucemia ≥ 0,15 · hipoglucemia ≤ −0,15 · cetosis ≥ 0,15 · cetoacidosis: cetosis con bicarbonato ≤ −0,15. Franja de límite ± 0,03 (rayada).</p>
+<p class="prov">Valores del motor calibrado (datos.js, G3c). Cortes: hiperglucemia ≥ 0,15 · hipoglucemia ≤ −0,15 · cetosis ≥ 0,15 · cetoacidosis: cetonas ≥ 0,35 (umbral de la 442) con bicarbonato ≤ −0,15. Cetonas de −0,05 a 0,8 en el plano. Franja de límite ± 0,03 (rayada).</p>
 <div class="lienzo">
   <div class="tar" style="width:520px"><h2>Todos los casos en su escala (escritorio, 320 × 246)</h2><div id="todos"></div></div>
   <div class="tar"><h2>Lectura de cada caso</h2><table id="tabla"></table></div>

@@ -1,6 +1,6 @@
 # Glucemia, diabetes y ejercicio — Revisión de Fable 5.2 de las fases G2 y G3 (modelo como datos y calibración)
 
-**Pendiente de la decisión de Edu.** Recomiendo aprobar las opciones principales; las aplica una fase G3b (Opus 5.5) y, al acabarla, se regenera una vez la instantánea de la glucemia.
+**Aprobada por Edu con las opciones principales (28 nov 2026); aplicada en la G3c** (`docs/glucemia/calibracion.md`, sección «G3c»; la instantánea de la glucemia, regenerada una vez). Lo que aquí se llama «fase G3b» es esa aplicación.
 
 28 nov 2026 · revisión fisiológica y docente de `docs/glucemia/calibracion.md` y del modelo calibrado (`src/fisiologia/glucosa.ts` y `src/temas/glucemia/`, commit `35eff08`). Mismo formato que `docs/insuficiencia-cardiaca/revision-ic3-fable.md`. No se ha tocado código, datos ni tests: este documento es lo único que cambia. He leído, sin tocarla, la propuesta de tratamientos que otra sesión escribe a la vez (`docs/glucemia/propuesta-g6.md`, v0.1): sus hallazgos F2, F4, F6, F7 y F9 y sus preguntas P4, P9, P11 y P13 dependen de esta revisión y aquí se contestan.
 

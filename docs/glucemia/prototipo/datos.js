@@ -1,102 +1,97 @@
 /*
- * Valores PROVISIONALES de la vista de la glucemia (fase G4, diseño).
+ * Valores del motor de la vista de la glucemia (fase G4, diseño), regenerados
+ * en la G3c con simular(glucemia, causas, escala) en las tres escalas y 4
+ * decimales, como el datos.js de la IC4, sobre el modelo calibrado tras la
+ * revisión de Fable de la calibración (docs/glucemia/calibracion.md, sección
+ * «G3c»). Generado el 28 nov 2026.
  *
- * No salen del motor: el modelo de la glucemia se está programando (G2) y
- * calibrando (G3) a la vez que este diseño. Son valores aproximados, a mano,
- * que respetan las flechas de la tabla de casos de la propuesta v0.2
- * (docs/glucemia/propuesta-modelo.md, «Casos y resultados esperados»), las
- * reglas con margen R1–R15 y, donde la hay, la cifra del prototipo de la v0.1 o
- * de la prueba de Fable. Sirven para colocar el dibujo y el mapa, no para
- * enseñar números. Cuando la G3 termine, se regeneran con
- * simular(glucemia, causas, escala) y 4 decimales, como el datos.js de la IC4.
- *
- * Valores de −1 a +1 (0 = normal); las ruedas de causa, de 0 a 1. Un nodo que
- * no aparece vale 0. «Minutos»: el glucógeno, el cortisol, las cetonas y la
- * HbA1c no se mueven; «Días»: la HbA1c no se mueve; la comida solo actúa en
- * «Minutos»; el ayuno y los corticoides, desde «Días»; la enfermedad renal, solo
- * en estado estable.
+ * Valores de −1 a +1 (0 = normal); las ruedas de causa, de 0 a 1 (no se
+ * repiten en los valores). Un nodo que no aparece vale 0. Las cetonas y la
+ * glucosuria van de 0 a 1. «Minutos»: el glucógeno, el cortisol, las cetonas
+ * y la HbA1c no se mueven; «Días»: la HbA1c no se mueve; la comida solo actúa
+ * en «Minutos»; el ayuno y los corticoides, desde «Días»; la enfermedad renal,
+ * solo en estado estable.
  */
 window.DATOS_GLUCEMIA = {
-  provisional: true,
-  nota: 'Valores aproximados a mano según las flechas de la propuesta v0.2; se sustituyen por los del motor tras la calibración (G3).',
   casos: {
     sano: {
       numero: 1, nombre: 'Control: sano', causas: {}, escala: 'minutos',
-      valores: { minutos: {}, dias: {}, estable: {} },
+      valores: {
+        minutos: {},
+        dias: {},
+        estable: {},
+      },
     },
     comida: {
       numero: 2, nombre: 'Tras una comida rica en hidratos', causas: { comida: 1 }, escala: 'minutos',
       valores: {
-        minutos: { glucemia: 0.29, secrecionInsulina: 0.6, insulina: 0.6, peptidoC: 0.6, glucagon: -0.55, glucogenolisis: -0.6, gluconeogenesis: -0.45, phg: -0.51, captacionMuscular: 0.55, lipolisis: -0.31, cetogenesis: -0.3, potasio: -0.12 },
-        // La comida solo actúa en «Minutos»: en «Días» y en estado estable no hace nada.
-        dias: {}, estable: {},
+        minutos: { secrecionInsulina: 0.5364, insulina: 0.4902, glucagon: -0.3773, glucogenolisis: -0.4871, gluconeogenesis: -0.5588, phg: -0.5373, captacionMuscular: 0.357, lipolisis: -0.2859, cetogenesis: -0.6774, glucemia: 0.1991, peptidoC: 0.4902, potasio: -0.146 },
+        dias: {},
+        estable: {},
       },
     },
     ayuno: {
       numero: 3, nombre: 'Ayuno (cetosis fisiológica)', causas: { ayuno: 1 }, escala: 'dias',
       valores: {
-        // El ayuno actúa desde «Días».
         minutos: {},
-        dias: { glucemia: -0.05, secrecionInsulina: -0.16, insulina: -0.16, peptidoC: -0.16, glucagon: 0.12, glucogeno: -0.6, glucogenolisis: -0.35, gluconeogenesis: 0.28, phg: 0.03, captacionMuscular: -0.12, lipolisis: 0.45, cetogenesis: 0.42, cetonas: 0.4, bicarbonato: -0.02 },
-        estable: { glucemia: -0.1, secrecionInsulina: -0.25, insulina: -0.25, peptidoC: -0.25, glucagon: 0.15, glucogeno: -0.96, glucogenolisis: -0.6, gluconeogenesis: 0.35, phg: -0.03, captacionMuscular: -0.18, lipolisis: 0.56, cetogenesis: 0.5, cetonas: 0.55, bicarbonato: -0.06, hba1c: -0.1 },
+        dias: { secrecionInsulina: -0.0977, insulina: -0.1703, glucagon: 0.0546, glucogeno: -0.903, glucogenolisis: -0.7074, gluconeogenesis: 0.1853, phg: -0.0825, captacionMuscular: -0.1139, lipolisis: 0.3095, cetogenesis: 0.2451, glucemia: -0.018, cetonas: 0.2403, peptidoC: -0.1798, potasio: 0.0511 },
+        estable: { secrecionInsulina: -0.1025, insulina: -0.1784, glucagon: 0.061, glucogeno: -1, glucogenolisis: -0.7557, gluconeogenesis: 0.1949, phg: -0.0903, captacionMuscular: -0.1205, lipolisis: 0.3095, cetogenesis: 0.2504, glucemia: -0.0228, cetonas: 0.2453, hba1c: -0.0228, peptidoC: -0.1883, potasio: 0.0535 },
       },
     },
     tipo1: {
       numero: 4, nombre: 'Diabetes tipo 1 sin insulina', causas: { deficitInsulina: 1 }, escala: 'dias',
       valores: {
-        // En «Minutos», una bomba de insulina que falla: la glucosa ya sale alta y las cetonas aún no.
-        minutos: { glucemia: 0.72, secrecionInsulina: -0.95, insulina: -0.95, peptidoC: -0.95, glucagon: 0.43, glucogenolisis: 0.6, gluconeogenesis: 0.62, phg: 0.61, captacionMuscular: -0.55, lipolisis: 0.75, cetogenesis: 0.7, glucosuria: 0.4, diuresis: 0.22, potasio: 0.3, natremia: -0.12 },
-        dias: { glucemia: 0.64, secrecionInsulina: -0.92, insulina: -0.92, peptidoC: -0.92, glucagon: 0.43, glucogeno: -0.45, glucogenolisis: 0.2, gluconeogenesis: 0.7, phg: 0.5, captacionMuscular: -0.5, lipolisis: 0.74, cetogenesis: 0.7, cetonas: 0.68, bicarbonato: -0.6, glucosuria: 0.36, diuresis: 0.2, potasio: 0.3, natremia: -0.15 },
-        estable: { glucemia: 0.62, secrecionInsulina: -0.92, insulina: -0.92, peptidoC: -0.92, glucagon: 0.43, glucogeno: -0.9, glucogenolisis: 0.05, gluconeogenesis: 0.75, phg: 0.47, captacionMuscular: -0.5, lipolisis: 0.74, cetogenesis: 0.72, cetonas: 0.7, bicarbonato: -0.65, glucosuria: 0.34, diuresis: 0.2, potasio: 0.3, natremia: -0.15, hba1c: 0.6 },
+        minutos: { secrecionInsulina: -0.7991, insulina: -0.8867, glucagon: 0.2946, glucogenolisis: 0.5733, gluconeogenesis: 0.6951, phg: 0.6586, captacionMuscular: -0.3381, lipolisis: 0.7065, cetogenesis: 0.744, diuresis: 0.3958, osmP: 0.3082, sed: 0.2988, glucemia: 0.7186, glucosuria: 0.4186, peptidoC: -0.9026, potasio: 0.2599, natremia: -0.1424 },
+        dias: { secrecionInsulina: -0.7991, insulina: -0.8867, glucagon: 0.2946, glucogeno: -0.4913, glucogenolisis: 0.011, gluconeogenesis: 0.6951, phg: 0.4899, captacionMuscular: -0.3603, lipolisis: 0.7065, cetogenesis: 0.744, diuresis: 0.3066, osmP: 0.2301, sed: 0.2262, glucemia: 0.6343, cetonas: 0.6316, glucosuria: 0.3168, peptidoC: -0.9026, bicarbonato: -0.6329, potasio: 0.2599, natremia: -0.1051 },
+        estable: { secrecionInsulina: -0.7991, insulina: -0.8867, glucagon: 0.2946, glucogeno: -0.5551, glucogenolisis: -0.0722, gluconeogenesis: 0.6951, phg: 0.4649, captacionMuscular: -0.3638, lipolisis: 0.7065, cetogenesis: 0.744, diuresis: 0.291, osmP: 0.2173, sed: 0.2139, glucemia: 0.6208, cetonas: 0.6316, glucosuria: 0.2996, hba1c: 0.5517, peptidoC: -0.9026, bicarbonato: -0.6329, potasio: 0.2599, natremia: -0.099 },
       },
     },
     residual: {
       numero: 5, nombre: 'Insulina residual', causas: { deficitInsulina: 0.5 }, escala: 'estable',
       valores: {
-        minutos: { glucemia: 0.25, secrecionInsulina: -0.45, insulina: -0.42, peptidoC: -0.45, glucagon: 0.08, glucogenolisis: 0.12, gluconeogenesis: 0.2, phg: 0.17, captacionMuscular: -0.25, lipolisis: 0.1, cetogenesis: 0.08 },
-        dias: { glucemia: 0.26, secrecionInsulina: -0.45, insulina: -0.42, peptidoC: -0.45, glucagon: 0.08, glucogeno: -0.3, glucogenolisis: 0.02, gluconeogenesis: 0.24, phg: 0.15, captacionMuscular: -0.25, lipolisis: 0.1, cetogenesis: 0.08, cetonas: 0.08 },
-        estable: { glucemia: 0.27, secrecionInsulina: -0.45, insulina: -0.42, peptidoC: -0.45, glucagon: 0.08, glucogeno: -0.47, glucogenolisis: -0.05, gluconeogenesis: 0.25, phg: 0.13, captacionMuscular: -0.25, lipolisis: 0.1, cetogenesis: 0.08, cetonas: 0.09, hba1c: 0.26 },
+        minutos: { secrecionInsulina: -0.2439, insulina: -0.4046, glucagon: -0.0645, glucogenolisis: 0.1377, gluconeogenesis: 0.2059, phg: 0.1855, captacionMuscular: -0.1603, lipolisis: 0.1557, cetogenesis: -0.0087, glucemia: 0.3242, peptidoC: -0.4248, potasio: 0.1208 },
+        dias: { secrecionInsulina: -0.2537, insulina: -0.4191, glucagon: -0.0506, glucogeno: -0.159, glucogenolisis: -0.0072, gluconeogenesis: 0.2275, phg: 0.1571, captacionMuscular: -0.1754, lipolisis: 0.1767, cetogenesis: 0.0438, glucemia: 0.3032, cetonas: 0.0437, peptidoC: -0.4398, potasio: 0.1251 },
+        estable: { secrecionInsulina: -0.2556, insulina: -0.4218, glucagon: -0.048, glucogeno: -0.1883, glucogenolisis: -0.0343, gluconeogenesis: 0.2315, phg: 0.1517, captacionMuscular: -0.1782, lipolisis: 0.1807, cetogenesis: 0.0538, glucemia: 0.2992, cetonas: 0.0538, hba1c: 0.2906, peptidoC: -0.4426, potasio: 0.1259 },
       },
     },
     tipo2: {
       numero: 7, nombre: 'Diabetes tipo 2', causas: { resistenciaInsulina: 1, deficitInsulina: 0.3 }, escala: 'estable',
       valores: {
-        minutos: { glucemia: 0.42, secrecionInsulina: 0.06, insulina: 0.08, peptidoC: 0.06, glucagon: 0.09, glucogenolisis: 0.2, gluconeogenesis: 0.28, phg: 0.25, captacionMuscular: -0.25, lipolisis: 0.02, cetogenesis: -0.05, glucosuria: 0.05 },
-        dias: { glucemia: 0.44, secrecionInsulina: 0.05, insulina: 0.08, peptidoC: 0.05, glucagon: 0.09, glucogeno: -0.2, glucogenolisis: 0.14, gluconeogenesis: 0.3, phg: 0.24, captacionMuscular: -0.25, lipolisis: 0.02, cetogenesis: -0.05, cetonas: -0.04, glucosuria: 0.07 },
-        estable: { glucemia: 0.45, secrecionInsulina: 0.05, insulina: 0.08, peptidoC: 0.05, glucagon: 0.09, glucogeno: -0.3, glucogenolisis: 0.1, gluconeogenesis: 0.3, phg: 0.22, captacionMuscular: -0.25, lipolisis: 0.02, cetogenesis: -0.05, cetonas: -0.05, glucosuria: 0.08, hba1c: 0.43, natremia: -0.03 },
+        minutos: { secrecionInsulina: 0.1285, insulina: 0.1278, glucagon: -0.0924, glucogenolisis: 0.1666, gluconeogenesis: 0.226, phg: 0.2082, captacionMuscular: -0.2122, cetogenesis: -0.16, glucemia: 0.3804, peptidoC: 0.1278, potasio: -0.0383 },
+        dias: { secrecionInsulina: 0.1126, insulina: 0.1121, glucagon: -0.0738, glucogeno: -0.1549, glucogenolisis: 0.0296, gluconeogenesis: 0.2438, phg: 0.1795, captacionMuscular: -0.223, cetogenesis: -0.1302, glucemia: 0.3573, peptidoC: 0.1121, potasio: -0.0336 },
+        estable: { secrecionInsulina: 0.1102, insulina: 0.1097, glucagon: -0.071, glucogeno: -0.1776, glucogenolisis: 0.0089, gluconeogenesis: 0.2465, phg: 0.1752, captacionMuscular: -0.2246, cetogenesis: -0.1257, glucemia: 0.3537, hba1c: 0.3397, peptidoC: 0.1097, potasio: -0.0329 },
       },
     },
     tipo2comida: {
       numero: 8, nombre: 'Diabetes tipo 2 tras una comida', causas: { resistenciaInsulina: 1, deficitInsulina: 0.3, comida: 1 }, escala: 'minutos',
       valores: {
-        minutos: { glucemia: 0.85, secrecionInsulina: 0.45, insulina: 0.45, peptidoC: 0.45, glucagon: -0.2, glucogenolisis: -0.2, gluconeogenesis: -0.05, phg: -0.11, captacionMuscular: 0.1, lipolisis: -0.12, cetogenesis: -0.15, glucosuria: 0.38, diuresis: 0.15, potasio: -0.1, natremia: -0.12 },
-        // Sin la comida (solo actúa en «Minutos»), la tipo 2 de siempre.
-        dias: { glucemia: 0.44, secrecionInsulina: 0.05, insulina: 0.08, peptidoC: 0.05, glucagon: 0.09, glucogeno: -0.2, glucogenolisis: 0.14, gluconeogenesis: 0.3, phg: 0.24, captacionMuscular: -0.25, lipolisis: 0.02, cetogenesis: -0.05, cetonas: -0.04, glucosuria: 0.07 },
-        estable: { glucemia: 0.45, secrecionInsulina: 0.05, insulina: 0.08, peptidoC: 0.05, glucagon: 0.09, glucogeno: -0.3, glucogenolisis: 0.1, gluconeogenesis: 0.3, phg: 0.22, captacionMuscular: -0.25, lipolisis: 0.02, cetogenesis: -0.05, cetonas: -0.05, glucosuria: 0.08, hba1c: 0.43, natremia: -0.03 },
+        minutos: { secrecionInsulina: 0.5602, insulina: 0.5081, glucagon: -0.3729, glucogenolisis: -0.1324, gluconeogenesis: -0.0907, phg: -0.1032, captacionMuscular: -0.0149, cetogenesis: -0.5716, diuresis: 0.3775, osmP: 0.2915, sed: 0.2835, glucemia: 0.7002, glucosuria: 0.3971, peptidoC: 0.5081, potasio: -0.1513, natremia: -0.1343 },
+        dias: { secrecionInsulina: 0.1126, insulina: 0.1121, glucagon: -0.0738, glucogeno: -0.1549, glucogenolisis: 0.0296, gluconeogenesis: 0.2438, phg: 0.1795, captacionMuscular: -0.223, cetogenesis: -0.1302, glucemia: 0.3573, peptidoC: 0.1121, potasio: -0.0336 },
+        estable: { secrecionInsulina: 0.1102, insulina: 0.1097, glucagon: -0.071, glucogeno: -0.1776, glucogenolisis: 0.0089, gluconeogenesis: 0.2465, phg: 0.1752, captacionMuscular: -0.2246, cetogenesis: -0.1257, glucemia: 0.3537, hba1c: 0.3397, peptidoC: 0.1097, potasio: -0.0329 },
       },
     },
     estres: {
       numero: 9, nombre: 'Estrés agudo en una persona sana', causas: { estresAgudo: 1 }, escala: 'minutos',
       valores: {
-        minutos: { glucemia: 0.33, simpatico: 0.85, secrecionInsulina: -0.13, insulina: -0.13, peptidoC: -0.13, glucagon: 0.11, glucogenolisis: 0.35, gluconeogenesis: 0.12, phg: 0.21, captacionMuscular: -0.08, lipolisis: 0.3, cetogenesis: 0.2, lactato: 0.22 },
-        dias: { glucemia: 0.36, simpatico: 0.85, glucocorticoide: 0.6, secrecionInsulina: 0.1, insulina: 0.1, peptidoC: 0.1, glucagon: 0.15, glucogeno: -0.15, glucogenolisis: 0.2, gluconeogenesis: 0.35, phg: 0.29, captacionMuscular: -0.2, lipolisis: 0.3, cetogenesis: 0.18, cetonas: 0.1, lactato: 0.22 },
-        estable: { glucemia: 0.37, simpatico: 0.85, glucocorticoide: 0.6, secrecionInsulina: 0.1, insulina: 0.1, peptidoC: 0.1, glucagon: 0.15, glucogeno: -0.2, glucogenolisis: 0.18, gluconeogenesis: 0.36, phg: 0.29, captacionMuscular: -0.2, lipolisis: 0.3, cetogenesis: 0.18, cetonas: 0.1, lactato: 0.22, hba1c: 0.33 },
+        minutos: { secrecionInsulina: -0.0843, insulina: -0.1473, glucagon: 0.0174, simpatico: 0.7616, glucogenolisis: 0.3019, gluconeogenesis: 0.1593, phg: 0.2021, captacionMuscular: -0.0191, lipolisis: 0.4276, cetogenesis: 0.287, glucemia: 0.2506, lactato: 0.2246, peptidoC: -0.1555, potasio: 0.0442 },
+        dias: { secrecionInsulina: 0.0185, insulina: 0.0185, glucagon: -0.121, simpatico: 0.7616, glucocorticoide: 0.537, glucogeno: -0.0962, glucogenolisis: 0.0074, gluconeogenesis: 0.2665, phg: 0.1888, captacionMuscular: -0.2015, lipolisis: 0.4185, cetogenesis: 0.0694, glucemia: 0.3536, cetonas: 0.0693, lactato: 0.2246, peptidoC: 0.0185, potasio: -0.0056 },
+        estable: { secrecionInsulina: 0.0178, insulina: 0.0178, glucagon: -0.1201, simpatico: 0.7616, glucocorticoide: 0.537, glucogeno: -0.1019, glucogenolisis: 0.0015, gluconeogenesis: 0.2676, phg: 0.1878, captacionMuscular: -0.2021, lipolisis: 0.4188, cetogenesis: 0.0711, glucemia: 0.3529, cetonas: 0.071, lactato: 0.2246, hba1c: 0.339, peptidoC: 0.0178, potasio: -0.0054 },
       },
     },
     tipo1infeccion: {
       numero: 11, nombre: 'Diabetes tipo 1 con una infección', causas: { deficitInsulina: 0.8, estresAgudo: 1 }, escala: 'dias',
       valores: {
-        minutos: { glucemia: 0.8, simpatico: 0.85, secrecionInsulina: -0.82, insulina: -0.8, peptidoC: -0.82, glucagon: 0.5, glucogenolisis: 0.65, gluconeogenesis: 0.6, phg: 0.62, captacionMuscular: -0.6, lipolisis: 0.85, cetogenesis: 0.78, lactato: 0.22, glucosuria: 0.52, diuresis: 0.3, potasio: 0.25, natremia: -0.2 },
-        dias: { glucemia: 0.78, simpatico: 0.85, glucocorticoide: 0.6, secrecionInsulina: -0.82, insulina: -0.8, peptidoC: -0.82, glucagon: 0.55, glucogeno: -0.5, glucogenolisis: 0.25, gluconeogenesis: 0.85, phg: 0.61, captacionMuscular: -0.65, lipolisis: 0.85, cetogenesis: 0.8, cetonas: 0.8, bicarbonato: -0.75, lactato: 0.22, glucosuria: 0.5, diuresis: 0.3, potasio: 0.25, natremia: -0.2 },
-        estable: { glucemia: 0.76, simpatico: 0.85, glucocorticoide: 0.6, secrecionInsulina: -0.82, insulina: -0.8, peptidoC: -0.82, glucagon: 0.55, glucogeno: -0.9, glucogenolisis: 0.05, gluconeogenesis: 0.9, phg: 0.56, captacionMuscular: -0.65, lipolisis: 0.85, cetogenesis: 0.82, cetonas: 0.82, bicarbonato: -0.78, lactato: 0.22, glucosuria: 0.48, diuresis: 0.3, potasio: 0.25, natremia: -0.2, hba1c: 0.7 },
+        minutos: { secrecionInsulina: -0.6321, insulina: -0.8049, glucagon: 0.3175, simpatico: 0.7616, glucogenolisis: 0.6966, gluconeogenesis: 0.6891, phg: 0.6913, captacionMuscular: -0.2903, lipolisis: 0.838, cetogenesis: 0.7722, diuresis: 0.3979, osmP: 0.3103, sed: 0.3007, glucemia: 0.7208, lactato: 0.2246, glucosuria: 0.4212, peptidoC: -0.8261, potasio: 0.2369, natremia: -0.1434 },
+        dias: { secrecionInsulina: -0.63, insulina: -0.8036, glucagon: 0.3137, simpatico: 0.7616, glucocorticoide: 0.537, glucogeno: -0.5555, glucogenolisis: -0.0036, gluconeogenesis: 0.8225, phg: 0.5747, captacionMuscular: -0.5477, lipolisis: 0.8374, cetogenesis: 0.7701, diuresis: 0.4144, osmP: 0.3258, sed: 0.3147, glucemia: 0.7381, cetonas: 0.647, lactato: 0.2246, glucosuria: 0.4409, peptidoC: -0.8248, bicarbonato: -0.6567, potasio: 0.2365, natremia: -0.151 },
+        estable: { secrecionInsulina: -0.631, insulina: -0.8042, glucagon: 0.3155, simpatico: 0.7616, glucocorticoide: 0.537, glucogeno: -0.5961, glucogenolisis: -0.0655, gluconeogenesis: 0.8231, phg: 0.5565, captacionMuscular: -0.5497, lipolisis: 0.8377, cetogenesis: 0.7711, diuresis: 0.4067, osmP: 0.3185, sed: 0.3081, glucemia: 0.73, cetonas: 0.6476, lactato: 0.2246, glucosuria: 0.4317, hba1c: 0.623, peptidoC: -0.8254, bicarbonato: -0.6576, potasio: 0.2367, natremia: -0.1474 },
       },
     },
     renal: {
       numero: 15, nombre: 'Control: enfermedad renal sola', causas: { caidaFiltracion: 1 }, escala: 'estable',
       valores: {
-        // La enfermedad renal solo actúa en estado estable.
-        minutos: {}, dias: {},
-        estable: { glucemia: -0.05, tfg: -0.7, insulina: 0.09, peptidoC: 0.23, glucagon: 0.06, glucogeno: 0.07, captacionMuscular: 0.02, cetonas: 0.01, hba1c: -0.05, creatinina: 0.6 },
+        minutos: {},
+        dias: {},
+        estable: { secrecionInsulina: -0.0355, insulina: 0.0759, glucagon: 0.0479, glucogeno: 0.0033, glucogenolisis: 0.0062, gluconeogenesis: -0.0129, phg: -0.0071, captacionMuscular: 0.0379, lipolisis: -0.0455, cetogenesis: -0.0233, tfg: -0.7616, glucemia: -0.0355, hba1c: -0.0355, peptidoC: 0.2079, potasio: -0.0228, creatinina: 0.4314 },
       },
     },
   },

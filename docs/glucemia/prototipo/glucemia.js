@@ -82,7 +82,7 @@
   };
 
   // ---------- Cortes ----------
-  const CORTE = { hiper: 0.15, hipo: -0.15, cetosis: 0.15, acido: -0.15, umbralRinon: 0.4, limite: 0.03, activa: 0.15 };
+  const CORTE = { hiper: 0.15, hipo: -0.15, cetosis: 0.15, cetonasAcidosis: 0.35, acido: -0.15, umbralRinon: 0.4, limite: 0.03, activa: 0.15 };
   /** Qué no se mueve en cada escala (el icono del reloj). */
   const QUIETO = {
     minutos: { glucogeno: true, cortisol: true, cetonas: true, hba1c: true },
@@ -136,7 +136,8 @@
     };
 
     // Hígado
-    const llenado = cl(0.55 + 0.45 * glucogeno, 0, 1);
+    // G25 (b): dos tramos; el depósito vacío (−1) es 0 gránulos y lo normal, 11.
+    const llenado = glucogeno < 0 ? cl(0.55 * (1 + glucogeno), 0, 1) : cl(0.55 + 0.45 * glucogeno, 0, 1);
     d.higado = {
       llenado, granulos: Math.round(20 * llenado),
       wGlucogenolisis: ancho(ggl), tGlucogenolisis: periodo(ggl),
@@ -180,7 +181,8 @@
     // Riñón y suprarrenal
     d.rinon = {
       nivel: cl((g + 1) / 2, 0, 1), rebosa: gu > 0.02, wRebose: f1(0.8 + 4 * gu), tRebose: periodo(gu * 2 - 1),
-      gotas: Math.round(cl(2 + 2 * diur, 0, 4)), glucosaEnOrina: gu > 0.05,
+      // G25 (a) de la revisión de la calibración: la poliuria del debut (+0,3) tiene que dar más gotas que lo normal.
+      gotas: Math.round(cl(2 + 4 * diur, 0, 4)), glucosaEnOrina: gu > 0.05,
       apagados: Math.round(cl(4 * Math.max(0, -tfg) * 1.15, 0, 4)),
       rayos: Math.round(cl(4 * Math.max(0, adr), 0, 4)), cortisol: Math.round(cl(6 * Math.max(0, cort), 0, 6)),
       relojCortisol: !!quieto.cortisol,
@@ -479,7 +481,8 @@
   // =====================================================================
   // Mapa glucosa–cetonas (indicador principal)
   // =====================================================================
-  const PLANO = { x0: 44, x1: 304, y0: 212, y1: 18, gMin: -0.6, gMax: 1, kMin: -0.4, kMax: 1 };
+  // G25 (c): las cetonas van de 0 a 1 (G8) y los casos llegan a +0,65: el plano, de −0,05 a 0,8.
+  const PLANO = { x0: 44, x1: 304, y0: 212, y1: 18, gMin: -0.6, gMax: 1, kMin: -0.05, kMax: 0.8 };
   const gx = (g) => f1(PLANO.x0 + ((cl(g, PLANO.gMin, PLANO.gMax) - PLANO.gMin) / (PLANO.gMax - PLANO.gMin)) * (PLANO.x1 - PLANO.x0));
   const ky = (k) => f1(PLANO.y0 - ((cl(k, PLANO.kMin, PLANO.kMax) - PLANO.kMin) / (PLANO.kMax - PLANO.kMin)) * (PLANO.y0 - PLANO.y1));
 
@@ -487,17 +490,19 @@
   function leerMapa(v) {
     const g = v.glucemia ?? 0, k = v.cetonas ?? 0, b = v.bicarbonato ?? 0;
     const glu = g >= CORTE.hiper ? 'hiper' : g <= CORTE.hipo ? 'hipo' : 'normal';
-    const cetosis = k >= CORTE.cetosis, acidosis = cetosis && b <= CORTE.acido;
+    // Como mapa.ts (G23 y G24 de la revisión de la calibración): la cetoacidosis pide las cetonas por encima
+    // del umbral de la 442 (CORTE.cetonasAcidosis, 0,35) y el bicarbonato ≤ −0,15.
+    const cetosis = k >= CORTE.cetosis, acidosis = k >= CORTE.cetonasAcidosis && b <= CORTE.acido;
     let nombre;
-    if (acidosis) nombre = glu === 'hiper' ? 'Cetoacidosis' : 'Cetoacidosis con glucosa no alta';
-    else if (cetosis) nombre = glu === 'hiper' ? 'Hiperglucemia con cetosis' : glu === 'hipo' ? 'Cetosis con glucosa baja' : 'Cetosis con glucosa normal';
+    if (acidosis) nombre = glu === 'hiper' ? 'Cetoacidosis' : glu === 'hipo' ? 'Cetoacidosis con glucosa baja' : 'Cetoacidosis con glucosa normal';
+    else if (cetosis) nombre = glu === 'hiper' ? 'Hiperglucemia con cetosis' : glu === 'hipo' ? 'Hipoglucemia con cetosis' : 'Cetosis con glucosa normal';
     else nombre = glu === 'hiper' ? 'Hiperglucemia sin cetosis' : glu === 'hipo' ? 'Hipoglucemia' : 'Glucosa normal, sin cetosis';
-    const sub = acidosis ? 'cetonas y bicarbonato bajo: la sangre se acidifica' : cetosis ? 'sin acidosis: el bicarbonato no baja' : '';
+    const sub = acidosis ? 'cetonas altas y bicarbonato bajo: la sangre se acidifica' : cetosis ? 'sin acidosis: el bicarbonato no baja' : '';
     const L = CORTE.limite, cerca = [];
-    if (Math.abs(g - CORTE.hiper) < L) cerca.push(glu === 'hiper' ? 'cerca de lo normal' : 'cerca de hiperglucemia');
-    if (Math.abs(g - CORTE.hipo) < L) cerca.push(glu === 'hipo' ? 'cerca de lo normal' : 'cerca de hipoglucemia');
-    if (Math.abs(k - CORTE.cetosis) < L) cerca.push(cetosis ? 'cerca de sin cetosis' : 'cerca de cetosis');
-    if (cetosis && Math.abs(b - CORTE.acido) < L) cerca.push(acidosis ? 'cerca de sin acidosis' : 'cerca de acidosis');
+    if (Math.abs(g - CORTE.hiper) < L) cerca.push(glu === 'hiper' ? 'cerca de la glucosa normal' : 'cerca de la hiperglucemia');
+    if (Math.abs(g - CORTE.hipo) < L) cerca.push(glu === 'hipo' ? 'cerca de la glucosa normal' : 'cerca de la hipoglucemia');
+    if (Math.abs(k - CORTE.cetosis) < L) cerca.push(cetosis ? 'cetosis en el límite' : 'cerca de la cetosis');
+    if (k >= CORTE.cetonasAcidosis && Math.abs(b - CORTE.acido) < L) cerca.push(acidosis ? 'acidosis en el límite' : 'cerca de la acidosis');
     return { g, k, b, glu, cetosis, acidosis, nombre, sub, cerca: cerca.join(' y ') };
   }
 
@@ -511,11 +516,12 @@
     let s = '';
     // Zonas (fondos casi iguales; el nombre no depende solo del color: va en las esquinas y en la etiqueta)
     const zona = (g0, g1, k0, k1, color) => `<rect x="${X(g0)}" y="${Y(k1)}" width="${f1(X(g1) - X(g0))}" height="${f1(Y(k0) - Y(k1))}" fill="${color}"/>`;
-    s += zona(-0.6, -0.15, -0.4, 1, '#262A30');
-    s += zona(-0.15, 0.15, -0.4, 0.15, '#2A2620');
-    s += zona(0.15, 1, -0.4, 0.15, '#30262A');
-    s += zona(-0.15, 0.15, 0.15, 1, '#2E2A22');
-    s += zona(0.15, 1, 0.15, 1, '#342430');
+    const k0 = PLANO.kMin, k1 = PLANO.kMax;
+    s += zona(-0.6, -0.15, k0, k1, '#262A30');
+    s += zona(-0.15, 0.15, k0, 0.15, '#2A2620');
+    s += zona(0.15, 1, k0, 0.15, '#30262A');
+    s += zona(-0.15, 0.15, 0.15, k1, '#2E2A22');
+    s += zona(0.15, 1, 0.15, k1, '#342430');
     // Franja de límite (± 0,03) en los tres cortes
     const L = CORTE.limite;
     s += `<g fill="url(#gl-rayas-limite)"><rect x="${X(-0.15 - L)}" y="${PLANO.y1}" width="${f1(X(-0.15 + L) - X(-0.15 - L))}" height="${PLANO.y0 - PLANO.y1}"/><rect x="${X(0.15 - L)}" y="${PLANO.y1}" width="${f1(X(0.15 + L) - X(0.15 - L))}" height="${PLANO.y0 - PLANO.y1}"/><rect x="${X(-0.15)}" y="${Y(0.15 + L)}" width="${f1(X(1) - X(-0.15))}" height="${f1(Y(0.15 - L) - Y(0.15 + L))}"/></g>`;
@@ -529,15 +535,18 @@
     if (!m) {
       const t = (x, y, txt, ancla = 'start') => `<text x="${x}" y="${y}" font-size="9.5" fill="#A89F91" letter-spacing="0.6" text-anchor="${ancla}">${txt}</text>`;
       s += t(X(-0.6) + 4, PLANO.y1 + 12, 'HIPO-') + t(X(-0.6) + 4, PLANO.y1 + 23, 'GLUCEMIA');
-      s += t(X(-0.15) + 4, PLANO.y0 - 6, 'NORMAL');
-      s += t(PLANO.x1 - 4, PLANO.y0 - 6, 'HIPERGLUCEMIA', 'end');
+      // G25 (c): con las cetonas desde −0,05, los casos sin cetosis caen junto al borde de abajo; los nombres de
+      // abajo van bajo la raya de la cetosis para no pisarlos.
+      const yAbajo = f1(Y(0.15) + 20);
+      s += t(X(-0.15) + 4, yAbajo, 'NORMAL');
+      s += t(PLANO.x1 - 4, yAbajo, 'HIPERGLUCEMIA', 'end');
       s += t(X(-0.15) + 4, PLANO.y1 + 12, 'CETOSIS');
       s += t(PLANO.x1 - 4, PLANO.y1 + 12, 'HIPERGLUCEMIA', 'end') + t(PLANO.x1 - 4, PLANO.y1 + 23, 'Y CETOSIS', 'end');
     }
     // Bandas de la flecha y títulos de los ejes
     const tb = m ? 13 : 11;
     const bandaX = [[-0.375, '↓'], [0, '='], [0.275, '↑'], [0.75, '↑↑']];
-    const bandaY = [[-0.275, '↓'], [0, '='], [0.325, '↑'], [0.75, '↑↑']];
+    const bandaY = [[0.05, '='], [0.325, '↑'], [0.65, '↑↑']];   // las cetonas no bajan de lo normal (G8)
     bandaX.forEach(([v, a]) => { s += `<text x="${X(v)}" y="${PLANO.y0 + (m ? 17 : 14)}" font-size="${tb}" fill="#CFC6B6" text-anchor="middle" class="gl-fl">${a}</text>`; });
     bandaY.forEach(([v, a]) => { s += `<text x="${PLANO.x0 - 6}" y="${Y(v) + 4}" font-size="${tb}" fill="#CFC6B6" text-anchor="end" class="gl-fl">${a}</text>`; });
     s += `<text x="${X(0.4)}" y="${PLANO.y0 + (m ? 32 : 27)}" font-size="${m ? 12 : 10}" fill="#F2B544" text-anchor="middle">riñón</text>`;

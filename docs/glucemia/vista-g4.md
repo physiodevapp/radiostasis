@@ -2,7 +2,7 @@
 
 28 nov 2026 · Diseño de la vista central y del indicador principal del tema de glucemia, con el sistema visual «Radiostasis» (colores, tipografía y componentes de la hipertensión, la natremia y la insuficiencia cardíaca). Sigue el modelo de la IC4 (`docs/insuficiencia-cardiaca/vista-ic4.md`) y aprovecha lo que enseñó la IC9: **el móvil enseña la vista entera desde el principio**. Lo programa la G5 en `src/app/glucemia/`. Los textos son provisionales y los revisa Fable 5.2 en la G5.
 
-**Valores provisionales.** El modelo se programa (G2) y se calibra (G3) a la vez que este diseño. Los valores del prototipo (`prototipo/datos.js`) están puestos a mano según las flechas de la tabla de casos de la propuesta v0.2, las reglas R1–R15 y las cifras de su prototipo y de la prueba de Fable. Sirven para colocar el dibujo, no para enseñar números. Ver «Qué hay que actualizar cuando la G3 dé los valores».
+**Valores del motor (desde la G3c).** El diseño se hizo con valores puestos a mano; desde la G3c, `prototipo/datos.js` son los del motor calibrado (`simular`, tres escalas, 4 decimales) y la tabla lleva las seis correcciones de la revisión de la calibración (sección «Correcciones de la G3b»).
 
 ## Dónde está el diseño
 
@@ -11,7 +11,7 @@
   - `GlucemiaVista.html`: galería de 16 estados en la disposición del escritorio (con su mapa) y 6 en la del móvil.
   - `GlucemiaMapa.html`: el mapa con todos los casos, la tabla de lecturas, dos estelas y el mapa del móvil.
   - `GlucemiaPiezas.html`: catálogo de las seis piezas (normal y un extremo), para el rediseño común.
-  - `glucemia.js`: **la tabla de abajo hecha código** (`calcular`, las piezas, el tronco, `svgVista`, `leerMapa`, `svgMapa` y `comprobar`, que mide los rótulos). `comun.js`: mandos, ventanas, salidas y analítica, solo para colocarlos. `datos.js`: los valores provisionales.
+  - `glucemia.js`: **la tabla de abajo hecha código** (`calcular`, las piezas, el tronco, `svgVista`, `leerMapa`, `svgMapa` y `comprobar`, que mide los rótulos). `comun.js`: mandos, ventanas, salidas y analítica, solo para colocarlos. `datos.js`: los valores del motor (G3c).
   - `capturas/`: móvil 412 × 915 (pantalla, página entera y `-dibujo`; casos 1, 2, 3, 4 en «Días» y estable, 7, 9 en «Minutos» y «Días», y el 4 con letra × 1,3) y escritorio 1366 × 768 (casos 1, 2, 3, 4, 7, 9, el 11 en Clásico y el 15 con letra grande); `galeria-estados.png`, `mapa-casos.png` y `piezas.png`. Las sacó un script de Playwright que además comprueba en cada escena que no hay errores, que ningún rótulo se sale del viewBox ni pisa otro rótulo, una pieza o el tronco (medido con `getBBox`), y que no hay scroll horizontal: **cero fallos**.
 
 ## Decisiones de diseño
@@ -22,7 +22,7 @@
 4. **Escritorio (1366 × 768).** viewBox 800 × 424: las mismas dos columnas en el centro y los rótulos **a los lados** (15 px y 13 px), alineados hacia la pieza. El nombre de la zona del mapa sale también en el título de la tarjeta («El combustible · Cetoacidosis»), como la etiqueta de la cabecera de la IC, porque a 768 de alto el mapa queda bajo el pliegue.
 5. **Formas, no solo colores.** Cada cosa que circula tiene su forma: glucosa = **círculo** crema; cetonas = **rombo** violeta; insulina = **hexágono** verde (la «llave»); glucagón = **triángulo** coral; ácidos grasos = **gota alargada** amarilla; incretinas = **cruz** azul claro. Lo perdido se dibuja en **punteado** (células β, glomérulos, ranuras vacías); la resistencia, con un **rayado** sobre los receptores. Las flechas «↑↓=» de los rótulos dicen lo mismo que el dibujo. Leyenda en HTML bajo la vista.
 6. **La insulina se ve en dos sitios, porque son dos nodos.** En el islote, lo que sale (**secreción**, lo que mide el péptido C); en el hígado, la grasa y el músculo, las **llaves** encajadas en sus receptores (**insulina** en la sangre). Así el riñón enfermo (más llaves sin más secreción, en cuanto la insulina en sangre llega a «↑»: el caso 14 con la tipo 2; en el 15 solo sube el péptido C) y, en la G6, la insulina inyectada (llaves sin islote) se ven sin dibujo nuevo. El glucagón sale del islote y llega solo al hígado (su diana).
-7. **Hígado: un depósito y dos grifos.** 20 gránulos de glucógeno que se llenan desde abajo (línea punteada = lo normal); el **grifo 1** sale del depósito (glucogenólisis) y el **grifo 2** de un engranaje (gluconeogénesis), y los dos se juntan en el puerto: la producción hepática es la mezcla (0,4 y 0,6), que se lee en el grosor de cada grifo. Entran los ácidos grasos de la grasa y un matraz saca las cetonas (cetogénesis). Con el depósito vacío (ayuno, tipo 1 de semanas) el grifo 1 se queda fino y el engranaje gira deprisa: «la glucosa en ayunas no sale del glucógeno» (G-E12).
+7. **Hígado: un depósito y dos grifos.** 20 gránulos de glucógeno que se llenan desde abajo (línea punteada = lo normal); el **grifo 1** sale del depósito (glucogenólisis) y el **grifo 2** de un engranaje (gluconeogénesis), y los dos se juntan en el puerto: la producción hepática es la mezcla (0,3 y 0,7 desde la G3; G25 f), que se lee en el grosor de cada grifo. Entran los ácidos grasos de la grasa y un matraz saca las cetonas (cetogénesis). Con el depósito vacío (ayuno, tipo 1 de semanas) el grifo 1 se queda fino y el engranaje gira deprisa: «la glucosa en ayunas no sale del glucógeno» (G-E12).
 8. **Páncreas: el islote con lupa.** Ocho células β en el centro y siete α en la periferia; con el déficit, las β se pierden (punteadas con una cruz) en un orden repartido. Sin células β no salen hexágonos; los triángulos (glucagón) siguen saliendo: es el glucagón sin freno de la tipo 1 (G-E8).
 9. **Músculo: seis puertas GLUT4.** Abiertas = 3 + 3 · captación (3 lo normal), con un círculo de glucosa cruzando cada puerta abierta. Junto a la membrana, las llaves de insulina; con resistencia, el rayado encima: **hay llaves y las puertas no se abren** (caso 6 y 7). En la G7 la contracción abrirá puertas sin llave (otro icono en la puerta, misma fórmula de puertas).
 10. **Riñón: un rebosadero.** Un depósito cuyo nivel es la glucemia, con la **raya ámbar del umbral** (0,4, unos 180 mg/dL) y la punteada de lo normal: por encima, la glucosa rebosa a la orina (las gotas de orina llevan un círculo de glucosa dentro). Es la misma glucemia del tronco, dicha de otra forma a propósito: enseña la válvula (G-E5) y por qué el sano no la alcanza (regla 7). Los cuatro glomérulos se apagan con la TFG baja (enfermedad renal). Encima, la **suprarrenal**: rayos en zigzag = adrenalina (médula); puntos = cortisol (corteza).
@@ -71,7 +71,7 @@ Valores de −1 a +1, 0 = normal; ruedas de causa de 0 a 1; la glucosuria de 0 a
 
 | Elemento | Valor del modelo | Fórmula | Animación |
 | --- | --- | --- | --- |
-| Depósito de glucógeno | `glucogeno` | llenado = recorte(0,55 + 0,45 · glucógeno; 0 a 1); gránulos = redondeo(20 · llenado), de abajo arriba (4 × 5); línea de lo normal en 0,55; reloj en «Minutos» | — |
+| Depósito de glucógeno | `glucogeno` | llenado = 0,55 · (1 + glucógeno) por debajo de 0 y 0,55 + 0,45 · glucógeno por encima (G25 b; recorte de 0 a 1): vacío = 0 gránulos; gránulos = redondeo(20 · llenado), de abajo arriba (4 × 5); línea de lo normal en 0,55; reloj en «Minutos» | — |
 | Grifo 1 (del depósito) | `glucogenolisis` | Grosor = ancho(v) | Trazo, periodo(v) |
 | Grifo 2 (del engranaje) | `gluconeogenesis` | Grosor = ancho(v) | Engranaje: una vuelta en 6 / (0,3 + 1,4 · (1 + v)/2) s; trazo, periodo(v) |
 | Producción hepática | `phg` | No tiene elemento propio: es la suma de los dos grifos en el puerto (y su flecha en el rótulo) | — |
@@ -127,7 +127,7 @@ Valores de −1 a +1, 0 = normal; ruedas de causa de 0 a 1; la glucosuria de 0 a
 | --- | --- | --- | --- |
 | Nivel del rebosadero | `glucemia` | Depósito y 22–110 (88 de alto); nivel = recorte((g + 1)/2; 0 a 1). Raya ámbar del umbral en g = 0,4 (`CORTE.umbralRinon`); punteada de lo normal en 0 | — |
 | Rebose | `glucosuria` | Si > 0,02: trazo crema de grosor 0,8 + 4 · glucosuria del umbral a la orina | Trazo |
-| Gotas de orina | `diuresis`, `glucosuria` | Gotas = redondeo(recorte(2 + 2 · diuresis; 0 a 4)); círculo de glucosa dentro si glucosuria > 0,05 | — |
+| Gotas de orina | `diuresis`, `glucosuria` | Gotas = redondeo(recorte(2 + 4 · diuresis; 0 a 4)) (G25 a); círculo de glucosa dentro si glucosuria > 0,05 | — |
 | Glomérulos (4) | `tfg` | Apagados = redondeo(recorte(4,6 · máx(0; −tfg); 0 a 4)) | — |
 | Adrenalina (médula) | `simpatico` | Rayos en zigzag = redondeo(recorte(4 · máx(0; v); 0 a 4)) | — |
 | Cortisol (corteza) | `glucocorticoide` | Puntos = redondeo(recorte(6 · máx(0; v); 0 a 6)); reloj en «Minutos» | — |
@@ -135,24 +135,24 @@ Valores de −1 a +1, 0 = normal; ruedas de causa de 0 a 1; la glucosuria de 0 a
 
 ### Indicador principal: mapa glucosa–cetonas
 
-viewBox 320 × 246 (móvil 320 × 252, con letra y trazos mayores). Plano de x 44 a 304 (glucemia de −0,6 a 1) y de y 212 a 18 (cetonas de −0,4 a 1).
+viewBox 320 × 246 (móvil 320 × 252, con letra y trazos mayores). Plano de x 44 a 304 (glucemia de −0,6 a 1) y de y 212 a 18 (cetonas de −0,05 a 0,8; G25 c).
 
 | Elemento | Valor del modelo | Fórmula | Animación |
 | --- | --- | --- | --- |
-| Punto | `glucemia`, `cetonas` | x = 44 + (recorte(g; −0,6 a 1) + 0,6)/1,6 · 260; y = 212 − (recorte(k; −0,4 a 1) + 0,4)/1,4 · 194. Ámbar r 8 con borde de fondo 2,5 (móvil r 12, borde 4) | Desplazamiento 0,45 s, como el perfil |
-| Cetoacidosis | `bicarbonato` con cetosis | Con cetonas ≥ 0,15 y bicarbonato ≤ −0,15: anillo discontinuo alrededor del punto y la etiqueta «Cetoacidosis» | — |
+| Punto | `glucemia`, `cetonas` | x = 44 + (recorte(g; −0,6 a 1) + 0,6)/1,6 · 260; y = 212 − (recorte(k; −0,05 a 0,8) + 0,05)/0,85 · 194. Ámbar r 8 con borde de fondo 2,5 (móvil r 12, borde 4) | Desplazamiento 0,45 s, como el perfil |
+| Cetoacidosis | `bicarbonato` con cetosis | Con cetonas ≥ `CETONAS_ACIDOSIS` (0,35, el umbral de la 442; G24) y bicarbonato ≤ −0,15: anillo discontinuo alrededor del punto y el nombre de `nombreMapa` («Cetoacidosis», «… con glucosa normal», «… con glucosa baja») | — |
 | Cortes | `CORTE_MAPA` (0,15) | Verticales en g = −0,15 y 0,15; horizontal en k = 0,15 desde g = −0,15 hacia la derecha | — |
 | Zonas | — | Hipoglucemia (franja izquierda, todo el alto), normal, hiperglucemia, cetosis (con glucosa normal) e hiperglucemia con cetosis; fondos casi iguales y nombres en las esquinas (solo en el escritorio, 9,5 px) | — |
-| Franja de límite | `LIMITE_MAPA` (0,03) | Rayado en los tres cortes; la etiqueta añade «cerca de…» | — |
+| Franja de límite | `LIMITE_MAPA` (0,03) | Rayado en los tres cortes; la etiqueta añade «cerca de…» o «cetosis en el límite» (`cercaDelLimite`); con las cetonas ≥ 0,35, también «cerca de la acidosis» y «acidosis en el límite» (G24) | — |
 | Umbral del riñón | — | Muesca ámbar en g = 0,4 y «riñón»: une el mapa con el rebosadero | — |
-| Bandas de la flecha | — | «↓ = ↑ ↑↑» bajo el eje de la glucemia y junto al de las cetonas | — |
+| Bandas de la flecha | — | «↓ = ↑ ↑↑» bajo el eje de la glucemia; «= ↑ ↑↑» junto al de las cetonas (no bajan de lo normal) | — |
 | Lo normal | — | Cruz en (0, 0) | — |
 | Estela | Las mismas causas en las escalas anteriores | Como la IC: M y D huecos, línea discontinua hacia el punto lleno; una marca a menos de r + rh del punto lleno se funde y su letra sale al lado («D·») | Al soltar |
 | Muesca de tope | — | «›» si el valor se sale del plano | — |
 | «Minutos» | Escala | Eje «Cetonas → (quietas en Minutos)» y nota en HTML | — |
-| Etiqueta (HTML) | Lectura del mapa | Zona (22 px escritorio, 19 móvil), su subtítulo («sin acidosis: el bicarbonato no baja» / «cetonas y bicarbonato bajo: la sangre se acidifica»), «cerca de…» en ámbar, y las salidas: glucemia, cetonas («tardan horas» en «Minutos»), bicarbonato, glucosuria, lactato y **HbA1c, con «—» y «solo en estable» fuera del estado estable** | — |
+| Etiqueta (HTML) | Lectura del mapa | `nombreMapa` (22 px escritorio, 19 móvil), `subtituloMapa` («sin acidosis: el bicarbonato no baja» / «cetonas altas y bicarbonato bajo: la sangre se acidifica»), «cerca de…» en ámbar, y las salidas: glucemia, cetonas («tardan horas» en «Minutos»), bicarbonato, glucosuria, lactato y **HbA1c, con «—» y «solo en estable» fuera del estado estable** | — |
 
-Lectura del prototipo con los valores provisionales (`GlucemiaMapa.html`): 1 y 15 normal; 2, 5, 7, 8 y 9 hiperglucemia sin cetosis; 3 cetosis con glucosa normal; 4 (días y estable) y 11 cetoacidosis; ninguno en la franja. La **G2 ya tiene** `src/temas/glucemia/mapa.ts` (`mapaGlucosaCetonas`, `cercaDelLimite`, `CORTE_MAPA`, `LIMITE_MAPA`): la G5 usa esa y borra `leerMapa` del prototipo. Sus nombres de zona difieren un poco de los del prototipo («Normal» frente a «Glucosa normal, sin cetosis»; «Cetosis con hipoglucemia» frente a «Cetosis con glucosa baja»; el prototipo nombra además «Cetoacidosis»): que decida Fable (textos).
+Lectura del prototipo con los valores del motor de la G3c (`GlucemiaMapa.html`): 1 y 15 glucosa normal, sin cetosis; 2, 5, 7, 8 y 9 hiperglucemia sin cetosis; 3 cetosis con glucosa normal (+0,24, a 20 px de la raya); 4 (días y estable) y 11 cetoacidosis; ninguno en la franja. (Con los valores provisionales de la G4 se leía lo mismo.) La **G2 ya tiene** `src/temas/glucemia/mapa.ts` (`mapaGlucosaCetonas`, `cercaDelLimite`, `CORTE_MAPA`, `LIMITE_MAPA`): la G5 usa esa y borra `leerMapa` del prototipo. Los nombres de las zonas los decidió la revisión de la calibración (G23) y viven en `mapa.ts` (`NOMBRE_ZONA`, `nombreMapa`, `subtituloMapa`, `ESQUINAS_MAPA`); el prototipo ya los usa.
 
 ### Reglas comunes
 
@@ -216,12 +216,31 @@ Para el punto 9: las piezas ya son capas dinámicas sin fondo propio; el fondo a
 5. **El nivel del rebosadero repite la glucemia del tronco.** Es a propósito (la válvula del riñón se entiende con un nivel y una raya). *Recomendación:* mantenerlo; la raya ámbar es el mismo 0,4 que la muesca «riñón» del mapa.
 6. **La resistencia se dibuja con su rueda, no con un nodo** (rayado con opacidad 0,85 · rueda). Es una causa que corta el tono (`bloquea`, regla 1), así que no hay nodo que dibujar. *Recomendación:* mantenerlo; en la G6 la metformina no la quita del dibujo (no es un bloqueo de la 410).
 7. **El lactato solo en el rótulo del músculo** (G1: solo lo sube la adrenalina y no llega al umbral de la 443). *Recomendación:* así en la G5; en la G6 (metformina) y la G7 (esfuerzo) quizá merezca gotas propias en el tronco.
-8. **Nombres de las zonas del mapa.** El prototipo y `src/temas/glucemia/mapa.ts` (G2) no coinciden del todo (ver arriba). *Recomendación:* que decida Fable en la revisión de textos de la G5; la vista lee el nombre del tema.
+8. **Nombres de las zonas del mapa.** *Resuelto en la G3c* (G23 de `revision-g3-fable.md`): los de `mapa.ts`; la vista lee el nombre del tema.
 9. **«Cetoacidosis» en el mapa con la glucosa alta y el bicarbonato bajo.** El mapa es de dos ejes y la acidez es una tercera: se dice con el anillo discontinuo del punto y la etiqueta, y en la vista con «ácida». *Recomendación:* mantenerlo; no añadir un tercer eje.
 10. **Fuente de reserva del prototipo.** Sin dependencias externas no hay IBM Plex: los rótulos se midieron con Liberation Sans, más ancha. En la app, con la condensada, sobra sitio; el test de rótulos de la G5 debe usar la estimación de la IC9 (0,55 de la letra por carácter), que es más estricta que lo medido aquí.
 11. **Artefacto de diseño.** No se publicó (así lo pedía el encargo). *Recomendación:* si Edu quiere verlo en claude.ai, publicarlo tal cual desde una sesión con permiso; para la G5 bastan estas páginas.
 
+## Correcciones de la G3b
+
+G25 de `docs/glucemia/revision-g3-fable.md` (la «fase G3b» de la revisión es la G3c), aplicadas el 28 nov 2026 en la tabla de arriba y en `prototipo/glucemia.js`, con los valores del motor calibrado en `prototipo/datos.js`:
+
+| # | Elemento | Antes | Ahora | Por qué |
+| --- | --- | --- | --- | --- |
+| a | Gotas de orina | redondeo(recorte(2 + 2 · diuresis; 0 a 4)) | **redondeo(recorte(2 + 4 · diuresis; 0 a 4))** | La poliuria del caso 4 (+0,31 en «Días») daba 2 gotas, lo normal; ahora 3 (y 4 en el caso 11) |
+| b | Depósito de glucógeno | llenado = 0,55 + 0,45 · glucógeno | **0,55 · (1 + glucógeno) por debajo de 0**; 0,55 + 0,45 · glucógeno por encima | Vacío (−1) = 0 gránulos (antes 2); el caso 4 en estado estable (−0,56), 5; el ayuno en «Días» (−0,90), 1. El caso 4 ya no tiene tope (G3) |
+| c | Plano del mapa | cetonas de −0,4 a 1 | **cetonas de −0,05 a 0,8**; glucemia de −0,6 a 1, sin cambios | Las cetonas van de 0 a 1 (G8) y los casos llegan a +0,65: la zona que importa (0 a 0,35) ocupa ahora unos 80 px de 194, y el ayuno (+0,24) queda a unos 20 px de la raya. La hipoglucemia de la fase G6 llega a −0,45 y la tipo 1 con comida a +0,96: caben. Bandas del eje de las cetonas: «= ↑ ↑↑» |
+| d | Llaves de insulina | ranuras4 | Sin cambios | El ayuno (−0,18) sigue con 2 llaves; la bajada la dice la flecha del rótulo. **Test de la G5:** la flecha «↓» de la insulina en el rótulo del caso 3 en estado estable |
+| e | Triángulos de glucagón | ranuras4 | Sin cambios | La tipo 1 (+0,29) da 3 triángulos (el corte de redondeo está en +0,25). **Test de la G5:** 3 triángulos en el caso 4 |
+| f | Textos de los grifos | «0,4 y 0,6» | **«0,3 y 0,7»** | Los pesos de `phg` desde la G3 (G2 de la revisión) |
+
+Además, de la misma decisión: el rebosadero y la muesca del riñón, en 0,4, sin cambios; hematíes con 2 gránulos en el caso 4 y 1 en el 7 (bien); el tronco «ácida» desde el bicarbonato ≤ −0,15 (con G7 aparece ya con el déficit en 0,7); en «Minutos», el caso 4 con el matraz lleno y ningún rombo en la sangre (bien: «tardan horas»). **Para la G5:** el aviso del tope del glucógeno lleva texto propio (G3): «Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis», en vez del genérico; la ficha de la rueda del déficit dice «Por debajo de 0,2 solo se nota después de comer: gira también la comida» (G1); la de la 203\* remite al caso 4 (G4); y «Escalas»: «en Minutos, sin insulina, el hígado vacía el glucógeno de golpe; en días ese grifo se agota y sigue la gluconeogénesis» (G9). La cetoacidosis del mapa y el nombre de cada zona salen de `mapa.ts` (G23, G24); `leerMapa` del prototipo hace lo mismo hasta que la G5 lo borre.
+
+Capturas: regeneradas con `node scripts/capturas-g4.mjs` (las mismas escenas de la G4; comprueba en cada una que no hay errores, que ningún rótulo se sale del viewBox ni pisa otro rótulo, una pieza o el tronco, y que no hay scroll horizontal).
+
 ## Qué hay que actualizar cuando la G3 dé los valores calibrados
+
+**Hecho en la G3c** (sección anterior): `datos.js` regenerado sin `provisional`, capturas, escalas del plano y del depósito, nombres de las zonas. Lo que sigue es la lista de la G4.
 
 1. **`prototipo/datos.js`:** regenerarlo con `simular(glucemia, causas, escala)` en las tres escalas y 4 decimales (como el `datos.js` de la IC4), con los mismos ids de caso; quitar `provisional` y la banda «valores provisionales» de las páginas. Los ids de los nodos del prototipo ya son los de `src/fisiologia/glucosa.ts`.
 2. **Volver a sacar las capturas** con el script (el del prototipo comprueba rótulos y scroll) y mirarlas: los recuentos (gránulos, puertas, llaves, ranuras) cambian con los valores.
