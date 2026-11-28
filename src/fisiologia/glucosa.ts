@@ -33,7 +33,7 @@ const causas: Nodo[] = [
   causa('resistenciaInsulina', 'C2', 'Resistencia a la insulina',
     'El músculo, el hígado y la grasa responden menos a la insulina: obesidad visceral, sedentarismo, genética.'),
   causa('comida', 'C3', 'Comida rica en hidratos',
-    'Una comida con mucho almidón o azúcar. Solo actúa en «Minutos»: la primera hora tras comer.'),
+    'Una comida con mucho almidón o azúcar. Actúa en «Minutos» (la primera hora tras comer) y en «Horas» (las horas que siguen); en «Días» y en estado estable, no.'),
   causa('ayuno', 'C4', 'Ayuno',
     'Días sin comer. Actúa desde «Días» (+1: dos o tres días sin comer); en estado estable, semanas.'),
   causa('estresAgudo', 'C5', 'Estrés agudo',
@@ -118,9 +118,9 @@ export const relacionesGlucosa: Relacion[] = [
   // Páncreas e insulina
   s(401, 'deficitInsulina', 'secrecionInsulina', '-', F, 'minutos', ['40734585', '32872570', '27189025', '22286529', '2179721'],
     'Tipo 1: destrucción autoinmune de las células β, déficit absoluto. Tipo 2: la secreción no alcanza. La célula β tiene reserva: perder hasta un quinto no baja la insulina en ayunas, solo la respuesta a la comida'),
-  { n: 402, tipo: 'modula', origen: 'deficitInsulina', destino: 'secrecionInsulina', relaciones: [403, 404, 405, 411], signo: '-', intensidad: 1,
-    fuente: 'PubMed', pmid: ['33398164', '26876794', '16876586', '24367972', '12766131'],
-    explicacion: 'La célula β perdida tampoco responde a la glucosa ni a las incretinas: se pierde la respuesta, no solo el tono. Sin célula β, la célula α no lee la glucosa y la adrenalina no tiene secreción que frenar' },
+  { n: 402, tipo: 'modula', origen: 'deficitInsulina', destino: 'secrecionInsulina', relaciones: [403, 404, 405, 411, 498, 463], signo: '-', intensidad: 1,
+    fuente: 'PubMed', pmid: ['33398164', '26876794', '16876586', '24367972', '12766131', '15200348', '19729529'],
+    explicacion: 'La célula β perdida tampoco responde a la glucosa ni a las incretinas: se pierde la respuesta, no solo el tono. Sin célula β, la célula α no lee la glucosa, la adrenalina no tiene secreción que frenar y la sulfonilurea no tiene a quién estimular (G6, J5)' },
   s(403, 'glucemia', 'secrecionInsulina', '+', F, 'minutos', ['33398164'], 'La glucosa es el estímulo principal de la célula β'),
   s(404, 'comida', 'secrecionInsulina', '+', 0.4, 'minutos', ['29364588', '26876794'],
     'Efecto incretina: la glucosa por boca da dos o tres veces más insulina que la misma glucosa por vena (GIP y GLP-1)', { hasta: 'minutos' }),
@@ -162,9 +162,9 @@ export const relacionesGlucosa: Relacion[] = [
     'La adrenalina sube la producción hepática; en las personas, su efecto directo es pequeño'),
   s(418, 'glucogeno', 'glucogenolisis', '+', 1.2, 'minutos', ['8203517'],
     'El glucógeno regula su propia salida: cuanto más hay, más se rompe'),
-  { n: 419, tipo: 'modula', origen: 'glucogeno', destino: 'glucogenolisis', relaciones: [416, 417], signo: '+', intensidad: 1, soloNegativo: true,
-    fuente: 'PubMed', pmid: ['404888', '8203517', '27797928', '21824265'],
-    explicacion: 'Con el glucógeno vacío, ni el glucagón ni la adrenalina sacan glucosa de él' },
+  { n: 419, tipo: 'modula', origen: 'glucogeno', destino: 'glucogenolisis', relaciones: [416, 417, 466], signo: '+', intensidad: 1, soloNegativo: true,
+    fuente: 'PubMed', pmid: ['404888', '8203517', '27797928', '21824265', '29393039'],
+    explicacion: 'Con el glucógeno vacío, ni el glucagón (tampoco el de rescate, G6, J5) ni la adrenalina sacan glucosa de él' },
   s(420, 'insulina', 'glucogeno', '+', 1.8, 'dias', ['11237214'],
     'La insulina llena el depósito: con la tipo 1 mal controlada el hígado guarda un 30 % de lo normal'),
   s(421, 'glucogenolisis', 'glucogeno', '-', 3, 'dias', ['11237214', '32157774', '1948033'],
@@ -238,4 +238,11 @@ export const relacionesGlucosa: Relacion[] = [
     'Sube el cortisol (con la ACTH, la adrenalina y la noradrenalina); su efecto sobre la glucosa tarda horas'),
   s(449, 'corticoides', 'glucocorticoide', '+', F, 'horas', ['41621661', '26215992'],
     'La hiperglucemia de los corticoides es frecuente también sin diabetes previa: resistencia, gluconeogénesis y célula β'),
+
+  // Fase G6 (C2 de revision-g1-fable.md, P6 y J14 de revision-g6-fable.md): la comida en «horas». La 431 y la 404
+  // tienen `hasta: 'minutos'`; estas son la misma comida en las horas que siguen, con el mismo peso (test).
+  s(497, 'comida', 'glucemia', '+', 1.6, 'horas', ['3524617'],
+    'La comida en las horas que siguen: la glucosa sube y vuelve a su sitio. La misma que la 431, en «horas»', { hasta: 'horas' }),
+  s(498, 'comida', 'secrecionInsulina', '+', 0.4, 'horas', ['29364588'],
+    'El efecto incretina en las horas que siguen a la comida. La misma que la 404, en «horas»', { hasta: 'horas' }),
 ];

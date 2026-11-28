@@ -26,6 +26,14 @@ export const LIMITE_MAPA = 0.03;
  */
 export const CETONAS_ACIDOSIS = 0.35;
 
+/**
+ * Fase G6c (J16 de docs/glucemia/revision-g6-fable.md): glucemia desde la que la
+ * cetoacidosis es la clásica (≈ 250 mg/dL, 15887449; el ancla en 0,5 es un
+ * supuesto hasta la fase G8, S4). Por debajo, «euglucémica»: un solo corte para
+ * el mapa y el aviso, que llama a `mapaGlucosaCetonas`.
+ */
+export const GLUCEMIA_CETOACIDOSIS_CLASICA = 0.5;
+
 /** Nombre de cada zona (G23): la glucosa delante cuando es lo urgente. */
 export const NOMBRE_ZONA: Record<Zona, string> = {
   normal: 'Glucosa normal, sin cetosis',
@@ -54,6 +62,8 @@ export interface PuntoMapa {
   cetosis: boolean;
   /** Cetonas por encima del umbral de la 442 y el bicarbonato en «↓» o menos (G24). */
   cetoacidosis: boolean;
+  /** Fase G6c (J16): cetoacidosis con la glucemia por debajo de la clásica (0,5). */
+  euglucemica: boolean;
   zona: Zona;
 }
 
@@ -65,16 +75,22 @@ export function mapaGlucosaCetonas(v: Readonly<Record<string, number>>): PuntoMa
   const cetoacidosis = v.cetonas >= CETONAS_ACIDOSIS && bicarbonato <= -CORTE_MAPA;
   const glucosa = hiperglucemia ? 'hiperglucemia' : hipoglucemia ? 'hipoglucemia' : 'normal';
   const zona: Zona = cetosis ? (glucosa === 'normal' ? 'cetosis' : `${glucosa}-cetosis`) : glucosa;
-  return { glucemia: v.glucemia, cetonas: v.cetonas, bicarbonato, hiperglucemia, hipoglucemia, cetosis, cetoacidosis, zona };
+  const euglucemica = cetoacidosis && v.glucemia < GLUCEMIA_CETOACIDOSIS_CLASICA;
+  return { glucemia: v.glucemia, cetonas: v.cetonas, bicarbonato, hiperglucemia, hipoglucemia, cetosis, cetoacidosis, euglucemica, zona };
 }
 
 /**
- * Nombre que enseña el mapa (G23): con cetoacidosis, «Cetoacidosis» (con
- * hiperglucemia), «Cetoacidosis con glucosa normal» (la euglucémica de la fase
- * G6) o «Cetoacidosis con glucosa baja»; si no, el nombre de la zona.
+ * Nombre que enseña el mapa (G23): con cetoacidosis, «Cetoacidosis» (la
+ * clásica); desde la G6c (J16), por debajo de `GLUCEMIA_CETOACIDOSIS_CLASICA`,
+ * «Cetoacidosis con la glucosa poco alta» (con hiperglucemia), «Cetoacidosis
+ * con glucosa normal» o «Cetoacidosis con glucosa baja»: las euglucémicas, las
+ * mismas que el aviso. Si no, el nombre de la zona.
  */
 export function nombreMapa(p: PuntoMapa): string {
-  if (p.cetoacidosis) return p.hiperglucemia ? 'Cetoacidosis' : p.hipoglucemia ? 'Cetoacidosis con glucosa baja' : 'Cetoacidosis con glucosa normal';
+  if (p.cetoacidosis) {
+    if (!p.euglucemica) return 'Cetoacidosis';
+    return p.hiperglucemia ? 'Cetoacidosis con la glucosa poco alta' : p.hipoglucemia ? 'Cetoacidosis con glucosa baja' : 'Cetoacidosis con glucosa normal';
+  }
   return NOMBRE_ZONA[p.zona];
 }
 

@@ -5,6 +5,8 @@ import type { AvisosTema, Modelo, ParametrosMotor } from '../../motor/tipos';
 import { ajustes } from './calibracion';
 import { casos } from './casos';
 import { frasesGlucemia } from './frases';
+import { CORTE_MAPA, mapaGlucosaCetonas } from './mapa';
+import { casosTratamiento } from './casos-tratamiento';
 
 /**
  * Tema de glucemia, diabetes y ejercicio (fases G2 y G3): el modelo como datos.
@@ -43,6 +45,11 @@ export const nodos = importarNodos(biblioteca, [
   { id: 'potasio', codigo: 'A4', explicacion: 'Potasio de la sangre: la insulina lo mete en las células. Sin insulina sale normal o alto aunque falte en el cuerpo.' },
   { id: 'natremia', codigo: 'A5', explicacion: 'Sodio de la sangre: la glucosa muy alta saca agua de las células y lo diluye.' },
   { id: 'creatinina', codigo: 'A6' },
+  // Fase G6c: 9 tratamientos (J28). De base: la insulina basal y los fármacos de cada día; solo en «Horas»
+  // (por el dato, `tratamientosSoloEnHoras`): la insulina rápida, el glucagón de rescate y la glucosa oral e intravenosa.
+  'insulinaBasal', 'insulinaRapida', 'metformina',
+  { id: 'isglt2', codigo: 'G9', explicacion: 'Inhibidor del cotransportador de sodio y glucosa 2 del túbulo proximal (dapagliflozina, empagliflozina): aquí, la glucosa que sale por la orina.' },
+  'glp1', 'sulfonilurea', 'glucagonRescate', 'glucosaOral', 'glucosaIV',
 ]);
 
 /**
@@ -73,6 +80,15 @@ const importadas: (number | ImportacionRelacion)[] = [
   436, 494, 493, 437, 438, 439, 499, 440, 441, { n: 442, cambios: { umbral: 0.35 } }, 443, 444, 445, 446,
   // Estrés y corticoides
   447, 448, 449,
+  // Fase G6c: la comida de «Horas» (497 y 498, la misma que la 431 y la 404; J14) y los tratamientos (450–469, sin la
+  // 467, libre: J5). La 402 lleva ahora la 498 y la 463 (J4, J5) y la 419, la 466 (J5); la 461 no está en la 402 (S1).
+  497, 498,
+  450, 451, 452, 453,
+  454, 455, 456,
+  457, 458, 459, 464,
+  460, 461, 462,
+  463, 465,
+  466, 468, 469,
   // Reutilizadas
   41, 45,
   // G12 (G3c): con peso 1, la orina de la diuresis osmótica sigue a la glucosa que sale (el 0,6 es de la natremia).
@@ -97,6 +113,9 @@ export const parametros: ParametrosMotor = {
   amortiguacion: 0.15,
   paso: 0.005,
   horizonteDias: 0.45,
+  // Fase G6c: «Horas» = las horas que siguen a una comida, a un bolo, a una hipoglucemia o al primer tratamiento de una
+  // cetoacidosis, como la natremia y la insuficiencia cardíaca.
+  horizonteHoras: 0.2,
   tolerancia: 1e-6,
   maxIteraciones: 200000,
 };
@@ -113,6 +132,64 @@ export const avisos: AvisosTema = {
     texto: 'Es muy improbable que estas causas coincidan en un mismo paciente. Sirve para ver cómo interactúan los mecanismos, no como caso clínico.',
     minRaras: 2,
     minNoComunes: 3,
+  },
+  // Fase G6c (J15 de docs/glucemia/revision-g6-fable.md): hipoglucemia con un fármaco que la da, en dos grados.
+  // El segundo no es «grave»: grave es la que necesita ayuda de otra persona (42383405, 27766794).
+  hipoglucemia: {
+    glucemia: 'glucemia',
+    farmacos: ['insulinaBasal', 'insulinaRapida', 'sulfonilurea'],
+    dosisMinima: 0.15,
+    niveles: [
+      {
+        nivel: 'importante', umbral: -0.3, titulo: 'Hipoglucemia importante',
+        texto: 'Glucosa muy baja. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento, es una hipoglucemia grave: nada por boca, de lado, glucagón si lo lleva y 112. Con una sulfonilurea puede repetirse durante horas.',
+      },
+      {
+        nivel: 'hipoglucemia', umbral: -CORTE_MAPA, titulo: 'Hipoglucemia',
+        texto: 'Glucosa baja con un fármaco que la baja (insulina o sulfonilurea). Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. No se empieza ni se sigue el ejercicio hasta que se recupere. Con muchos años de diabetes o hipoglucemias repetidas, los síntomas pueden faltar.',
+      },
+    ],
+    fuentes: [
+      { pmid: '8447379', frase: 'Critical glucose counterregulatory systems are activated at glycemic thresholds of approximately 3.8 mmol/l (the level at which brain glucose uptake is first measurably reduced), well above the thresholds for symptoms of hypoglycemia (approximately 3.0 mmol/l)' },
+      { pmid: '41821607', frase: 'The general recommendation for hypoglycemia treatment is 15 grams (g) of simple carbohydrates, with re-check in 15 minutes.' },
+      { pmid: '12766131', frase: 'In insulin-deficient diabetes (exogenous) insulin levels do not decrease as glucose levels fall, and the combination of deficient glucagon and epinephrine responses causes defective glucose counterregulation.' },
+      { pmid: '23506375', frase: 'In T1DM and advanced T2DM, the third defense against hypoglycemia is increase in adrenomedullary sympathoadrenal epinephrine secretion, which is also compromised, causing the syndrome of defective glucose counterregulation.' },
+      { pmid: '15200348', frase: 'The major adverse effect of sulphonylureas is hypoglycaemia.' },
+      { pmid: '2645125', frase: 'If ruled in, the clinician should promptly start 10% intravenous glucose and plan to maintain it uninterruptedly for 1 or more days, with added glucagon, hydrocortisone, and diazoxide administration if necessary, until sustained hyperglycemia guarantees that all drug effects have worn off.' },
+      { pmid: '35775070', frase: 'For an unconscious patient, glucagon is preferred if the patient does not have intravenous (IV) access and dextrose can be used for patients with IV access.' },
+      { pmid: '42383405', frase: 'classified as level 1 (54-69 mg/dL), level 2 (<54 mg/dl), or level 3 (any hypoglycemic episode characterized by altered mental and/or physical functioning requiring assistance)' },
+      { pmid: '27766794', frase: 'severe hypoglycemia (SH), which is defined as a hypoglycemic episode requiring the assistance of another person to raise the patient\'s glucose level' },
+    ],
+  },
+  // Fase G6c (J16): cetosis con iSGLT2, cetoacidosis y euglucémica, con la lectura del mapa (un solo corte, 0,5).
+  cetonas: {
+    leer: (v) => mapaGlucosaCetonas({ glucemia: v.glucemia ?? 0, cetonas: v.cetonas ?? 0, bicarbonato: v.bicarbonato ?? 0 }),
+    isglt2: 'isglt2',
+    dosisMinima: 0.15,
+    textos: {
+      'cetosis-isglt2': {
+        titulo: 'Cetosis con un iSGLT2',
+        texto: 'Cetonas altas con un iSGLT2. Si además hay náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida, hay que medir las cetonas aunque la glucosa sea normal.',
+      },
+      cetoacidosis: {
+        titulo: 'Cetoacidosis',
+        texto: 'Cetoacidosis: cetonas muy altas y la sangre se acidifica. Es una urgencia; no es momento de ejercicio.',
+      },
+      euglucemica: {
+        titulo: 'Cetoacidosis sin la glucosa muy alta',
+        texto: 'Cetoacidosis sin la glucosa muy alta. Con un iSGLT2, o con poca insulina y sin comer, la glucosa no avisa: lo que manda son las cetonas. Es una urgencia.',
+      },
+    },
+    fuentes: [
+      { pmid: '26078479', frase: 'Patients with type 1 or type 2 diabetes who experience nausea, vomiting, or malaise or develop a metabolic acidosis in the setting of SGLT-2 inhibitor therapy should be promptly evaluated for the presence of urine and/or serum ketones.' },
+      { pmid: '42352947', frase: 'These drugs can cause this disorder through several mechanisms, including reduced insulin secretion and increased glucagon levels, leading to free fatty acid production, which generally occurs in the presence of some risk factors such as reduced dietary carbohydrates, intercurrent illnesses, surgical stress and alcohol consumption.' },
+      { pmid: '15887449', frase: 'A diagnosis of diabetic ketoacidosis requires the patient\'s plasma glucose concentration to be above 250 mg per dL (although it usually is much higher), the pH level to be less than 7.30, and the bicarbonate level to be 18 mEq per L or less.' },
+      { pmid: '42340294', frase: 'Diabetic ketoacidosis is a severe complication of diabetes mellitus resulting from profound absolute or relative insulin deficiency and counterregulatory hormone excess.' },
+      { pmid: '18184896', frase: 'A HCO(3) level of 18 mEq/l corresponded with betaOHB levels of 3.0 and 3.8 mmol/l in children and adults, respectively.' },
+      { pmid: '26078479', frase: 'The absence of significant hyperglycemia in these patients delayed recognition of the emergent nature of the problem by patients and providers.' },
+      { pmid: '28099783', frase: 'The US Food and Drug Administration recently warned that SGLT2 inhibitors may result in euglycemic ketoacidosis.' },
+      { pmid: '42882058', frase: 'clinicians should nonetheless consider ketoacidosis in exposed patients with anion-gap acidosis or ketosis even without hyperglycemia' },
+    ],
   },
   fueraDeRango: {
     etiqueta: 'tope de escala',
@@ -133,10 +210,12 @@ const base: Omit<Modelo, 'relaciones'> = {
   id: 'glucemia',
   nombre: 'Glucemia y diabetes',
   nodos,
-  casos,
+  casos: [...casos, ...casosTratamiento],
   parametros,
   avisos,
   frases: frasesGlucemia,
+  // Fase G6c: J1 (los tratamientos de base, en la partida) y J3 (la comida y el estrés agudo empiezan ahora).
+  horas: { desencadenantes: ['comida', 'estresAgudo'], tratamientosEnPartida: true },
 };
 
 export const glucemia: Modelo = { ...base, relaciones: aplicarAjustes(relacionesSinCalibrar, ajustes) };

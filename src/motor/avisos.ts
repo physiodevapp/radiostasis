@@ -1,5 +1,5 @@
 import { flecha, simular, type OpcionesSimulacion } from './motor';
-import type { AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, MotivoSesionNoIndicada, Nodo, Partida, PotasioAlto, PresionNoSube, Variantes } from './tipos';
+import type { AvisoCetonas, AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, Hipoglucemia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, MotivoSesionNoIndicada, Nodo, Partida, PotasioAlto, PresionNoSube, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
 export function frecuenciaDe(nodo: Nodo, valor: number): Frecuencia | undefined {
@@ -203,4 +203,34 @@ export function avisoPresionNoSube(reglas: AvisosTema, entradas: Estado, momento
   if (!a || momento !== 'durante' || !base || (entradas[a.sesion] ?? 0) < a.sesionMinima - 1e-9) return undefined;
   if ((valores[a.pas] ?? 0) - (base[a.pas] ?? 0) >= a.subidaMaxima) return undefined;
   return (valores[a.gc] ?? 0) < a.gastoMaximo ? a : undefined;
+}
+
+/**
+ * Fase G6c (J15 de docs/glucemia/revision-g6-fable.md): aviso de hipoglucemia,
+ * en dos grados («Hipoglucemia» e «Hipoglucemia importante», nunca «grave»: la
+ * grave es la que necesita ayuda de otra persona). Sale en cualquier escala con
+ * la glucemia desde el umbral de un nivel y un fármaco que la da (la insulina o
+ * la sulfonilurea) desde su dosis mínima.
+ */
+export function avisoHipoglucemia(reglas: AvisosTema, entradas: Estado, valores: Estado): Hipoglucemia['niveles'][number] | undefined {
+  const a = reglas.hipoglucemia;
+  if (!a || !a.farmacos.some((id) => (entradas[id] ?? 0) >= a.dosisMinima - 1e-9)) return undefined;
+  const g = valores[a.glucemia] ?? 0;
+  return a.niveles.find((n) => g <= n.umbral + 1e-9);
+}
+
+/**
+ * Fase G6c (J16): avisos de cetonas. La cetoacidosis (o la euglucémica, en su
+ * lugar) sale sola, en cualquier escala; la cetosis con iSGLT2, sin
+ * cetoacidosis y con el iSGLT2 desde su dosis mínima. La condición es la del
+ * indicador del tema (`leer`): el mapa y el aviso no pueden separarse.
+ */
+export function avisoCetonas(reglas: AvisosTema, entradas: Estado, valores: Estado): { tipo: AvisoCetonas; titulo: string; texto: string } | undefined {
+  const a = reglas.cetonas;
+  if (!a) return undefined;
+  const l = a.leer(valores);
+  const con = (tipo: AvisoCetonas) => ({ tipo, ...a.textos[tipo] });
+  if (l.cetoacidosis) return con(l.euglucemica ? 'euglucemica' : 'cetoacidosis');
+  if (l.cetosis && (entradas[a.isglt2] ?? 0) >= a.dosisMinima - 1e-9) return con('cetosis-isglt2');
+  return undefined;
 }

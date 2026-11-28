@@ -240,6 +240,14 @@ export interface Expectativa {
   avisoSesion?: MotivoSesionNoIndicada | 'no';
   /** Fase IC7b (X19): ¿tiene que salir el aviso «la presión no sube con el esfuerzo»? Sin él, no se comprueba. */
   avisoPresion?: boolean;
+  /**
+   * Fase G6c (J15 de docs/glucemia/revision-g6-fable.md): qué grado del aviso de
+   * hipoglucemia tiene que salir («no»: ninguno). Con una lista, cualquiera de
+   * ellos (el grado no se fija: el valor está en el borde). Sin él, no se comprueba.
+   */
+  avisoHipoglucemia?: NivelHipoglucemia | 'no' | NivelHipoglucemia[];
+  /** Fase G6c (J16): qué aviso de cetonas tiene que salir («no»: ninguno). Sin él, no se comprueba. */
+  avisoCetonas?: AvisoCetonas | 'no';
   /** Causas que cambian respecto al caso base («sin acceso al agua»). */
   ajustes?: Record<string, number>;
   /** Texto de la condición, tal como aparece en la tabla. */
@@ -359,6 +367,10 @@ export interface AvisosTema {
   sesionNoIndicada?: SesionNoIndicada;
   /** Fase IC7b: aviso de presión que no sube con el esfuerzo (X19). */
   presionNoSube?: PresionNoSube;
+  /** Fase G6c: aviso de hipoglucemia con un fármaco que la da, en dos grados (J15). */
+  hipoglucemia?: Hipoglucemia;
+  /** Fase G6c: avisos de cetonas: cetosis con iSGLT2, cetoacidosis y cetoacidosis euglucémica (J16). */
+  cetonas?: AvisosCetonas;
   fueraDeRango: {
     /** Texto del chip. */
     etiqueta: string;
@@ -496,6 +508,43 @@ export interface PresionNoSube {
   gastoMaximo: number;
   titulo: string;
   texto: string;
+  fuentes: Frase[];
+}
+
+/** Fase G6c (J15): grados del aviso de hipoglucemia. El segundo no se llama «grave»: grave es la que necesita ayuda de otra persona. */
+export type NivelHipoglucemia = 'hipoglucemia' | 'importante';
+
+/**
+ * Fase G6c (J15 de docs/glucemia/revision-g6-fable.md): aviso de hipoglucemia
+ * con un fármaco que la da. Sale con la glucemia desde el umbral de un nivel
+ * (el más bajo que se cumpla) y alguno de `farmacos` desde `dosisMinima`, en
+ * cualquier escala.
+ */
+export interface Hipoglucemia {
+  glucemia: string;
+  farmacos: string[];
+  dosisMinima: number;
+  /** De más grave a menos: vale el primero cuyo umbral alcanza la glucemia. */
+  niveles: { nivel: NivelHipoglucemia; umbral: number; titulo: string; texto: string }[];
+  fuentes: Frase[];
+}
+
+/** Fase G6c (J16): los avisos de cetonas. */
+export type AvisoCetonas = 'cetosis-isglt2' | 'cetoacidosis' | 'euglucemica';
+
+/**
+ * Fase G6c (J16 de docs/glucemia/revision-g6-fable.md): avisos de cetonas. No
+ * repiten la condición: `leer` es la lectura del indicador del tema (en la
+ * glucemia, `mapaGlucosaCetonas`), con un solo corte de «euglucémica» para el
+ * mapa y el aviso. La cetoacidosis sale sola; la euglucémica, en su lugar; la
+ * cetosis con iSGLT2 (precaución), sin cetoacidosis, con el iSGLT2 desde
+ * `dosisMinima`.
+ */
+export interface AvisosCetonas {
+  leer: (valores: Readonly<Record<string, number>>) => { cetosis: boolean; cetoacidosis: boolean; euglucemica: boolean };
+  isglt2: string;
+  dosisMinima: number;
+  textos: Record<AvisoCetonas, { titulo: string; texto: string }>;
   fuentes: Frase[];
 }
 

@@ -22,6 +22,8 @@ import { CETONAS_ACIDOSIS, CORTE_MAPA, LIMITE_MAPA, NOMBRE_ZONA, cercaDelLimite,
 const NOMBRE_ESCALA = { minutos: 'minutos', horas: 'horas', dias: 'días', estable: 'estado estable' } as const;
 const ESCALAS = ['minutos', 'dias', 'estable'] as const;
 const caso = (id: number) => m.casos.find((c) => c.id === id)!;
+/** Los casos 1–15 del modelo; los de tratamiento (16–44, G6c) están en tests/glucemia-tratamientos.test.ts. */
+const casosModelo = m.casos.filter((c) => c.id <= 15);
 const rel = (n: number) => m.relaciones.find((r) => r.n === n)!;
 const suma = (n: number) => rel(n) as RelacionSuma;
 
@@ -32,7 +34,7 @@ function valoresDe(s: Situacion, modelo: Modelo = m) {
 }
 
 /** Todas las filas de la tabla: [caso, fila]. */
-const filas = m.casos.flatMap((c) => c.esperado.map((e, i) => ({ c, e, i })));
+const filas = casosModelo.flatMap((c) => c.esperado.map((e, i) => ({ c, e, i })));
 
 describe('modelo de glucemia: datos', () => {
   it('tiene 7 causas, 16 mecanismos, 4 salidas y 6 valores de analítica (3 propios)', () => {
@@ -40,14 +42,15 @@ describe('modelo de glucemia: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 16, 4, 6]);
   });
 
-  it('tiene 61 relaciones: 6 reutilizadas (3 con asterisco) y 55 nuevas, 401–449, 492–496 y 499', () => {
+  it('tiene 82 relaciones: 6 reutilizadas (3 con asterisco), 55 nuevas del modelo (401–449, 492–496 y 499) y, desde la G6c, 21 de los tratamientos (450–469 sin la 467) y la comida de «Horas» (497 y 498)', () => {
     const ns = m.relaciones.map((r) => r.n);
-    expect(ns).toHaveLength(61);
+    expect(ns).toHaveLength(82);
     expect(ns.filter((n) => n < 400).sort((a, b) => a - b)).toEqual([9, 41, 45, 203, 209, 211]);
     const nuevas = [...Array.from({ length: 49 }, (_, i) => 401 + i), 492, 493, 494, 495, 496, 499];
-    expect(ns.filter((n) => n > 400).sort((a, b) => a - b)).toEqual(nuevas);
+    const tratamientos = [...Array.from({ length: 20 }, (_, i) => 450 + i).filter((n) => n !== 467), 497, 498];
+    expect(ns.filter((n) => n > 400).sort((a, b) => a - b)).toEqual([...nuevas, ...tratamientos].sort((a, b) => a - b));
     expect(m.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([203, 209, 211]);
-    expect(m.relaciones.filter((r) => r.tipo === 'modula').map((r) => r.n).sort((a, b) => a - b)).toEqual([402, 419, 434, 499]);
+    expect(m.relaciones.filter((r) => r.tipo === 'modula').map((r) => r.n).sort((a, b) => a - b)).toEqual([402, 419, 434, 456, 459, 460, 462, 464, 465, 499]);
     expect(m.relaciones.filter((r) => r.tipo === 'bloquea').map((r) => r.n).sort((a, b) => a - b)).toEqual([410, 493, 496]);
   });
 
@@ -63,7 +66,7 @@ describe('modelo de glucemia: datos', () => {
 
   it('las cetonas van de 0 a 1, como la glucosuria: no bajan de lo normal (G8)', () => {
     for (const id of ['cetonas', 'glucosuria']) expect(m.nodos.find((n) => n.id === id)!.rango, id).toEqual([0, 1]);
-    for (const c of m.casos) for (const e of ESCALAS) expect(simular(m, c.causas, e).valores.cetonas, `caso ${c.id} ${e}`).toBeGreaterThanOrEqual(0);
+    for (const c of casosModelo) for (const e of ESCALAS) expect(simular(m, c.causas, e).valores.cetonas, `caso ${c.id} ${e}`).toBeGreaterThanOrEqual(0);
   });
 
   it('la 499 (insulina ⊗ 439) solo actúa cuando falta insulina, y la 439 tiene dos tramos (G6)', () => {
@@ -103,7 +106,7 @@ describe('modelo de glucemia: datos', () => {
     expect(suma(41).tiempo).toBe('estable');
   });
 
-  it('la comida no hace nada fuera de «minutos»; el ayuno y los corticoides, nada en «minutos»; la enfermedad renal, solo en estado estable', () => {
+  it('la comida no hace nada en «días» ni en estado estable (en «horas», con la 497 y la 498, desde la G6c); el ayuno y los corticoides, nada en «minutos»; la enfermedad renal, solo en estado estable', () => {
     const quieto = (v: Record<string, number>, quien: string) => {
       for (const [id, x] of Object.entries(v)) if (m.nodos.find((n) => n.id === id)!.tipo !== 'causa') expect(Math.abs(x), `${quien}: ${id}`).toBeLessThan(1e-9);
     };
@@ -125,9 +128,9 @@ describe('modelo de glucemia: datos', () => {
     expect((rel(493) as RelacionBloquea).relaciones).not.toContain(436);
   });
 
-  it('sin célula β, la célula α no lee la glucosa (402 sobre la 403, 404, 405 y 411; C6) y la 419 solo modula la 416 y la 417 (C13 no entra)', () => {
-    expect((rel(402) as RelacionModula).relaciones).toEqual([403, 404, 405, 411]);
-    expect((rel(419) as RelacionModula).relaciones).toEqual([416, 417]);
+  it('sin célula β, la célula α no lee la glucosa (402 sobre la 403, 404, 405 y 411; C6) y la 419 modula la 416 y la 417 (C13 no entra); desde la G6c (J4, J5), la 402 también la 498 y la 463, y la 419 la 466; la 461 no (S1)', () => {
+    expect((rel(402) as RelacionModula).relaciones).toEqual([403, 404, 405, 411, 498, 463]);
+    expect((rel(419) as RelacionModula).relaciones).toEqual([416, 417, 466]);
     expect((rel(419) as RelacionModula).soloNegativo).toBe(true);
   });
 
@@ -192,7 +195,7 @@ describe('R15: dos relaciones sobre el mismo par (436 y 494, insulina → lipól
 
 describe('convergencia y banda de amortiguación (R8, C17)', () => {
   it('todos los casos convergen en sus escalas y en las tres de siempre', () => {
-    for (const c of m.casos)
+    for (const c of casosModelo)
       for (const e of new Set([...c.esperado.map((x) => x.escala), ...ESCALAS]))
         expect(simular(m, c.causas, e).convergido, `caso ${c.id} ${e}`).toBe(true);
   });
@@ -200,7 +203,7 @@ describe('convergencia y banda de amortiguación (R8, C17)', () => {
   it('banda de amortiguación: los 15 casos convergen en las tres escalas también con 0,1 y 0,2', () => {
     for (const amortiguacion of [0.1, 0.2]) {
       const otro = { ...m, parametros: { ...m.parametros, amortiguacion } };
-      for (const c of m.casos)
+      for (const c of casosModelo)
         for (const e of ESCALAS) expect(simular(otro, c.causas, e).convergido, `amortiguación ${amortiguacion}, caso ${c.id} ${e}`).toBe(true);
     }
   }, 60000);
@@ -208,7 +211,7 @@ describe('convergencia y banda de amortiguación (R8, C17)', () => {
   it('el estado estable no cambia con medio paso de integración, y «días» apenas', () => {
     const p = m.parametros;
     const medio = { ...m, parametros: { ...p, paso: p.paso / 2, maxIteraciones: p.maxIteraciones * 2 } };
-    for (const c of m.casos)
+    for (const c of casosModelo)
       for (const e of ['dias', 'estable'] as const) {
         const a = simular(m, c.causas, e).valores;
         const b = simular(medio, c.causas, e).valores;
@@ -218,7 +221,7 @@ describe('convergencia y banda de amortiguación (R8, C17)', () => {
 });
 
 describe('los casos de la glucemia (docs/glucemia/propuesta-modelo.md)', () => {
-  for (const c of m.casos) {
+  for (const c of casosModelo) {
     describe(`${c.id}. ${c.nombre}`, () => {
       for (const e of c.esperado) {
         const titulo = NOMBRE_ESCALA[e.escala];
@@ -284,7 +287,7 @@ describe('reglas con margen y comparaciones entre casos (R1–R14, C32)', () => 
   });
 
   it('la HbA1c solo se mueve en estado estable, y las cetonas no se mueven en «minutos» (regla 3 y 5)', () => {
-    for (const c of m.casos) {
+    for (const c of casosModelo) {
       for (const e of ['minutos', 'dias'] as const) expect(simular(m, c.causas, e).valores.hba1c, `caso ${c.id} ${e}`).toBe(0);
       expect(simular(m, c.causas, 'minutos').valores.cetonas, `caso ${c.id}`).toBe(0);
     }
@@ -372,7 +375,7 @@ describe('reglas de la revisión de la calibración (R16–R20, G26)', () => {
   });
 
   it('ninguna celda pendiente (G17: la glucogenólisis del caso 13, «= o ↑»)', () => {
-    for (const c of m.casos) for (const e of c.esperado) expect(e.pendientes, `caso ${c.id}`).toBeUndefined();
+    for (const c of casosModelo) for (const e of c.esperado) expect(e.pendientes, `caso ${c.id}`).toBeUndefined();
   });
 });
 
