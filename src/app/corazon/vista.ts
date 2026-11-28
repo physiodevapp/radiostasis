@@ -2,7 +2,7 @@ import { h, idUnico, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
 import {
-  AI, ALTO, ALVEOLOS, ANCHO, calcularDibujo, EDEMA_FOVEA, EDEMA_VISIBLE, f1, fasesLatido, PULMON, R_ALVEOLO, RUEDA_ACTIVA, tiraRitmo, TOBILLO, VI,
+  AI, ALTO, ALVEOLOS, ANCHO, calcularDibujo, CAJA_MOVIL, FRANJA_MOVIL, ROTULOS_FRANJA, EDEMA_FOVEA, EDEMA_VISIBLE, f1, fasesLatido, PULMON, R_ALVEOLO, RUEDA_ACTIVA, tiraRitmo, TOBILLO, VI,
   VIEWBOX_MOVIL, type DibujoCorazon, type Fotograma,
 } from './calculo';
 
@@ -91,9 +91,12 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const ARTERIAS = 'M600 64C640 64 650 60 690 60M600 64C640 64 650 110 690 110';
   const arteriaPared = s('path', { d: ARTERIAS, fill: 'none', stroke: BORDE });
   const arteriaLuz = s('path', { d: ARTERIAS, fill: 'none', stroke: LUZ });
-  const pierna = s('path', { fill: '#4A3A30', stroke: '#C9A27A', 'stroke-width': 1.4 });
-  const ondas = s('g', { stroke: '#8FA9BD', 'stroke-width': 1.4, fill: 'none' }, s('path', {}), s('path', {}));
-  const fovea = s('ellipse', { cy: 326, rx: 3.5, ry: 5, fill: '#2E241E', stroke: '#C9A27A', 'stroke-width': 1 });
+  const piernaId = `${id}-pierna`;
+  const pierna = s('path', { id: piernaId, fill: '#4A3A30', stroke: '#C9A27A', 'stroke-width': 1.4 });
+  const ondasId = `${id}-ondas`;
+  const ondas = s('g', { id: ondasId, stroke: '#8FA9BD', 'stroke-width': 1.4, fill: 'none' }, s('path', {}), s('path', {}));
+  const foveaId = `${id}-fovea`;
+  const fovea = s('ellipse', { id: foveaId, cy: 326, rx: 3.5, ry: 5, fill: '#2E241E', stroke: '#C9A27A', 'stroke-width': 1 });
   const tira = s('path', { fill: 'none', stroke: '#9FD3A8', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
 
   // --- Rótulos (subir y bajar nunca solo por color: siempre con su flecha) ---
@@ -130,22 +133,70 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     texto(98, 262, 'cz-tenue cz-diminuto', 'middle', 'corazón'),
     texto(98, 274, 'cz-tenue cz-diminuto', 'middle', 'derecho'),
   );
+  // --- Segunda franja del móvil (IC9): la circulación, debajo del recorte de arriba ---
+  const F = FRANJA_MOVIL;
+  const movAortaPared = s('path', { d: F.aorta, fill: 'none', stroke: BORDE, 'stroke-linejoin': 'round' });
+  const movAortaLuz = s('path', { d: F.aorta, fill: 'none', stroke: LUZ, 'stroke-width': 22, 'stroke-linejoin': 'round' });
+  const movAorta = [s('g', { class: 'cz-movil-solo' }, movAortaPared), s('g', { class: 'cz-movil-solo' }, movAortaLuz)];
+  const movArteriaPared = s('path', { d: F.arterias, fill: 'none', stroke: BORDE });
+  const movArteriaLuz = s('path', { d: F.arterias, fill: 'none', stroke: LUZ });
+  const movVenaBorde = s('path', { d: `${F.bajada}M${F.vena.slice(1)}`, fill: 'none', stroke: '#3E4C5C', 'stroke-linejoin': 'round' });
+  const movVenaLuz = s('path', { d: `${F.bajada}M${F.vena.slice(1)}`, fill: 'none', stroke: '#24323D', 'stroke-linejoin': 'round' });
+  const movYugular = s('rect', { x: F.yugular.x + 2, width: F.yugular.w - 4, rx: 4, fill: '#3E4C5C' });
+  const movTira = s('path', { fill: 'none', stroke: '#9FD3A8', 'stroke-width': 1.5, 'stroke-linejoin': 'round' });
+  const fGastoM = mono();
+  const fArteriasM = mono();
+  const fPresionM = mono();
+  const fRitmoM = mono();
+  const irregularM = s('tspan', {});
+  const fVenasM = mono();
+  const fTobillosM = mono();
+  const R = Object.fromEntries(ROTULOS_FRANJA.map((r) => [r.id, r]));
+  const rotuloM = (id: string, clase: string, ...hijos: (Node | string)[]) =>
+    s('text', { x: R[id].x, y: R[id].y, class: `cz-texto ${clase}`, 'text-anchor': R[id].ancla, style: `font-size: ${R[id].tam}px` }, ...hijos);
+  const enPierna = `translate(${F.pierna.dx} ${F.pierna.dy})`;
+  const { tejidos: TJ, derecho: CD, yugular: YG, tira: TR } = F;
+  const franjaMovil = s('g', { class: 'cz-movil-solo' },
+    // El fondo de la franja (el del escritorio acaba en ALTO).
+    s('rect', { x: CAJA_MOVIL.x, y: ALTO - 1, width: CAJA_MOVIL.w, height: CAJA_MOVIL.y + CAJA_MOVIL.h - ALTO + 1, fill: '#211A17' }),
+    movVenaBorde,
+    movVenaLuz,
+    movArteriaPared,
+    movArteriaLuz,
+    s('rect', { x: TJ.x, y: TJ.y, width: TJ.w, height: TJ.h, rx: 10, fill: '#2A1F1E', stroke: '#5A4A40', 'stroke-width': 1.4 }),
+    s('path', { d: `M${TJ.x + 10} ${TJ.y + 20}q8 -8 16 0t16 0t16 0t16 0M${TJ.x + 10} ${TJ.y + 44}q8 -8 16 0t16 0t16 0t16 0`, fill: 'none', stroke: '#8E5A50', 'stroke-width': 2 }),
+    s('use', { href: `#${piernaId}`, transform: enPierna }),
+    s('use', { href: `#${ondasId}`, transform: enPierna }),
+    s('use', { href: `#${foveaId}`, transform: enPierna }),
+    s('rect', { x: CD.x, y: CD.y, width: CD.w, height: CD.h, rx: 14, fill: '#2E2420', stroke: '#5A4A40', 'stroke-width': 1.5 }),
+    s('path', { d: `M${CD.x + CD.w} ${YG.y + YG.h - 18}H${YG.x}`, stroke: '#3E4C5C', 'stroke-width': 6 }),
+    s('rect', { x: YG.x, y: YG.y, width: YG.w, height: YG.h, rx: 6, fill: '#1A1613', stroke: '#5A6B7C', 'stroke-width': 1.4 }),
+    movYugular,
+    s('line', { x1: YG.x - 4, y1: YG.y + YG.h - 34, x2: YG.x + YG.w + 4, y2: YG.y + YG.h - 34, stroke: CREMA, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.8 }),
+    s('rect', { x: TR.x, y: TR.y, width: TR.w, height: TR.h, rx: 6, fill: '#1A1613', stroke: '#3A342E' }),
+    movTira,
+    rotuloM('gasto', 'cz-mov', 'Gasto ', fGastoM),
+    rotuloM('gastoSub', 'cz-tenue', 'lo que sale por la válvula'),
+    rotuloM('arterias', 'cz-mov', 'Arterias ', fArteriasM),
+    rotuloM('presion', 'cz-tenue', 'presión ', fPresionM),
+    rotuloM('tejidos', 'cz-tenue', 'tejidos'),
+    rotuloM('ritmo', '', 'Ritmo ', fRitmoM, irregularM),
+    rotuloM('venas', 'cz-mov', 'Venas ', fVenasM),
+    rotuloM('yugular', 'cz-tenue', 'yugular'),
+    rotuloM('derecho1', 'cz-tenue', 'corazón'),
+    rotuloM('derecho2', 'cz-tenue', 'derecho'),
+    rotuloM('tobillos', 'cz-mov', 'Tobillos ', fTobillosM),
+  );
   const fPulmonM = mono();
   const fAuriculaM = mono();
   const estadoAuriculaM = texto(AI.cx + 40, 68, 'cz-mov cz-tenue cz-mov-chico');
   const fTamanoM = mono();
   const fVaciadoM = mono();
-  const fEdemaM = mono();
-  const chipEdema = s('g', {},
-    s('rect', { x: 356, y: 300, width: 92, height: 30, rx: 15, fill: '#3A342E' }),
-    texto(402, 321, 'cz-mov cz-chip', 'middle', 'edemas ', fEdemaM),
-  );
   const rotulosMov = s('g', { class: 'cz-movil-solo' },
     texto(18, 44, 'cz-mov', 'start', 'Pulmón ', fPulmonM),
     texto(AI.cx + 40, 46, 'cz-mov', 'start', 'Aurícula ', fAuriculaM),
     estadoAuriculaM,
     texto(150, 362, 'cz-mov', 'start', 'Ventrículo ', fTamanoM, ' · vacía ', fVaciadoM),
-    chipEdema,
   );
 
   const soloEscritorio = s('g', { class: 'cz-esc' },
@@ -183,7 +234,9 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     ...alveolos.map((a) => a.g),
     venaPulmonar,
     mitral,
+    movAorta[0],
     aortaPared,
+    movAorta[1],
     aortaLuz,
     auricula,
     s('circle', { cx: AI.cx, cy: AI.cy, r: AI.r, fill: 'none', stroke: CREMA, 'stroke-width': 1.2, 'stroke-dasharray': '5 4', opacity: 0.7 }),
@@ -193,6 +246,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     soloEscritorio2,
     rotulosEsc,
     rotulosMov,
+    franjaMovil,
   );
 
   // --- Botones: «Cómo leerla» y pausa (como en la natremia) ---
@@ -275,15 +329,14 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     aplicarPausa();
   });
 
-  // Móvil: el dibujo se recorta a pulmón, aurícula, ventrículo, válvula y el arranque de la aorta (decisión 5).
+  // Móvil: arriba, el recorte de la decisión 5; debajo, la franja de la circulación (IC9).
   const ver = (el: Element, si: boolean) => el.setAttribute('display', si ? 'inline' : 'none');
   const ajustarCaja = () => {
     const movil = MOVIL.matches;
     svg.setAttribute('viewBox', movil ? VIEWBOX_MOVIL : `0 0 ${ANCHO} ${ALTO}`);
     raiz.classList.toggle('cz-movil', movil);
     for (const g of [soloEscritorio, soloEscritorio2, rotulosEsc]) ver(g, !movil);
-    ver(rotulosMov, movil);
-    if (ultimo) ver(chipEdema, movil && ultimo.edema > EDEMA_VISIBLE);
+    for (const g of [rotulosMov, franjaMovil, ...movAorta]) ver(g, movil);
   };
   ajustarCaja();
   MOVIL.addEventListener('change', ajustarCaja);
@@ -307,9 +360,11 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       const d = calcularDibujo(valores, ctx.entradas, ctx.escala, !!ctx.causasOcultas);
       ultimo = d;
       // Venas, yugular y tobillos.
-      for (const [el, w] of [[venaBorde, d.luzVena + 6], [venaLuz, d.luzVena], [bajadaBorde, d.luzVena + 6], [bajadaLuz, d.luzVena]] as const) el.setAttribute('stroke-width', String(w));
+      for (const [el, w] of [[venaBorde, d.luzVena + 6], [venaLuz, d.luzVena], [bajadaBorde, d.luzVena + 6], [bajadaLuz, d.luzVena], [movVenaBorde, d.luzVena + 6], [movVenaLuz, d.luzVena]] as const) el.setAttribute('stroke-width', String(w));
       yugular.setAttribute('y', String(f1(286 - d.yugular)));
       yugular.setAttribute('height', String(d.yugular));
+      movYugular.setAttribute('y', String(f1(YG.y + YG.h - d.yugular)));
+      movYugular.setAttribute('height', String(d.yugular));
       // Pulmón.
       for (const a of alveolos) {
         const alto = f1(2 * R_ALVEOLO * d.liquido);
@@ -328,6 +383,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       aortaPared.setAttribute('d', aorta);
       aortaPared.setAttribute('stroke-width', String(f1(24 + 2 * d.paredAorta)));
       aortaLuz.setAttribute('d', aorta);
+      movAortaPared.setAttribute('stroke-width', String(f1(24 + 2 * d.paredAorta)));
       // Aurícula.
       contornoA.setAttribute('d', d.contornoA);
       contornoA.setAttribute('fill', d.tensa ? '#7A2A2A' : '#5E2526');
@@ -352,6 +408,8 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       // Arterias y pierna.
       arteriaPared.setAttribute('stroke-width', String(f1(d.calibreArt + 4)));
       arteriaLuz.setAttribute('stroke-width', String(d.calibreArt));
+      movArteriaPared.setAttribute('stroke-width', String(f1(d.calibreArt + 4)));
+      movArteriaLuz.setAttribute('stroke-width', String(d.calibreArt));
       const b = f1(12 * d.edema);
       pierna.setAttribute('d', `M708 196H748V292C748 ${300 + b} ${756 + b} 312 ${760 + b} 326C${764 + b} 340 754 350 720 350H${688 - b}C${674 - b} 350 ${672 - b} 336 ${f1(690 - b * 0.6)} 326C${704 - b} 316 ${706 - b} ${302 + b} 708 292Z`);
       ver(ondas, d.edema > EDEMA_VISIBLE);
@@ -362,6 +420,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       ver(fovea, d.edema > EDEMA_FOVEA);
       fovea.setAttribute('cx', String(f1(752 + b)));
       tira.setAttribute('d', tiraRitmo(d, 438, 322, 208));
+      movTira.setAttribute('d', tiraRitmo(d, TR.x + 5, TR.y + 28, TR.w - 10));
       // Rótulos.
       const pulmon = d.liquido > 0 ? d.f.pll : '=';
       fPulmon.textContent = pulmon;
@@ -386,9 +445,15 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       fPresion.textContent = d.f.pam;
       fVenas.textContent = d.f.pv;
       fTobillos.textContent = d.edema > EDEMA_VISIBLE ? d.f.vec : '=';
-      fEdemaM.textContent = d.f.vec;
       fRitmo.textContent = d.f.fc;
       irregular.textContent = d.conFA ? ' · irregular' : '';
+      fGastoM.textContent = d.f.gc;
+      fArteriasM.textContent = d.f.rvp;
+      fPresionM.textContent = d.f.pam;
+      fVenasM.textContent = d.f.pv;
+      fTobillosM.textContent = fTobillos.textContent;
+      fRitmoM.textContent = d.f.fc;
+      irregularM.textContent = irregular.textContent;
       ajustarCaja();
       svg.setAttribute('aria-label', d.descripcion);
       vista.resumen = `ventrículo ${d.f.precarga} · llenado ${d.f.pll} · gasto ${d.f.gc}`;

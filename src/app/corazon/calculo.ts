@@ -16,8 +16,69 @@ import { cercaDelLimite, CORTE_PERFIL, LIMITE_PERFIL, NOMBRE_PERFIL, perfilHemod
 
 export const ANCHO = 800;
 export const ALTO = 380;
-/** Recorte del móvil: pulmón, aurícula, ventrículo, válvula y el arranque de la aorta (decisión 5). */
-export const VIEWBOX_MOVIL = '8 20 452 352';
+/**
+ * Móvil (IC9): arriba, el recorte de la decisión 5 (pulmón, aurícula, ventrículo,
+ * válvula y el arranque de la aorta, x 8–460 e y 20–372); debajo, una segunda
+ * franja solo del móvil con la circulación (`FRANJA_MOVIL`). Así se ve todo lo
+ * que se ve en el escritorio sin encoger los rótulos.
+ */
+export const VIEWBOX_MOVIL = '8 20 452 652';
+export const CAJA_MOVIL = { x: 8, y: 20, w: 452, h: 652 };
+
+/**
+ * Segunda franja del móvil (IC9), en coordenadas del mismo viewBox, debajo del
+ * recorte de arriba (desde y 384). La aorta baja por el borde derecho y entra en
+ * la franja; de ahí, las arterias a los tejidos (izquierda), la vena a la pierna,
+ * y la vuelta por abajo hasta el corazón derecho y la yugular (derecha). En medio,
+ * la tira de ritmo. La pierna es la del escritorio desplazada (`pierna`).
+ */
+export const FRANJA_MOVIL = {
+  /** Aorta: baja por x 446 desde la del recorte (y 64) y gira a la izquierda en y 412 hasta x 250. */
+  aorta: 'M446 64V396Q446 412 430 412H250',
+  arterias: 'M256 412C200 412 180 404 120 404M256 412C200 412 180 448 120 448',
+  tejidos: { x: 36, y: 394, w: 84, h: 66 },
+  /** Desplazamiento de la pierna del escritorio (su borde de arriba, x 708–748 e y 196, queda en x 58–98 e y 500). */
+  pierna: { dx: -650, dy: 304 },
+  bajada: 'M78 460V502',
+  vena: 'M112 648H346V598',
+  derecho: { x: 312, y: 540, w: 68, h: 58 },
+  yugular: { x: 424, y: 500, w: 16, h: 92 },
+  tira: { x: 136, y: 552, w: 164, h: 44 },
+};
+
+/**
+ * Rótulos de la franja del móvil (IC9): posición, letra y el texto más largo que
+ * pueden llevar. El test comprueba que caben en el viewBox y no se pisan.
+ */
+export interface RotuloMovil {
+  id: string;
+  x: number;
+  y: number;
+  tam: number;
+  ancla: 'start' | 'middle' | 'end';
+  /** El texto más largo posible (con «↑↑» y « · irregular»). */
+  largo: string;
+}
+export const ROTULOS_FRANJA: RotuloMovil[] = [
+  { id: 'gasto', x: 452, y: 452, tam: 20, ancla: 'end', largo: 'Gasto ↓↓' },
+  { id: 'gastoSub', x: 452, y: 472, tam: 15, ancla: 'end', largo: 'lo que sale por la válvula' },
+  { id: 'arterias', x: 136, y: 496, tam: 20, ancla: 'start', largo: 'Arterias ↑↑' },
+  { id: 'presion', x: 136, y: 516, tam: 16, ancla: 'start', largo: 'presión ↑↑' },
+  { id: 'tejidos', x: 78, y: 480, tam: 15, ancla: 'middle', largo: 'tejidos' },
+  { id: 'ritmo', x: 136, y: 544, tam: 18, ancla: 'start', largo: 'Ritmo ↑↑ · irregular' },
+  { id: 'venas', x: 414, y: 524, tam: 20, ancla: 'end', largo: 'Venas ↑↑' },
+  { id: 'yugular', x: 452, y: 614, tam: 15, ancla: 'end', largo: 'yugular' },
+  { id: 'derecho1', x: 346, y: 566, tam: 13, ancla: 'middle', largo: 'corazón' },
+  { id: 'derecho2', x: 346, y: 582, tam: 13, ancla: 'middle', largo: 'derecho' },
+  { id: 'tobillos', x: 136, y: 628, tam: 20, ancla: 'start', largo: 'Tobillos ↑↑' },
+];
+
+/** Caja aproximada de un rótulo (ancho medio de un carácter, 0,55 de la letra). */
+export function cajaRotulo(r: RotuloMovil) {
+  const w = r.largo.length * r.tam * 0.55;
+  const x = r.ancla === 'start' ? r.x : r.ancla === 'end' ? r.x - w : r.x - w / 2;
+  return { x, y: r.y - r.tam * 0.8, w, h: r.tam };
+}
 
 /** Limita x al intervalo [a, b] (por defecto, de −1 a +1). Un valor que no es un número cuenta como 0. */
 export const recorte = (x: number | undefined, a = -1, b = 1) => (Number.isFinite(x) ? Math.max(a, Math.min(b, x as number)) : 0);
@@ -342,4 +403,27 @@ export function agruparEstela<T extends { x: number; y: number; letra: string }>
     } else grupos.push({ x: e.x, y: e.y, letras: [e.letra], actual });
   });
   return grupos;
+}
+
+/** Nombre de cada escala en la leyenda del perfil (IC9). */
+export const NOMBRE_ESCALA: Record<Escala, string> = { minutos: 'Minutos', horas: 'Horas', dias: 'Días', estable: 'Estado estable' };
+
+/**
+ * Leyenda corta bajo el plano del perfil (IC9; TEXTOS PROVISIONALES para Fable 5.2):
+ * la cruz de lo normal, las letras de la estela que salen (en su orden), el
+ * punto lleno (la escala elegida) y, si dos o más puntos coinciden y se funden
+ * («M·D»), cuáles.
+ */
+export function leyendaPerfil(grupos: { letras: string[]; actual: boolean }[], escala: Escala): { marca: string; texto: string }[] {
+  const porLetra = Object.fromEntries(Object.entries(LETRA_ESCALA).map(([e, l]) => [l, e as Escala]));
+  const actual = LETRA_ESCALA[escala];
+  const items: { marca: string; texto: string }[] = [{ marca: '+', texto: 'normal' }];
+  for (const g of grupos) for (const l of g.letras) if (l !== actual) items.push({ marca: l, texto: NOMBRE_ESCALA[porLetra[l]] });
+  items.push({ marca: '●', texto: `${NOMBRE_ESCALA[escala]} (la escala elegida)` });
+  for (const g of grupos) {
+    if (g.letras.length < 2) continue;
+    const nombres = g.letras.map((l) => NOMBRE_ESCALA[porLetra[l]].toLowerCase());
+    items.push({ marca: g.letras.join('·'), texto: `${nombres.slice(0, -1).join(', ')} y ${nombres[nombres.length - 1]} en el mismo sitio` });
+  }
+  return items;
 }

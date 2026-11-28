@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparEstela, calcularDibujo, fasesLatido, leerPerfil, tiraRitmo, VI } from '../src/app/corazon/calculo';
+import { agruparEstela, CAJA_MOVIL, cajaRotulo, calcularDibujo, FRANJA_MOVIL, fasesLatido, leerPerfil, leyendaPerfil, ROTULOS_FRANJA, tiraRitmo, VI, VIEWBOX_MOVIL } from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
 import type { Escala } from '../src/motor/tipos';
 import { insuficienciaCardiaca as m } from '../src/temas/insuficiencia-cardiaca';
@@ -261,5 +261,79 @@ describe('revisión de Fable 5.2 de los textos de la IC5 (P1–P3, P7 y P8)', ()
       ...fi.apartados.map((a) => a.texto), fi.aviso ?? '',
     ];
     for (const t of textos) expect(t).not.toMatch(/\bfase IC\d/);
+  });
+});
+
+describe('IC9: el móvil enseña toda la vista', () => {
+  const dentro = (c: { x: number; y: number; w: number; h: number }) => {
+    expect(c.x).toBeGreaterThanOrEqual(CAJA_MOVIL.x);
+    expect(c.y).toBeGreaterThanOrEqual(CAJA_MOVIL.y);
+    expect(c.x + c.w).toBeLessThanOrEqual(CAJA_MOVIL.x + CAJA_MOVIL.w);
+    expect(c.y + c.h).toBeLessThanOrEqual(CAJA_MOVIL.y + CAJA_MOVIL.h);
+  };
+  const pisa = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
+    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
+  it('el viewBox del móvil conserva el recorte de arriba y añade la franja debajo', () => {
+    expect(VIEWBOX_MOVIL).toBe(`${CAJA_MOVIL.x} ${CAJA_MOVIL.y} ${CAJA_MOVIL.w} ${CAJA_MOVIL.h}`);
+    expect([CAJA_MOVIL.x, CAJA_MOVIL.y, CAJA_MOVIL.w]).toEqual([8, 20, 452]);
+    expect(CAJA_MOVIL.y + CAJA_MOVIL.h).toBeGreaterThan(372 + 250);
+  });
+
+  it('los elementos de la franja caben en el viewBox y no suben al recorte de arriba (y < 384)', () => {
+    const { tejidos, derecho, yugular, tira, pierna } = FRANJA_MOVIL;
+    for (const c of [tejidos, derecho, yugular, tira]) {
+      dentro(c);
+      expect(c.y).toBeGreaterThanOrEqual(384);
+    }
+    // La pierna del escritorio (x 662–772 con el edema a tope, y 196–350), desplazada.
+    dentro({ x: 662 + pierna.dx, y: 196 + pierna.dy, w: 110, h: 154 });
+  });
+
+  it('los rótulos de la franja son grandes (desde 13 px), caben y no se pisan entre sí ni con las cajas', () => {
+    const cajas = ROTULOS_FRANJA.map(cajaRotulo);
+    cajas.forEach(dentro);
+    for (const r of ROTULOS_FRANJA) expect(r.tam).toBeGreaterThanOrEqual(r.id.startsWith('derecho') ? 13 : 15);
+    for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) expect(pisa(cajas[i], cajas[j]), `${ROTULOS_FRANJA[i].id} y ${ROTULOS_FRANJA[j].id}`).toBe(false);
+    const { tira, yugular, tejidos } = FRANJA_MOVIL;
+    for (const [i, r] of ROTULOS_FRANJA.entries()) {
+      if (r.id.startsWith('derecho')) continue;
+      for (const c of [tira, yugular, tejidos]) expect(pisa(cajas[i], c), `${r.id}`).toBe(false);
+    }
+  });
+
+  it('Y1: los rótulos de la franja no nombran ninguna causa', () => {
+    for (const r of ROTULOS_FRANJA) expect(r.largo).not.toMatch(/fibril|estrech|estenosis|sal\b|infarto/i);
+  });
+});
+
+describe('IC9: leyenda del plano del perfil', () => {
+  const textos = (l: { marca: string; texto: string }[]) => l.map((i) => `${i.marca} ${i.texto}`);
+
+  it('sin estela: la cruz y el punto lleno', () => {
+    expect(textos(leyendaPerfil([], 'minutos'))).toEqual(['+ normal', '● Minutos (la escala elegida)']);
+  });
+
+  it('solo las letras que salen, en su orden', () => {
+    const g = [{ letras: ['M'], actual: false }, { letras: ['D'], actual: false }, { letras: ['E'], actual: true }];
+    expect(textos(leyendaPerfil(g, 'estable'))).toEqual(['+ normal', 'M Minutos', 'D Días', '● Estado estable (la escala elegida)']);
+  });
+
+  it('«M·D»: explica que coinciden', () => {
+    const g = [{ letras: ['M', 'D'], actual: false }, { letras: ['E'], actual: true }];
+    expect(textos(leyendaPerfil(g, 'estable')).at(-1)).toBe('M·D minutos y días en el mismo sitio');
+  });
+
+  it('«M·D·E» con el punto actual: la letra de la escala elegida no se repite', () => {
+    const g = [{ letras: ['M', 'D', 'E'], actual: true }];
+    expect(textos(leyendaPerfil(g, 'estable'))).toEqual([
+      '+ normal', 'M Minutos', 'D Días', '● Estado estable (la escala elegida)', 'M·D·E minutos, días y estado estable en el mismo sitio',
+    ]);
+  });
+
+  it('la ficha del perfil explica la cruz y «M·D»', () => {
+    const texto = vista.textos.fichaIndicador!.apartados.map((a) => a.texto).join(' ');
+    expect(texto).toMatch(/cruz «\+» es lo normal/);
+    expect(texto).toMatch(/«M·D»/);
   });
 });

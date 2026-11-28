@@ -4,7 +4,7 @@ import { h, idUnico, s } from '../dom';
 import { enPalabras } from '../formato';
 import { MOVIL } from '../hoja';
 import type { IndicadorPrincipal } from '../vista-central';
-import { agruparEstela, CORTE_PERFIL, f1, LETRA_ESCALA, LIMITE_PERFIL, leerPerfil, PLANO, px, py } from './calculo';
+import { agruparEstela, CORTE_PERFIL, f1, LETRA_ESCALA, LIMITE_PERFIL, leerPerfil, leyendaPerfil, PLANO, px, py } from './calculo';
 
 /**
  * Indicador principal de la insuficiencia cardíaca (fase IC5, decisión 3 de
@@ -106,10 +106,16 @@ export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorP
   const nombreCabecera = h('span', { class: 'cz-cabecera-nombre' });
   const cercaCabecera = h('span', { class: 'cz-cabecera-cerca' });
   const etiquetaCabecera = h('button', { type: 'button', class: 'cz-cabecera-perfil' }, nombreCabecera, cercaCabecera);
+  // IC9: leyenda corta bajo el plano (la cruz, las letras de la estela y el punto lleno), en HTML: crece con la letra.
+  const leyenda = h('p', { class: 'cz-perfil-leyenda' });
+  const ponerLeyenda = (grupos: { letras: string[]; actual: boolean }[], escala: Escala) =>
+    leyenda.replaceChildren(...leyendaPerfil(grupos, escala).map((i) =>
+      h('span', { class: 'cz-leyenda-item' }, h('span', { class: `cz-leyenda-marca${i.marca === '+' ? ' cz-leyenda-cruz' : i.marca === '●' ? ' cz-leyenda-punto' : ''}`, 'aria-hidden': 'true' }, i.marca === '●' ? '' : i.marca), ` ${i.texto}`)));
   const raiz = h('div', { class: 'dial dial-perfil' },
     h('p', { class: 'cz-perfil-titulo' }, 'Perfil hemodinámico'),
     etiqueta,
     botonPlano,
+    leyenda,
     h('div', { class: 'dial-leyenda' }, botonCong, botonPerf),
   );
 
@@ -160,12 +166,14 @@ export function crearIndicadorPerfil(alAbrir?: (id: string) => void): IndicadorP
       if (lista.length < 2) {
         estela.setAttribute('d', '');
         huecos.replaceChildren();
+        ponerLeyenda([], escala);
         return;
       }
       estela.setAttribute('d', lista.map((e, i) => `${i ? 'L' : 'M'}${e.x} ${e.y}`).join(''));
       const movil = MOVIL.matches;
       const radio = movil ? 7 : 5.5;
       const grupos = agruparEstela(lista, radio, movil ? 15 : 8);
+      ponerLeyenda(grupos, escala);
       huecos.replaceChildren(...grupos.filter((g) => !g.actual || g.letras.length > 1).map((g) => {
         const texto = g.letras.join('·');
         if (g.actual) {

@@ -36,7 +36,8 @@ export const textos: TextosTema = {
   comoLeer:
     'El ventrículo izquierdo, en corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. ' +
     'La presión de llenado se ve en la aurícula, que se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. El chorro de la válvula aórtica: su largo es el gasto; su ancho, lo que abre la válvula. ' +
-    'En la pantalla ancha se ven además las arterias (su calibre es la resistencia), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, todo se lee igual sin el latido.',
+    // IC9: el móvil enseña ya la circulación en una segunda franja (TEXTO PROVISIONAL para Fable 5.2).
+    'Desde la aorta, el gasto llega a las arterias (su calibre es la resistencia) y a los tejidos; la sangre vuelve por las venas, con la columna de la yugular (la presión venosa) y los tobillos (los edemas), y la tira de ritmo enseña la frecuencia. En el móvil, todo esto va en una segunda franja, debajo del corazón. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, todo se lee igual sin el latido.',
   notaVista: {
     titular: 'Grande no es lo mismo que congestionado.',
     texto: 'El tamaño del ventrículo es su volumen; la congestión es su presión. Un ventrículo rígido puede tener la presión alta sin ser grande (casos 5 y 6). Las flechas son cualitativas: no son cifras de la ecografía ni de un catéter.',
@@ -72,7 +73,8 @@ export const textos: TextosTema = {
     terminos: ['perfil hemodinámico'],
     apartados: [
       { titulo: 'Qué es', texto: 'Una forma de ordenar la insuficiencia cardíaca con dos preguntas. ¿Hay congestión? Húmedo o seco. ¿Llega bastante sangre a los tejidos? Caliente o frío. Salen cuatro perfiles.' },
-      { titulo: 'Cómo se lee aquí', texto: 'El punto va a la derecha cuando sube la presión de llenado y hacia abajo cuando cae el gasto. «Húmedo» empieza donde la presión de llenado pasa a «↑»; «frío», donde el gasto pasa a «↓». En la franja rayada el punto está junto a un corte y la etiqueta añade «cerca de…». Las letras M y D marcan dónde estaba el punto, con las mismas causas, en minutos y en días.' },
+      { titulo: 'Cómo se lee aquí', texto: 'El punto va a la derecha cuando sube la presión de llenado y hacia abajo cuando cae el gasto. «Húmedo» empieza donde la presión de llenado pasa a «↑»; «frío», donde el gasto pasa a «↓». En la franja rayada el punto está junto a un corte y la etiqueta añade «cerca de…». La cruz «+» es lo normal. Las letras M y D marcan dónde estaba el punto, con las mismas causas, en minutos y en días; el punto lleno es la escala elegida. Si dos coinciden, se funden en una sola marca: «M·D» quiere decir que en minutos y en días el punto estaba en el mismo sitio. La leyenda bajo el plano dice qué letras salen.' },
+      // IC9: la cruz, el punto lleno, «M·D» y la leyenda (TEXTO PROVISIONAL para Fable 5.2).
       { titulo: 'En la clínica', texto: 'No se mide con un catéter: se estima explorando al paciente, buscando signos de congestión y de poca perfusión.' },
     ],
     tituloEnlaces: 'Se lee con',

@@ -21,7 +21,7 @@
 2. **La presión de llenado vive en la aurícula y el pulmón.** La aurícula es un círculo propio, unido al ventrículo por la mitral: su radio, el grosor de su contorno y el color del contorno (ámbar desde 0,15, con el rótulo «tensa») siguen a la presión de llenado; un círculo punteado marca su tamaño normal. A su izquierda, el pulmón con nueve alvéolos que se llenan de líquido desde el corte de 0,15 (el mismo que el perfil). Así el caso 5 enseña un ventrículo algo pequeño de pared gruesa con la aurícula tensa y el pulmón mojado, y el 13 un ventrículo algo lleno con la aurícula normal y el pulmón seco.
 3. **El perfil es un plano de cuatro cuadrantes con la etiqueta fuera del dibujo.** Ejes congestión (presión de llenado) → y perfusión (gasto) ↑, con los cortes de `perfil.ts`. La etiqueta del cuadrante, grande y en HTML (crece con la letra del navegador). **Franja de límite de ±0,03**, rayada en el plano: dentro, la etiqueta añade «cerca de frío», «cerca de húmedo», «cerca de caliente» o «cerca de seco». Con 0,03 caen dentro justo los casos dudosos: el 8 (gasto −0,12, «cerca de frío»), el 15 (presión de llenado 0,12, «cerca de húmedo») y la sal muy baja (gasto −0,17, «cerca de caliente»); el 6 (−0,19) queda fuera. **Además del cuadrante enseña**: cuánto húmedo (el eje lleva las bandas de la flecha «=», «↑», «↑↑», con una línea fina en 0,5), la cruz de lo normal en el origen, la **estela** de minutos → días → estado estable con las mismas causas (puntos huecos M y D, punto lleno en la escala elegida) y una muesca «›» si el punto se sale del plano.
 4. **Fibrilación auricular: forma, no solo movimiento.** Con la rueda desde 0,15 la aurícula no se contrae: su contorno pasa a ser **dentado** (ondulación fina de amplitud 1,2 + 1,8 · rueda, dibujada en el trazado) y tiembla (desplazamiento de menos de 1 px cada 0,17 s). El rótulo dice «fibrila: no se contrae». El latido del ventrículo se hace **irregular** (seis latidos por ciclo con intervalos 0,7–1,4 veces el periodo). Y una **tira de ritmo** estática, bajo la aorta, enseña el ritmo sin animación: regular y con onda P sin fibrilación; con ella, sin onda P, línea de base temblorosa e intervalos desiguales, y el rótulo «Ritmo ↑↑ · irregular». Con la pausa o con `prefers-reduced-motion` quedan el contorno dentado, la tira y el rótulo. El temblor es pequeño y rápido para no cansar.
-5. **Venas y tobillos en el móvil: no caben.** En escritorio la vista es un circuito: pulmón → aurícula → ventrículo → válvula → aorta y arterias → tejidos → pierna (edema de los tobillos) → venas → corazón derecho resumido (un bloque sin detalle) con la **columna de la yugular** (presión venosa; la clínica la mira así). En el móvil la vista se recorta (viewBox `8 20 452 352`) a pulmón, aurícula, ventrículo, válvula y el arranque de la aorta, como pide el encargo; las venas y los tobillos se quedan en la lista de salidas que va junto al perfil, y un chip «edemas ↑» en la esquina inferior derecha de la vista sale con el edema (> 0,05).
+5. **Venas y tobillos en el móvil: no caben.** *(Corregida en la IC9: ver «Correcciones de la IC9»; desde entonces el móvil lo enseña todo en una segunda franja.)* En escritorio la vista es un circuito: pulmón → aurícula → ventrículo → válvula → aorta y arterias → tejidos → pierna (edema de los tobillos) → venas → corazón derecho resumido (un bloque sin detalle) con la **columna de la yugular** (presión venosa; la clínica la mira así). En el móvil la vista se recorta (viewBox `8 20 452 352`) a pulmón, aurícula, ventrículo, válvula y el arranque de la aorta, como pide el encargo; las venas y los tobillos se quedan en la lista de salidas que va junto al perfil, y un chip «edemas ↑» en la esquina inferior derecha de la vista sale con el edema (> 0,05).
 
 ### Otras decisiones
 
@@ -75,7 +75,7 @@ Centro (298, 258), girado 24° (la punta abajo a la izquierda, la base arriba a 
 | Tejidos | Ninguno | Caja (690, 44) 76 × 84 con capilares | — |
 | Rótulos | `gc`, `rvp`, `pam` | «Gasto ↓↓» (454, 30) y «lo que sale por la válvula» (454, 44); «Arterias ↑» (596, 140) y «presión =» (596, 154); «válvula aórtica» junto a la válvula. En el móvil, ninguno: el gasto va en la lista junto al perfil | — |
 
-### Venas, yugular y tobillos (solo escritorio)
+### Venas, yugular y tobillos (en el móvil, desde la IC9, en la segunda franja)
 
 | Elemento | Valor del modelo | Fórmula | Animación |
 | --- | --- | --- | --- |
@@ -83,7 +83,7 @@ Centro (298, 258), girado 24° (la punta abajo a la izquierda, la base arriba a 
 | Corazón derecho | Ninguno | Bloque (70, 236) 54 × 50 sin detalle, con la arteria pulmonar hacia el pulmón | — |
 | Columna de la yugular | `presionVenosa` | Tubo (30, 194) 16 × 92; altura del líquido = recorte(34 · (1 + 1,5 · presionVenosa); 6 a 92), desde y = 286; línea discontinua de lo normal en y = 252 | — |
 | Pierna y edema | `vec` | edema = recorte((vec − 0,15) / 0,8; 0 a 1); el tobillo se ensancha 12 · edema px por cada lado; ondas `#8FA9BD` con opacidad 0,4 + 0,6 · edema si edema > 0,05; fóvea (elipse 3,5 × 5) si edema > 0,3 | — |
-| Chip del móvil | `vec` | «edemas ↑↑» en (402, 321), pastilla 92 × 30, si edema > 0,05 | — |
+| Chip del móvil | `vec` | *Quitado en la IC9:* el móvil enseña los tobillos | — |
 | Rótulos | `presionVenosa`, `vec` | «Venas ↑» (20, 312) y «yugular» (20, 326); «Tobillos ↑↑» (718, 372) | — |
 
 ### Ritmo
@@ -151,3 +151,35 @@ viewBox 320 × 262 (móvil, 320 × 236). Plano de x 44 a 304 (congestión de −
 4. **Franja de ±0,03.** Recoge exactamente los tres casos dudosos. *Recomendación:* 0,03, como constante del tema junto a `CORTE_PERFIL`.
 5. **Estela.** Cuesta hasta dos simulaciones más al soltar. *Recomendación:* sí, después de pintar el resultado; si en el Pixel 8 se nota, dejarla solo en escritorio.
 6. **El caso 10** (taquimiocardiopatía) lleva la rueda de fibrilación: su ritmo es irregular. La tira de ritmo no distingue fibrilación de taquicardia sinusal más que por la onda P y la irregularidad; basta para el tema.
+
+## Correcciones de la IC9 (28 nov 2026): el móvil entero y la leyenda del perfil
+
+Edu probó la vista en su Pixel 8 y vio dos problemas: en el móvil solo se veían el pulmón, la aurícula, el ventrículo y el arranque de la aorta (la lista «Qué muestra la vista» nombraba lo que el alumno no veía), y en el plano del perfil no se entendían «M·D» ni la cruz «+».
+
+### 1. Segunda franja del móvil (corrige la decisión 5)
+
+- **Solución elegida:** el mismo SVG, con el recorte de arriba sin cambios (pulmón, aurícula, ventrículo, válvula, arranque de la aorta, x 8–460 e y 20–372) y, **debajo, una franja solo del móvil** con la circulación. `VIEWBOX_MOVIL` pasa de `8 20 452 352` a `8 20 452 652` (`CAJA_MOVIL`). Se descartaron el viewBox completo (800 de ancho en 412 px deja los rótulos en 10 px) y la disposición en vertical (habría que recolocar el corazón, que ya funcionaba).
+- **Recorrido:** la aorta del recorte baja por el borde derecho (x 446) y entra en la franja (y 412); de ahí, las arterias a los tejidos (izquierda), la vena baja a la pierna y vuelve por abajo (y 648) hasta el corazón derecho y la columna de la yugular (derecha). En medio, la tira de ritmo. Coordenadas en `FRANJA_MOVIL` (`src/app/corazon/calculo.ts`).
+- **Tabla «valor del modelo → propiedad visual» sin cambios:** los mismos valores y fórmulas que el escritorio (calibre de la aorta y las arterias, luz de las venas, altura de la yugular, edema, ritmo e irregularidad). La pierna, sus ondas y la fóvea son las del escritorio desplazadas (`<use>` con `translate(−650 304)`): cambian a la vez. La tira es la misma función (`tiraRitmo`) en 164 px.
+- **Rótulos de la franja** (`ROTULOS_FRANJA`, 13–20 px): «Gasto ↓↓» y «lo que sale por la válvula», «Arterias ↑» y «presión =», «tejidos», «Ritmo ↑↑ · irregular», «Venas ↑» y «yugular», «corazón derecho», «Tobillos ↑↑». Un test comprueba que caben en el viewBox y no se pisan entre sí ni con las cajas (ancho estimado: 0,55 de la letra por carácter). Y1: ninguno nombra una causa («irregular» no es «fibrila»; el reto 5 sin corregir solo enseña la válvula estrecha).
+- **El chip «edemas»** del móvil desaparece: ya se ven los tobillos.
+- **Escritorio idéntico:** comprobado píxel a píxel con la build anterior, sin animaciones (`REDUCIR=1 node scripts/capturas-ic9.mjs`), en los casos 1, 2, 3, 9 y 13, el reto 5 y la ficha del perfil; la hipertensión y la natremia, también en el móvil.
+- **Precio:** el dibujo del móvil pasa de unos 350 a unos 590 px de alto; el perfil queda más abajo (se llega con la etiqueta de la cabecera en la pantalla ancha y con la barra de «Qué mirar»).
+- Latido, pausa y `prefers-reduced-motion`, como antes: la franja no tiene animación propia.
+
+### 2. Leyenda del plano del perfil
+
+- Bajo el plano, en HTML (crece con la letra del navegador), una línea con lo que sale: «+ normal», cada letra de la estela con su escala («M Minutos», «D Días»), el punto lleno con la escala elegida («● Estado estable (la escala elegida)») y, si dos puntos se funden, qué quiere decir («M·D minutos y días en el mismo sitio»). Función pura `leyendaPerfil` con tests.
+- La ficha del perfil («Cómo se lee aquí») explica la cruz, el punto lleno y «M·D»; «Cómo leerla» de la vista ya no dice que la circulación sea solo de la pantalla ancha.
+
+### Textos nuevos de la IC9 (provisionales, para una revisión rápida de Fable 5.2)
+
+| Dónde | Texto |
+| --- | --- |
+| Franja del móvil | «Gasto ↓↓» · «lo que sale por la válvula» · «Arterias ↑» · «presión =» · «tejidos» · «Ritmo ↑↑ · irregular» · «Venas ↑» · «yugular» · «corazón derecho» · «Tobillos ↑↑» (los mismos del escritorio) |
+| Leyenda del perfil | «+ normal» · «M Minutos» · «H Horas» · «D Días» · «● … (la escala elegida)» · «M·D minutos y días en el mismo sitio» |
+| Ficha del perfil, «Cómo se lee aquí» (añadido) | «La cruz «+» es lo normal. Las letras M y D marcan dónde estaba el punto, con las mismas causas, en minutos y en días; el punto lleno es la escala elegida. Si dos coinciden, se funden en una sola marca: «M·D» quiere decir que en minutos y en días el punto estaba en el mismo sitio. La leyenda bajo el plano dice qué letras salen.» |
+| «Cómo leerla» (cambiado) | «Desde la aorta, el gasto llega a las arterias (su calibre es la resistencia) y a los tejidos; la sangre vuelve por las venas, con la columna de la yugular (la presión venosa) y los tobillos (los edemas), y la tira de ritmo enseña la frecuencia. En el móvil, todo esto va en una segunda franja, debajo del corazón.» |
+
+Capturas antes (`capturas-ic9/antes/`) y después (`capturas-ic9/`): móvil 412 × 915, escritorio 1366 × 768 y escritorio con letra grande; casos 1, 2, 3, 9 (fibrilación) y 13, reto 5 sin corregir, ficha del perfil, natremia e hipertensión; por escena, la página, `-dibujo`, `-perfil` y `-ficha` (`node scripts/capturas-ic9.mjs <carpeta>`).
+
