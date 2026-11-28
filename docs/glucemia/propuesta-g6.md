@@ -121,7 +121,7 @@ Pesos de partida (sin calibrar; los del prototipo). «Horas»: `tiempo` y `hasta
 | 497 | Comida rica en hidratos → Glucemia | + | 1,1 (= 431) | **Horas** | 3524617 | La comida de «Horas» (C2): la misma frase y el mismo peso que la 431, que solo actúa en «Minutos» |
 | 498 | Comida rica en hidratos → Secreción de insulina | + | 0,4 (= 404) | **Horas** | 29364588 | El efecto incretina en «Horas»: la misma frase y el mismo peso que la 404 |
 
-**Cuentas:** 20 nuevas en 450–469 (11 de suma, 9 `modula`; el bloque de tratamientos queda **lleno**: lo que llegue después va a 520–539, C46) y 2 en la reserva del modelo (497 y 498; quedan 499 y después 500–519). Con la alternativa de P5 (añadir la 463 a la 402 y la 466 a la 419) quedan libres la 464 y la 467. Las 22 van en un archivo nuevo de la biblioteca, `src/fisiologia/tratamientos-glucosa.ts` (la 497 y la 498 pueden ir en `glucosa.ts`, con el modelo).
+**Cuentas:** 20 nuevas en 450–469 (13 de suma y 7 `modula`; el bloque de tratamientos queda **lleno**: lo que llegue después va a 520–539, C46) y 2 en la reserva del modelo (497 y 498; quedan 499 y después 500–519). Con la alternativa de P5 (añadir la 463 a la 402 y la 466 a la 419) quedan libres la 464 y la 467. Las 22 van en un archivo nuevo de la biblioteca, `src/fisiologia/tratamientos-glucosa.ts` (la 497 y la 498 pueden ir en `glucosa.ts`, con el modelo).
 
 **Los casos 1–15 no cambian:** los tratamientos valen 0 (una suma desde 0 no aporta; un `modula` desde 0 multiplica por 1); la 497 y la 498 no actúan en «minutos», «días» ni estado estable (`tiempo` y `hasta` en «horas»), y la 443 no se alcanza. Comprobado en el prototipo: 1485 valores, diferencia 0.
 
