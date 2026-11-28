@@ -61,7 +61,7 @@ export const casos: Caso[] = [
       fila('dias', [b, b, s, '=', '=', '↑'], ['↓↓', D, '↑', b, b], [b, '=', '↑', '=', '=', '=', '=', '=', '=', '=']),
       fila('estable', ['↓', '↓', s, '=', '=', U], ['↓↓', D, '↑', b, b], [b, '=', U, b, '=', b, '=', '=', '=', '=']),
     ],
-    nota: 'Sin comer, la insulina baja y el glucagón sube. El hígado vacía el glucógeno en uno o dos días y después fabrica la glucosa (gluconeogénesis). La grasa se rompe y el hígado hace cuerpos cetónicos, que el cerebro aprovecha. La glucosa se mantiene normal o algo baja y la sangre no se acidifica: es una cetosis sana.',
+    nota: 'Sin comer, la insulina baja. El hígado vacía el glucógeno en dos o tres días y sostiene la glucosa con la gluconeogénesis. La grasa se rompe y el hígado hace cuerpos cetónicos, que el cerebro aprovecha. La glucosa se mantiene normal o algo baja y la sangre no se acidifica: es una cetosis fisiológica.',
     topes: { glucogeno: TOPE_AYUNO },
     fuentes: [
       { pmid: '182420', frase: 'Ketoacid levels in blood become elevated over the first week, and the brain preferentially uses these instead of glucose.' },
@@ -93,7 +93,7 @@ export const casos: Caso[] = [
     id: 5, nombre: 'Insulina residual', causas: { deficitInsulina: 0.5 },
     // G19 (G3c): potasio «= o ↑» (la insulina baja lo sube, 445).
     esperado: [fila('estable', ['↓', '↓', s, '=', '=', s], ['↓', null, '↑', s, '↓'], ['↑', s, s, '=', '=', '↑', s, '=', '=', '='])],
-    nota: 'Con algo de insulina, la glucosa sube, pero la grasa sigue frenada: poca insulina basta para eso. Por eso la diabetes que conserva algo de célula β casi no hace cetosis.',
+    nota: 'Para frenar la grasa basta mucha menos insulina que para mover la glucosa. Por eso, con algo de célula β, sube la glucosa y no las cetonas.',
     fuentes: [
       { pmid: '8741810', frase: 'adipocyte lipolysis which are maximally inhibited by insulin concentrations within the low-physiological range.' },
     ],
@@ -102,7 +102,7 @@ export const casos: Caso[] = [
     id: 6, nombre: 'Resistencia a la insulina compensada (prediabetes)', causas: { resistenciaInsulina: 1 },
     // G8 (G3c): las cetonas no bajan de lo normal: «=».
     esperado: [fila('estable', [U, U, b, '=', '=', b], ['=', s, s, s, b], [s, '=', '=', '=', '=', s, '=', '=', '=', '='])],
-    nota: 'El músculo, el hígado y la grasa responden menos a la insulina. El páncreas compensa fabricando más: la glucosa se queda casi normal a costa de una insulina alta.',
+    nota: 'El músculo, el hígado y la grasa responden menos a la insulina. Mientras la célula β aguanta, la insulina alta compensa el hígado y la grasa, pero no del todo el músculo.',
     fuentes: [
       { pmid: '22474039', frase: 'Hyperinsulinemia within the normal physiological range can compensate for both liver and adipose tissue insulin resistance, but not skeletal muscle insulin resistance, in obese people who have normal glucose tolerance.' },
       { pmid: '15561905', frase: 'Stage 1 is compensation: insulin secretion increases to maintain normoglycemia in the face of insulin resistance and/or decreasing beta-cell mass.' },
@@ -123,7 +123,7 @@ export const casos: Caso[] = [
   {
     id: 8, nombre: 'Diabetes tipo 2 tras una comida', causas: { resistenciaInsulina: 1, deficitInsulina: 0.3, comida: 1 },
     esperado: [fila('minutos', [U, U, b, '=', '=', b], ['=', null, null, b, b], ['↑↑', '↑', '=', '=', '=', '=', b, b, s, '='])],
-    nota: 'La misma comida sube mucho más la glucosa: la insulina llega tarde y escasa, y el músculo responde poco. Si se pasa el umbral del riñón, hay glucosa en la orina.',
+    nota: 'La misma comida sube mucho más la glucosa: sale insulina, pero es poca para esa glucosa y el músculo responde poco. Al pasar el umbral del riñón, hay glucosa en la orina.',
   },
   {
     id: 9, nombre: 'Estrés agudo en una persona sana', causas: { estresAgudo: 1 },
@@ -131,7 +131,7 @@ export const casos: Caso[] = [
       fila('minutos', [b, b, s, '↑↑', '=', '↑'], ['=', '↑', s, '↑', b], ['↑', '=', '=', '=', '↑', '=', '=', b, '=', '=']),
       fila('dias', [s, s, s, '↑↑', '↑↑', '↑'], [null, null, '↑', '↑', '↓'], ['↑', '=', s, '=', '↑', '=', null, '=', '=', '=']),
     ],
-    nota: 'La adrenalina saca glucosa del hígado, frena la insulina y rompe grasa; en horas se suma el cortisol. La glucosa sube y el lactato también; las cetonas casi no suben: la insulina que queda mantiene cerrado el hígado. Cuando pasa el estrés, se corrige sola, y la HbA1c no se ha movido.',
+    nota: 'La adrenalina saca glucosa del hígado, frena la insulina y rompe grasa; en horas se suma el cortisol. La glucosa sube y el lactato también; las cetonas casi no suben: la insulina que queda frena la cetogénesis. Cuando pasa el estrés, se corrige sola, y la HbA1c no se ha movido.',
     fuentes: [
       { pmid: '19465235', frase: 'So-called stress hyperglycaemia is usually defined as hyperglycaemia resolving spontaneously after dissipation of acute illness.' },
       { pmid: '20053534', frase: 'Easily measurable metabolic consequences of these changes include hyperglycemia, hyperlactatemia, increased aspartate, glutamate and free fatty acid concentrations, hypokalemia, increased production of inflammatory cytokines, and increased consumption of complement and adhesion molecules.' },
@@ -150,8 +150,10 @@ export const casos: Caso[] = [
   {
     id: 11, nombre: 'Diabetes tipo 1 con una infección', causas: { deficitInsulina: 0.8, estresAgudo: 1 },
     esperado: [fila('dias', ['↓↓', '↓↓', U, '↑↑', '↑↑', '↑↑'], [D, null, '↑↑', U, '↓↓'], ['↑↑', U, '↑↑', '↓↓', '↑', '=', '↑', b, '↑', '='])],
-    nota: 'Una infección en la tipo 1 suma las hormonas de estrés a la falta de insulina: es la forma más frecuente de empezar una cetoacidosis.',
+    nota: 'Una infección en la diabetes tipo 1 suma las hormonas de estrés a la falta de insulina. Es el desencadenante más frecuente de la cetoacidosis.',
     fuentes: [
+      // F24 y T11 de la revisión de la G5.
+      { pmid: '15871546', frase: 'Worldwide, infection is the most common precipitating cause for DKA, occurring in 30-50% of cases.' },
       { pmid: '42340294', frase: 'Diabetic ketoacidosis is a severe complication of diabetes mellitus resulting from profound absolute or relative insulin deficiency and counterregulatory hormone excess.' },
     ],
   },
@@ -159,7 +161,7 @@ export const casos: Caso[] = [
     id: 12, nombre: 'Corticoides en una persona sana', causas: { corticoides: 1 },
     // G8 (G3c): cetonas «=».
     esperado: [fila('estable', ['↑', '↑', b, '=', '↑↑', b], [U, s, s, s, '↓'], [s, '=', '=', '=', '=', s, '=', '=', '=', '='])],
-    nota: 'El cortisol hace que el músculo responda menos a la insulina y que el hígado fabrique más glucosa. En el sano, el páncreas lo compensa con más insulina.',
+    nota: 'El cortisol hace que el músculo responda menos a la insulina y empuja al hígado a fabricar más glucosa. En el sano, el páncreas lo compensa con más insulina, que frena el hígado.',
   },
   {
     id: 13, nombre: 'Corticoides con resistencia (diabetes esteroidea)', causas: { corticoides: 1, resistenciaInsulina: 1 },
@@ -167,13 +169,13 @@ export const casos: Caso[] = [
     // sin supuesto nuevo), cetonas «=» (G8), potasio «= o ↓» (G19: la insulina alta lo baja, 445) y diuresis
     // «= o ↑» (G12: va con la glucosuria, que ya pedía «= o ↑»).
     esperado: [fila('estable', [U, U, b, '=', '↑↑', b], [s, s, s, '↑', D], ['↑↑', s, '=', '=', '=', U, b, b, s, '='])],
-    nota: 'Si ya había resistencia, el páncreas no compensa los corticoides y aparece la diabetes esteroidea.',
+    nota: 'Si ya había resistencia, la insulina de más no alcanza para compensar los corticoides y aparece la diabetes esteroidea.',
   },
   {
     id: 14, nombre: 'Diabetes tipo 2 con enfermedad renal', causas: { resistenciaInsulina: 1, deficitInsulina: 0.3, caidaFiltracion: 1 },
     // G11 (G3c): glucógeno «= o ↓»: con la 407 en su partida, más insulina vacía algo menos el depósito que en el caso 7.
     esperado: [fila('estable', [s, '↑', s, '=', '=', '='], [b, null, s, s, '↓'], ['↑', '=', '=', '=', '=', '↑', '=', b, '=', U])],
-    nota: 'El riñón enfermo aclara menos insulina y péptido C: suben sin que el páncreas fabrique más. Antes de leerlos, mira la creatinina.',
+    nota: 'La insulina y el péptido C se eliminan en parte por el riñón. Con el riñón enfermo duran más en la sangre: suben sin que el páncreas fabrique más.',
     fuentes: [
       { pmid: '32455432', frase: 'Assessment of glycemia by glycated hemoglobin (HbA1c) is hampered by a variety of CKD-associated conditions that can bias the measure either to the low or high range.' },
     ],
@@ -181,7 +183,7 @@ export const casos: Caso[] = [
   {
     id: 15, nombre: 'Control: enfermedad renal sola', causas: { caidaFiltracion: 1 },
     esperado: [fila('estable', [s, '↑', '=', '=', '=', '='], igual(5), ['=', '=', '=', '=', '=', '=', '=', '=', '=', U])],
-    nota: 'La enfermedad renal sola apenas mueve la glucosa, pero sube el péptido C sin que el páncreas fabrique más.',
+    nota: 'El péptido C se elimina por el riñón: con la enfermedad renal sube aunque el páncreas fabrique lo mismo. La glucosa apenas cambia.',
   },
 ];
 

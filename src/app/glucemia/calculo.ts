@@ -210,12 +210,15 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
   const resiste = resist >= CORTE.activa;
   const lactatoAlto = lact >= CORTE.activa;
   const filtraMal = tfg <= -CORTE.activa;
+  // V1 de la revisión de la G5: «sin células β» solo si el islote no dibuja ninguna viva.
   const rotulos: DibujoGlucemia['rotulos'] = {
     cabecera,
-    higado: ['Hígado', `sale glucosa ${F(phg)}`, `glucógeno ${F(glucogeno)} · cetonas ${F(cetog)}`],
-    pancreas: ['Páncreas (islote)', `insulina ${F(secr)} · glucagón ${F(glucag)}`, deficit >= CORTE.activa ? (deficit >= 0.75 ? 'sin células β' : 'faltan células β') : ''],
+    // V2 de la revisión de la G5: la cetogénesis solo sale en «↑» o más; las cetonas no bajan de lo normal.
+    higado: ['Hígado', `sale glucosa ${F(phg)}`, `glucógeno ${F(glucogeno)}${cetog >= CORTE.activa ? ` · cetonas ${F(cetog)}` : ''}`],
+    pancreas: ['Páncreas (islote)', `insulina ${F(secr)} · glucagón ${F(glucag)}`, deficit >= CORTE.activa ? (pancreas.betaVivas === 0 ? 'sin células β' : 'faltan células β') : ''],
     intestino: ['Intestino', int2, int3],
-    grasa: ['Grasa', `ácidos grasos ${F(lip)}`, `insulina ${F(ins)}${resiste ? ' · resiste' : ''}`],
+    // D1 de la revisión de la G5: «resiste» delante, como en el músculo (el sujeto es la grasa).
+    grasa: ['Grasa', `ácidos grasos ${F(lip)}`, `${resiste ? 'resiste · ' : ''}insulina ${F(ins)}`],
     musculo: ['Músculo', `capta glucosa ${F(capt)}`, [resiste ? (lactatoAlto ? 'resiste' : 'resiste a la insulina') : '', lactatoAlto ? `lactato ${F(lact)}` : ''].filter(Boolean).join(' · ')],
     rinon: [
       'Riñón y suprarrenal',

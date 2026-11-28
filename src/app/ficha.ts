@@ -417,10 +417,14 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
       ...[
         h('p', { class: 'ficha-valor' }, h('strong', {}, fi.valor(ctx)), ' ', h('span', { class: 'tenue' }, `· ${cuando(ctx)}`)),
         ((t) => (t ? h('p', { class: 'ficha-orientativo' }, h('span', { class: 'etiqueta-orientativo' }, 'orientativo'), ` ${t}`) : null))(fi.orientativo?.(ctx)),
-        ...fi.apartados.map((a) => seccion(a.titulo, parrafo(a.texto, fi.id))),
+        // M3 (revisión de la G5): un apartado con líneas en blanco sale en varios párrafos; cada nodo, enlazado una vez.
+        ...fi.apartados.map((a) => {
+          const usados = new Set<string>();
+          return seccion(a.titulo, ...a.texto.split('\n\n').map((t) => h('p', {}, ...enlazar(t, fi.id, usados))));
+        }),
         seccion(fi.tituloEnlaces, lista(enlaces, '', ctx)),
         fi.aviso ? avisoFicha(fi.aviso, fi.id) : null,
-        op.pieIA(contextoIA(fi.titulo, op.simuladorIA, ctx.caso), fi.apartados.map((a) => a.texto).join(' ')),
+        op.pieIA(contextoIA(fi.titulo, op.simuladorIA, ctx.caso), fi.apartados.map((a) => a.texto.replace(/\n\n/g, ' ')).join(' ')),
       ].filter((x) => x !== null),
     );
     cuerpo.dataset.iaCtx = contextoIA(fi.titulo, op.simuladorIA, ctx.caso);

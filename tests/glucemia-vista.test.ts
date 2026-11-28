@@ -94,6 +94,30 @@ describe('lo que el dibujo tiene que distinguir', () => {
     expect(d.rotulos.pancreas[2]).toBe('faltan células β');
   });
 
+  it('V1 (revisión de la G5): «sin células β» solo con ninguna dibujada; el caso 11 (2 vivas), «faltan células β»', () => {
+    expect(dibujo(11).pancreas.betaVivas).toBe(2);
+    expect(dibujo(11).rotulos.pancreas[2]).toBe('faltan células β');
+    for (const deficit of [0.15, 0.5, 0.75, 0.8, 0.9, 0.93, 0.95, 1]) {
+      const d = calcularDibujo(simular(m, { deficitInsulina: deficit }, 'dias').valores, { deficitInsulina: deficit }, 'dias');
+      expect(d.rotulos.pancreas[2], `déficit ${deficit}`).toBe(d.pancreas.betaVivas === 0 ? 'sin células β' : 'faltan células β');
+    }
+  });
+
+  it('V2 (revisión de la G5): el rótulo del hígado nunca dice «cetonas ↓»; por debajo de «↑», solo el glucógeno', () => {
+    for (const c of m.casos) for (const e of ['minutos', 'dias', 'estable'] as const) {
+      const linea = dibujo(c.id, e).rotulos.higado[2];
+      expect(linea, `caso ${c.id} ${e}`).not.toMatch(/cetonas [=↓]/);
+    }
+    expect(dibujo(2).rotulos.higado[2]).toBe('glucógeno =');
+    expect(dibujo(4, 'minutos').rotulos.higado[2]).toMatch(/· cetonas ↑↑$/);
+  });
+
+  it('D1 (revisión de la G5): en la grasa, «resiste» delante de la insulina', () => {
+    expect(dibujo(7).rotulos.grasa[2]).toMatch(/^resiste · insulina [=↑↓]/);
+    expect(dibujo(6).rotulos.grasa[2]).toMatch(/^resiste · insulina ↑/);
+    expect(dibujo(1, 'estable').rotulos.grasa[2]).toMatch(/^insulina /);
+  });
+
   it('casos 6 y 7: rayado, llaves ≥ 2 y puertas ≤ 3', () => {
     for (const id of [6, 7]) {
       const d = dibujo(id);

@@ -2049,10 +2049,12 @@ function actualizar() {
     // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.
     const deVista = p.deVista ? vasos.valorLista?.(p.deVista) : undefined;
     const x = deVista?.valor ?? v[p.nodo];
+    // D3 (revisión de la G5): la HbA1c fuera del estado estable, «—», como en la analítica.
+    const quietoLista = !deVista && soloEnEstable(p.nodo) && (escala !== 'estable' || enSesion());
     p.li.hidden = !!deVista?.oculta;
-    p.flechaVaso.textContent = deVista?.texto ?? flecha(x);
-    p.flechaVaso.dataset.tono = tono(x);
-    p.flechaVaso.setAttribute('aria-label', deVista?.retoOculta ? 'oculta en el reto' : deVista?.texto ?? enPalabras(x));
+    p.flechaVaso.textContent = quietoLista ? '—' : deVista?.texto ?? flecha(x);
+    p.flechaVaso.dataset.tono = quietoLista ? 'neutro' : tono(x);
+    p.flechaVaso.setAttribute('aria-label', quietoLista ? `no se mueve en esta escala (${tema.vista.analiticaSoloEstable!.texto})` : deVista?.retoOculta ? 'oculta en el reto' : deVista?.texto ?? enPalabras(x));
     p.flechaVaso.toggleAttribute('data-reto-oculta', !!deVista?.retoOculta);
   }
   for (const c of celdasAnalitica) {

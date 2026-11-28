@@ -26,7 +26,7 @@ export const nodos = importarNodos(biblioteca, [
   // 7 causas
   'deficitInsulina', 'resistenciaInsulina', 'comida', 'ayuno', 'estresAgudo', 'corticoides',
   { id: 'caidaFiltracion', codigo: 'C7', nombre: 'Enfermedad renal', frecuencia: 'comun',
-    explicacion: 'Enfermedad renal crónica: menos filtración. El riñón aclara menos la insulina y el péptido C. Solo actúa en estado estable.' },
+    explicacion: 'Enfermedad renal crónica: menos filtración. El riñón elimina menos insulina y péptido C. Solo actúa en estado estable.' },
   // 16 mecanismos
   'secrecionInsulina', 'insulina', 'glucagon',
   { id: 'simpatico', codigo: 'M4', nombre: 'Adrenalina (simpático)',
