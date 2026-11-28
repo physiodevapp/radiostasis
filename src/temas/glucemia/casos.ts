@@ -156,7 +156,11 @@ export const casos: Caso[] = [
   },
   {
     id: 13, nombre: 'Corticoides con resistencia (diabetes esteroidea)', causas: { corticoides: 1, resistenciaInsulina: 1 },
-    esperado: [fila('estable', [U, U, b, '=', '↑↑', b], [s, '↑', s, '↑', D], ['↑↑', s, b, '=', '=', U, '=', b, '=', '='])],
+    esperado: [fila('estable', [U, U, b, '=', '↑↑', b], [s, '↑', s, '↑', D], ['↑↑', s, b, '=', '=', U, '=', b, '=', '='], {
+      pendientes: {
+        glucogenolisis: 'En estado estable lo que sale del glucógeno es lo que entra: la glucogenólisis queda en (420 / 421) × insulina, sea cual sea el glucagón o el cortisol. Para «↑» con la insulina de este caso (+0,48) la razón tendría que pasar de 0,3, y con ella la tipo 1 sin insulina perdería producción hepática de «días» a estado estable (R4). Pregunta para Fable 5.2 (calibracion.md)',
+      },
+    })],
     nota: 'Si ya había resistencia, el páncreas no compensa los corticoides y aparece la diabetes esteroidea.',
   },
   {

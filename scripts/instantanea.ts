@@ -20,14 +20,22 @@
  * Fase IC7b: `npm run instantanea -- insuficiencia-cardiaca-tratamientos` guarda
  * la de los casos 16–40, generada el 27 nov 2026 antes del ejercicio. Tampoco se
  * regenera sin el visto bueno de Edu.
+ *
+ * Fase G3: `npm run instantanea -- glucemia` guarda la de los casos 1–15 de la
+ * glucemia, generada el 28 nov 2026 al acabar la calibración. Tampoco se
+ * regenera sin el visto bueno de Edu.
  */
 import { writeFileSync } from 'node:fs';
 import { calcularInstantanea } from '../tests/instantaneas/calcular';
+import { simulacionesGlucemia } from '../tests/instantaneas/glucemia';
 import { simulacionesInsuficienciaCardiaca } from '../tests/instantaneas/insuficiencia-cardiaca';
 import { simulacionesNatremia } from '../tests/instantaneas/natremia';
 import { simulacionesTratamientosIC } from '../tests/instantaneas/insuficiencia-cardiaca-tratamientos';
 
-if (process.argv[2] === 'natremia') {
+if (process.argv[2] === 'glucemia') {
+  writeFileSync(new URL('../tests/instantaneas/glucemia.json', import.meta.url), JSON.stringify(simulacionesGlucemia()) + '\n');
+  console.log('tests/instantaneas/glucemia.json generado');
+} else if (process.argv[2] === 'natremia') {
   writeFileSync(new URL('../tests/instantaneas/natremia.json', import.meta.url), JSON.stringify(simulacionesNatremia()) + '\n');
   console.log('tests/instantaneas/natremia.json generado');
 } else if (process.argv[2] === 'insuficiencia-cardiaca-tratamientos') {
