@@ -249,17 +249,21 @@ describe('el mapa glucosa–cetonas', () => {
 
 describe('datos de vista y textos del tema de glucemia', () => {
   const ids = new Set(m.nodos.map((n) => n.id));
-  it('está en el registro: la dirección lo abre, con «el combustible» y el mapa; sin tratamientos, ejercicio, retos ni valores', () => {
+  it('está en el registro: la dirección lo abre, con «el combustible» y el mapa; desde la G6c, con tratamientos y «Horas»; sin ejercicio, retos ni valores', () => {
     expect(temaPorId('glucemia').id).toBe('glucemia');
     expect(tema.vista.central.tipo).toBe('glucemia');
     expect(tema.vista.indicador).toBe('mapa');
-    expect(tema.mandos.farmacos).toEqual([]);
+    expect([...tema.mandos.farmacos].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id).sort());
+    for (const id of tema.mandos.farmacos) expect(vista.farmacosVista[id], id).toBeDefined();
     expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual([]);
     expect(tema.retos).toEqual([]);
     expect(Object.keys(tema.valores.orientativos)).toEqual([]);
-    // Sin «Horas» todavía: el selector de escala solo enseña Minutos, Días y Estado estable.
-    expect(m.parametros.horizonteHoras).toBeUndefined();
-    expect(tema.vista.textos.horas).toBeUndefined();
+    // Fase G6c: «Horas», con la partida por defecto crónica (J2) y las pastillas de J1 y J29.
+    expect(m.parametros.horizonteHoras).toBe(0.2);
+    expect(tema.vista.textos.horas?.porDefecto).toBe('cronica');
+    expect(tema.vista.textos.horas?.partida.cronica).toBe('Su día a día (estado estable)');
+    expect(tema.vista.textos.horas?.partida.aguda).toBe('Desde hace unos días (debut o descompensación)');
+    expect([tema.vista.textos.horas?.enPartida, tema.vista.textos.horas?.empiezaAhora]).toEqual(['en la partida', 'empieza ahora']);
   });
 
   it('los 7 mandos son las causas y los grupos contienen los 16 mecanismos una vez', () => {
@@ -328,7 +332,7 @@ describe('datos de vista y textos del tema de glucemia', () => {
   it('notas de las tres escalas y la leyenda de formas', () => {
     const c = tema.vista.central;
     if (c.tipo !== 'glucemia') throw new Error('vista');
-    expect(Object.keys(c.notasEscala).sort()).toEqual(['dias', 'estable', 'minutos']);
+    expect(Object.keys(c.notasEscala).sort()).toEqual(['dias', 'estable', 'horas', 'minutos']);
     expect(c.leyenda.map((l) => l.forma)).toContain('reloj');
   });
 

@@ -188,6 +188,14 @@ export interface TextosTema {
      * girado un tratamiento que solo actúa en «Horas» (desde el tope no se ve).
      */
     notaTope?: { titulo: string; texto: string; nodos: string[] };
+    /**
+     * Fase G6c (J1 y J29 de docs/glucemia/revision-g6-fable.md): en «Horas», la
+     * pastilla de los tratamientos que van en la partida (con
+     * `horas.tratamientosEnPartida` del modelo) y la de las causas que se ponen
+     * encima (`horas.desencadenantes`). Sin ellas, nada.
+     */
+    enPartida?: string;
+    empiezaAhora?: string;
   };
   /**
    * Fase N7c: textos de las ruedas del día de la prueba (`mandos.prueba`), solo

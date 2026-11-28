@@ -27,6 +27,8 @@ export const BOLO_COMIDA = 0.6;
 export const BOLO_SIN_COMER = 0.4;
 /** J12: el bolo de los casos 22a y 23 (una hipoglucemia de −0,35, ya en el segundo grado). */
 export const BOLO_MENOR = 0.25;
+/** J19 con J1: el suplemento de insulina rápida de los días de enfermedad (caso 44c). */
+export const SUPLEMENTO_ENFERMEDAD = 0.2;
 
 const T1 = { deficitInsulina: 1 };
 const T2 = { resistenciaInsulina: 1, deficitInsulina: 0.3 };
@@ -320,10 +322,13 @@ export const casosTratamiento: Caso[] = [
     id: 44, nombre: 'Días de enfermedad con la insulina', causas: { ...T1, estresAgudo: 0.7 }, farmacos: { ...BASAL_T1 },
     esperado: [
       horas('cronica', { glucemia: '↑', cetonas: '↑', bicarbonato: '=' }, { condicion: 'Con la insulina de siempre (44a)', avisoCetonas: 'no' }),
-      horas('cronica', { bicarbonato: '↓↓' }, { condicion: 'Se pone la mitad «porque no come» (44b)', ajustes: { insulinaBasal: DOSIS_BASAL_T1 / 2 }, avisoCetonas: 'cetoacidosis' }),
-      horas('cronica', { cetonas: '=' }, { condicion: 'Sube la dosis (44c)', ajustes: { insulinaBasal: 0.9 }, avisoCetonas: 'no' }),
+      // J1: la basal es de base y va en la partida. «La mitad» es, por eso, desde hace unos días (partida aguda), y
+      // «más insulina», un suplemento de rápida encima (las reglas de los días de enfermedad); con la basal subida, la
+      // partida sin la infección ya sería una hipoglucemia (ver calibracion.md, sección «G6c»).
+      horas('aguda', { bicarbonato: '↓↓' }, { condicion: 'Lleva unos días con la mitad «porque no come» (44b)', ajustes: { insulinaBasal: DOSIS_BASAL_T1 / 2 }, avisoCetonas: 'cetoacidosis' }),
+      horas('cronica', { cetonas: '=' }, { condicion: 'Con un suplemento de insulina rápida (44c)', ajustes: { insulinaRapida: SUPLEMENTO_ENFERMEDAD }, avisoCetonas: 'no', avisoHipoglucemia: 'no' }),
     ],
-    nota: 'Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con la mitad, cetoacidosis; con más, se controla. En los días de enfermedad la insulina no se deja.',
+    nota: 'Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con la mitad, cetoacidosis; con un suplemento de insulina rápida, se controla. En los días de enfermedad la insulina no se deja.',
     fuentes: [
       { pmid: '34838266', frase: 'In established T1D patients, DKA is frequently a result of insulin omission or inadequate insulin administration during illness or stress.' },
       { pmid: '42340294', frase: 'Diabetic ketoacidosis is a severe complication of diabetes mellitus resulting from profound absolute or relative insulin deficiency and counterregulatory hormone excess.' },

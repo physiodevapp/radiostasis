@@ -26,12 +26,32 @@ export const textos: TextosTema = {
   salidasEnFrase: 'glucemia, cetonas, glucosuria y lactato',
   sonido: 'Sonido: sintonía al girar los mandos',
   comoEmpezar:
-    'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera hora: las hormonas y la comida. «Días», el glucógeno que se vacía y las cetonas que se acumulan. «Estado estable», semanas o meses: la HbA1c y el riñón enfermo. Mira dónde cae el punto en el mapa glucosa–cetonas.',
+    'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera hora: las hormonas y la comida. «Horas», las que siguen a una comida, a un bolo o a una hipoglucemia, con los tratamientos de la pestaña «Tratamientos». «Días», el glucógeno que se vacía y las cetonas que se acumulan. «Estado estable», semanas o meses: la HbA1c y el riñón enfermo. Mira dónde cae el punto en el mapa glucosa–cetonas.',
   comoLeer:
     'La sangre es el tronco del centro: los círculos son glucosa y los rombos, cetonas; si se acidifica, vira a violeta. El hígado suelta glucosa por dos grifos: uno sale del depósito de glucógeno y otro de la fábrica (la gluconeogénesis, el engranaje). Con la grasa que le llega hace cetonas (el matraz). ' +
     'El islote del páncreas suelta insulina (hexágonos) y glucagón (triángulos). La insulina es la llave que abre las puertas del músculo; si hay resistencia (rayado), las llaves están y las puertas no se abren. ' +
     'El riñón es un rebosadero: por encima de la raya ámbar, la glucosa pasa a la orina. Los hematíes llevan los gránulos de la HbA1c. El reloj marca lo que en esta escala todavía no se mueve. ' +
     'En los rótulos, «insulina» es la que sale del islote en el páncreas y la que llega a los tejidos en la grasa; «cetonas» es lo que fabrica el hígado en su rótulo y lo que hay en la sangre en el de arriba. Con la pausa, o con las animaciones reducidas, todo se lee igual sin movimiento.',
+  // Fase G6c: tratamientos y escala «Horas» (J1, J2 y J29 de docs/glucemia/revision-g6-fable.md). Textos de Opus 5.5,
+  // pendientes de la revisión de Fable 5.2.
+  farmacos: { pestana: 'Tratamientos', grupoCasos: 'Tratamientos', rotuloNota: 'El tratamiento.', tipo: 'Tratamiento', quitar: 'Quitar tratamiento' },
+  horas: {
+    nota: {
+      cronica: 'Las horas que siguen a una comida, a un bolo o a una hipoglucemia, desde su día a día. La insulina basal y los fármacos de cada día ya están en la partida; encima, solo lo de estas horas: la insulina rápida, los rescates, la comida y una enfermedad que empieza',
+      aguda: 'Desde hace unos días: un debut o una descompensación (la partida es «Días»). Encima, lo de estas horas: la insulina rápida, la glucosa por vena, la comida y una enfermedad que empieza. Sin tratamiento, la descompensación sigue su curso',
+    },
+    partida: {
+      titulo: 'Partida',
+      cronica: 'Su día a día (estado estable)',
+      aguda: 'Desde hace unos días (debut o descompensación)',
+      ayuda: 'De dónde parte el paciente: su día a día, con sus tratamientos de siempre, o desde hace unos días (la cetoacidosis del debut o una descompensación). La HbA1c y la enfermedad renal no cambian en horas',
+    },
+    soloHoras: 'solo en Horas',
+    soloHorasFuera: 'La insulina rápida, el glucagón de rescate y la glucosa oral e intravenosa solo actúan en «Horas»: son de unas horas. En esta escala no hacen nada.',
+    porDefecto: 'cronica',
+    enPartida: 'en la partida',
+    empiezaAhora: 'empieza ahora',
+  },
   notaVista: {
     titular: 'Cetosis no es cetoacidosis.',
     texto: 'El ayuno también hace cetonas y la sangre no se acidifica: lo que las separa es el bicarbonato. Las flechas son cualitativas: no son cifras de la analítica.',
@@ -73,6 +93,7 @@ export const central: VistaCentralTema = {
     minutos: 'Minutos: la primera hora. Se mueven las hormonas y la glucosa. El glucógeno, el cortisol y la HbA1c todavía no (reloj); las cetonas de la sangre, tampoco.',
     dias: 'Días: de uno a tres días. El glucógeno se vacía o se llena y las cetonas se acumulan; la HbA1c todavía no se mueve (reloj).',
     estable: 'Estado estable: semanas o meses. Solo aquí se mueve la HbA1c (gránulos en los hematíes) y actúa la enfermedad renal.',
+    horas: 'Horas: las que siguen a una comida, a un bolo, a una hipoglucemia o al primer tratamiento de una cetoacidosis. El dibujo es el final de esas horas, no una película. La HbA1c no se mueve (reloj).',
   },
   leyenda: [
     { forma: 'glucosa', texto: 'glucosa' },
@@ -98,6 +119,17 @@ export const nombreCorto: Record<string, string> = {
   estresAgudo: 'Estrés agudo',
   corticoides: 'Corti­coides',
   caidaFiltracion: 'Enfer­medad renal',
+
+  // Fase G6c: tratamientos.
+  insulinaBasal: 'Insulina basal',
+  insulinaRapida: 'Insulina rápida',
+  metformina: 'Met­formina',
+  isglt2: 'iSGLT2',
+  glp1: 'Agonista de GLP-1',
+  sulfonilurea: 'Sulfo­nil­urea',
+  glucagonRescate: 'Glucagón de rescate',
+  glucosaOral: 'Glucosa oral',
+  glucosaIV: 'Glucosa intra­venosa',
 
   secrecionInsulina: 'Secreción de insulina',
   insulina: 'Insulina',
@@ -132,9 +164,28 @@ export const nombreCorto: Record<string, string> = {
 /** Nombre en el panel de analítica, si difiere del corto. */
 export const nombreAnalitica: Record<string, string> = {};
 
-/** Sin tratamientos todavía (G6). */
-export const farmacosVista: Record<string, { pastilla: string; insignia: string }> = {};
-export const ordenFarmacos: string[] = [];
+/**
+ * Fase G6c: pastilla («dónde actúa») e insignia de cada tratamiento. Los cuatro
+ * «solo en Horas» llevan esa pastilla (la pone la interfaz, por el dato:
+ * `tratamientosSoloEnHoras`); en «Horas», los de base, «en la partida» (J1).
+ */
+export const farmacosVista: Record<string, { pastilla: string; insignia: string }> = {
+  insulinaBasal: { pastilla: 'inyección', insignia: 'basal' },
+  insulinaRapida: { pastilla: 'inyección', insignia: 'rápida' },
+  metformina: { pastilla: 'hígado', insignia: 'metf.' },
+  isglt2: { pastilla: 'túbulo proximal', insignia: 'iSGLT2' },
+  glp1: { pastilla: 'islote · estómago', insignia: 'GLP-1' },
+  sulfonilurea: { pastilla: 'célula β', insignia: 'SU' },
+  glucagonRescate: { pastilla: 'hígado', insignia: 'glucagón' },
+  glucosaOral: { pastilla: 'boca', insignia: 'glucosa VO' },
+  glucosaIV: { pastilla: 'vena', insignia: 'glucosa IV' },
+};
+/** Fase G6c: los 9 tratamientos en la rejilla de 3: las insulinas y la metformina; los otros fármacos de la tipo 2; los rescates. */
+export const ordenFarmacos: string[] = [
+  'insulinaBasal', 'insulinaRapida', 'metformina',
+  'isglt2', 'glp1', 'sulfonilurea',
+  'glucagonRescate', 'glucosaOral', 'glucosaIV',
+];
 
 /** Orden de las 7 causas en la rejilla de 3: la diabetes, lo que se come y el estrés; después, el riñón. */
 export const ordenCausas = [
@@ -197,6 +248,37 @@ export const queMirar: Record<number, string> = {
   13: 'Con resistencia de base, el páncreas fabrica aún más insulina que en el caso 12 y no alcanza: la glucosa sube mucho, el engranaje gira de más y aparece algo de glucosa en la orina. Es la diabetes esteroidea. Compara con el caso 12.',
   14: 'El riñón enfermo filtra menos (glomérulos apagados) y elimina menos insulina y péptido C: suben sin que el páncreas fabrique más (en el rótulo del páncreas la insulina sigue en «=»). Antes de leerlos, mira la creatinina. Con enfermedad renal la HbA1c puede engañar; el simulador no lo enseña. Compara con el caso 7. Solo en «Estado estable».',
   15: 'La enfermedad renal sola apenas mueve la glucosa, pero sube el péptido C sin que el páncreas fabrique más (el riñón lo elimina menos). La creatinina lo delata.',
+  // Fase G6c: casos de tratamiento (textos de Opus 5.5, 28 nov 2026, pendientes de la revisión de Fable 5.2), con las
+  // reglas de J22 (las cetonas bajan a la vez que la glucosa en el simulador; el iSGLT2 tapa la glucosa de la tipo 1).
+  16: 'La tipo 1 del caso 4 con su insulina basal. Mira el islote: sigue sin hexágonos y el péptido C en el fondo, pero hay llaves en el hígado, la grasa y el músculo: es la insulina inyectada. La glucosa, las cetonas y la HbA1c vuelven a lo normal y el punto vuelve a la cruz del mapa. Compara con el caso 4.',
+  17: 'En «Horas», la tipo 1 del caso 16 come sin ponerse el bolo. El intestino mete glucosa, pero el islote no responde: la insulina y el péptido C se quedan como estaban. La glucosa sube mucho («↑↑»), pasa la raya del riñón y aparece glucosa en la orina. Compara con el caso 18.',
+  18: 'La misma comida con el bolo de insulina rápida. Las llaves aumentan sin que el islote suelte nada (el péptido C sigue en el fondo): el músculo abre puertas, el hígado cierra los grifos y la glucosa sube como en una persona sana tras comer. Compara con el caso 17.',
+  19: 'El bolo sin comer. La insulina inyectada sigue actuando aunque la glucosa baje, y sin célula β el glucagón no sube sobre su partida: fallan las dos primeras defensas. Solo sube la adrenalina (rayos de la suprarrenal). Sale el aviso de hipoglucemia importante. Compara con el caso 20, el mismo bolo en una persona sana.',
+  20: 'El mismo bolo en una persona sin diabetes. La glucosa baja menos que en el caso 19: el páncreas deja de soltar insulina (el péptido C baja) y el glucagón sube. Sale el aviso de hipoglucemia, del primer grado.',
+  21: 'La hipoglucemia del caso 19 con glucosa por boca. Con una toma de 15 g la glucosa sube, pero sigue baja: se vuelve a medir y se repite. Con dos tomas (segunda situación) sale de la hipoglucemia. Después, algo de comer.',
+  22: 'El glucagón de rescate. Mira el hígado: el grifo del glucógeno se abre del todo y gasta parte del depósito. Con un bolo menor (22a) la glucosa sale de la hipoglucemia. Con el bolo del caso 19 (22b) sube, pero sigue baja: con mucha insulina actuando, el glucagón se queda corto. Después, comer.',
+  23: 'La tipo 1 que lleva días comiendo poco: el depósito de glucógeno está vacío (aviso «glucógeno vacío»). El glucagón de rescate no tiene de dónde sacar: la glucosa queda igual que sin él y sigue el aviso de hipoglucemia importante. Hace falta glucosa. Compara con el caso 22.',
+  24: 'En «Horas», desde la cetoacidosis de unos días (partida aguda), con insulina rápida. Vuelven las llaves, la grasa se cierra y bajan las cetonas y la glucosa; el bicarbonato vuelve y el tronco deja de ser violeta. El potasio, que estaba alto, baja al entrar en las células. En el simulador las cetonas y la glucosa bajan a la vez; en el paciente las cetonas tardan horas más, y el tratamiento se guía por ellas.',
+  25: 'La cetoacidosis con más insulina y glucosa por vena. La insulina que cierra las cetonas es más de la que la glucosa aguanta sola: sin la glucosa (segunda situación), hipoglucemia importante. Con ella se sigue con la insulina sin hipoglucemia. El potasio baja.',
+  26: 'El error: glucosa por vena sin insulina. La glucosa sube aún más, y las cetonas, el bicarbonato y el aviso de cetoacidosis siguen como sin tratar: lo que cierra la cetogénesis es la insulina.',
+  27: 'La diabetes tipo 2 del caso 7 con metformina. El engranaje del hígado gira menos: la glucosa y la HbA1c bajan sin que suba la insulina, y sin hipoglucemia. A dosis normales el lactato no sube. Compara con el caso 7.',
+  28: 'Metformina con el riñón enfermo (28a): el lactato sube («↑»), pero el bicarbonato no baja. En «Horas», con una infección grave que empieza (28b), el lactato llega a «↑↑» y el bicarbonato baja: es la acidosis láctica, rara, que pide el riñón enfermo y un segundo golpe. No es cetoacidosis: el mapa no dibuja el anillo. Sin metformina (28c) o sin enfermedad renal (28d), el bicarbonato no baja. La HbA1c es la del paciente: en «Horas» la infección empieza ahora.',
+  29: 'La diabetes tipo 2 con sulfonilurea: el islote suelta más insulina («↑↑» en el páncreas) y el péptido C sube con ella. La glucosa baja. Compara con el caso 30.',
+  30: 'La misma diabetes tipo 2 con insulina basal: la glucosa baja como con la sulfonilurea, pero sube mucho la insulina y el péptido C no sube («=»). El péptido C separa la insulina propia de la inyectada. Compara con el caso 29.',
+  31: 'Una persona mayor con enfermedad renal que lleva semanas comiendo poco, con sulfonilurea. El islote sigue soltando insulina aunque la glucosa baje: hipoglucemia con el péptido C alto. El glucagón no responde: lo frena la insulina del propio islote. El depósito está vacío (aviso «glucógeno vacío»). Compara con el caso 20.',
+  32: 'La sulfonilurea en la tipo 1: sin células β no hay a quién estimular. Todo es como en el caso 4: cetoacidosis.',
+  33: 'En «Horas», la comida de la tipo 2 con el agonista de GLP-1. La glucosa sube mucho menos que con la misma comida sin él, con casi la misma insulina: frena el glucagón (triángulos del islote) y vacía el estómago más despacio. Pasa menos glucosa a la orina.',
+  34: 'La diabetes tipo 2 con el agonista de GLP-1, en ayunas. Baja el glucagón y el hígado suelta algo menos glucosa; la insulina casi no cambia: lo que potencia es la insulina de la comida (caso 33). La glucosa baja algo, sin hipoglucemia. Compara con el caso 7.',
+  35: 'La diabetes tipo 2 con iSGLT2. Mira el riñón: sale glucosa a la orina. La glucosa y la HbA1c bajan sin subir la insulina; el glucagón y la producción del hígado suben algo para compensar. Compara con el caso 7 y con el 36.',
+  36: 'El iSGLT2 con el riñón enfermo (glomérulos apagados): se filtra menos glucosa, sale menos por la orina y la glucosa baja menos que en el caso 35. Compara con el caso 14.',
+  37: 'La tipo 1 con poca insulina y un iSGLT2: cetoacidosis (el tronco vira a violeta) con la glucosa poco alta. Sale el aviso de cetoacidosis sin la glucosa muy alta. Con la misma insulina y sin el iSGLT2 (segunda situación), las cetonas son las mismas y la glucosa, mucho más alta. En la tipo 1 el iSGLT2 no sube las cetonas: tapa la glucosa, que deja de avisar.',
+  38: 'En «Días», la tipo 2 con un iSGLT2 que deja de comer. La insulina cae, la grasa se rompe y suben las cetonas con la glucosa casi normal: sale el aviso de cetosis con un iSGLT2 (38a). Con menos reserva de célula β (38b), cetoacidosis con la glucosa poco alta. El depósito está vacío (aviso «glucógeno vacío»).',
+  39: 'Control: el iSGLT2 en una persona sana. Sale glucosa por la orina con la glucosa normal y no hay hipoglucemia: cuando la glucosa baja, se filtra menos y deja de sacarla. Las cetonas apenas se mueven.',
+  40: 'Control: la metformina en una persona sana. La glucosa apenas baja y no hay hipoglucemia: no sube la insulina. El lactato no sube.',
+  41: 'Control: el agonista de GLP-1 en una persona sana en ayunas. Baja el glucagón; la glucosa apenas se mueve: por sí solo no da hipoglucemia.',
+  42: 'Las dos dan una hipoglucemia a una persona sin diabetes. Con la sulfonilurea (primera situación), el islote suelta insulina y el péptido C sube. Con la insulina basal (segunda), las llaves suben sin el islote y el péptido C baja: el páncreas deja de soltar la suya. Es la llave de la hipoglucemia «que no cuadra».',
+  43: 'La tipo 1 del caso 16 con enfermedad renal. La misma dosis de insulina da más insulina en la sangre (el riñón la elimina menos) y la glucosa baja algo más. Con enfermedad renal la dosis se ajusta. Compara con el caso 16.',
+  44: 'En «Horas», una infección con fiebre que empieza en la tipo 1 tratada. Con la insulina de siempre (44a), la glucosa y las cetonas suben, sin acidosis todavía: con cetonas altas no se hace ejercicio y hay que medirlas. Con la mitad de la dosis desde hace unos días (44b, partida aguda), cetoacidosis. Con un suplemento de insulina rápida (44c), la glucosa y las cetonas bajan. En los días de enfermedad la insulina no se deja.',
 };
 
 export const notaRetencion = '';
