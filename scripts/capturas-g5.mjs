@@ -35,7 +35,10 @@ const ESCENAS = [
   ['g-caso-4-tipo1-minutos', `${G}&c=deficitInsulina:1&t=minutos`, []],
   ['g-caso-4-tipo1-dias', `${G}&c=deficitInsulina:1&t=dias`, []],
   ['g-caso-4-tipo1-estable', `${G}&c=deficitInsulina:1`, []],
+  // G5c: los casos 6 y 8 (rótulos de la grasa, D1, y textos de la revisión de la G5).
+  ['g-caso-6-prediabetes', `${G}&c=resistenciaInsulina:1`, []],
   ['g-caso-7-tipo2', `${G}&c=resistenciaInsulina:1,deficitInsulina:0.3`, []],
+  ['g-caso-8-tipo2-comida', `${G}&c=resistenciaInsulina:1,deficitInsulina:0.3,comida:1&t=minutos`, []],
   ['g-caso-9-estres-minutos', `${G}&c=estresAgudo:1&t=minutos`, []],
   ['g-caso-9-estres-dias', `${G}&c=estresAgudo:1&t=dias`, []],
   ['g-caso-11-tipo1-infeccion', `${G}&c=deficitInsulina:0.8,estresAgudo:1&t=dias`, []],
