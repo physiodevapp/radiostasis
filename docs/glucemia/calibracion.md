@@ -1,8 +1,124 @@
-# Calibración del tema de glucemia (fases G2 y G3)
+# Calibración del tema de glucemia (fases G2, G3 y G3c)
 
-28 nov 2026 · modelo v0.2 de `docs/glucemia/propuesta-modelo.md` (con las decisiones C1–C48 de `docs/glucemia/revision-g1-fable.md`) como datos en `src/fisiologia/glucosa.ts` y `src/temas/glucemia/` · 15 casos (19 filas), reglas R1–R15 y comparaciones como tests (`tests/glucemia.test.ts`) · ajustes en `src/temas/glucemia/calibracion.ts` · tema en construcción (`src/temas/en-construccion.ts`), sin vista ni fichas. **Pendiente de revisar con Fable 5.2 en una sesión aparte**, como la calibración de la IC.
+28 nov 2026 · modelo v0.2 de `docs/glucemia/propuesta-modelo.md` (con las decisiones C1–C48 de `docs/glucemia/revision-g1-fable.md`) como datos en `src/fisiologia/glucosa.ts` y `src/temas/glucemia/` · 15 casos (19 filas), reglas R1–R15 y comparaciones como tests (`tests/glucemia.test.ts`) · ajustes en `src/temas/glucemia/calibracion.ts` · tema en construcción (`src/temas/en-construccion.ts`), sin vista ni fichas. **Revisada por Fable 5.2** (`docs/glucemia/revision-g3-fable.md`, G1–G26), aprobada por Edu con las opciones principales y **aplicada en la G3c** (sección siguiente). Lo que sigue a la sección «G3c» es la G3 tal como quedó, con notas donde la G3c lo cambia.
 
-## Resumen
+## G3c · Revisión de Fable aplicada (28 nov 2026)
+
+Las 26 decisiones de `docs/glucemia/revision-g3-fable.md`, con su opción principal (también las [MODELO]). **Ninguna introduce un supuesto sin artículo** (la 499 lleva 6134753 y 7042239; el umbral de la 401, 22286529 y 2179721; el de la 442, 18184896; el peso de la 416, 21824265), y **C13 se retira** (G3). Las dos decisiones de escala sin artículo que la revisión pide que Edu conozca (las cetonas no bajan de lo normal, G8, y el tramo de abajo de la 406 y la 408, G13) quedan dichas aquí y en `cambios-contenido.md`.
+
+### Resumen
+
+- **Pasan todas las celdas, sin pendientes** (la glucogenólisis del caso 13 pasa a «= o ↑», G17), todas las reglas R1–R15, las comparaciones y las reglas nuevas **R16–R20** (G26), con **ningún margen por debajo de 0,015** (G19, con test): el mínimo es 0,016 (R4, glucemia de la tipo 1 de «minutos» a «días», y R10).
+- **Estructura (G6–G12):** la **499 · Insulina ⊗ 439** (`modula`, −, `soloNegativo`, 2,3) y la 439 en dos tramos (0,4 por encima de lo normal, 1,47 por debajo): la tipo 1 bien tratada sale en «Glucosa normal, sin cetosis» (cetonas +0,01 con la rueda de ensayo). La **442 con umbral 0,35 y 2,65**: el bicarbonato con el déficit en 0,6 · 0,7 · 0,8 · 0,9 · 1 vale 0 · −0,22 · −0,44 · −0,56 · −0,63 (antes 0 · 0 · 0 · −0,31 · −0,53). **Cetonas de 0 a 1.** La **416 en 0,8** y R4 con la producción hepática en 0,2 de «minutos» a «días». La **429 en 0,71**, la **407 en su partida (0,3)**, la **203\* en 1** y la **435 en 0,3**.
+- **Calibración:** desde los pesos del prototipo de la revisión (apartado 10), una búsqueda corta (1+1 en escala logarítmica, margen objetivo 0,025, con las celdas, las comparaciones, R4, R16–R18, el mapa, los topes y la convergencia) y la poda: cada peso vuelve a su partida o a su valor de la G3 si así sigue pasando todo con margen 0,015 (sin podar la 416, la 429, la 435, la 425, la 439 ni la 442, que fija la revisión). Quedan **28 ajustes** (31 en la G3): salen la 402 (a 1, lo que G16 pedía «si se puede»), la 407 (G11), la 428 y la 436, que vuelven a su partida.
+- **Convergencia:** los 15 casos en las tres escalas con la amortiguación 0,1, 0,15 y 0,2 (test); máximo 955 iteraciones (caso 15 en estado estable). **«Días» depende de la amortiguación** (G5: hasta 0,04 en el glucógeno entre 0,1 y 0,2): no se cambia la del tema sin recalibrar «días».
+- **Mapa (G23, G24):** nombres nuevos en `mapa.ts` (`NOMBRE_ZONA`, `nombreMapa`, `subtituloMapa`, `ESQUINAS_MAPA`), `CETONAS_ACIDOSIS` (0,35) atada con test al umbral de la 442, y la franja del bicarbonato («cerca de la acidosis», «acidosis en el límite»). Los casos 1–15 no cambian de lectura; el caso 10 es «Hiperglucemia con cetosis» con «sin acidosis: el bicarbonato no baja».
+- **Instantánea de los casos 1–15** (`tests/instantaneas/glucemia.json`): **regenerada en la G3c por G6–G12, G15 y G18 de la revisión**. Las de la hipertensión, la natremia y la insuficiencia cardíaca, sin tocar (pasan sin regenerar).
+- **Fuentes:** seis artículos nuevos en `bibliografia.ts` (G20) y sus frases; `npm run cotejar -- glucemia`: **172 de 172** frases literales en PubMed (88 artículos).
+- **Los otros tres temas no cambian:** todo está en `glucosa.ts` (que solo usa este tema), en los `cambios` del tema (la 203\* a 1, el umbral de la 442) y en su calibración. La 203 de la biblioteca sigue en 0,6.
+
+### Cambios que no son intensidades (G3c)
+
+| Qué | Antes (G3) | Ahora | Dónde | Decisión |
+| --- | --- | --- | --- | --- |
+| 499 · Insulina ⊗ 439 | — | `modula`, −, `soloNegativo`, 2,3 (partida, sin ajuste) | `src/fisiologia/glucosa.ts` | G6: el glucagón alto solo abre la cetogénesis cuando falta insulina (6134753, 7042239). Factor 1 + 2,3 × lo que la insulina baja de lo normal. Es el último número de la reserva (la 497 y la 498 son de la comida de «Horas», `propuesta-g6.md`) |
+| 439 en dos tramos | 1,17 | 0,4 por encima de 0 · 1,47 por debajo (`intensidadNegativa`) | `calibracion.ts` | G6 |
+| Umbral de la 442 | 0,5 | **0,35** (≈ 3 mmol/L de β-hidroxibutirato, 18184896) | `cambios` del tema | G7 y G24 |
+| Rango de las cetonas | −1 a 1 | **0 a 1** | nodo `cetonas` de `glucosa.ts` | G8: no bajan de lo normal, como la glucosuria. Las cetonas de los casos 6, 7, 12, 13 y 14 valen 0 |
+| 203\* · peso | 0,6 (de la natremia) | **1** | `cambios` del tema | G12: la orina de la diuresis osmótica sigue a la glucosa que sale |
+| R4 de «minutos» a «días» | glucemia y producción hepática ≤ 0,1 | glucemia ≤ 0,1; **producción hepática ≤ 0,2** | `tests/glucemia.test.ts` | G9: el pico de glucogenólisis de «minutos» es real (21824265) |
+| Umbral de la 401 | 0,2, «decisión de calibración» | 0,2, **reserva de la célula β (22286529)**, con 22286529 y 2179721 en la 401 | `cambios` del tema | G1 |
+| Pesos de la producción hepática | 0,3 y 0,7 | Sin cambios | nodo `phg` | G2 (0,4 y 0,6 queda como alternativa si la revisión de la fase G6 decide que el rescate tiene que sacar de la hipoglucemia) |
+| Amortiguación | 0,15 (banda 0,1–0,2) | Sin cambios | `index.ts` | G5 |
+| Supuesto C13 | Fuera del modelo, pendiente | **Retirado** | — | G3 |
+| Flechas | — | Caso 13: glucogenólisis «= o ↑» (sin pendiente), diuresis «= o ↑», potasio «= o ↓», cetonas «=»; caso 14: glucógeno «= o ↓»; caso 5: potasio «= o ↑»; cetonas de los casos 6 y 12, «=» | `casos.ts` | G17, G12, G19, G8, G11 |
+| Reglas nuevas | — | R16 (tipo 1 tratada sin cetosis, con rueda de ensayo), R17 (acidosis graduada), R18 (416 ≥ 0,8; el glucagón de ensayo sube la glucogenólisis ≥ 0,3 en «minutos» y no con el ayuno de «días»), R19 (cetonas del caso 3 en «días» ≥ 0,22 y del caso 9 en «días» ≤ 0,12, en `comparaciones`), R20 (429 ≥ 0,7) y margen mínimo 0,015 | `tests/glucemia.test.ts`, `casos.ts` | G26, G18, G19 |
+| Mapa | «cetoacidosis» = cetosis y bicarbonato ≤ −0,15 | cetonas ≥ `CETONAS_ACIDOSIS` (0,35) y bicarbonato ≤ −0,15; nombres de G23 | `mapa.ts` | G23, G24 |
+| Fuentes del caso 9 | — | 7042239 (la adrenalina con la insulina libre solo sube las cetonas de forma transitoria) | `casos.ts` | G18 |
+
+### Tabla de ajustes de la G3c
+
+`Antes` es el valor de la G3 (el de la tabla de abajo); `después`, el de la G3c. El motivo completo está en `src/temas/glucemia/calibracion.ts`. Con «partida», el ajuste se quita y la relación vuelve a su peso de la v0.2.
+
+| Relación | Campo | Antes (G3) | Después (G3c) | Motivo |
+| --- | --- | --- | --- | --- |
+| 439 · Glucagón → Cetogénesis | por encima de 0 | 1,17 | **0,4** | G6: el glucagón alto solo abre la cetogénesis si falta insulina (la 499 lo multiplica por 3 sin insulina: el caso 4 no cambia). Con 1,17 la tipo 1 tratada salía en cetosis (+0,21) |
+| 439 · Glucagón → Cetogénesis | por debajo de 0 | — (1,17) | **1,47** | G6: el glucagón bajo cierra el hígado (7042239). Prototipo de la revisión: 1,44 |
+| 499 · Insulina ⊗ 439 | intensidad | — | **2,3** (partida) | G6. Prototipo de la revisión: 2,27; la poda la deja en su partida |
+| 442 · Cetonas → Bicarbonato | intensidad | 6 (umbral 0,5) | **2,65** (umbral 0,35) | G7: acidosis gradual desde el déficit en 0,7 (R17). Dentro de 2,5–2,7 |
+| 416 · Glucagón → Glucogenólisis | intensidad | 0,25 | **0,8** | G9 y R18: el glucagón abre el grifo del glucógeno (21824265); con el depósito vacío no puede (419) |
+| 429 · Captación muscular → Glucemia | intensidad | 0,45 | **0,71** | G10 y R20: el músculo, mayor destino de la glucosa de una comida (aporte tras comer −0,25 frente a −0,17 en la G3; el del hígado, −0,65). La búsqueda la sube de 0,7 a 0,71 por el margen |
+| 435 · Glucosuria → Glucemia | intensidad | 0,15 | **0,3** | G12: la válvula del riñón vuelve a contar |
+| 407 · TFG → Insulina | intensidad | 0,08 | **0,3** (partida) | G11: con el riñón enfermo hace falta menos insulina (caso 15: insulina +0,08); caso 14, glucógeno «= o ↓» |
+| 425 · Ayuno → Lipólisis | intensidad | 0,19 | **0,32** | G15 y G18: cetonas del ayuno +0,24 en «días» (R19), lejos de la raya |
+| 415 · Insulina → Glucogenólisis | intensidad | 0,34 | 0,47 | G16 (reajuste; prototipo 0,45): con R4 en 0,2 cabe más pico de «minutos» |
+| 418 · Glucógeno → Glucogenólisis | intensidad | 0,8 | 1,07 | G14 (reajuste; prototipo 1,01) |
+| 420 · Insulina → Glucógeno | intensidad | 0,45 | 0,32 | G14 (reajuste; prototipo 0,36) |
+| 421 · Glucogenólisis → Glucógeno | intensidad | 3,74 | 3,93 | G14 (reajuste; prototipo 3,87): el ayuno sigue en −0,90 en «días» |
+| 432 · Ayuno → Glucógeno | intensidad | 3,14 | 3,62 | G14 (reajuste; prototipo 3,53) |
+| 422 · Insulina → Gluconeogénesis | intensidad | 0,71 | 0,59 | G16 (reajuste; prototipo 0,6): con 0,6, R10 queda por debajo de 0,015 |
+| 423 · Glucagón → Gluconeogénesis | intensidad | 0,84 | 0,8 | G16 (reajuste; prototipo 0,87) |
+| 402 · Déficit ⊗ 403, 404, 405, 411 | intensidad | 0,94 | **1** (partida) | G16: «sin célula β no queda respuesta». La poda la devuelve a 1 |
+| 428 · Glucemia → Captación muscular | intensidad | 0,18 | 0,3 (partida) | Poda: con la 429 en 0,71 ya no hace falta |
+| 436 · Insulina → Lipólisis (tramo de abajo) | intensidad | 1,25 | 1,5 (partida) | Poda: con la 499 y las cetonas de 0 a 1, el caso 5 queda fuera de la franja (cetonas +0,05) sin bajarla. Lipólisis del caso 4, +0,71 |
+
+Sin cambios respecto a la G3: 401 (1,37), 405 (0,44), 406 y 408 por debajo de 0 (1,76 y 1,86), 410 (0,57), 411 (0,97), 412 (0,38), 426 (1,2), 427 (0,64), 431 (1,1), 433 (1,4), 440 (0,2), 492 (0,14) y 495 (0,08). La poda las devuelve a su valor de la G3 desde el del prototipo de la revisión (401 en 1,44, 433 en 1,16…) porque con él sigue pasando todo: la revisión decía que sus pesos eran «punto de partida, no resultado final».
+
+### Valores de los casos (G3c)
+
+| Caso | Glucemia | Insulina | Péptido C | Glucagón | Glucógeno | Lipólisis | Cetonas | Bicarbonato | HbA1c | Diuresis | Mapa |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2. Comida · minutos | +0,20 | +0,49 | +0,49 | −0,38 | 0 | −0,29 | 0 | 0 | 0 | 0 | Hiperglucemia sin cetosis |
+| 3. Ayuno · días | −0,02 | −0,17 | −0,18 | +0,05 | −0,90 | +0,31 | +0,24 | 0 | 0 | 0 | Cetosis con glucosa normal |
+| 3. Ayuno · estable | −0,02 | −0,18 | −0,19 | +0,06 | −1,00 | +0,31 | +0,25 | 0 | −0,02 | 0 | Cetosis con glucosa normal |
+| 4. Tipo 1 · días | +0,63 | −0,89 | −0,90 | +0,29 | −0,49 | +0,71 | +0,63 | −0,63 | 0 | +0,31 | Cetoacidosis |
+| 4. Tipo 1 · estable | +0,62 | −0,89 | −0,90 | +0,29 | −0,56 | +0,71 | +0,63 | −0,63 | +0,55 | +0,29 | Cetoacidosis |
+| 5. Insulina residual | +0,30 | −0,42 | −0,44 | −0,05 | −0,19 | +0,18 | +0,05 | 0 | +0,29 | 0 | Hiperglucemia sin cetosis |
+| 6. Resistencia | +0,28 | +0,27 | +0,27 | −0,13 | −0,09 | 0 | 0 | 0 | +0,27 | 0 | Hiperglucemia sin cetosis |
+| 7. Tipo 2 | +0,35 | +0,11 | +0,11 | −0,07 | −0,18 | 0 | 0 | 0 | +0,34 | 0 | Hiperglucemia sin cetosis |
+| 8. Tipo 2 tras comer | +0,70 | +0,51 | +0,51 | −0,37 | 0 | 0 | 0 | 0 | 0 | +0,38 | Hiperglucemia sin cetosis |
+| 9. Estrés · minutos | +0,25 | −0,15 | −0,16 | +0,02 | 0 | +0,43 | 0 | 0 | 0 | 0 | Hiperglucemia sin cetosis |
+| 9. Estrés · días | +0,35 | +0,02 | +0,02 | −0,12 | −0,10 | +0,42 | +0,07 | 0 | 0 | 0 | Hiperglucemia sin cetosis |
+| 10. Estrés en la tipo 2 · días | +0,63 | +0,07 | +0,07 | −0,02 | −0,33 | +0,43 | +0,21 | 0 | 0 | +0,30 | Hiperglucemia con cetosis (sin acidosis) |
+| 11. Tipo 1 con infección · días | +0,74 | −0,80 | −0,82 | +0,31 | −0,56 | +0,84 | +0,65 | −0,66 | 0 | +0,41 | Cetoacidosis |
+| 12. Corticoides | +0,23 | +0,22 | +0,22 | −0,30 | +0,34 | −0,13 | 0 | 0 | +0,23 | 0 | Hiperglucemia sin cetosis |
+| 13. Corticoides con resistencia | +0,53 | +0,45 | +0,45 | −0,40 | +0,17 | 0 | 0 | 0 | +0,49 | +0,18 | Hiperglucemia sin cetosis |
+| 14. Tipo 2 con enfermedad renal | +0,33 | +0,23 | +0,36 | −0,05 | −0,16 | 0 | 0 | 0 | +0,32 | 0 | Hiperglucemia sin cetosis |
+| 15. Enfermedad renal sola | −0,04 | +0,08 | +0,21 | +0,05 | 0 | −0,05 | 0 | 0 | −0,04 | 0 | Glucosa normal, sin cetosis |
+
+Monotonía de la tipo 1 (glucemia · producción hepática, minutos → días → estable): déficit 1, +0,72 → +0,63 → +0,62 · +0,66 → +0,49 → +0,46; déficit 0,8, +0,63 → +0,57 → +0,56 · +0,52 → +0,40 → +0,38. Ninguna situación de los casos cae en la franja de «cerca del límite».
+
+### Márgenes más estrechos (G3c)
+
+| Regla o celda | Valor | Esperado | Margen |
+| --- | --- | --- | --- |
+| R4: glucemia de la tipo 1 (déficit 1), de «minutos» a «días» | +0,719 → +0,634 | no baja más de 0,1 | 0,016 |
+| R10: HbA1c del caso 6 frente a la del 7 | 0,273 / 0,339 | < − 0,05 | 0,016 |
+| R5: glucemia del ayuno en «días» | −0,018 | ≤ 0 | 0,018 |
+| R19: cetonas del caso 3 en «días» | +0,240 | ≥ 0,22 | 0,020 |
+| R5: glucemia del ayuno en estado estable | −0,023 | ≤ 0 | 0,023 |
+| R13: glucemia del caso 14 frente a la del 7 | 0,331 / 0,354 | ≤ | 0,023 |
+
+R5 es una regla de signo (G19: −0,02 se lee «=»); R10 y R4 no se pudieron separar más sin mover otras celdas por debajo de 0,015.
+
+### Lo que la base deja hacer a la fase G6 y la fase G7 (ruedas de ensayo de la revisión)
+
+Con las ruedas de ensayo del apartado «Cómo lo he comprobado» de la revisión (insulina inyectada +2, sesión, metformina, iSGLT2 y glucagón de ensayo), sobre la base de la G3c:
+
+| Situación | G3 | G3c |
+| --- | --- | --- |
+| Tipo 1 tratada (estado estable, dosis 0,8): glucemia · insulina · glucagón · cetonas | −0,01 · +0,24 · +0,30 · **+0,21** | +0,01 · +0,19 · +0,30 · **+0,01** |
+| La misma con 0,2 menos de dosis: glucemia · cetonas | — | +0,30 · +0,21 (las cetonas vuelven) |
+| La misma con 0,2 más de dosis: glucemia | −0,22 | −0,24 |
+| Tipo 1 tratada con enfermedad renal | −0,04 | −0,10 |
+| Tipo 1 tratada + sesión («minutos») | −0,02 → −0,10 | +0,05 → **−0,19** |
+| Sano con la metformina de ensayo: cetonas | +0,22 | +0,12 |
+| Tipo 2 con el iSGLT2 de ensayo | +0,35 → +0,31 | +0,35 → +0,28 |
+| Glucagón de ensayo, glucogenólisis: depósito lleno («minutos») · ayuno de «días» | — | +0,46 · −0,71 → −0,77 (no sube) |
+
+Notas de G21 y G22 para las fases G6 y G7: el peso de la insulina inyectada, 2 o más; la hipoglucemia tiene suelo (el segundo grado del aviso, en −0,3); C40 deja de hacer falta para las cetonas de la tipo 1 tratada; el aviso de cetoacidosis usa `CETONAS_ACIDOSIS`; la cetoacidosis euglucémica de la tipo 1 no sale sola; y en la fase G7 sigue sin salir la hiperglucemia del ejercicio con poca insulina (C41). Hay que **repetir el prototipo de `propuesta-g6.md` sobre esta base** antes de fijar sus pesos.
+
+## Resumen de la G3
 
 - **Pasan todas las celdas menos una** (glucogenólisis del caso 13, que queda como `pendiente` con su motivo: no cabe con ninguna intensidad sin romper la R4) y **todas las reglas R1–R14 y las comparaciones** de C32, en el orden de C48. La R15 (la 436 y la 494 sobre el mismo par) tiene sus tests.
 - **El paso de «minutos» a «días» de la tipo 1 queda resuelto** (C5): con el déficit en 0,8, 0,9 y 1 la glucemia y la producción hepática no bajan más de 0,1 de «minutos» a «días» ni más de 0,05 de «días» a estado estable. Margen muy estrecho en la producción hepática (0,003 con el déficit en 1): ver «Preguntas para Fable».
@@ -35,7 +151,7 @@ Lo que decidió cada paso, por orden:
 
 | Qué | Antes | Ahora | Dónde | Motivo |
 | --- | --- | --- | --- | --- |
-| Umbral de la 401 (déficit → secreción) | — | 0,2 | `cambios` del tema (`src/temas/glucemia/index.ts`) | R1. Con una recta, la tipo 1 «sin insulina» de verdad (≤ −0,85) y la insulina residual (≥ −0,45 con la mitad de la célula β) no caben a la vez: o se hunde el caso 5 o no llega el 4. Con el umbral, la rueda quita la secreción basal pasado un quinto de la célula β; por debajo, el déficit quita solo la respuesta a la glucosa y a las incretinas (402). Consecuencia: en la tipo 2 (déficit 0,3) la secreción basal casi no baja (0,1 de rueda útil) y el defecto es sobre todo de respuesta, que es lo que dice 33398164 («a loss of the normal insulin secretion response to glucose»). **Para Fable** |
+| Umbral de la 401 (déficit → secreción) | — | 0,2 | `cambios` del tema (`src/temas/glucemia/index.ts`) | R1. Con una recta, la tipo 1 «sin insulina» de verdad (≤ −0,85) y la insulina residual (≥ −0,45 con la mitad de la célula β) no caben a la vez: o se hunde el caso 5 o no llega el 4. Con el umbral, la rueda quita la secreción basal pasado un quinto de la célula β; por debajo, el déficit quita solo la respuesta a la glucosa y a las incretinas (402). Consecuencia: en la tipo 2 (déficit 0,3) la secreción basal casi no baja (0,1 de rueda útil) y el defecto es sobre todo de respuesta, que es lo que dice 33398164 («a loss of the normal insulin secretion response to glucose»). **G3c (G1):** no es una decisión de calibración sino la **reserva de la célula β (22286529)**: la tolerancia a la glucosa se altera con un 21 % de célula β perdida y la diabetes aparece hacia el 65 %; con medio páncreas, la glucosa en ayunas sigue normal (2179721) |
 | Pesos de la producción hepática | 0,4 · glucogenólisis + 0,6 · gluconeogénesis | **0,3 y 0,7** | nodo `phg` de `src/fisiologia/glucosa.ts` (solo lo usa este tema) | C5 permite llegar a 0,3/0,7. Con 0,4/0,6 la poliuria del caso 4 en estado estable no se ve (diuresis +0,13), la glucemia del caso 13 queda en el borde de «↑↑» y la producción hepática de la tipo 1 baja 0,13 de «minutos» a «días» |
 | Tope del glucógeno del caso 4 (estado estable) | Declarado | **Quitado** | `src/temas/glucemia/casos.ts` | El glucógeno queda en −0,54: no llega al tope sin C13. Si un cambio posterior lo lleva al tope, `topesNoDeclarados` lo detecta |
 | 203\*: frase y PMID | La propuesta ponía 9398128 y 2509198 | Frase de 32984372, uno de los PMID de la 203 de la biblioteca | `src/temas/glucemia/frases.ts` | Una relación con asterisco conserva sus PMID (el tema no puede cambiarlos) y su frase tiene que ser de uno de ellos. Las frases de Spira 1997 y de Israel 1989 (cotejadas) van al caso 4, donde respaldan la poliuria del debut |
@@ -43,11 +159,15 @@ Lo que decidió cada paso, por orden:
 
 ## Celdas que no caben (`pendientes`)
 
+**G3c:** ninguna. La de abajo se cerró con «= o ↑» (G17), sin supuesto.
+
 | Caso | Celda | Esperado | Modelo | Por qué no cabe |
 | --- | --- | --- | --- | --- |
 | 13 · estable | Glucogenólisis | ↑ | +0,05 | En estado estable lo que sale del glucógeno es lo que entra: la glucogenólisis queda en (420 / 421) × insulina, sea cual sea el glucagón o el cortisol. Con la insulina del caso (+0,44), «↑» pide una razón de 0,3 o más (hoy 0,12; de partida, 0,6). Con esa razón, la tipo 1 sin insulina pierde glucogenólisis de «días» a estado estable y la producción hepática baja más de 0,05 (R4). Es el mismo argumento de estructura de C5. Opciones para Fable: dejar la celda en «= o ↑», o un supuesto que haga que el cortisol empuje la glucogenólisis |
 
 ## Márgenes estrechos (menos de 0,03 de la frontera)
+
+Los de la G3; los de la G3c, en su sección.
 
 | Regla o celda | Valor | Esperado | Margen |
 | --- | --- | --- | --- |
@@ -75,6 +195,8 @@ Lo que decidió cada paso, por orden:
 
 ## Valores de los casos que más enseñan
 
+Los de la G3; los de la G3c, en su sección.
+
 | Caso | Glucemia | Insulina | Péptido C | Glucagón | Glucógeno | Lipólisis | Cetonas | Bicarbonato | HbA1c | Diuresis |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2. Comida · minutos | +0,27 | +0,53 | +0,53 | −0,45 | 0 | −0,31 | 0 | 0 | 0 | 0 |
@@ -99,6 +221,8 @@ Monotonía de la tipo 1 (glucemia · producción hepática, minutos → días �
 
 ## Lo que queda para la G6 y la G7
 
+Escrito en la G3; la G3c resuelve lo de la 416, la 429, la 435 y la 439 (ver su sección y G21–G22 de la revisión).
+
 - **La 406 con `intensidadNegativa` 1,76 y la 429 en 0,45.** La insulina inyectada de la G6 entra en el nodo «Insulina»: con la 429 floja, la hipoglucemia por insulina saldrá más suave de lo esperable por la captación; habrá que mirar la glucemia de la tipo 1 tratada con la ganancia del lazo (C17) antes de subirla.
 - **El umbral 0,2 de la 401:** la sulfonilurea (G6) empuja la secreción aunque la glucosa baje; con el umbral, la tipo 2 conserva casi toda la secreción basal, que es sobre lo que actúa.
 - **La 416 en 0,25:** el glucagón de rescate de la G6 saca glucosa del glucógeno por la 416 (y la 419 lo frena con el depósito vacío). Con 0,25 su efecto en «Horas» será pequeño: la G6 necesitará su propia relación o subir la 416 con los tests de monotonía delante.
@@ -109,20 +233,22 @@ Monotonía de la tipo 1 (glucemia · producción hepática, minutos → días �
 
 ## Preguntas para Fable 5.2 (revisión de la calibración)
 
+Contestadas en `revision-g3-fable.md` y aplicadas en la G3c: (1) el umbral se mantiene (G1); (2) «= o ↑» (G17); (3) sobraba la mitad de R4 (G9); (4) la amortiguación no se toca (G5); (5) la 442 pasa a umbral 0,35 y 2,65 (G7).
+
 1. **El umbral 0,2 de la 401.** ¿Vale como lectura fisiológica (por debajo de un quinto de la célula β perdida, solo se pierde la respuesta) o se prefiere otra salida para R1, por ejemplo aceptar la insulina del caso 4 en −0,81?
 2. **La glucogenólisis del caso 13** (pendiente): ¿«= o ↑» o un supuesto nuevo?
 3. **El paso de «minutos» a «días» de la tipo 1** se resuelve, pero con 0,003 de margen en la producción hepática y a costa de la 415 en 0,34, la 416 en 0,25 y la 420 en 0,45. ¿Se acepta, o se prefiere aceptar el límite (C5) y devolver esas relaciones hacia la partida?
 4. **Los pesos del lazo glucosa–insulina** (427 en 0,64, 429 en 0,45; la 406 en 1,76 por debajo de 0): ¿hay que bajar la amortiguación del tema en vez de la 429?
 5. **La 442 en 6:** el bicarbonato de la cetoacidosis cae casi como un interruptor en cuanto las cetonas pasan de 0,5.
 
-## Tabla de ajustes
+## Tabla de ajustes de la G3
 
-`antes` es la intensidad de partida de la v0.2 (en la biblioteca común o en los `cambios` del tema); con «—» en `intensidadNegativa`, la relación usaba su intensidad única. El motivo completo está en `src/temas/glucemia/calibracion.ts`.
+La de la G3c está en su sección. `antes` es la intensidad de partida de la v0.2 (en la biblioteca común o en los `cambios` del tema); con «—» en `intensidadNegativa`, la relación usaba su intensidad única. El motivo completo está en `src/temas/glucemia/calibracion.ts`.
 
 | Relación | Campo | Antes | Después | Motivo |
 | --- | --- | --- | --- | --- |
 | 401 · Déficit → Secreción de insulina | intensidad | 1 | 1,37 | R1: con el umbral 0,2, la tipo 1 sin insulina deja la secreción en −0,78 y la insulina y el péptido C por debajo de −0,85; la residual, en −0,42 |
-| 406 · Secreción → Insulina | por debajo de 0 | — (1) | 1,76 | R1 (C14): con 1 la insulina no baja de −0,76. Por encima de 0, sin cambios |
+| 406 · Secreción → Insulina | por debajo de 0 | — (1) | 1,76 | R1 (C14): con 1 la insulina no baja de −0,76. Por encima de 0, sin cambios. G13 (G3c): no es más fisiología; es que la escala satura |
 | 408 · Secreción → Péptido C | por debajo de 0 | — (1) | 1,86 | R1: péptido C de la tipo 1 ≤ −0,85 y el del ayuno en «↓» |
 | 436 · Insulina → Lipólisis (tramo de abajo) | intensidad | 1,5 | 1,25 | R2 y R9: con la insulina de la tipo 1 más baja, basta para la lipólisis «↑↑» y deja al caso 5 fuera de la franja |
 | 439 · Glucagón → Cetogénesis | intensidad | 0,6 | 1,17 | R2: el glucagón abre la cetogénesis; cetonas de la tipo 1 +0,60 y bicarbonato −0,53 |

@@ -1,6 +1,6 @@
 # Glucemia, diabetes y ejercicio — Fase G1: alcance y modelo fisiológico (v0.2)
 
-**v0.2 · Revisión de Fable 5.2 (C1–C48) aprobada por Edu con las opciones principales (28 nov 2026).** Integra `docs/glucemia/revision-g1-fable.md`; lo único que no entra es lo que no tiene artículo (C13 y la candidata «Insulina → Glucagón» de C40), que queda como **supuesto pendiente de validar por Edu** (ver «Decisiones de Edu»).
+**v0.2 · Revisión de Fable 5.2 (C1–C48) aprobada por Edu con las opciones principales (28 nov 2026).** Integra `docs/glucemia/revision-g1-fable.md`; lo único que no entra es lo que no tiene artículo (C13 y la candidata «Insulina → Glucagón» de C40), que queda como **supuesto pendiente de validar por Edu** (ver «Decisiones de Edu»). **G3c (28 nov 2026):** la revisión de la calibración (`docs/glucemia/revision-g3-fable.md`, G1–G26, aprobada con las opciones principales) **retira C13** (G3: el tope del caso 4 ya no hace falta) y añade la **499** (insulina ⊗ 439, G6); lo que cambia de este documento está en `docs/glucemia/calibracion.md` (sección «G3c») y en `cambios-contenido.md`.
 
 28 nov 2026 · v0.1: propuesta de Opus 5.5 · 28 nov 2026 · **v0.2**: integra la revisión de Fable 5.2. **No hay código**: este documento es la entrada de las fases G2 y G3. Sigue la estructura de `docs/insuficiencia-cardiaca/propuesta-modelo.md` (v0.2) y aprovecha lo que enseñó su revisión (`docs/insuficiencia-cardiaca/revision-ic1-fable.md`). La v0.1 se montó en un prototipo desechable con el motor real; la revisión de Fable lo reprodujo y probó encima cada corrección (apartado «Comprobación con un prototipo»). **La tabla de casos de la v0.2 no se ha pasado por el prototipo**: lo hace la G2 al escribir los tests.
 
@@ -320,7 +320,7 @@ No entran en el modelo. Mientras Edu no decida, se aplica la alternativa.
 
 | # | Supuesto | Por qué se propuso | Qué se aplica mientras tanto |
 | --- | --- | --- | --- |
-| C13 | **La 419 modula también la 415**: con el depósito vacío, la falta de insulina tampoco saca glucosa del glucógeno | Sin ella, en el caso 4 en estado estable la glucogenólisis se sostiene por una insulina que falta sobre un depósito que no existe (glucógeno −0,89). En la prueba de Fable, con ella el glucógeno quedaba en −0,65 y el tope del caso 4 dejaba de hacer falta. Es la misma idea de la 419, con sus mismas frases (8203517, 404888), aplicada a una relación más, sin frase propia | La 419 modula solo la 416 y la 417, y el **caso 4 en estado estable mantiene el tope declarado del glucógeno** (alternativa de C13) |
+| ~~C13~~ | **Retirado en la G3c** (G3 de `revision-g3-fable.md`): el glucógeno del caso 4 en estado estable queda en −0,56 sin él y su tope se quitó en la G3. **La 419 modula también la 415**: con el depósito vacío, la falta de insulina tampoco saca glucosa del glucógeno | Sin ella, en el caso 4 en estado estable la glucogenólisis se sostiene por una insulina que falta sobre un depósito que no existe (glucógeno −0,89). En la prueba de Fable, con ella el glucógeno quedaba en −0,65 y el tope del caso 4 dejaba de hacer falta. Es la misma idea de la 419, con sus mismas frases (8203517, 404888), aplicada a una relación más, sin frase propia | La 419 modula solo la 416 y la 417, y el **caso 4 en estado estable mantiene el tope declarado del glucógeno** (alternativa de C13) |
 | C40 | **Insulina → Glucagón (−, débil)**: la insulina que llega por la sangre también frena la célula α, menos que la del islote | En la G6 la tipo 1 tratada queda con el glucagón fijo, haga lo que haga la insulina inyectada, y la hipoglucemia no sale más honda que en el sano a igualdad de insulina. **No tiene fuente buscada** | Nada en la G1 (es de la G6). En la G6 solo entra si se encuentra una frase cotejada y Edu la valida; si no, se acepta como límite y la tipo 1 tratada se compara consigo misma con y sin respuesta del glucagón, no con el sano |
 
 ## Frases de los artículos nuevos
@@ -773,7 +773,7 @@ Las preguntas de la v0.1 con la recomendación de Fable 5.2 (apartado 8 de la re
 
 ### Supuestos pendientes de validar por Edu
 
-- **C13 · La 419 modula también la 415.** Supuesto de coherencia sin frase propia. **Mientras tanto:** la 419 modula solo la 416 y la 417 y el caso 4 en estado estable mantiene el **tope declarado del glucógeno**. Si Edu lo valida, se añade la 415 a la lista de la 419 y se quita ese tope.
+- ~~**C13 · La 419 modula también la 415.**~~ **Retirado en la G3c** (G3 de `revision-g3-fable.md`): ya no hace falta. Supuesto de coherencia sin frase propia. **Mientras tanto:** la 419 modula solo la 416 y la 417 y el caso 4 en estado estable mantiene el **tope declarado del glucógeno**. Si Edu lo valida, se añade la 415 a la lista de la 419 y se quita ese tope.
 - **C40 · Insulina → Glucagón (−, débil)**, candidata de la G6 sin fuente buscada. **Mientras tanto:** nada en la G1; en la G6, solo con frase cotejada y el visto bueno de Edu, y si no, la tipo 1 tratada se compara consigo misma con y sin respuesta del glucagón.
 
 Ningún otro: las relaciones 492–496 y los cambios de la 402 llevan frase literal cotejada.
@@ -788,7 +788,7 @@ Ningún otro: las relaciones 492–496 y los cambios de la 402 llevan frase lite
 - **Sin agua ni sodio corporal** (P9): la diuresis, la sed y la natremia son reflejos; no hay deshidratación, ni estado hiperosmolar como tal. La creatinina de la cetoacidosis sale «=» (en la realidad sube por deshidratación) y la «válvula» del riñón no puede fallar por falta de filtración.
 - **La enfermedad renal no mueve el potasio** en este tema (C31) y solo actúa en estado estable.
 - **Las cetonas del sano con estrés** se mantienen bajas por regla (C16); la frase que diga que en el no diabético con una enfermedad aguda no hay cetosis está por buscar en la G2 (si no la hay, la regla se queda en «menores que las del ayuno»).
-- **El tope del glucógeno del caso 4** (estado estable) sigue declarado mientras C13 esté pendiente.
+- **El tope del glucógeno del caso 4** (estado estable) sigue declarado mientras C13 esté pendiente. *(G3: el tope se quitó; G3c: C13 se retira.)*
 - **El glucagón de la tipo 1 tratada** (G6) queda fijo, haga lo que haga la insulina inyectada, mientras no haya fuente para «Insulina → Glucagón» (C40).
 - **Glucógeno muscular** no es un nodo: el del hígado es el único depósito. La gluconeogénesis renal, los aminoácidos y la proteólisis tampoco.
 - **Hormona de crecimiento** fuera: sin fenómeno del alba.
