@@ -217,6 +217,7 @@ export const fichas: Fichas = {
       4: 'Sin control: sin insulina, la grasa se rompe sin freno.',
       5: 'Apenas sube: la poca insulina que queda basta para frenarla.',
     },
+    aviso: 'Un error frecuente es pensar que sin cetonas no hay crisis. La crisis de la tipo 2 es la hiperosmolar, con poca o ninguna cetosis: queda algo de insulina, que frena la grasa. Compara los casos 5 y 7 con el 4.',
   },
 
   cetogenesis: {

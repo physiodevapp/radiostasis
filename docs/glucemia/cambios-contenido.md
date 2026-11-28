@@ -94,3 +94,16 @@ El modelo v0.2 como datos (`src/fisiologia/glucosa.ts`, `src/temas/glucemia/`), 
 - **«Días» depende de la amortiguación** (hasta 0,04 en el glucógeno entre 0,1 y 0,2): no se cambia sin recalibrar.
 - **Fase G7:** la hiperglucemia del ejercicio con poca insulina sigue sin salir sola (C41); la cetoacidosis euglucémica de la tipo 1 tampoco (la fase G6 decide si se construye bajando la dosis de insulina).
 - Las frases nuevas son del resumen; 21824265 resume sobre todo trabajo en perros (vale como apoyo del peso de la 416, no como dato cuantitativo en personas).
+
+## G5 · Vista y fichas (28 nov 2026, rama `glucemia`)
+
+La G5 no cambia el modelo ni la instantánea; solo cómo se enseña. Límites visibles en la interfaz:
+
+- **La insulina tiene dos sitios en el dibujo** (secreción en el islote, insulina en la sangre en las llaves) y pueden decir cosas distintas: en el ayuno, la secreción sale «=» y la insulina «↓» (el rótulo de la grasa lo dice; G25 d). Es fisiología (el hígado retiene parte en el primer paso), pero conviene contarlo.
+- **Una llave menos no se ve** con cambios pequeños de insulina (ranuras de 0 a 4): el ayuno y la tipo 2 conservan 2 llaves; la flecha del rótulo lo dice (G25 d y e).
+- **La HbA1c solo se mueve en estado estable**: fuera de él la analítica dice «—» y «solo en estable», y los hematíes llevan el reloj (G-E6).
+- **El aviso de tope del glucógeno** dice «glucógeno vacío» (G3): −1 es un depósito vacío. Fuera de los casos sale a menudo (la tipo 2 con ayuno, ya en «días»).
+- **El lactato** solo se ve en el rótulo del músculo y en las salidas; no tiene forma propia en la sangre (duda 7 de `vista-g4.md`).
+- **La crisis hiperosmolar** de la tipo 2 no se distingue en el mapa de una hiperglucemia sin cetosis (aviso de la ficha del mapa).
+- **Sin «Horas», tratamientos ni ejercicio** hasta la G6 y la G7: el selector de escala solo tiene Minutos, Días y Estado estable.
+

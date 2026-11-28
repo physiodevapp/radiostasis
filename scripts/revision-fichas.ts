@@ -119,6 +119,24 @@ if (tema.id === 'hipertension') {
           '',
         ]
       : []),
+    ...(tema.id === 'glucemia'
+      ? [
+          '## Para la sesión de revisión (Fable 5.2)',
+          '',
+          '**Estado:** textos provisionales, redactados por Opus 5.5 el 28 nov 2026 (fase G5) a partir de `docs/glucemia/propuesta-modelo.md` (notas de los casos y errores frecuentes G-E1–G-E16), de los textos provisionales del diseño (`docs/glucemia/vista-g4.md`) y de la revisión de la calibración (`docs/glucemia/revision-g3-fable.md`: G1, G3, G4, G9, G23 y G25). Sin revisar. La lista de lo nuevo de la G5 está en `docs/glucemia/vista-g4.md`, «Textos de la G5».',
+          '',
+          'Qué revisar:',
+          '',
+          '1. **Exactitud fisiológica** de «Qué es», «Qué hace», «En este caso», los avisos y «Qué mirar», con las flechas del modelo calibrado (`npm run calibrar -- glucemia`). «Qué mirar» describe además lo que se ve en el dibujo (gránulos, grifos, llaves, puertas, rebosadero): que cuadre con la tabla «valor del modelo → propiedad visual» de `vista-g4.md`.',
+          '2. **Errores frecuentes G-E**: que salgan donde se ven (avisos «Un error frecuente…»). G-E7 (ejercicio) y G-E10 (hipoglucemia del diabético) esperan a la G6 y la G7.',
+          '3. **Textos que pidió la revisión de la calibración**: G1 (aviso del déficit), G3 (aviso propio «Glucógeno vacío», abajo), G4 (la diuresis remite al caso 4) y G9 (glucogenólisis).',
+          '4. **Ficha del mapa glucosa–cetonas** (al final de las fichas): que se entienda que los cortes son los de la flecha y que la acidosis la dice el bicarbonato.',
+          '5. **Tono y extensión**: español de España, frases cortas; sin cifras en mg/dL ni mmol/L (las trae la G8).',
+          '',
+          'Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, propuesta, motivo) para que Edu las valide antes de aplicarlas.',
+          '',
+        ]
+      : []),
     ...(tema.id === 'insuficiencia-cardiaca'
       ? [
           '## Estado',
@@ -217,6 +235,14 @@ if (tema.id !== 'hipertension') {
   if (t.notaVista) l.push(`- **Nota bajo la vista:** **${t.notaVista.titular}** ${t.notaVista.texto}`);
   l.push(`- **Lo que muestra la vista:** ${tema.vista.propiedadesVaso.map((p) => `${p.propiedad} (${p.texto})`).join(' · ')}`);
   if (t.fichaEstudio) l.push(`- **Preguntas de la hoja de trabajo:**`, ...t.fichaEstudio.preguntas.map((p, i) => `  ${i + 1}. ${p}`));
+  // Fase G5 (glucemia): notas de cada escala bajo el dibujo, leyenda de formas, la HbA1c fuera del estado estable y los avisos propios de tope.
+  const central = tema.vista.central;
+  if (central.tipo === 'glucemia') {
+    l.push(...Object.entries(central.notasEscala).map(([e, n]) => `- **Nota bajo el dibujo (${e}):** ${n}`));
+    l.push(`- **Leyenda de formas:** ${central.leyenda.map((x) => x.texto).join(' · ')}`);
+  }
+  if (tema.vista.analiticaSoloEstable) l.push(`- **Analítica fuera del estado estable** (${tema.vista.analiticaSoloEstable.nodos.join(', ')}): «—» y «${tema.vista.analiticaSoloEstable.texto}»`);
+  for (const [id, x] of Object.entries(modelo.avisos?.fueraDeRango.textoNodo ?? {})) l.push(`- **Aviso propio de tope (${id}, ${x.signo < 0 ? 'por abajo' : 'por arriba'}):** chip «${x.etiqueta}»; texto: ${x.texto}`);
   if (t.horas) {
     l.push(
       `- **Escala «Horas», nota con partida crónica:** ${t.horas.nota.cronica}`,
