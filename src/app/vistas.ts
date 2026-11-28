@@ -2,6 +2,8 @@ import type { Modelo } from '../motor/tipos';
 import type { TextosTema, VistaCentralTema, VistaTema } from '../temas/tema';
 import { crearIndicadorPerfil } from './corazon/perfil';
 import { crearVistaCorazon } from './corazon/vista';
+import { crearIndicadorMapa } from './glucemia/mapa';
+import { crearVistaGlucemia } from './glucemia/vista';
 import { crearDialNatremia, crearIndicadorPresion } from './indicadores';
 import { crearVistaNatremia } from './natremia/vista';
 import { crearVasos, type Capa } from './vasos';
@@ -40,9 +42,18 @@ export function crearVistaCentral(central: VistaCentralTema, op: OpcionesVista):
         comoLeer: op.textos.comoLeer ?? '',
         nota: op.textos.notaVista ?? { titular: '', texto: '' },
       });
+    case 'glucemia':
+      return crearVistaGlucemia({
+        alLeer: op.alLeer,
+        comoLeer: op.textos.comoLeer ?? '',
+        nota: op.textos.notaVista ?? { titular: '', texto: '' },
+        notasEscala: central.notasEscala,
+        leyenda: central.leyenda,
+      });
   }
 }
 
 export function crearIndicador(tipo: VistaTema['indicador'], alAbrir: (id: string) => void): IndicadorPrincipal {
+  if (tipo === 'mapa') return crearIndicadorMapa(alAbrir);
   return tipo === 'natremia' ? crearDialNatremia(alAbrir) : tipo === 'perfil' ? crearIndicadorPerfil(alAbrir) : crearIndicadorPresion(alAbrir);
 }

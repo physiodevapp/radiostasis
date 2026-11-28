@@ -361,6 +361,13 @@ export interface AvisosTema {
     /** Fase N2: umbral propio de algunos nodos vigilados (los demás, `umbral`). */
     umbralNodo?: Record<string, number>;
     /**
+     * Fase G5 (G3 de docs/glucemia/revision-g3-fable.md): texto propio del aviso
+     * de tope de algunos nodos, en lugar del genérico, solo con el tope de ese
+     * signo (el glucógeno en −1 es un depósito vacío, no un valor sin medida).
+     * La interfaz marca también su medidor de mecanismo.
+     */
+    textoNodo?: Record<string, { signo: 1 | -1; etiqueta: string; texto: string }>;
+    /**
      * Fase N2 (M7): qué hacer con los topes en los casos del tema.
      * - «libres» (por defecto): el aviso sale siempre que un nodo vigilado llega al tope.
      * - «declarados»: en un caso, el tope solo es aceptable si el caso lo declara en

@@ -1,4 +1,4 @@
-import type { Frase, Modelo, Partida, Reto } from '../motor/tipos';
+import type { Escala, Frase, Modelo, Partida, Reto } from '../motor/tipos';
 import type { ValorOrientativo } from '../motor/valores';
 import type { Fichas } from './fichas';
 
@@ -80,8 +80,16 @@ export interface VistaTema {
   capasVaso: { id: string; vaso: 'arteria' | 'arteriola'; nombre: string; texto: string }[];
   /** Dibujo central del tema. */
   central: VistaCentralTema;
-  /** Indicador principal (bajo el dibujo central). Fase IC5: `perfil`, el perfil hemodinámico (congestión × perfusión). */
-  indicador: 'presion' | 'natremia' | 'perfil';
+  /**
+   * Indicador principal (bajo el dibujo central). Fase IC5: `perfil`, el perfil
+   * hemodinámico (congestión × perfusión). Fase G5: `mapa`, el mapa glucosa–cetonas.
+   */
+  indicador: 'presion' | 'natremia' | 'perfil' | 'mapa';
+  /**
+   * Fase G5 (G-E6 de la glucemia): valores de la analítica que solo se mueven en
+   * estado estable (la HbA1c). En otra escala, la celda dice «—» y `texto`.
+   */
+  analiticaSoloEstable?: { nodos: string[]; texto: string };
   /** Textos de la interfaz que dependen del tema. */
   textos: TextosTema;
 }
@@ -97,7 +105,17 @@ export type VistaCentralTema =
   | { tipo: 'vasos' }
   | { tipo: 'agua-sodio'; bebida: number[]; referenciaBebida: number }
   /** Fase IC5 (insuficiencia cardíaca): el ventrículo, la aurícula, el pulmón y la circulación (docs/insuficiencia-cardiaca/vista-ic4.md). */
-  | { tipo: 'corazon' };
+  | { tipo: 'corazon' }
+  /**
+   * Fase G5 (glucemia): «el combustible», seis piezas (hígado, páncreas, grasa,
+   * intestino, músculo, riñón y suprarrenal) enchufadas a la sangre
+   * (docs/glucemia/vista-g4.md). `notasEscala`: nota bajo el dibujo en cada
+   * escala; `leyenda`: lo que es cada forma.
+   */
+  | { tipo: 'glucemia'; notasEscala: Partial<Record<Escala, string>>; leyenda: { forma: FormaLeyenda; texto: string }[] };
+
+/** Formas de la leyenda de la vista de la glucemia. */
+export type FormaLeyenda = 'glucosa' | 'cetonas' | 'insulina' | 'glucagon' | 'acidos' | 'incretinas' | 'resiste' | 'reloj';
 
 /** Ficha de interfaz del indicador principal (revisión de la IC5, P1). */
 export interface FichaIndicador {

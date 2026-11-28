@@ -15,9 +15,8 @@ import { frasesGlucemia } from './frases';
  * tema: los umbrales y las escalas de las reutilizadas y la calibración
  * (`calibracion.ts`, con su motivo).
  *
- * Sin vista ni fichas todavía: está en src/temas/en-construccion.ts (los tests
- * y los scripts lo usan; la interfaz no). Id en la dirección, cuando tenga
- * vista: `#tema=glucemia` (P10), nombre corto «Glucemia y diabetes».
+ * Desde la G5, en el registro de la interfaz (`tema.ts`): `#tema=glucemia`
+ * (P10), nombre corto «Glucemia y diabetes».
  */
 
 /** Panel de analítica previsto (A1–A9 de la propuesta). */
@@ -122,6 +121,11 @@ export const avisos: AvisosTema = {
     // El glucógeno es un mecanismo, pero su tope es parte de la lección en dos casos (regla 5).
     nodos: ['glucogeno', 'glucemia', 'cetonas', 'lactato', 'glucosuria', 'hba1c', 'peptidoC', 'bicarbonato', 'potasio', 'natremia', 'creatinina', 'diuresis'],
     casos: 'declarados',
+    // G3 de docs/glucemia/revision-g3-fable.md (fase G5): el glucógeno en −1 es un depósito vacío, un suelo
+    // físico, no un valor «muy alterado» que el simulador no distingue.
+    textoNodo: {
+      glucogeno: { signo: -1, etiqueta: 'glucógeno vacío', texto: 'Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis.' },
+    },
   },
 };
 

@@ -1052,16 +1052,20 @@ function pintarGruposPrueba() {
 }
 
 // --- Analítica ---
+/** Fase G5: el valor solo se mueve en estado estable (la HbA1c de la glucemia). */
+const soloEnEstable = (id: string) => !!tema.vista.analiticaSoloEstable?.nodos.includes(id);
 const celdasAnalitica = panelAnalitica.map((id) => {
   const valor = h('span', { class: 'analito-flecha' });
   // Cada valor abre su ficha (los cuatro que son mecanismos, la del mecanismo).
   // Fase 6, punto 5: cifra orientativa y rango normal, solo si están activados.
   const cifra = h('span', { class: 'analito-cifra', hidden: true });
   const rango = h('span', { class: 'analito-rango', hidden: true });
-  const boton = h('button', { type: 'button', class: 'analito', 'data-ficha': id }, h('span', {}, nombreAnalitica[id] ?? corto(id)), valor, cifra, rango);
+  // Fase G5 (G-E6): «solo en estable» bajo los valores que solo se mueven en estado estable (la HbA1c).
+  const soloEstable = soloEnEstable(id) ? h('span', { class: 'analito-solo-estable', hidden: true }, tema.vista.analiticaSoloEstable!.texto) : null;
+  const boton = h('button', { type: 'button', class: 'analito', 'data-ficha': id }, h('span', {}, nombreAnalitica[id] ?? corto(id)), valor, cifra, rango, soloEstable);
   boton.addEventListener('click', () => abrirFicha(id));
   const celda = h('div', { class: 'analito-celda', role: 'listitem' }, boton);
-  return { id, celda, boton, valor, cifra, rango };
+  return { id, celda, boton, valor, cifra, rango, soloEstable };
 });
 const subtituloAnalitica = h('span', { class: 'analitica-escala' });
 const panelAnalitica_ = h(
@@ -1169,21 +1173,35 @@ const bandaHipotetica = (lista: CausaNoComun[]) =>
     h('div', { class: 'banda-cuerpo' }, h('h3', {}, reglasAvisos.hipotetica.titulo), h('p', {}, reglasAvisos.hipotetica.texto), chipsCausas(lista)),
   );
 
-/** Chip «fuera de rango» junto a un indicador saturado. */
-function marcarFuera(el: Element, si: boolean) {
+/**
+ * Chip «fuera de rango» junto a un indicador saturado. Fase G5 (G3 de la
+ * revisión de la calibración de la glucemia): con `propio`, el texto propio del
+ * nodo («Glucógeno vacío») en vez del genérico.
+ */
+function marcarFuera(el: Element, si: boolean, propio?: { etiqueta: string; texto: string }) {
+  const { etiqueta: rotulo, texto } = propio ?? reglasAvisos.fueraDeRango;
   el.classList.toggle('fuera-de-rango', si);
   let chip = el.querySelector(':scope > .chip-fuera');
   if (si && !chip) {
-    chip = h('span', { class: 'chip-fuera', title: reglasAvisos.fueraDeRango.texto, 'aria-hidden': 'true' }, reglasAvisos.fueraDeRango.etiqueta);
+    chip = h('span', { class: 'chip-fuera', title: texto, 'aria-hidden': 'true' }, rotulo);
     el.append(chip);
   } else if (!si) chip?.remove();
+  else if (propio && chip && chip.textContent !== rotulo) {
+    chip.textContent = rotulo;
+    chip.setAttribute('title', texto);
+  }
   if (si) {
     const etiqueta = el.getAttribute('aria-label');
-    if (etiqueta && !etiqueta.includes(reglasAvisos.fueraDeRango.texto)) {
-      el.setAttribute('aria-label', etiqueta.replace(/\. Abrir/, `. ${reglasAvisos.fueraDeRango.texto} Abrir`));
+    if (etiqueta && !etiqueta.includes(texto)) {
+      el.setAttribute('aria-label', etiqueta.replace(/\. Abrir/, `. ${texto} Abrir`));
     }
   }
 }
+/** Fase G5: texto propio del tope de un nodo, si el valor está en el tope de ese signo. */
+const topePropio = (id: string, v: number) => {
+  const t = reglasAvisos.fueraDeRango.textoNodo?.[id];
+  return t && Math.sign(v) === t.signo ? t : undefined;
+};
 
 // --- Región viva: resume la presión tras cada cambio (con retardo) ---
 const anuncio = h('p', { class: 'oculto', 'aria-live': 'polite' });
@@ -2038,9 +2056,12 @@ function actualizar() {
     p.flechaVaso.toggleAttribute('data-reto-oculta', !!deVista?.retoOculta);
   }
   for (const c of celdasAnalitica) {
-    c.valor.textContent = flecha(v[c.id]);
-    c.valor.dataset.tono = tono(v[c.id]);
-    c.boton.setAttribute('aria-label', `${nodo(c.id).nombre}: ${enPalabras(v[c.id])}. Abrir su ficha`);
+    // Fase G5 (G-E6): fuera del estado estable, «—» y «solo en estable».
+    const quieto = !!c.soloEstable && (escala !== 'estable' || enSesion());
+    if (c.soloEstable) c.soloEstable.hidden = !quieto;
+    c.valor.textContent = quieto ? '—' : flecha(v[c.id]);
+    c.valor.dataset.tono = quieto ? 'neutro' : tono(v[c.id]);
+    c.boton.setAttribute('aria-label', `${nodo(c.id).nombre}: ${quieto ? `no se mueve en esta escala (${tema.vista.analiticaSoloEstable!.texto})` : enPalabras(v[c.id])}. Abrir su ficha`);
   }
   subtituloAnalitica.textContent = `${nombreTiempo()} · respecto a lo normal${verValores ? ' · valores orientativos' : ''}`;
   pintarValores(v);
@@ -2078,8 +2099,13 @@ function actualizar() {
   if (avisoCelula) interacciones.unshift(avisoCelula);
   // Fase N2: con topes declarados por caso, el aviso depende del caso abierto (en la hipertensión, no).
   const fuera = new Set(fueraDeRango(v, reglasAvisos, caso));
-  for (const c of celdasAnalitica) marcarFuera(c.boton, fuera.has(c.id));
-  for (const [id, ind] of ventanasSalida) marcarFuera(ind.raiz, fuera.has(id));
+  for (const c of celdasAnalitica) marcarFuera(c.boton, fuera.has(c.id), topePropio(c.id, v[c.id]));
+  for (const [id, ind] of ventanasSalida) marcarFuera(ind.raiz, fuera.has(id), topePropio(id, v[id]));
+  // Fase G5: los mecanismos con texto propio de tope (el glucógeno vacío) también se marcan en su medidor.
+  for (const id of Object.keys(reglasAvisos.fueraDeRango.textoNodo ?? {})) {
+    const ind = ventanasMecanismo.get(id);
+    if (ind) marcarFuera(ind.raiz, fuera.has(id), topePropio(id, v[id]));
+  }
   dial.marcarFuera((id) => fuera.has(id), marcarFuera);
   pintarCompartido();
   compartir.refrescar();

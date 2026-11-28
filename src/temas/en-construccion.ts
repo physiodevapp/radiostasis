@@ -1,5 +1,4 @@
 import type { Modelo } from '../motor/tipos';
-import { glucemia } from './glucemia';
 import { temas } from './registro';
 
 /**
@@ -16,9 +15,7 @@ export interface ModeloDeTema {
   modelo: Modelo;
 }
 
-export const modelosEnConstruccion: readonly ModeloDeTema[] = [
-  { id: 'glucemia', nombre: 'Glucemia y diabetes', modelo: glucemia },
-];
+export const modelosEnConstruccion: readonly ModeloDeTema[] = [];
 
 /**
  * Modelos más completos que el que usa la interfaz de su tema (los tests y los

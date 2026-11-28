@@ -5574,3 +5574,142 @@ button.analito .chip-fuera {
 }
 .cz-leyenda-marca.cz-leyenda-cruz { border-color: transparent; color: var(--texto); font-size: 15px; font-weight: 400; }
 .cz-leyenda-marca.cz-leyenda-punto { min-width: 0; width: 11px; height: 11px; padding: 0; border: 0; background: #F2B544; vertical-align: -1px; }
+
+/* ─────────── Glucemia (fase G5): vista «el combustible» y mapa glucosa–cetonas ───────────
+   docs/glucemia/vista-g4.md. El dibujo es el mismo en Retro y en Clásico; la vista no
+   pasa de 880 px de ancho. En el móvil, el dibujo entero a todo el ancho. */
+.vista-glucemia .vasos-cuerpo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.vista-glucemia .vasos-cuerpo .lista-vaso {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.figura-glucemia {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 880px;
+  min-width: 0;
+}
+.gl-vista-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 10px;
+  font-family: var(--letra);
+}
+.gl-r1 { fill: #EDE6D6; font-weight: 600; }
+.gl-r2 { fill: #CFC6B6; }
+.gl-fl { font-family: var(--mono); font-weight: 500; }
+.gl-engranaje { transform-box: fill-box; transform-origin: center; }
+.gl-nota-escala {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--texto-2);
+}
+.gl-nota-escala[hidden] { display: none; }
+.gl-leyenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 13px;
+  color: var(--texto-2);
+}
+.gl-leyenda li { white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; }
+.gl-muestra { flex: none; }
+.en-movil .gl-vista-svg { border-radius: 6px; }
+.en-movil .vista-glucemia.gl-movil {
+  display: block;
+  position: relative;
+}
+.en-movil .vista-glucemia.gl-movil .botones-vasos {
+  position: static;
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+/* La HbA1c fuera del estado estable (G-E6): «—» y «solo en estable». */
+.analito-solo-estable {
+  display: block;
+  text-align: center;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--papel-tenue);
+}
+.analito-solo-estable[hidden] { display: none; }
+
+.dial-mapa {
+  width: 100%;
+  max-width: 360px;
+  gap: 4px;
+}
+.gl-mapa-etiqueta {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1.2;
+}
+.gl-mapa-nombre { font-size: 22px; font-weight: 600; color: var(--texto); }
+.gl-mapa-sub { font-size: 13px; color: var(--texto-2); }
+.gl-mapa-cerca { font-size: 15px; color: var(--acento); }
+.gl-mapa-minutos { font-size: 13px; color: var(--texto-2); }
+.gl-mapa-etiqueta [hidden] { display: none; }
+.gl-mapa-boton { width: 100%; border-radius: 10px; }
+.gl-mapa-svg { display: block; width: 100%; height: auto; font-family: var(--letra); }
+.gl-mapa-texto { fill: #CFC6B6; font-size: 11px; }
+.gl-mapa-texto.gl-mono { font-family: var(--mono); }
+.gl-esquina { fill: #A89F91; font-size: 9.5px; letter-spacing: 0.6px; }
+.gl-rinon-texto { fill: #F2B544; font-size: 10px; }
+.gl-mapa-corte { stroke-width: 1.5; }
+.gl-mapa-rinon { stroke-width: 1.6; }
+.gl-mapa-bola { fill: #F2B544; stroke: #1C1916; }
+.gl-mapa-punto { transition: transform 0.45s ease-out; }
+.gl-estela-letra { fill: #F2B544; font-size: 8px; font-weight: 600; }
+.gl-estela-sobre { paint-order: stroke; stroke: #1C1916; stroke-width: 2.5px; font-size: 10px; }
+.dial-mapa.gl-movil .gl-esc { display: none; }
+.dial-mapa.gl-movil .gl-mapa-corte { stroke-width: 2.5; }
+.dial-mapa.gl-movil .gl-mapa-rinon { stroke-width: 2.5; }
+.dial-mapa.gl-movil .gl-mapa-texto { font-size: 13px; }
+.dial-mapa.gl-movil .gl-rinon-texto { font-size: 12px; }
+.dial-mapa.gl-movil .gl-estela-letra { font-size: 10px; }
+.dial-mapa.gl-movil .gl-estela-sobre { font-size: 12px; }
+.dial-mapa.gl-movil .gl-mapa-nombre { font-size: 19px; }
+.muestra.gl-muestra-glu { height: 5px; background: #F3E7C6; }
+.muestra.gl-muestra-cet { height: 5px; background: #B58BD9; }
+@media (prefers-reduced-motion: reduce) {
+  .gl-mapa-punto { transition: none; }
+}
+.en-movil .presion:has(> .dial-mapa) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.en-movil .presion > .dial-mapa {
+  display: flex;
+  margin: 0 auto;
+  max-width: 420px;
+}
+.en-movil .presion > .dial-mapa .dial-leyenda {
+  flex-direction: row;
+  justify-content: center;
+  column-gap: 18px;
+}
+.en-movil .presion:has(> .dial-mapa) > .determinantes {
+  max-width: none;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.en-movil .presion:has(> .dial-mapa) > .determinantes h3 {
+  grid-column: 1 / -1;
+}
