@@ -281,3 +281,37 @@ Revisión de Fable 5.2 `docs/glucemia/revision-g8-fable.md` (T1–T28, U1–U15)
 - **Fuentes de los retos** (T5): llevan frase el 4 (la tarde y después de comer), el 5 (dos), el 8 (dos), el 9 (el glucagón que no sube), el 10 (dos, el potasio), el 12 (el riñón y la sulfonilurea) y el 13 (medir antes de dormir). El 11 no: «la insulina no se baja aunque coma poco» ya está en la ficha de la insulina basal.
 - **La HbA1c fuera del estado estable** no lleva cifra en la celda ni en la ficha (U12): la celda ya decía «—».
 - **El péptido C** lleva su segunda unidad (ng/mL, × 3) en la ficha en lugar de en la aclaración.
+
+
+## G8d · Revisión de los textos del uso docente, aplicada (3 dic 2026, rama `glucemia`)
+
+Revisión de Fable 5.2 `docs/glucemia/revision-g8c-fable.md` (Y1–Y15, Z1–Z12, D1–D5), aprobada por Edu el 3 dic 2026 con las opciones principales y aplicada en su orden (apartado 7). **Ningún peso, ninguna relación, ninguna regla de aviso y ninguna instantánea cambian** (las siete pasan sin regenerar). Las claves de los 13 retos conservan sus flechas.
+
+- **Reto 2 con la resistencia en 0,9** (Y3, [DATOS]): glucemia ≈ 135 mg/dL (0,246) y HbA1c ≈ 6,3 % (0,241), en prediabetes; con 1 salía ≈ 140, la media que la aclaración da para la diabetes. Medido en el repositorio: mismas flechas (insulina y péptido C «↑», 0,237; captación «↓», −0,179; cetonas y lipólisis «=»).
+- **La regla del panel** (Y1, [VISTA]): solo en los retos cuyo enunciado nombra el tipo (7, 8 y 12, tipo 2; 11, tipo 1), con el texto de su tipo y los nombres de las placas (`TextosTema.reglaReto` es ahora una función del enunciado). El reto 6 ya no la enseña.
+- **Reto 6 sin sed ni nicturia** (Y6): el enunciado cuenta un paciente sin síntomas al que un análisis de rutina le da una HbA1c en rango de diabetes; el simulador enseña sed, diuresis y glucosuria en «=» (test).
+- **Reto 10** (Y10): la pista 1 manda a «Días» (así llegó) y de vuelta a «Horas»; «bicarbonato muy bajo» al llegar; el potasio «baja» (test: al menos 0,3 de la partida al final) y «al llegar salía en la parte alta»; el límite de las cetonas que bajan a la vez que la glucosa, dicho, con la frase de 21255074 (la del caso 25) en sus `fuentes`.
+- **Aclaraciones de los valores** (Z1 y D1, [VISTA]): la glucemia tiene dos, la de estado estable (la habitual, con el corte de la HbA1c) y la del momento (las demás escalas y la sesión: cortes en ayunas, a las dos horas y de la hipoglucemia), y la ficha enseña la de la escala en la que se está. En los cuatro temas la aclaración va en un párrafo propio bajo la cifra (sin paréntesis, con mayúscula inicial y punto final; `comoFrase`) y, en el `title` de la celda, tras un punto. Sale la intolerancia a las dos horas (140–199) y con ella su frase (33651569, fuera de la bibliografía).
+- **Péptido C** (Z3): los cortes son para clasificar a quien ya tiene diabetes; sin diabetes, 0,6 es lo normal. Frase nueva cotejada de 23413806 (Jones y Hattersley, *Diabet Med* 2013).
+- **Notas e interacciones** (Z7–Z10): la nota 3 dice que, si además falta célula β, las cetonas pueden acidificar la sangre (antes «suben mucho» con una flecha sola); la 4 y el reto 4, «si se toma por la mañana» (lo que dice 41621661); la I4, que la dosis que se baja es la de la sulfonilurea o la insulina.
+- **Leyenda** (Y15): «Reto sin corregir: el dibujo no enseña el déficit de insulina, la resistencia ni el ayuno.»
+
+### Supuesto nuevo, para validar
+
+- **Reto 9, «en la tipo 1 de años esa defensa se pierde» (el glucagón):** se apoya en una frase (12766131) sobre la diabetes con déficit de insulina en general, no sobre los años de evolución.
+
+### Límites del simulador que ahora se dicen
+
+- **Las cetonas y la glucosa bajan a la vez al tratar la cetoacidosis** (reto 10, como en los casos 24 y 25): en el paciente las cetonas tardan más, y por eso la insulina sigue con la glucosa ya normal y se añade glucosa por la vena.
+- **La tira de glucosa no sale «positiva» hasta ≈ 250 mg/dL** (Z4): el umbral del riñón es ≈ 180, pero la flecha de la glucosuria no pasa a «↑» hasta ≈ 255 mg/dL de glucemia. Lo dice la aclaración de la glucosuria.
+
+### Observación sin cambio
+
+- En estado estable la tipo 2 «típica» del simulador (≈ 160 mg/dL de media) no tiene sed ni glucosuria; aparecen con el déficit en 0,6–0,7 (≈ 265–295 mg/dL), ya con cetosis. Coherente con U2 (la glucemia es la media); por eso Y6 quita los síntomas del enunciado.
+
+### Lo que queda anotado (D2–D4, sin tocar)
+
+- **D2:** un punto «P» (la partida) en la estela del mapa en «Horas»; sería una fase de vista propia.
+- **D3:** «baja ≈ 0,2» entre dos cifras normales en «Horas»; manda la flecha «=».
+- **D4:** la nota 5, la I2 y la I3 saltan en «Horas» con la partida aguda, donde el riñón no actúa; que una interacción pida la partida tocaría el motor ([MODELO]).
+

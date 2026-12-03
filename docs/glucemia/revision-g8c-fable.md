@@ -1,5 +1,7 @@
 # Glucemia — Revisión de Fable 5.2 de los textos de la G8b (uso docente)
 
+**Aprobada por Edu el 3 dic 2026 con las opciones principales** (Y1–Y15, Z1–Z12 y D1–D5; D2 y D4, solo anotados). Aplicada en la G8d (`docs/glucemia/cambios-contenido.md`, apartado «G8d»).
+
 3 dic 2026 · Fable 5.2 · rama `glucemia`, commit `4a38edf` · revisión fisiológica y docente de los textos de la G8b tal como quedan en la interfaz: los 13 retos y los textos del modo reto (la regla del panel y la línea de la leyenda), las 5 notas entre causas, las 7 interacciones, los valores orientativos con sus aclaraciones y la nota de Ajustes. **Solo este documento:** no se ha tocado código, datos, tests ni otros documentos. **Pendiente de aprobar por Edu.**
 
 Los cambios van numerados: **Y1–Y15** (retos y modo reto), **Z1–Z12** (notas, interacciones, avisos y valores) y **D1–D5** (dudas de interfaz). Cada uno lleva texto actual → propuesto y motivo, con opción principal y alternativa donde la hay. **[VISTA]** marca lo que cambia la interfaz y no solo un texto; **[DATOS]** lo que cambia un dato de un reto o de los valores; **[MODELO]** lo que tocaría el modelo o la regla de un aviso. **Ninguna opción principal es [MODELO]:** las relaciones, las reglas de los avisos, las claves de los retos y las instantáneas no cambian. Hay un [MODELO] solo como alternativa (D4), que no recomiendo.

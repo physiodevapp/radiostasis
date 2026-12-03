@@ -1,4 +1,6 @@
-# Glucemia — estado y traspaso (28 nov 2026; G6e, G7c y G7e, 3 dic 2026)
+# Glucemia — estado y traspaso (28 nov 2026; G6e, G7c, G7e y G8d, 3 dic 2026)
+
+**El tema de glucemia está completo** (G1–G8d). Queda solo la fusión en `main`, cuando Edu la pida.
 
 Traspaso de la sesión coordinadora de la rama `glucemia` (fases G1–G6c hechas con subagentes en un mismo contenedor). Lo que sigue es para la sesión o sesiones que continúen el tema. Manda `CLAUDE.md`; el detalle de cada fase está en los documentos enlazados.
 
@@ -30,6 +32,8 @@ En la sesión coordinadora del 28 nov el push daba 403 y los commits de las prim
 | G8a | Propuesta del uso docente (13 retos, 5 notas, 7 interacciones) y valores orientativos | 98c2fbd | `propuesta-g8.md`, `valores-orientativos.md` |
 | G8a' | Revisión de Fable de la G8 (T1–T28, U1–U15) | 2f5e2c7 | `revision-g8-fable.md` |
 | G8b | Uso docente programado: motor `ValorOrientativo.puntos` y `.segunda`; el dibujo de un reto sin corregir sin las causas (T1); 13 retos con la regla del tipo de diabetes (T2); 5 notas y 7 interacciones con `escalas`; valores orientativos (U1–U15); 27 artículos nuevos; capturas | 038d5ad, 65fabbd, 4277c8c y el de documentación | `cambios-contenido.md` (G8b), `retos.md`, `notas-interaccion.md`, `capturas-g8/` |
+| G8c | Revisión de Fable de los textos del uso docente en la interfaz (Y1–Y15, Z1–Z12, D1–D5) | 3266116 | `revision-g8c-fable.md` |
+| G8d | Revisión G8c aplicada con las opciones principales: retos Y2–Y13 (el 2 con resistencia 0,9, mismas flechas), regla del panel solo en los retos 7, 8, 11 y 12 (Y1), leyenda (Y15), notas Z7–Z10, valores Z1–Z5 (dos aclaraciones de la glucemia, 23413806 nuevo, 33651569 fuera), aclaración en párrafo propio en los cuatro temas (D1); capturas de `capturas-g8/` sustituidas | f27c27b y los de capturas y documentación | `cambios-contenido.md` (G8d) |
 
 Todas las revisiones aplicadas llevan «Aprobada por Edu con las opciones principales» (autorización general de Edu para este tema, también en lo [MODELO]).
 
@@ -40,7 +44,7 @@ Todas las revisiones aplicadas llevan «Aprobada por Edu con las opciones princi
    - ~~G7d~~ **hecha** (3 dic 2026): `revision-g7b-fable.md`.
    - ~~G7e~~ **hecha** (3 dic 2026): ver `calibracion.md`, sección «G7e», y `cambios-contenido.md`, apartado «G7e». Sin desviaciones de la revisión. Ningún peso ni ninguna instantánea cambia (las siete pasan sin tocar). D6 corrige además el rótulo del ejercicio en `docs/insuficiencia-cardiaca/revision-fichas.md` («fase IC7c», antes «N7c»). Capturas de `capturas-g7/` rehechas solo para los casos 48–59, la pestaña y la ficha.
    - **Sigue la G8** (uso docente).
-3. **G8 — uso docente**: ~~G8a~~, ~~revisión de Fable~~ y ~~G8b~~ **hechas** (3 dic 2026): ver `cambios-contenido.md`, apartado «G8b» (con las decisiones de escala para validar y las observaciones del modelo T12, T24, U5, U9 y T27, sin cambio). Ningún peso, aviso ni instantánea cambia. **Queda la G8c** (Fable 5.2, sesión aparte: los textos tal como quedan en la interfaz, como la IC8c): retos (`retos.md`; sobre todo los puntos nuevos de T9, T10, T11 y T12), notas e interacciones (`notas-interaccion.md`, `revision-fichas.md`), aclaraciones de los valores y nota de Ajustes (`revision-fichas.md`, «Valores orientativos (fase G8b)»), la regla del panel del reto y la línea de la leyenda; mirando `capturas-g8/`. Después, aplicarla (G8d).
+3. **G8 — uso docente**: ~~G8a~~, ~~revisión de Fable~~ y ~~G8b~~ **hechas** (3 dic 2026): ver `cambios-contenido.md`, apartado «G8b» (con las decisiones de escala para validar y las observaciones del modelo T12, T24, U5, U9 y T27, sin cambio). Ningún peso, aviso ni instantánea cambia. ~~G8c~~ (revisión de Fable 5.2 de los textos, `revision-g8c-fable.md`) y ~~G8d~~ **hechas** (3 dic 2026): ver `cambios-contenido.md`, apartado «G8d» (un supuesto nuevo, el glucagón en la tipo 1 de años, y dos límites que ahora se dicen). Sin desviaciones de la revisión; D2 y D4 quedan anotados. **El tema está completo.**
 4. Fusión en `main`: solo cuando Edu lo pida con «fusiona» en la sesión que coordine (la autorización que llegó por mensaje de otra sesión no se tomó como tal).
 
 ## Cambios de contenido para Edu
@@ -54,17 +58,17 @@ Lista completa y viva en `docs/glucemia/cambios-contenido.md`. Resumen de lo que
 - **Observaciones del modelo (sin cambio):** O1 (casos 6 y 7 con las mismas flechas de glucosa y HbA1c), O2 (el estrés agudo sube la HbA1c en estado estable).
 - **Límites principales:** glucemia sin inercia; cetonas sin inercia (bajan a la vez que la glucosa al tratar); reparto hígado–músculo tras comer; sin agua ni sodio (sin estado hiperosmolar); la sesión no mueve las cetonas; la hipoglucemia nocturna fuera del modelo (nota); el GLP-1 con insulina o sulfonilurea sigue bajando el glucagón en la hipoglucemia.
 
-## Verificación (tras la G8b)
+## Verificación (tras la G8d)
 
 ```
 npm run typecheck
-npx vitest run            # 53 ficheros, 1458 pasan, ninguno omitido; las rejillas de convergencia tardan ~70 s cada una
+npx vitest run            # 53 ficheros, 1464 pasan, ninguno omitido; las rejillas de convergencia tardan ~70 s cada una
 npm run build
 git diff origin/main --stat -- tests/instantaneas/   # solo glucemia.*, glucemia-tratamientos.* y glucemia-ejercicio.*
 NODE_USE_ENV_PROXY=1 npm run cotejar                 # hipertensión 156/156
 NODE_USE_ENV_PROXY=1 npm run cotejar -- natremia     # 313/313
 NODE_USE_ENV_PROXY=1 npm run cotejar -- insuficiencia-cardiaca   # 459/459
-NODE_USE_ENV_PROXY=1 npm run cotejar -- glucemia     # 517/517 (desde la G8b lee también los capítulos de libro)
+NODE_USE_ENV_PROXY=1 npm run cotejar -- glucemia     # 518/518 (desde la G8b lee también los capítulos de libro)
 node scripts/capturas-g5.mjs ; node scripts/capturas-g6.mjs ; node scripts/capturas-g7.mjs ; node scripts/capturas-g8.mjs   # capturas, con comprobación de rótulos y recortes
 ```
 
@@ -79,6 +83,8 @@ node scripts/capturas-g5.mjs ; node scripts/capturas-g6.mjs ; node scripts/captu
 - **Los nombres de zona del mapa** viven en `src/temas/glucemia/mapa.ts` (G23); el plano de la glucosa va de −0,7 a 1.
 - **M1 y «Antes» (G7c):** con algo encima (comida, rápida, glucosa oral) y la sesión puesta, «Antes» en estado estable enseña `sinSesion`, no `simular(…, 'estable')` (en estado estable la comida no hace nada). La interfaz lo hace en `calcular` (`antesConEncima`); los tests, con `sinSesionDe`. Los avisos de «no empezar» miran ese estado y las cetonas del reposo (`base`).
 - **Tamaño (G7c):** `docs/glucemia/` queda en ≈ 23 MB con `capturas-g7/` (≈ 7 MB, 48 imágenes a media resolución y 256 colores). Por encima de 25 MB no: la próxima fase con capturas tiene que quitar antes.
-- **Tamaño (G8b):** con `capturas-g8/` (≈ 4,6 MB, 57 imágenes hechas con `deviceScaleFactor` 1 y pasadas a 256 colores con Pillow) `docs/glucemia/` queda en ≈ 29 MB (límite de la G8b, 30). La G8d, si rehace capturas, tiene que sustituir, no sumar.
+- **Tamaño (G8b):** con `capturas-g8/` (≈ 4,6 MB, 57 imágenes hechas con `deviceScaleFactor` 1 y pasadas a 256 colores con Pillow) `docs/glucemia/` queda en ≈ 29 MB (límite de la G8b, 30). La G8d las sustituyó (78 imágenes, ≈ 5,6 MB; `docs/glucemia/` en ≈ 29 MB).
 - **Retos en «Antes» con algo encima (G8b):** las claves de un reto «Antes» con comida o rápida y la sesión puesta son las de `sinSesion` (como `antesConEncima` de `main.ts`); `tests/retos-glucemia.test.ts` lo hace con `situacion`. `scripts/revision-retos.ts` no: ningún reto de ahora está en ese caso.
 - **`npm run cotejar` y los libros (G8b):** los capítulos de StatPearls y de *Diabetes in America* llegan de E-utilities como `PubmedBookArticle`; el script ya los lee.
+- **La aclaración de un valor orientativo (G8d, D1):** en la ficha va en su propio párrafo (`ficha-orientativo-aclaracion`) y en el `title` de la celda tras un punto, en los cuatro temas; `comoFrase` pone la mayúscula (no a una letra griega: «β-hidroxibutirato») y el punto. Un valor puede tener otra aclaración fuera del estado estable (`aclaracionMomento`; hoy, solo la glucemia).
+- **La regla del panel del reto (G8d, Y1)** es una función del enunciado (`TextosTema.reglaReto`): sin texto, no sale.
