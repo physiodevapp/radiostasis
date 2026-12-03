@@ -153,6 +153,7 @@ export const avisos: AvisosTema = {
       { pmid: '8447379', frase: 'Critical glucose counterregulatory systems are activated at glycemic thresholds of approximately 3.8 mmol/l (the level at which brain glucose uptake is first measurably reduced), well above the thresholds for symptoms of hypoglycemia (approximately 3.0 mmol/l)' },
       { pmid: '41821607', frase: 'The general recommendation for hypoglycemia treatment is 15 grams (g) of simple carbohydrates, with re-check in 15 minutes.' },
       { pmid: '12766131', frase: 'In insulin-deficient diabetes (exogenous) insulin levels do not decrease as glucose levels fall, and the combination of deficient glucagon and epinephrine responses causes defective glucose counterregulation.' },
+      { pmid: '12766131', frase: 'recent antecedent hypoglycemia causes both defective glucose counterregulation and hypoglycemia unawareness' },
       { pmid: '23506375', frase: 'In T1DM and advanced T2DM, the third defense against hypoglycemia is increase in adrenomedullary sympathoadrenal epinephrine secretion, which is also compromised, causing the syndrome of defective glucose counterregulation.' },
       { pmid: '15200348', frase: 'The major adverse effect of sulphonylureas is hypoglycaemia.' },
       { pmid: '2645125', frase: 'If ruled in, the clinician should promptly start 10% intravenous glucose and plan to maintain it uninterruptedly for 1 or more days, with added glucagon, hydrocortisone, and diazoxide administration if necessary, until sustained hyperglycemia guarantees that all drug effects have worn off.' },
@@ -169,7 +170,7 @@ export const avisos: AvisosTema = {
     textos: {
       'cetosis-isglt2': {
         titulo: 'Cetosis con un iSGLT2',
-        texto: 'Cetonas altas con un iSGLT2. Si además hay náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida, hay que medir las cetonas aunque la glucosa sea normal.',
+        texto: 'Cetonas altas con un iSGLT2 y la glucosa casi normal. En el paciente no se ven: con náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida hay que medirlas aunque la glucosa sea normal. Sin sesión hasta saberlo.',
       },
       cetoacidosis: {
         titulo: 'Cetoacidosis',

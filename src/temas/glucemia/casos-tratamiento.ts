@@ -98,7 +98,7 @@ export const casosTratamiento: Caso[] = [
       horas('cronica', { glucemia: '↓' }, { condicion: 'Una toma (15 g)', avisoHipoglucemia: 'hipoglucemia' }),
       horas('cronica', { glucemia: '=' }, { condicion: 'Dos tomas (30 g)', ajustes: { glucosaOral: 1 }, avisoHipoglucemia: 'no' }),
     ],
-    nota: 'La regla de los 15: una toma de 15 g sube la glucosa, pero con este bolo no basta; se vuelve a medir y se repite. Con dos, sale de la hipoglucemia.',
+    nota: 'La regla de los 15: una toma de 15 g saca la glucosa del grado importante, pero con este bolo no basta; se vuelve a medir y se repite. Con dos, sale de la hipoglucemia.',
     fuentes: [
       { pmid: '41821607', frase: 'The general recommendation for hypoglycemia treatment is 15 grams (g) of simple carbohydrates, with re-check in 15 minutes.' },
       { pmid: '35775070', frase: 'Rapid-acting glucose is the preferred treatment for a conscious patient regardless of the setting.' },
@@ -143,10 +143,12 @@ export const casosTratamiento: Caso[] = [
       horas('aguda', { glucemia: '=', cetonas: '=' }, { condicion: 'Con la glucosa por vena', avisoHipoglucemia: 'no', avisoCetonas: 'no' }),
       horas('aguda', { glucemia: DD }, { condicion: 'La misma insulina sin glucosa', ajustes: { glucosaIV: 0 }, avisoHipoglucemia: 'importante' }),
     ],
-    nota: 'La insulina que hace falta para cerrar las cetonas es más de la que la glucosa aguanta sola: sin glucosa por vena, hipoglucemia. Con ella, se sigue con la insulina sin hipoglucemia.',
+    nota: 'En el paciente las cetonas tardan más que la glucosa: la insulina tiene que seguir cuando la glucosa ya es normal. Sin glucosa por vena, hipoglucemia; con ella, se sigue con la insulina.',
     fuentes: [
       { pmid: '21255074', frase: 'When the blood glucose falls below 14 mmol/l, 10% glucose should be added to allow the fixed-rate insulin to be continued.' },
       { pmid: '28183452', frase: 'fixed rate insulin infusion represents the best option to suppress hepatic glucose production, ketogenesis, and lipolysis.' },
+      { pmid: '21255074', frase: 'Insulin should be infused intravenously at a weight-based fixed rate until the ketosis has resolved.' },
+      { pmid: '21255074', frase: 'Intermittent laboratory confirmation of pH, bicarbonate and electrolytes only.' },
     ],
   },
   {
@@ -192,7 +194,7 @@ export const casosTratamiento: Caso[] = [
   {
     id: 30, nombre: 'Tipo 2 con insulina basal', causas: { ...T2 }, farmacos: { insulinaBasal: 0.4 },
     esperado: [estable({ insulina: '↑↑', peptidoC: '=' }, { avisoHipoglucemia: 'no' })],
-    nota: 'La misma glucosa más baja que con la sulfonilurea, pero la insulina es inyectada: sube mucho la insulina y el péptido C no. Es lo que separa la insulina propia de la inyectada.',
+    nota: 'La glucosa baja como con la sulfonilurea, pero la insulina de más es inyectada: sube la insulina y el péptido C no. Es lo que separa la insulina propia de la inyectada.',
     fuentes: [
       { pmid: '27196896', frase: 'Since, in contrast to insulin, C-peptide is not extracted by the liver and other organs, C-peptide reflects endogenous insulin secretion more accurately than insulin.' },
       { pmid: '26615015', frase: 'An important clinical role of C-peptide is differentiating between type 1 and type 2 diabetes.' },
@@ -227,7 +229,7 @@ export const casosTratamiento: Caso[] = [
   {
     id: 34, nombre: 'Tipo 2 con GLP-1', causas: { ...T2 }, farmacos: { glp1: 1 },
     esperado: [estable({ glucagon: '↓' }, { avisoHipoglucemia: 'no' })],
-    nota: 'En ayunas el agonista de GLP-1 actúa sobre todo frenando el glucagón: el hígado suelta menos glucosa.',
+    nota: 'En ayunas, en el simulador, el agonista de GLP-1 solo frena el glucagón: el hígado suelta algo menos glucosa. Su efecto mayor está en la comida (caso 33).',
     fuentes: [
       { pmid: '33068776', frase: 'All GLP-1 RAs share common mechanisms of action: augmentation of hyperglycemia-induced insulin secretion, suppression of glucagon secretion at hyper- or euglycemia, deceleration of gastric emptying preventing large post-meal glycemic increments, and a reduction in calorie intake and body weight.' },
     ],
@@ -255,11 +257,12 @@ export const casosTratamiento: Caso[] = [
       estable({ glucemia: '↑', cetonas: '↑↑', bicarbonato: '↓↓' }, { condicion: 'Con poca insulina y el iSGLT2', avisoCetonas: 'euglucemica' }),
       estable({ glucemia: '↑↑' }, { condicion: 'La misma insulina sin el iSGLT2', ajustes: { isglt2: 0 }, avisoCetonas: 'cetoacidosis' }),
     ],
-    nota: 'Con poca insulina hay cetoacidosis, con y sin el iSGLT2; lo que el iSGLT2 cambia es la glucosa, que sale por la orina y deja de avisar. En la tipo 1 se usa con mucha prudencia.',
+    nota: 'Con poca insulina hay cetoacidosis, con y sin el iSGLT2; lo que el iSGLT2 cambia es la glucosa, que sale por la orina y deja de avisar. Por este riesgo, en Europa se retiró la indicación de la dapagliflozina en la tipo 1.',
     fuentes: [
       { pmid: '26078479', frase: 'SGLT-2 inhibitors seem to be associated with euglycemic DKA and ketosis, perhaps as a consequence of their noninsulin-dependent glucose clearance, hyperglucagonemia, and volume depletion.' },
       { pmid: '26078479', frase: 'SGLT-2 inhibitors should only be used with great caution, extensive counseling, and close monitoring in the setting of type 1 diabetes.' },
       { pmid: '42340294', frase: 'Diabetic ketoacidosis is a severe complication of diabetes mellitus resulting from profound absolute or relative insulin deficiency and counterregulatory hormone excess.' },
+      { pmid: '36262089', frase: 'The indication for treatment of type 1 diabetes(T1D) with the sodium-glucose cotransporter 2 inhibitor (SGLT2i) dapagliflozin has been withdrawn in Europe likely because of concern for diabetic ketoacidosis (DKA).' },
     ],
   },
   {
@@ -332,9 +335,10 @@ export const casosTratamiento: Caso[] = [
       horas('aguda', { bicarbonato: '↓' }, { condicion: 'Lleva unos días poniéndose menos «porque no come» (44b)', ajustes: { insulinaBasal: BASAL_POCA }, avisoCetonas: 'cetoacidosis' }),
       horas('cronica', { cetonas: '=' }, { condicion: 'Con un suplemento de insulina rápida (44c)', ajustes: { insulinaRapida: SUPLEMENTO_ENFERMEDAD }, avisoCetonas: 'no', avisoHipoglucemia: 'no' }),
     ],
-    nota: 'Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con la mitad, cetoacidosis; con un suplemento de insulina rápida, se controla. En los días de enfermedad la insulina no se deja.',
+    nota: 'Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con un suplemento de insulina rápida, se controla; si llevaba días poniéndose menos, cetoacidosis. En los días de enfermedad la insulina no se baja ni se deja.',
     fuentes: [
       { pmid: '34838266', frase: 'In established T1D patients, DKA is frequently a result of insulin omission or inadequate insulin administration during illness or stress.' },
+      { pmid: '11149158', frase: 'Sick-day management requires increased monitoring of blood glucose and assessment for ketosis.' },
       { pmid: '42340294', frase: 'Diabetic ketoacidosis is a severe complication of diabetes mellitus resulting from profound absolute or relative insulin deficiency and counterregulatory hormone excess.' },
     ],
   },

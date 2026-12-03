@@ -239,9 +239,11 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
       deficit >= CORTE.activa
         ? insulinaInyectada
           // Más corto con la inyección: cabe en la banda del móvil (180 px a 13 px).
-          ? (pancreas.betaVivas === 0 ? 'sin células β · inyectada' : 'pocas células β · inyectada')
+          // D2 de la revisión de la G6d: «se inyecta», como la leyenda («inyectada» junto a «insulina ↓↓» se leía baja).
+          // «pocas células β · se inyecta» (28 caracteres) no cabe en la banda del móvil (180 a 13 px): «inyección».
+          ? (pancreas.betaVivas === 0 ? 'sin células β · se inyecta' : 'pocas células β · inyección')
           : (pancreas.betaVivas === 0 ? 'sin células β' : 'faltan células β')
-        : insulinaInyectada ? 'insulina inyectada' : ''],
+        : insulinaInyectada ? 'insulina: se inyecta' : ''],
     intestino: ['Intestino', int2, int3],
     // D1 de la revisión de la G5: «resiste» delante, como en el músculo (el sujeto es la grasa).
     grasa: ['Grasa', `ácidos grasos ${F(lip)}`, `${resiste ? 'resiste · ' : ''}insulina ${F(ins)}`],
@@ -330,14 +332,17 @@ export function cajasRotulos(D: Disposicion, rotulos: DibujoGlucemia['rotulos'])
  * `x`, `y`: la punta de la aguja, dentro del tronco.
  */
 export function cajaInyeccion(D: Disposicion) {
+  // D1 de la revisión de la G6d: 1,5 veces mayor en el móvil y el doble en el escritorio (con 1 se leía como una raya).
+  // En el móvil, así, tocaba el título del intestino: sube 4 unidades hacia el páncreas, como pedía la revisión.
+  const k = D.ancho > 500 ? 2 : 1.5;
   const x = D.tronco.x + D.tronco.w;
-  const y = D.piezaY(0) + PIEZA.h + 2.5;
-  return { id: 'inyeccion', x: x - 8, y: y - 4, w: 34, h: 8, punta: { x: x - 8, y } };
+  const y = D.piezaY(0) + PIEZA.h + 2.5 * k - (k < 2 ? 4 : 0);
+  return { id: 'inyeccion', x: x - 8, y: y - 4 * k, w: 8 + 26 * k, h: 8 * k, k, punta: { x: x - 8, y } };
 }
 
 /** Caja de cada pieza, del tronco y de la jeringa en una disposición. */
 export function cajasPiezas(D: Disposicion) {
-  const { punta, ...iny } = cajaInyeccion(D);
+  const { punta, k, ...iny } = cajaInyeccion(D);
   return [
     ...PIEZAS.map((p) => ({ id: p, x: D.col[SITIO[p].col], y: D.piezaY(SITIO[p].fila), w: PIEZA.w, h: PIEZA.h })),
     { id: 'tronco', x: D.tronco.x, y: D.piezaY(0) - 6, w: D.tronco.w, h: D.piezaY(2) + PIEZA.h - D.piezaY(0) + 12 },

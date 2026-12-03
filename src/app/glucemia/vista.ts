@@ -97,11 +97,14 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
     const acidosN = [0, 1, 2, 3, 4, 5, 6].map((n) => aLoLargo(n, x + 4, yAGa - 6, x + 4, yAGb + 14));
     // Fase G6c (duda 1 de vista-g4.md): la jeringa de lo que se inyecta, por el carril derecho, bajo el páncreas.
     // Lo inyectado entra sin pasar por el islote: hexágonos (insulina), triángulos (glucagón) o círculos (glucosa).
-    const { x: xp, y: yp } = cajaInyeccion(D).punta;
+    // D1 de la revisión de la G6d: mayor (`k`: 1,5 en el móvil y 2 en el escritorio) y con el cuerpo relleno del color de
+    // lo que se inyecta (el primero: insulina, glucagón o glucosa).
+    const { punta: { x: xp, y: yp }, k } = cajaInyeccion(D);
+    const cuerpo = s('rect', { x: xp + 10 * k, y: yp - 3.5 * k, width: 16 * k, height: 7 * k, rx: 1.5 * k, fill: COL.fondo, stroke: COL.texto2, 'stroke-width': 1.6 });
     const jeringa = s('g', { class: 'gl-inyeccion' },
-      s('path', { d: `M${xp} ${yp}H${xp + 10}`, stroke: COL.texto2, 'stroke-width': 1.2 }),
-      s('rect', { x: xp + 10, y: yp - 3.5, width: 16, height: 7, rx: 1.5, fill: COL.fondo, stroke: COL.texto2, 'stroke-width': 1.2 }),
-      s('path', { d: `M${xp + 26} ${yp}H${xp + 32}M${xp + 32} ${yp - 3}V${yp + 3}`, stroke: COL.texto2, 'stroke-width': 1.4 }),
+      s('path', { d: `M${xp} ${yp}H${xp + 10 * k}`, stroke: COL.texto2, 'stroke-width': 1.6 }),
+      cuerpo,
+      s('path', { d: `M${xp + 26 * k} ${yp}H${xp + 32 * k}M${xp + 32 * k} ${yp - 3 * k}V${yp + 3 * k}`, stroke: COL.texto2, 'stroke-width': 1.6 }),
     );
     const huecos = [0, 1, 2].map((i) => {
       const cx = xp - 5 - 7 * i;
@@ -143,6 +146,8 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
         ver(carrilIncretinas, d.carriles.incretinas > 0);
         cruces.forEach((c, i) => ver(c, i + 1 === d.carriles.incretinas));
         ver(jeringa, d.inyeccion.visible);
+        const primero = d.inyeccion.contenido[0];
+        cuerpo.setAttribute('fill', primero ? COL[primero] : COL.fondo);
         huecos.forEach((h, i) => (['insulina', 'glucagon', 'glucosa'] as const).forEach((k) => ver(h[k], d.inyeccion.contenido[i] === k)));
       },
     };

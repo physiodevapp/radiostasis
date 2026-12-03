@@ -1,6 +1,39 @@
-# Calibración del tema de glucemia (fases G2, G3, G3c y G6c)
+# Calibración del tema de glucemia (fases G2, G3, G3c, G6c y G6e)
 
 28 nov 2026 · modelo v0.2 de `docs/glucemia/propuesta-modelo.md` (con las decisiones C1–C48 de `docs/glucemia/revision-g1-fable.md`) como datos en `src/fisiologia/glucosa.ts` y `src/temas/glucemia/` · 15 casos (19 filas), reglas R1–R15 y comparaciones como tests (`tests/glucemia.test.ts`) · ajustes en `src/temas/glucemia/calibracion.ts` · tema en construcción (`src/temas/en-construccion.ts`), sin vista ni fichas. **Revisada por Fable 5.2** (`docs/glucemia/revision-g3-fable.md`, G1–G26), aprobada por Edu con las opciones principales y **aplicada en la G3c** (sección siguiente). Lo que sigue a la sección «G3c» es la G3 tal como quedó, con notas donde la G3c lo cambia.
+
+## G6e · Revisión de la calibración de los tratamientos, aplicada (3 dic 2026)
+
+La G6e aplica `docs/glucemia/revision-g6b-fable.md` (G6d: K1–K13, W1–W40, D1–D7), **aprobada por Edu el 28 nov 2026 con las opciones principales**. La calibración se ha repetido en el repo con el motor (no se han copiado los números de la revisión): los valores coinciden con los suyos al tercer decimal.
+
+### Tabla de ajustes de la G6e (relación, antes, después, motivo)
+
+| Relación o dosis | Antes | Después | Motivo |
+| --- | --- | --- | --- |
+| 468 (glucosa oral → glucemia) | 0,6 | **0,75** | K4: una toma (caso 21a) dejaba la glucemia en −0,311, a 0,009 del cambio de grado del aviso. Con 0,75, **−0,261** («Hipoglucemia», margen 0,039); dos tomas (21b), **+0,031** (sale de la hipoglucemia). Solo la usa la glucosa oral (`calibracion.ts`) |
+| Sulfonilurea del caso 42a (`SULFONILUREA_SANO`) | 1 | **0,85** | K5: con 1, −0,3002 («importante» por 0,0002). Con 0,85, **−0,265** (margen 0,035) y péptido C +0,41 («↑»); el grado del aviso, fijo en las dos filas («Hipoglucemia»). La 463 no se toca (el caso 29 la necesita en 0,9) |
+| Basal del caso 44b (`BASAL_POCA`) | 0,35 («la mitad») | **0,5** | K6: con 0,35 la partida ya era cetoacidosis sin la infección. Con 0,5, la partida («desde hace unos días», sin la infección) queda en cetosis sin acidosis (glucemia +0,38, cetonas **+0,256**, bicarbonato 0) y con la infección hay cetoacidosis (glucemia +0,61, cetonas +0,49, bicarbonato **−0,35**, celda «↓» en vez de «↓↓») |
+
+### Cambios de casos y tests que no son pesos
+
+- **Caso 21a:** glucemia «↓» (antes «↓ o ↓↓») y `avisoHipoglucemia: 'hipoglucemia'` fijo (antes «hipoglucemia o importante»).
+- **Caso 42a:** `avisoHipoglucemia: 'hipoglucemia'` fijo.
+- **Caso 44b:** bicarbonato «↓», `avisoCetonas: 'cetoacidosis'`, y **límite nuevo de la partida** (`Limite.partida`): con la basal al 50 % y sin la infección, cetonas < 0,35 (0,256, margen 0,094).
+- **Caso 34 cerrado como límite (K7), sin pendientes:** las dos comparaciones con el caso 7 pasan de 0,1 (`pendiente`) a **0,07 la glucemia** (baja 0,091, margen 0,021) y **0,065 la HbA1c** (baja 0,083, margen 0,018). La revisión proponía 0,07 para las dos; con 0,07 la HbA1c quedaba con margen 0,013, por debajo del 0,015 de J20. Test de límite nuevo: el agonista de GLP-1 baja la glucemia y la HbA1c de ayunas de la tipo 2 menos de 0,1 (la HbA1c del simulador solo ve la glucosa de ayunas, y el fármaco actúa sobre todo tras comer). **El tema ya no tiene celdas ni comparaciones pendientes.**
+- **K2, K3, K8–K12:** sin cambios (la 414 en 0,55; «↓ o ↓↓» en los casos 19, 23 y 25b, y ningún texto de esos casos nombra la flecha; la 463, la 443, la 455, la 456 y la 497 se quedan).
+
+### Instantánea `glucemia-tratamientos.json` (K13)
+
+Regenerada una vez (`npm run instantanea -- glucemia-tratamientos`) y comparada con la anterior entrada a entrada (tolerancia 1e-12). Cambian **solo** las entradas de las filas 21a, 21b, 42a y 44b y las de los mismos casos en cada escala, que usan esas dosis de base: `caso 21 expectativa 0` y `1`, `caso 21 horas cronica` y `horas aguda` (la 468); `caso 42 expectativa 0`, `caso 42 minutos`, `dias`, `estable`, `horas cronica` y `horas aguda` (la sulfonilurea al 85 %); y `caso 44 expectativa 1` (la basal al 50 %). La fila 42b (con la sulfonilurea a 0) y las otras 174 entradas, diferencia 0. **`glucemia.json` (casos 1–15) y las instantáneas de los otros tres temas no cambian.**
+
+### Márgenes que vigilar
+
+- **El sano con metformina + iSGLT2 + GLP-1 a dosis plena: −0,148** (el test exige > −0,15). Sin cambios en la G6e; lo primero que se romperá en la G7 (K8). Si se rompe, se ajusta la 464 (supuesto S2), no las relaciones de los fármacos.
+- Caso 44b, partida: cetonas 0,256 (a 0,094 del umbral de la acidosis); con la infección, glucemia 0,61 (a 0,11 del corte de la euglucémica).
+
+### Verificación
+
+`npx vitest run`: 48 ficheros, 1241 tests, **ninguno omitido** (antes, 2 del caso 34), con la rejilla de convergencia. Cotejo de las frases: glucemia 352 de 352 (17 nuevas de la G6e), hipertensión 156, natremia 313, insuficiencia cardíaca 459.
 
 ## G6c · Tratamientos (28 nov 2026)
 
@@ -50,6 +83,8 @@ La G6c aplica `docs/glucemia/propuesta-g6.md` (v0.2) con las decisiones J1–J29
 | 44c | basal 0,9 encima | **suplemento de insulina rápida 0,2** encima | Con J1 la basal 0,9 iría en la partida, y sin la infección esa partida es una hipoglucemia (−0,26). El suplemento de rápida es además lo que dicen las reglas de los días de enfermedad. Glucemia +0,16 y cetonas +0,09 (44a: +0,46 y +0,30) |
 
 ### Celdas que no caben (`pendientes`)
+
+**Cerradas en la G6e (K7):** el caso 34 pasa a límite, con las comparaciones a 0,07 (glucemia) y 0,065 (HbA1c); ver la sección «G6e». Lo que sigue es como quedó en la G6c.
 
 | Caso | Celda | Valor | Motivo |
 | --- | --- | --- | --- |
