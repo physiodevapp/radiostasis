@@ -250,18 +250,34 @@ export function avisoNoEmpezar(
   return con(g >= a.hiperglucemia - 1e-9 ? 'cetonasGlucosaAlta' : 'cetonas');
 }
 
-/** Fase G7c (X14): nota «empieza por debajo de lo recomendado», en «Antes» y «Durante». */
-export function notaPrecaucionSesion(reglas: AvisosTema, entradas: Estado, momento: Momento, antes: Estado): { titulo: string; texto: string } | undefined {
+/**
+ * Fase G7e (K7 de docs/glucemia/revision-g7b-fable.md): las notas de la sesión
+ * no salen con un aviso de «no empezar» (cualquier motivo) ni con cetoacidosis
+ * en reposo: dirían a la vez «hidratos antes» y «no empezar».
+ */
+const notasCalladas = (reglas: AvisosTema, entradas: Estado, antes: Estado, reposo: Estado) =>
+  !!avisoNoEmpezar(reglas, entradas, antes, reposo) || !!reglas.cetonas?.leer(reposo).cetoacidosis;
+
+/**
+ * Fase G7c (X14): nota «empieza por debajo de lo recomendado», en «Antes» y
+ * «Durante». G7e (K8): dos tramos, la tipo 1 (déficit desde
+ * `precaucion.deficit.minimo`) y los demás, cada uno con su umbral y su texto.
+ */
+export function notaPrecaucionSesion(reglas: AvisosTema, entradas: Estado, momento: Momento, antes: Estado, reposo: Estado = antes): { titulo: string; texto: string } | undefined {
   const a = reglas.sesionGlucemia;
   if (!a || momento === 'despues' || (entradas[a.sesion] ?? 0) < a.sesionMinima - 1e-9 || !conFarmacoHipo(a, entradas)) return undefined;
+  if (notasCalladas(reglas, entradas, antes, reposo)) return undefined;
+  const p = a.precaucion;
+  const tramo = (entradas[p.deficit.causa] ?? 0) >= p.deficit.minimo - 1e-9 ? p.tipo1 : p.otros;
   const g = antes[a.glucemia] ?? 0;
-  return g > a.glucosaBaja + 1e-9 && g < a.precaucionHasta - 1e-9 ? a.precaucion : undefined;
+  return g > a.glucosaBaja + 1e-9 && g < tramo.hasta - 1e-9 ? { titulo: tramo.titulo, texto: tramo.texto } : undefined;
 }
 
-/** Fase G7c (X16): nota de la hipoglucemia tardía, «Al terminar». */
-export function notaTardiaSesion(reglas: AvisosTema, entradas: Estado, momento: Momento): { titulo: string; texto: string } | undefined {
+/** Fase G7c (X16): nota de la hipoglucemia tardía, «Al terminar». G7e (K7): no con «no empezar» ni con cetoacidosis en reposo. */
+export function notaTardiaSesion(reglas: AvisosTema, entradas: Estado, momento: Momento, antes: Estado = {}, reposo: Estado = antes): { titulo: string; texto: string } | undefined {
   const a = reglas.sesionGlucemia;
   if (!a || momento !== 'despues' || (entradas[a.sesion] ?? 0) < a.sesionMinima - 1e-9 || !conFarmacoHipo(a, entradas)) return undefined;
+  if (notasCalladas(reglas, entradas, antes, reposo)) return undefined;
   return a.tardia;
 }
 

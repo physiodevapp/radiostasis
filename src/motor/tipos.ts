@@ -569,9 +569,14 @@ export type MotivoNoEmpezar = 'glucosaMuyBaja' | 'glucosaBaja' | 'cetonasGlucosa
  *   reposo no sale: ya está el aviso de cetonas.
  * - Nota de precaución (X14), en «Antes» y «Durante»: con la sesión desde
  *   `sesionMinima`, un fármaco que da hipoglucemia y la glucemia de antes de
- *   empezar por debajo de `precaucionHasta` (y por encima de `glucosaBaja`).
+ *   empezar por debajo del `hasta` de su tramo (y por encima de `glucosaBaja`).
+ *   Dos tramos (K8 de docs/glucemia/revision-g7b-fable.md): con el déficit de
+ *   insulina desde `precaucion.deficit.minimo` (la tipo 1), `tipo1`; los demás
+ *   (la tipo 2 con insulina o sulfonilurea), `otros`.
  * - Nota de la hipoglucemia tardía (X16), «Al terminar»: la sesión desde
  *   `sesionMinima` y un fármaco que da hipoglucemia.
+ * - Ninguna de las dos notas sale con un aviso de «no empezar» ni con
+ *   cetoacidosis en reposo (K7).
  */
 export interface SesionGlucemia {
   sesion: string;
@@ -587,9 +592,12 @@ export interface SesionGlucemia {
   farmacos: string[];
   dosisMinima: number;
   sesionMinima: number;
-  precaucionHasta: number;
   textos: Record<MotivoNoEmpezar, { titulo: string; texto: string }>;
-  precaucion: { titulo: string; texto: string };
+  precaucion: {
+    deficit: { causa: string; minimo: number };
+    tipo1: { hasta: number; titulo: string; texto: string };
+    otros: { hasta: number; titulo: string; texto: string };
+  };
   tardia: { titulo: string; texto: string };
   /** Frases que respaldan los avisos y las notas (se cotejan como las de las relaciones). */
   fuentes: Frase[];

@@ -100,8 +100,8 @@ export function crearIndicadorMapa(alAbrir?: (id: string) => void): IndicadorPri
   const cercaCabecera = h('span', { class: 'cz-cabecera-cerca' });
   const etiquetaCabecera = h('button', { type: 'button', class: 'cz-cabecera-perfil' }, nombreCabecera, cercaCabecera);
   const leyenda = h('p', { class: 'cz-perfil-leyenda' });
-  const ponerLeyenda = (grupos: { letras: string[]; actual: boolean }[], escala: Escala) =>
-    leyenda.replaceChildren(...leyendaEstela(grupos, escala).map((i) =>
+  const ponerLeyenda = (grupos: { letras: string[]; actual: boolean }[], escala: Escala, actualTexto?: string) =>
+    leyenda.replaceChildren(...leyendaEstela(grupos, escala, actualTexto).map((i) =>
       h('span', { class: 'cz-leyenda-item' }, h('span', { class: `cz-leyenda-marca${i.marca === '+' ? ' cz-leyenda-cruz' : i.marca === '●' ? ' cz-leyenda-punto' : ''}`, 'aria-hidden': 'true' }, i.marca === '●' ? '' : i.marca), ` ${i.texto}`)));
   const raiz = h('div', { class: 'dial dial-mapa' },
     h('p', { class: 'cz-perfil-titulo' }, 'Mapa glucosa–cetonas'),
@@ -156,7 +156,7 @@ export function crearIndicadorMapa(alAbrir?: (id: string) => void): IndicadorPri
       botonCet.setAttribute('aria-label', `Cetonas: ${enPalabras(l.cetonas)}. Abrir su ficha`);
       raiz.dataset.zona = l.zona;
     },
-    ponerEstela(puntos: { escala: Escala; valores: Estado }[], escala: Escala) {
+    ponerEstela(puntos: { escala: Escala; valores: Estado }[], escala: Escala, actualTexto?: string) {
       // En «Minutos» las cetonas no se mueven: el eje y la nota lo dicen.
       ejeCetonas.textContent = escala === 'minutos' ? 'Cetonas → (quietas en Minutos)' : 'Cetonas →';
       notaMinutos.hidden = escala !== 'minutos';
@@ -164,14 +164,14 @@ export function crearIndicadorMapa(alAbrir?: (id: string) => void): IndicadorPri
       if (lista.length < 2) {
         estela.setAttribute('d', '');
         huecos.replaceChildren();
-        ponerLeyenda([], escala);
+        ponerLeyenda([], escala, actualTexto);
         return;
       }
       estela.setAttribute('d', lista.map((e, i) => `${i ? 'L' : 'M'}${e.x} ${e.y}`).join(''));
       const movil = MOVIL.matches;
       const radio = movil ? 8 : 6;
       const grupos = agruparEstela(lista, radio, movil ? 18 : 12);
-      ponerLeyenda(grupos, escala);
+      ponerLeyenda(grupos, escala, actualTexto);
       huecos.replaceChildren(...grupos.filter((g) => !g.actual || g.letras.length > 1).map((g) => {
         const letras = g.letras.join('·');
         if (g.actual) {

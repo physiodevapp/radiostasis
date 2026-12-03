@@ -22,6 +22,13 @@ import { casosEjercicio } from './casos-ejercicio';
  * (P10), nombre corto «Glucemia y diabetes».
  */
 
+/**
+ * Fase G7e (K8 de docs/glucemia/revision-g7b-fable.md): el umbral de la nota de
+ * precaución de la sesión en la tipo 2 con insulina o sulfonilurea, +0,06
+ * ≈ 100 mg/dL (supuesto S-g, interpolando C15: 0 ≈ 90 y +0,3 ≈ 140; hasta la G8).
+ */
+export const PRECAUCION_TIPO2 = 0.06;
+
 /** Panel de analítica previsto (A1–A9 de la propuesta). */
 export const panelAnalitica = ['glucemia', 'cetonas', 'hba1c', 'peptidoC', 'bicarbonato', 'potasio', 'natremia', 'creatinina', 'glucosuria', 'lactato', 'diuresis'];
 
@@ -228,32 +235,43 @@ export const avisos: AvisosTema = {
     farmacos: ['insulinaBasal', 'insulinaRapida', 'sulfonilurea'],
     dosisMinima: 0.15,
     sesionMinima: 0.35,
-    precaucionHasta: CORTE_MAPA,
     textos: {
       glucosaMuyBaja: {
         titulo: 'Glucosa muy baja: hoy no hay sesión',
-        texto: 'La glucosa está muy baja antes de empezar. Se trata como una hipoglucemia y hoy no hay sesión.',
+        // G7e (K9, W22): en «Antes» este aviso tapa el de «Hipoglucemia importante»: lleva lo que hay que hacer.
+        texto: 'La glucosa está muy baja antes de empezar. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento: nada por boca, de lado, glucagón si lo lleva y 112. Hoy no hay sesión, aunque se recupere.',
       },
       glucosaBaja: {
         titulo: 'Glucosa baja: no empezar todavía',
-        texto: 'La glucosa ya está baja antes de empezar. Primero 15 g de glucosa y medir a los 15 minutos. No se empieza hasta que pase de 90 mg/dL (5,0 mmol/L), y hoy no entrena solo.',
+        texto: 'La glucosa ya está baja antes de empezar. Primero 15 g de glucosa y medir a los 15 minutos; si sigue baja, se repite. No se empieza hasta que pase de 90 mg/dL (5,0 mmol/L), y hoy no entrena solo. Si hay síntomas y no se puede medir, se trata igual.',
       },
       cetonasGlucosaAlta: {
         titulo: 'Glucosa alta con cetonas: no empezar',
-        texto: 'Glucosa alta con cetonas: falta insulina. El ejercicio puede subir más la glucosa y las cetonas. Hoy no es día de ejercicio: que lo valore su equipo.',
+        texto: 'Glucosa alta con cetonas: falta insulina. El ejercicio puede subir más la glucosa y las cetonas. Hoy no es día de ejercicio: que lo valore su equipo hoy. Si además tiene náuseas, vómitos, dolor de barriga o respira deprisa, puede ser una cetoacidosis: es una urgencia.',
       },
       cetonas: {
         titulo: 'Cetonas altas: no empezar',
-        texto: 'Cetonas altas aunque la glucosa no lo esté (ayuno largo, un iSGLT2, poca insulina sin comer). Con cetonas no se entrena: que lo valore su equipo.',
+        texto: 'Cetonas altas aunque la glucosa no lo esté (días sin comer, un iSGLT2, poca insulina sin comer). En el paciente no se ven: hay que medirlas. Con cetonas no se entrena: que lo valore su equipo hoy.',
       },
     },
+    // G7e (K8 de docs/glucemia/revision-g7b-fable.md): dos tramos. La tipo 1, hasta +0,15 (≈ 126 mg/dL, S-b);
+    // los demás (la tipo 2 con insulina o sulfonilurea), hasta +0,06 (≈ 100 mg/dL, supuesto S-g).
     precaucion: {
-      titulo: 'Empieza por debajo de lo recomendado',
-      texto: 'Lleva insulina o sulfonilurea y empieza por debajo de lo recomendado (126–180 mg/dL): unos 15 g de hidratos antes y medir durante.',
+      deficit: { causa: 'deficitInsulina', minimo: 0.5 },
+      tipo1: {
+        hasta: CORTE_MAPA,
+        titulo: 'Empieza por debajo de lo recomendado',
+        texto: 'Lleva insulina y empieza por debajo de lo recomendado en la tipo 1 (126–180 mg/dL): unos 15 g de hidratos antes y medir durante.',
+      },
+      otros: {
+        hasta: PRECAUCION_TIPO2,
+        titulo: 'Empieza por debajo de lo recomendado',
+        texto: 'Lleva insulina o sulfonilurea y empieza por debajo de 100 mg/dL, lo mínimo recomendado en la tipo 2: unos 15 g de hidratos antes y medir durante.',
+      },
     },
     tardia: {
       titulo: 'La glucosa puede volver a bajar',
-      texto: 'La glucosa puede volver a bajar entre 7 y 11 horas después, a menudo de noche, sobre todo tras un esfuerzo más largo o intenso de lo habitual o por la tarde. El simulador no llega a esas horas. Que mida antes de dormir y, si está por debajo de 126 mg/dL, que tome hidratos.',
+      texto: 'La glucosa puede volver a bajar en las 12 horas siguientes, a menudo de noche; en la tipo 1, sobre todo entre 7 y 11 horas después y tras un esfuerzo más largo o intenso de lo habitual o por la tarde. El simulador no llega a esas horas. Que mida antes de dormir y, si está por debajo de 126 mg/dL, que tome hidratos.',
     },
     fuentes: [
       { pmid: '31161377', frase: 'If glucose is between 2.9 and 3.9 mmol/L, exercise should not commence until the hypoglycaemia is treated.' },
@@ -272,6 +290,9 @@ export const avisos: AvisosTema = {
       { pmid: '17118993', frase: 'Glucose infusion rates to maintain stable glucose levels were elevated during and shortly after exercise, compared with the rest study, and again from 7-11 h after exercise.' },
       { pmid: '16227041', frase: 'These findings indicate that overnight hypoglycemia after exercise is common in children with T1DM and support the importance of modifying diabetes management after afternoon exercise to reduce the risk of hypoglycemia.' },
       { pmid: '3677976', frase: 'Typically, hypoglycemia was nocturnal and occurred 6-15 h after the completion of unusually strenuous exercise or play.' },
+      { pmid: '31161377', frase: 'The glucose target for the start of exercise for a person with type 2 diabetes treated with Insulin and/or Sulphonylureas is between 5.5 and 15.0 mmol/L.' },
+      { pmid: '31161377', frase: 'A glucose level > 15.0 mmol/L is used as a threshold to investigate further.' },
+      { pmid: '26078479', frase: 'Patients with type 1 or type 2 diabetes who experience nausea, vomiting, or malaise or develop a metabolic acidosis in the setting of SGLT-2 inhibitor therapy should be promptly evaluated for the presence of urine and/or serum ketones.' },
       { pmid: '19662620', frase: 'In diabetic subjects treated with insulin or insulin secretagogues, exercise may also result in complications, with too much insulin causing hypoglycaemia and not enough insulin leading to hyperglycaemia and possibly ketoacidosis; both complications may also occur several hours after exercise.' },
     ],
   },

@@ -825,9 +825,10 @@ function notasSesion(): Interaccion[] {
   if (!reglasAvisos.sesionGlucemia || !haySesion() || escala !== 'estable') return [];
   const d = calcular('estable', 'durante');
   const lista: Interaccion[] = [];
-  const precaucion = notaPrecaucionSesion(reglasAvisos, entradas(), momento, d.sinSesion ?? d.base ?? d.valores);
+  const antes = d.sinSesion ?? d.base ?? d.valores, reposo = d.base ?? d.valores;
+  const precaucion = notaPrecaucionSesion(reglasAvisos, entradas(), momento, antes, reposo);
   if (precaucion) lista.push({ id: 'precaucionSesion', todas: [], titulo: precaucion.titulo, texto: precaucion.texto, nivel: 'precaucion' });
-  const tardia = notaTardiaSesion(reglasAvisos, entradas(), momento);
+  const tardia = notaTardiaSesion(reglasAvisos, entradas(), momento, antes, reposo);
   if (tardia) lista.push({ id: 'hipoglucemiaTardia', todas: [], titulo: tardia.titulo, texto: tardia.texto, nivel: 'nota' });
   return lista;
 }
@@ -2090,17 +2091,20 @@ function pintarValores(v: Record<string, number>) {
  * resultado principal. Solo con un indicador que la tenga.
  */
 let temporizadorEstela = 0;
+const TEXTO_MOMENTO: Record<Momento, string> = { antes: 'Antes de empezar', durante: 'Durante la sesión', despues: 'Al terminar' };
 function pintarEstela() {
   const poner = dial.ponerEstela?.bind(dial);
   if (!poner) return;
   window.clearTimeout(temporizadorEstela);
   const orden = ESCALAS_TEMA.filter((e) => e !== 'horas');
   const anteriores = enSesion() || escala === 'horas' || !hayEntradas() ? [] : orden.slice(0, Math.max(0, orden.indexOf(escala)));
+  // G7e (D3 de docs/glucemia/revision-g7b-fable.md): en la sesión de la glucemia, la leyenda del punto dice el momento.
+  const actual = encimaSesion.size > 0 && haySesion() && escala === 'estable' ? TEXTO_MOMENTO[momento] : undefined;
   if (!anteriores.length) {
-    poner([], escala);
+    poner([], escala, actual);
     return;
   }
-  temporizadorEstela = window.setTimeout(() => poner(anteriores.map((e) => ({ escala: e, valores: calcular(e).valores })), escala), 60);
+  temporizadorEstela = window.setTimeout(() => poner(anteriores.map((e) => ({ escala: e, valores: calcular(e).valores })), escala, actual), 60);
 }
 
 function actualizar() {
@@ -2128,6 +2132,8 @@ function actualizar() {
     escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0, causasOcultas: enReto(),
     // Fase G7c (M1): en la sesión, o en «Antes» con algo encima, la comida, el bolo y los hidratos actúan en el dibujo.
     momento, encimaSesion: encimaSesion.size > 0 && haySesion() && (enSesion() || antesConEncima()),
+    // G7e (D1): «Al terminar», la captación de justo antes de empezar («repone glucógeno» solo si capta más).
+    ...(momento === 'despues' && enSesion() ? { captacionAntes: calcular('estable', 'antes').valores.captacionMuscular ?? 0 } : {}),
   });
   for (const p of listaVaso) {
     // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.

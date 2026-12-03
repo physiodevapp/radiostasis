@@ -299,7 +299,7 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
       raiz.classList.toggle('con-aviso', !!aviso);
     },
     poner(valores, ctx) {
-      const d = calcularDibujo(valores, ctx.entradas, ctx.escala, ctx.momento ? { momento: ctx.momento, encima: !!ctx.encimaSesion } : undefined);
+      const d = calcularDibujo(valores, ctx.entradas, ctx.escala, ctx.momento ? { momento: ctx.momento, encima: !!ctx.encimaSesion, captacionAntes: ctx.captacionAntes } : undefined);
       troncos.movil.poner(d);
       troncos.escritorio.poner(d);
       for (const p of PIEZAS) {

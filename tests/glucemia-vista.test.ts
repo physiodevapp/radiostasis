@@ -183,7 +183,8 @@ describe('rótulos: caben en su banda y no se pisan (como la IC9)', () => {
     // Fase G7c: los casos de ejercicio «durante» y «al terminar», y lo más largo del músculo (resiste, se contrae y lactato).
     ...m.casos.filter((c) => c.ejercicio?.sesionAerobica).flatMap((c) => (['durante', 'despues'] as const).map((mo) => {
       const e = { ...c.causas, ...c.farmacos, ...c.ejercicio };
-      return calcularDibujo(simular(m, e, 'estable', { momento: mo }).valores, e, 'estable', { momento: mo, encima: true });
+      const r = simular(m, e, 'estable', { momento: mo });
+      return calcularDibujo(r.valores, e, 'estable', { momento: mo, encima: true, captacionAntes: (r.sinSesion ?? r.base)!.captacionMuscular });
     })),
     ...(['durante', 'despues'] as const).map((mo) => {
       const e = { resistenciaInsulina: 1, deficitInsulina: 0.3, metformina: 1, caidaFiltracion: 1, comida: 1, sesionAerobica: 1 };
@@ -230,6 +231,32 @@ describe('rótulos: caben en su banda y no se pisan (como la IC9)', () => {
   });
 });
 
+// G7e (D1 de docs/glucemia/revision-g7b-fable.md): «repone glucógeno» solo si al terminar el músculo capta al menos
+// 0,15 más que antes de empezar; con cetonas (52, 52b, 56, 59) o en ayunas (60) no capta más y el rótulo no sale.
+describe('D1 · el rótulo «repone glucógeno» del músculo, al terminar', () => {
+  const repone = (e: Record<string, number>) => {
+    const r = simular(m, e, 'estable', { momento: 'despues' });
+    const d = calcularDibujo(r.valores, e, 'estable', { momento: 'despues', encima: true, captacionAntes: (r.sinSesion ?? r.base)!.captacionMuscular });
+    return d.rotulos.musculo[2] === 'repone glucógeno';
+  };
+  const entradasDe = (id: number, ajustes: Record<string, number> = {}) => ({ ...casoDe(id).causas, ...casoDe(id).farmacos, ...casoDe(id).ejercicio, ...ajustes });
+  it('sí en los casos 45, 46, 47, 48, 49, 50, 51, 53, 54, 55 y 58', () => {
+    for (const id of [45, 46, 47, 48, 49, 50, 51, 53, 54, 55, 58]) expect(repone(entradasDe(id)), `caso ${id}`).toBe(true);
+  });
+  it('no en los casos 52, 52b, 56, 59 y 60, ni en la sesión suave del sano', () => {
+    for (const id of [52, 56, 59, 60]) expect(repone(entradasDe(id)), `caso ${id}`).toBe(false);
+    expect(repone(entradasDe(52, { insulinaBasal: 0.3 })), '52b').toBe(false);
+    expect(repone({ sesionAerobica: 0.2 }), 'sano, suave').toBe(false);
+  });
+  it('«durante» nunca, y sin la captación de antes tampoco', () => {
+    const e = entradasDe(45);
+    const r = simular(m, e, 'estable', { momento: 'despues' });
+    expect(calcularDibujo(r.valores, e, 'estable', { momento: 'despues', encima: true }).rotulos.musculo[2]).not.toBe('repone glucógeno');
+    const d = simular(m, e, 'estable', { momento: 'durante' });
+    expect(calcularDibujo(d.valores, e, 'estable', { momento: 'durante', encima: true, captacionAntes: d.base!.captacionMuscular }).rotulos.musculo[2]).toContain('se contrae');
+  });
+});
+
 describe('el mapa glucosa–cetonas', () => {
   it('nombres de G23 en los casos de la tabla', () => {
     expect(leerMapa(valores(1)).nombre).toBe('Glucosa normal, sin cetosis');
@@ -259,6 +286,11 @@ describe('el mapa glucosa–cetonas', () => {
     const g = agruparEstela(lista, 6, 12);
     expect(g.map((x) => x.letras.join('·'))).toEqual(['M', 'D·E']);
     expect(leyendaEstela(g, 'estable').map((i) => i.marca)).toEqual(['+', 'M', '●', 'D·E']);
+  });
+
+  it('D3 (G7e): en la sesión, el punto lleno dice el momento, no «Estado estable (la escala elegida)»', () => {
+    expect(leyendaEstela([], 'estable').at(-1)!.texto).toBe('Estado estable (la escala elegida)');
+    expect(leyendaEstela([], 'estable', 'Durante la sesión').at(-1)).toEqual({ marca: '●', texto: 'Durante la sesión' });
   });
 });
 

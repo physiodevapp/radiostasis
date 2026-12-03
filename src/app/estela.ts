@@ -37,7 +37,7 @@ export const NOMBRE_ESCALA: Record<Escala, string> = { minutos: 'Minutos', horas
  * fundidas, «M·D», con las escalas que coinciden) y el punto lleno (la escala elegida).
  * Una letra fundida no sale además suelta: la leyenda solo enseña marcas que están en el plano.
  */
-export function leyendaEstela(grupos: { letras: string[]; actual: boolean }[], escala: Escala): { marca: string; texto: string }[] {
+export function leyendaEstela(grupos: { letras: string[]; actual: boolean }[], escala: Escala, actual?: string): { marca: string; texto: string }[] {
   const porLetra = Object.fromEntries(Object.entries(LETRA_ESCALA).map(([e, l]) => [l, e as Escala]));
   const fundidas = (letras: string[]) => {
     const nombres = letras.map((l) => NOMBRE_ESCALA[porLetra[l]]);
@@ -48,7 +48,8 @@ export function leyendaEstela(grupos: { letras: string[]; actual: boolean }[], e
     if (g.actual) continue;
     items.push(g.letras.length > 1 ? fundidas(g.letras) : { marca: g.letras[0], texto: NOMBRE_ESCALA[porLetra[g.letras[0]]] });
   }
-  items.push({ marca: '●', texto: `${NOMBRE_ESCALA[escala]} (la escala elegida)` });
+  // G7e (D3 de docs/glucemia/revision-g7b-fable.md): en la sesión de la glucemia, el momento («Durante la sesión»…).
+  items.push({ marca: '●', texto: actual ?? `${NOMBRE_ESCALA[escala]} (la escala elegida)` });
   // Las letras que coinciden con el punto lleno van escritas encima de él: después de su entrada.
   for (const g of grupos) if (g.actual && g.letras.length > 1) items.push(fundidas(g.letras));
   return items;

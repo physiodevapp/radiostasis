@@ -151,7 +151,16 @@ export const enPalabrasRotulo = (t: string) => t.replace(/↑↑|↓↓|↑|↓|
 export interface SesionDibujo {
   momento: 'antes' | 'durante' | 'despues';
   encima: boolean;
+  /** G7e (D1): la captación del músculo justo antes de empezar («Antes»), para el rótulo «repone glucógeno». */
+  captacionAntes?: number;
 }
+
+/**
+ * G7e (D1 de docs/glucemia/revision-g7b-fable.md): «repone glucógeno» solo si,
+ * al terminar, el músculo capta al menos esto más que antes de empezar. Con
+ * cetonas (la 471 frena también la 473) no capta más y el rótulo no sale.
+ */
+export const REPONE_GLUCOGENO = 0.15;
 
 export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string, number>>, escala: Escala, sesion?: SesionDibujo): DibujoGlucemia {
   const v = (id: string) => recorte(valores[id] ?? 0);
@@ -241,6 +250,7 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
   const conSesion = (entradas.sesionAerobica ?? 0) > 0;
   const enEsfuerzo = conSesion && sesion?.momento === 'durante';
   const alTerminar = conSesion && sesion?.momento === 'despues';
+  const repone = alTerminar && sesion?.captacionAntes !== undefined && (valores.captacionMuscular ?? 0) - sesion.captacionAntes >= REPONE_GLUCOGENO - 1e-9;
   const lactatoAlto = lact >= CORTE.activa;
   const filtraMal = tfg <= -CORTE.activa;
   // V1 de la revisión de la G5: «sin células β» solo si el islote no dibuja ninguna viva.
@@ -261,11 +271,11 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
     intestino: ['Intestino', int2, int3],
     // D1 de la revisión de la G5: «resiste» delante, como en el músculo (el sujeto es la grasa).
     grasa: ['Grasa', `ácidos grasos ${F(lip)}`, `${resiste ? 'resiste · ' : ''}insulina ${F(ins)}`],
-    // Fase G7c: con la sesión, el músculo se contrae («durante») o rellena su glucógeno («al terminar»).
+    // Fase G7c: con la sesión, el músculo se contrae («durante») o rellena su glucógeno («al terminar»; G7e, D1: si capta más que antes).
     // Dos cosas como mucho (cabe en la banda del móvil): durante, la contracción y el lactato o la resistencia; al terminar, el glucógeno.
     musculo: ['Músculo', `capta glucosa ${F(capt)}`,
       enEsfuerzo ? ['se contrae', lactatoAlto ? `lactato ${F(lact)}` : resiste ? 'resiste' : ''].filter(Boolean).join(' · ')
-      : alTerminar ? 'repone glucógeno'
+      : repone ? 'repone glucógeno'
       : [resiste ? (lactatoAlto ? 'resiste' : 'resiste a la insulina') : '', lactatoAlto ? `lactato ${F(lact)}` : ''].filter(Boolean).join(' · ')],
     rinon: [
       'Riñón y suprarrenal',

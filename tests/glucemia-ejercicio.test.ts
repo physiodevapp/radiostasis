@@ -9,6 +9,7 @@ import { hipertension } from '../src/temas/hipertension';
 import { DOSIS_BASAL_T1 } from '../src/temas/glucemia/casos-tratamiento';
 import { casosEjercicio, comparacionesEjercicio, limitesEjercicio } from '../src/temas/glucemia/casos-ejercicio';
 import { CETONAS_ACIDOSIS, CORTE_MAPA, mapaGlucosaCetonas } from '../src/temas/glucemia/mapa';
+import { PRECAUCION_TIPO2 } from '../src/temas/glucemia';
 import { compararSituaciones, simularSituacion } from '../src/temas/insuficiencia-cardiaca/comparar';
 
 /**
@@ -136,8 +137,8 @@ describe('los casos de ejercicio (45–60)', () => {
             if (e.avisoHipoglucemia !== undefined) expect(avisoHipoglucemia(m.avisos!, ent, v, momento)?.nivel ?? 'no', `glucemia ${v.glucemia.toFixed(3)}`).toBe(e.avisoHipoglucemia);
             if (e.avisoCetonas !== undefined) expect(avisoCetonas(m.avisos!, ent, v)?.tipo ?? 'no').toBe(e.avisoCetonas);
             if (e.avisoNoEmpezar !== undefined) expect(avisoNoEmpezar(m.avisos!, ent, antes, reposo)?.motivo ?? 'no').toBe(e.avisoNoEmpezar);
-            if (e.notaPrecaucion !== undefined) expect(!!notaPrecaucionSesion(m.avisos!, ent, momento, antes), `antes ${antes.glucemia.toFixed(3)}`).toBe(e.notaPrecaucion);
-            if (e.notaTardia !== undefined) expect(!!notaTardiaSesion(m.avisos!, ent, momento)).toBe(e.notaTardia);
+            if (e.notaPrecaucion !== undefined) expect(!!notaPrecaucionSesion(m.avisos!, ent, momento, antes, reposo), `antes ${antes.glucemia.toFixed(3)}`).toBe(e.notaPrecaucion);
+            if (e.notaTardia !== undefined) expect(!!notaTardiaSesion(m.avisos!, ent, momento, antes, reposo)).toBe(e.notaTardia);
           });
       });
       for (const comp of comparacionesEjercicio.filter((x) => x.caso === c.id))
@@ -208,7 +209,9 @@ describe('márgenes (J20): 0,015 en celdas y comparaciones; 0,03 en lo que decid
       if (e.avisoNoEmpezar !== undefined || e.notaPrecaucion !== undefined) {
         const { antes, reposo } = antesDe(c, e);
         lejos(antes.glucemia, a.glucosaBaja, `${quien} glucemia de antes`);
-        if (e.notaPrecaucion !== undefined) lejos(antes.glucemia, a.precaucionHasta, `${quien} glucemia de antes (nota)`);
+        // G7e (K8): el umbral del tramo del paciente (la tipo 1 o los demás).
+        const tramo = (entradas(c, e)[a.precaucion.deficit.causa] ?? 0) >= a.precaucion.deficit.minimo ? a.precaucion.tipo1 : a.precaucion.otros;
+        if (e.notaPrecaucion !== undefined) lejos(antes.glucemia, tramo.hasta, `${quien} glucemia de antes (nota)`);
         lejos(reposo.cetonas, a.cetosis, `${quien} cetonas de reposo`);
         if (reposo.cetonas >= a.cetosis) lejos(antes.glucemia, a.hiperglucemia, `${quien} glucemia de antes (texto)`);
       }
@@ -249,16 +252,39 @@ describe('reglas y límites de la revisión', () => {
 
   // X20 (2) pedía −0,25. Con la 473 en 0,68 el extremo de la rejilla (déficit 0,3 con los tres fármacos, entrenado, tras la
   // sesión vigorosa) llega a −0,253: el límite se escribe en −0,26 y se dice en calibracion.md (G7c).
-  it('X20 (2) · sin insulina ni sulfonilurea, ninguna sesión de una persona con diabetes baja de −0,26, y nunca sale el aviso de hipoglucemia', () => {
+  // G7e (K5 de docs/glucemia/revision-g7b-fable.md): −0,26 deja de ser desviación y es el límite; con resistencia
+  // (tipo 2 y tipo 2 leve), el mínimo es ≥ −0,22 (con la 473 en 0,68, −0,193).
+  it('X20 (2) · sin insulina ni sulfonilurea, ninguna sesión de una persona con diabetes baja de −0,26 (con resistencia, de −0,22), y nunca sale el aviso de hipoglucemia', () => {
     for (const p of [T2, T2_LEVE, { deficitInsulina: 0.3 }]) for (let mascara = 0; mascara < 8; mascara++)
       for (const entreno of [0, 1]) for (const s of [0.35, 0.5, 0.8, 1]) for (const mo of ['durante', 'despues'] as const) {
         const e: Record<string, number> = { ...p, sesionAerobica: s, entrenoAerobico: entreno };
         ['metformina', 'glp1', 'isglt2'].forEach((id, i) => { if (mascara & (1 << i)) e[id] = 1; });
         const v = sesion(e, mo).valores;
-        expect(v.glucemia, `${JSON.stringify(e)} ${mo}`).toBeGreaterThan(-0.26);
+        expect(v.glucemia, `${JSON.stringify(e)} ${mo}`).toBeGreaterThan('resistenciaInsulina' in p ? -0.22 : -0.26);
         expect(avisoHipoglucemia(m.avisos!, e, v, mo)).toBeUndefined();
       }
   }, 60000);
+
+  // G7e (K6): con el entrenamiento, la regla de J7 deja de cumplirse fuera de los pacientes (el sano con metformina y
+  // GLP-1, entrenado, queda en −0,17 en reposo). Límite declarado en las fichas de la sesión y del entrenamiento; el test,
+  // acotado a los pacientes: la tipo 2 y la tipo 2 leve, entrenadas, con cualquier combinación de los tres fármacos.
+  it('K6 · tipo 2 y tipo 2 leve entrenadas, con metformina, GLP-1 o iSGLT2: reposo > −0,13 y sin «Glucosa baja: no empezar»', () => {
+    for (const p of [T2, T2_LEVE]) for (let mascara = 0; mascara < 8; mascara++) for (const entreno of [0.5, 1]) {
+      const e: Record<string, number> = { ...p, entrenoAerobico: entreno };
+      ['metformina', 'glp1', 'isglt2'].forEach((id, i) => { if (mascara & (1 << i)) e[id] = 1; });
+      const reposo = simular(m, e, 'estable').valores;
+      expect(reposo.glucemia, JSON.stringify(e)).toBeGreaterThan(-0.13);
+      for (const s of [0.2, 0.5, 1]) {
+        const r = sesion({ ...e, sesionAerobica: s });
+        const motivo = avisoNoEmpezar(m.avisos!, { ...e, sesionAerobica: s }, r.sinSesion!, r.base!)?.motivo;
+        expect(motivo === 'glucosaBaja' || motivo === 'glucosaMuyBaja', `${JSON.stringify(e)} sesión ${s}`).toBe(false);
+      }
+    }
+  }, 60000);
+
+  it('K6 · el límite, dicho: el sano entrenado con metformina y GLP-1 baja de −0,15 en reposo (si deja de pasar, revisar las fichas)', () => {
+    expect(simular(m, { metformina: 1, glp1: 1, entrenoAerobico: 1 }, 'estable').valores.glucemia).toBeLessThan(-0.15);
+  });
 
   it('X8 · el bicarbonato de la sesión vigorosa del sano, al menos 0,1 por encima del de la cetoacidosis del 52b', () => {
     const sano = simularSituacion(m, { caso: 46, expectativa: 0 }).valores.bicarbonato;
@@ -305,6 +331,63 @@ describe('reglas y límites de la revisión', () => {
     }
     expect(nota(0, { metformina: 1 }, 0.5)).toBe(false);
     expect(nota(0, { insulinaBasal: 0.1 }, 0.5)).toBe(false);
+  });
+
+  it('K8 · la nota de precaución en matriz: tipo 1 y tipo 2 × glucemia de antes × fármaco (dos tramos, +0,15 y +0,06)', () => {
+    const a = m.avisos!;
+    const p = a.sesionGlucemia!.precaucion;
+    expect([p.deficit.causa, p.deficit.minimo, p.tipo1.hasta, p.otros.hasta]).toEqual(['deficitInsulina', 0.5, CORTE_MAPA, PRECAUCION_TIPO2]);
+    expect(PRECAUCION_TIPO2).toBe(0.06);
+    const nota = (g: number, ent: Record<string, number>) => notaPrecaucionSesion(a, { ...ent, sesionAerobica: 0.5 }, 'durante', { glucemia: g });
+    const tipo1: Record<string, number>[] = [{ ...T1, insulinaBasal: 0.7 }, { deficitInsulina: 0.5, insulinaRapida: 0.3 }];
+    const otros: Record<string, number>[] = [{ ...T2, sulfonilurea: 1 }, { ...T2_LEVE, insulinaBasal: 0.5 }, { ...T2, insulinaRapida: 0.3 }, { deficitInsulina: 0.3, sulfonilurea: 1 }];
+    for (const ent of tipo1) {
+      for (const g of [-0.12, 0, 0.03, 0.09, 0.12]) expect(nota(g, ent)?.texto, `${JSON.stringify(ent)} ${g}`).toBe(p.tipo1.texto);
+      for (const g of [0.18, 0.3]) expect(nota(g, ent), `${JSON.stringify(ent)} ${g}`).toBeUndefined();
+    }
+    for (const ent of otros) {
+      for (const g of [-0.12, -0.05, 0.03]) expect(nota(g, ent)?.texto, `${JSON.stringify(ent)} ${g}`).toBe(p.otros.texto);
+      for (const g of [0.09, 0.12, 0.3]) expect(nota(g, ent), `${JSON.stringify(ent)} ${g}`).toBeUndefined();
+    }
+    for (const ent of [T2, { ...T2, metformina: 1 }, T1]) expect(nota(0, ent), JSON.stringify(ent)).toBeUndefined();
+    expect(p.tipo1.texto).toContain('126–180 mg/dL');
+    expect(p.otros.texto).toContain('100 mg/dL');
+  });
+
+  it('K7 · en ningún caso salen a la vez un aviso de «no empezar» (o la cetoacidosis de reposo) y una nota de la sesión', () => {
+    const a = m.avisos!;
+    for (const { c, e, i } of filas) {
+      const ent = entradas(c, e);
+      if (!(ent.sesionAerobica > 0)) continue;
+      const { antes, reposo } = antesDe(c, e);
+      const callada = !!avisoNoEmpezar(a, ent, antes, reposo) || mapaGlucosaCetonas(reposo).cetoacidosis;
+      for (const mo of ['antes', 'durante', 'despues'] as const) {
+        const notas = !!notaPrecaucionSesion(a, ent, mo, antes, reposo) || !!notaTardiaSesion(a, ent, mo, antes, reposo);
+        if (callada) expect(notas, `caso ${c.id} [${i}] ${mo}`).toBe(false);
+      }
+    }
+  });
+
+  it('K7 · al terminar, sin la nota tardía en los casos 52 y 59 (llevan insulina y la sesión moderada: sin K7, saldría)', () => {
+    const a = m.avisos!;
+    for (const id of [52, 59]) {
+      const c = casosEjercicio.find((x) => x.id === id)!;
+      const e = c.esperado[1];
+      const ent = entradas(c, e);
+      const { antes, reposo } = antesDe(c, e);
+      expect(notaTardiaSesion(a, ent, 'despues'), `caso ${id} sin el estado`).toBeDefined();
+      expect(notaTardiaSesion(a, ent, 'despues', antes, reposo), `caso ${id}`).toBeUndefined();
+    }
+  });
+
+  it('K7 · matriz: con «no empezar» (cualquier motivo) o con cetoacidosis en reposo, ninguna nota', () => {
+    const a = m.avisos!;
+    const ent = { ...T1, insulinaBasal: 0.7, sesionAerobica: 0.5 };
+    const notas = (antes: Record<string, number>, reposo: Record<string, number>) =>
+      (['antes', 'durante', 'despues'] as const).some((mo) => !!notaPrecaucionSesion(a, ent, mo, antes, reposo) || !!notaTardiaSesion(a, ent, mo, antes, reposo));
+    expect(notas({ glucemia: 0, cetonas: 0 }, { glucemia: 0, cetonas: 0 })).toBe(true);
+    for (const [g, k] of [[-0.35, 0], [-0.2, 0], [0.05, 0.2], [0.3, 0.2]]) expect(notas({ glucemia: g, cetonas: k }, { glucemia: g, cetonas: k }), `${g} ${k}`).toBe(false);
+    expect(notas({ glucemia: 0.05, cetonas: 0.5 }, { glucemia: 0.05, cetonas: 0.5, bicarbonato: -0.4 })).toBe(false);
   });
 
   it('X15 · la hipoglucemia en la sesión con el texto de la sala; fuera de ella, el de siempre', () => {

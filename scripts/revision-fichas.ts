@@ -21,7 +21,8 @@ const TIPOS = {
   // IC6d: en la insuficiencia cardíaca, la IC6c.
   // G6c: en la glucemia, la G6c.
   farmaco: tema.id === 'hipertension' ? 'Fármacos (fase 4)' : `${tema.vista.textos.farmacos?.pestana ?? 'Fármacos'} (fase ${tema.id === 'insuficiencia-cardiaca' ? 'IC6c' : tema.id === 'glucemia' ? 'G6c' : 'N6c'})`,
-  ejercicio: tema.id === 'hipertension' ? 'Ejercicio (fase 5)' : 'Ejercicio (fase N7c)',
+  // G7e (D6 de docs/glucemia/revision-g7b-fable.md): la fase de cada tema.
+  ejercicio: tema.id === 'hipertension' ? 'Ejercicio (fase 5)' : `Ejercicio (fase ${tema.id === 'insuficiencia-cardiaca' ? 'IC7c' : tema.id === 'glucemia' ? 'G7c' : 'N7c'})`,
 } as const;
 
 const l: string[] = [];
@@ -138,9 +139,9 @@ if (tema.id === 'hipertension') {
           '',
           '**G5c:** revisados por Fable 5.2 (`docs/glucemia/revision-g5-fable.md`) y aplicados.',
           '',
-          '### Fase G7c: ejercicio (SIN REVISAR)',
+          '### Fase G7c: ejercicio (revisados)',
           '',
-          '**Estado:** redactados por Opus 5.5 el 3 dic 2026, pendientes de Fable 5.2 (G7d): las fichas de la sesión aeróbica y del entrenamiento aeróbico (con «En la consulta de fisioterapia», en párrafos, con las cifras de X24 y sus fuentes), los «En este caso» de los casos 45–60 en las causas, el «Qué mirar» de los casos 45–60, las notas de la sesión bajo el dibujo, los avisos de «no empezar» (X12, X13), la nota de precaución (X14), la de la hipoglucemia tardía (X16) y los textos de la hipoglucemia en la sesión (X15). Los rótulos del músculo («se contrae», «repone glucógeno») son nuevos.',
+          '**Estado:** redactados por Opus 5.5 el 3 dic 2026 y revisados por Fable 5.2 en la G7d (`docs/glucemia/revision-g7b-fable.md`: K1–K14, W1–W34, D1–D6); aprobada por Edu el 3 dic 2026 con las opciones principales y aplicada en la G7e. Lo revisado: las fichas de la sesión aeróbica y del entrenamiento aeróbico (con «En la consulta de fisioterapia», en párrafos, con las cifras de X24 y sus fuentes), los «En este caso» de los casos 45–60 en las causas, el «Qué mirar» de los casos 45–60, las notas de la sesión bajo el dibujo, los avisos de «no empezar» (X12, X13), la nota de precaución (X14), la de la hipoglucemia tardía (X16) y los textos de la hipoglucemia en la sesión (X15). Los rótulos del músculo («se contrae», «repone glucógeno») son nuevos.',
           '',
           '### Fase G6c: tratamientos (SIN REVISAR)',
           '',
@@ -307,9 +308,16 @@ if (tema.id !== 'hipertension') {
   }
   const sg = modelo.avisos?.sesionGlucemia;
   if (sg) {
-    l.push('## Avisos y notas de la sesión de ejercicio (fase G7c, SIN REVISAR)', '');
+    l.push('## Avisos y notas de la sesión de ejercicio (fase G7c, revisados en la G7e)', '');
     for (const [k, x] of Object.entries(sg.textos)) l.push(`- **${x.titulo}** (no empezar: ${k}): ${x.texto}`);
-    l.push(`- **${sg.precaucion.titulo}** (nota, «Antes» y «Durante»): ${sg.precaucion.texto}`, `- **${sg.tardia.titulo}** (nota, «Al terminar»): ${sg.tardia.texto}`, '');
+    const p = sg.precaucion, num = (x: number) => String(x).replace('.', ',');
+    l.push(
+      `- **${p.tipo1.titulo}** (nota, «Antes» y «Durante»; ${p.deficit.causa} desde ${num(p.deficit.minimo)}, glucemia de antes hasta ${num(p.tipo1.hasta)}): ${p.tipo1.texto}`,
+      `- **${p.otros.titulo}** (nota, «Antes» y «Durante»; los demás, glucemia de antes hasta ${num(p.otros.hasta)}): ${p.otros.texto}`,
+      `- **${sg.tardia.titulo}** (nota, «Al terminar»): ${sg.tardia.texto}`,
+      '- Ninguna de las tres notas sale con un aviso de «no empezar» ni con cetoacidosis en reposo (K7).',
+      '',
+    );
   }
   const he = modelo.avisos?.hiponatremiaEjercicio;
   if (he) l.push('## Aviso de hiponatremia del ejercicio (fase N7c)', '', `- **${he.titulo}** (en «Horas», con la prueba y la natremia de partida «=», si la natremia sale «↓» o menos): ${he.texto}`, '');

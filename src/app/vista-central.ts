@@ -57,6 +57,8 @@ export interface ContextoVista {
   momento?: Momento;
   /** Fase G7c (M1): lo que la sesión pone encima del reposo actúa (la sesión, o «Antes» con algo encima). */
   encimaSesion?: boolean;
+  /** G7e (D1 de docs/glucemia/revision-g7b-fable.md): «Al terminar», la captación del músculo justo antes de empezar. */
+  captacionAntes?: number;
 }
 
 /**
@@ -74,7 +76,7 @@ export interface IndicadorPrincipal {
    * Fase IC5 (el perfil hemodinámico): estela de las escalas anteriores a la
    * elegida, con las mismas causas. La página la calcula después de pintar.
    */
-  ponerEstela?(puntos: { escala: Escala; valores: Estado }[], escala: Escala): void;
+  ponerEstela?(puntos: { escala: Escala; valores: Estado }[], escala: Escala, actual?: string): void;
   /**
    * Revisión de la IC5 (P2): lo que el indicador pone en la cabecera del dibujo
    * central (la etiqueta del cuadrante del perfil, que baja hasta el plano).

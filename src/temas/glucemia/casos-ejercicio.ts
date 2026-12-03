@@ -52,7 +52,7 @@ export const casosEjercicio: Caso[] = [
         { avisoNoEmpezar: 'no', avisoHipoglucemia: 'no', notaPrecaucion: false }),
       alTerminar({ glucemia: '=' }, { notaTardia: false }),
     ],
-    nota: 'El músculo que trabaja capta mucha más glucosa, pero la glucosa no se mueve: la adrenalina frena la célula β (la insulina baja), el glucagón sube y el hígado produce lo que el músculo gasta. Es la primera defensa del sano.',
+    nota: 'El músculo que trabaja capta mucha más glucosa, pero la glucosa no se mueve: la adrenalina frena la célula β (la insulina baja), el glucagón sube algo y el hígado produce lo que el músculo gasta. Es la primera defensa del sano.',
     fuentes: [
       { pmid: '11815492', frase: 'During such exercise, insulin secretion is inhibited by beta-cell alpha-adrenergic receptor activation.' },
       { pmid: '9781319', frase: 'Hepatic glucose production increases during exercise as a sum of liver glycogenolysis and gluconeogenesis.' },
@@ -95,7 +95,7 @@ export const casosEjercicio: Caso[] = [
       durante({ glucemia: '↓' }, { condicion: 'intensa (48c), durante', ajustes: { sesionAerobica: INTENSA }, avisoHipoglucemia: 'hipoglucemia' }),
       alTerminar({ glucemia: '↓' }, { condicion: 'intensa (48c), al terminar', ajustes: { sesionAerobica: INTENSA }, avisoHipoglucemia: 'hipoglucemia', notaTardia: true }),
     ],
-    nota: 'La insulina inyectada no baja cuando el músculo empieza a captar: la glucosa cae y llega a la hipoglucemia. El glucagón sube por la adrenalina, pero no basta. Al terminar sigue baja (el músculo rellena su glucógeno) y, con más intensidad, sigue en hipoglucemia. Empezaba por debajo de lo recomendado.',
+    nota: 'La insulina inyectada no baja cuando el músculo empieza a captar: la glucosa cae y llega a la hipoglucemia. El glucagón sube por la adrenalina, pero no basta. Al terminar no ha vuelto a su sitio (el músculo rellena su glucógeno) y, con más intensidad, sigue en hipoglucemia. Empezaba por debajo de lo recomendado.',
     fuentes: [
       { pmid: '12766131', frase: 'In insulin-deficient diabetes (exogenous) insulin levels do not decrease as glucose levels fall, and the combination of deficient glucagon and epinephrine responses causes defective glucose counterregulation.' },
       { pmid: '3526507', frase: 'If the pre-exercise plasma insulin level is high, hypoglycaemia may develop during exercise whereas hyperglycaemia and ketosis may develop if pre-exercise plasma insulin levels are low.' },
@@ -124,8 +124,9 @@ export const casosEjercicio: Caso[] = [
       durante({ glucemia: '=' }, { condicion: 'la mitad del bolo (50b), durante', ajustes: { insulinaRapida: MEDIO_BOLO }, avisoHipoglucemia: 'no', notaPrecaucion: false }),
       alTerminar({ glucemia: '=' }, { condicion: 'la mitad del bolo (50b), al terminar', ajustes: { insulinaRapida: MEDIO_BOLO }, avisoHipoglucemia: 'no' }),
     ],
-    nota: 'Una comida ligera con su bolo de siempre deja la glucosa bien al llegar; con la sesión, la insulina del bolo y la del músculo suman y llega la hipoglucemia. Con medio bolo la glucosa llega algo alta y la sesión la deja normal: quien entrena después de comer suele tener que bajar el bolo de esa comida, y es su equipo quien dice cuánto.',
+    nota: 'Una comida ligera con su bolo de siempre deja la glucosa bien al llegar; con la sesión, la insulina del bolo y la contracción del músculo suman y llega la hipoglucemia. Con medio bolo la glucosa llega algo alta y la sesión la deja normal: quien entrena después de comer suele tener que bajar el bolo de esa comida, y es su equipo quien dice cuánto.',
     fuentes: [
+      { pmid: '7033285', frase: 'These results demonstrate that (a) insulin and exercise act synergistically to enhance glucose disposal in man, and (b) muscle is the primary tissue responsible for the increase in glucose metabolism following hyperinsulinemia and exercise.' },
       { pmid: '37014379', frase: 'In summary, individuals with type 1 diabetes exercising postprandially should substantially reduce insulin with the pre-exercise meal to avoid exercise-induced hypoglycaemia, with the magnitude of the reduction depending on the exercise duration and intensity.' },
     ],
   },
@@ -145,7 +146,7 @@ export const casosEjercicio: Caso[] = [
     id: 52, nombre: 'Con poca insulina y cetosis, el ejercicio sube la glucosa', causas: { ...T1 }, farmacos: { insulinaBasal: BASAL_POCA_52 }, ejercicio: { sesionAerobica: MODERADA }, momento: 'durante',
     esperado: [
       reposo({ glucemia: '↑', cetonas: '↑', bicarbonato: '=' }),
-      durante({ glucemia: '↑', lipolisis: '↑' }, { avisoNoEmpezar: 'cetonasGlucosaAlta', avisoCetonas: 'no' }),
+      durante({ glucemia: '↑', lipolisis: '↑' }, { avisoNoEmpezar: 'cetonasGlucosaAlta', avisoCetonas: 'no', notaPrecaucion: false }),
       durante({ glucemia: '↑↑', cetonas: '↑↑', bicarbonato: '↓' }, { condicion: 'con menos insulina (52b), durante', ajustes: { insulinaBasal: 0.3 }, avisoNoEmpezar: 'no', avisoCetonas: 'cetoacidosis' }),
     ],
     nota: 'Con poca insulina al empezar (las cetonas ya están altas), el ejercicio no baja la glucosa: la sube un poco, y la grasa se rompe más. Es la otra cara del caso 48 y la razón de no empezar con cetonas. En el simulador las cetonas no se mueven durante la sesión; en las personas suben después.',
@@ -161,7 +162,7 @@ export const casosEjercicio: Caso[] = [
       durante({ glucemia: '=', insulina: '↑', peptidoC: '↑' }, { avisoHipoglucemia: 'no', notaPrecaucion: false }),
       durante({ glucemia: '↓' }, { condicion: 'tipo 2 leve con enfermedad renal (53b), durante', ajustes: { resistenciaInsulina: 0.6, caidaFiltracion: 1 }, avisoHipoglucemia: 'hipoglucemia', notaPrecaucion: true }),
     ],
-    nota: 'La sulfonilurea hace que la célula β siga soltando insulina: con la sesión baja algo, pero se queda alta, y la glucosa baja más que en el caso 47. Con el riñón enfermo la sulfonilurea se acumula y la sesión llega a la hipoglucemia.',
+    nota: 'La sulfonilurea hace que la célula β siga soltando insulina: con la sesión baja algo, pero se queda alta, y la glucosa queda más baja que en el caso 47: de alta a normal. Con el riñón enfermo la sulfonilurea se acumula y la sesión llega a la hipoglucemia.',
     fuentes: [
       { pmid: '10526729', frase: 'Plasma insulin concentrations were always increased by glibenclamide, and they were lowered identically by exercise with and without glibenclamide.' },
       { pmid: '35747218', frase: 'Cardiac exercise classes resulted in significant reductions in CBG levels.' },
@@ -184,7 +185,7 @@ export const casosEjercicio: Caso[] = [
       durante({ glucemia: '↑↑' }, { avisoHipoglucemia: 'no' }),
       durante({ glucemia: S }, { condicion: 'el sano (55b), durante', ajustes: { resistenciaInsulina: 0, deficitInsulina: 0 } }),
     ],
-    nota: 'La tipo 2 después de una comida grande: un paseo baja el pico de la glucosa. No lo hace desaparecer, pero el músculo se lleva una parte de la comida.',
+    nota: 'La tipo 2 después de una comida grande: andar a buen paso baja el pico de la glucosa. No lo hace desaparecer, pero el músculo se lleva una parte de la comida.',
     fuentes: [
       { pmid: '27747394', frase: 'The iAUC was significantly lower when participants walked after meals compared with on a single daily occasion (ratio of geometric means 0.88, 95% CI 0.78, 0.99).' },
     ],
@@ -193,7 +194,7 @@ export const casosEjercicio: Caso[] = [
     id: 56, nombre: 'La tipo 1 con su basal en ayunas: cetonas sin glucosa alta', causas: { ...T1, ayuno: 1 }, farmacos: { insulinaBasal: DOSIS_BASAL_T1 }, ejercicio: { sesionAerobica: MODERADA }, momento: 'durante',
     esperado: [
       reposo({ glucemia: '=', cetonas: '↑' }),
-      durante({}, { avisoNoEmpezar: 'cetonas' }),
+      durante({}, { avisoNoEmpezar: 'cetonas', notaPrecaucion: false }),
     ],
     topes: { glucogeno: 'Días de ayuno dejan el glucógeno del hígado vacío (como en el caso 23): es el ayuno, no la sesión' },
     nota: 'Tras un ayuno largo, la tipo 1 con su insulina tiene cetonas altas aunque la glucosa sea normal: con cetonas no se entrena, esté como esté la glucosa. En el simulador las cetonas del ayuno frenan además la captación del músculo como si faltara insulina: es un límite.',
