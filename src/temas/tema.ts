@@ -1,4 +1,4 @@
-import type { Escala, Frase, Modelo, Partida, Reto } from '../motor/tipos';
+import type { Escala, Frase, Modelo, Momento, Partida, Reto } from '../motor/tipos';
 import type { ValorOrientativo } from '../motor/valores';
 import type { Fichas } from './fichas';
 
@@ -112,7 +112,7 @@ export type VistaCentralTema =
    * (docs/glucemia/vista-g4.md). `notasEscala`: nota bajo el dibujo en cada
    * escala; `leyenda`: lo que es cada forma.
    */
-  | { tipo: 'glucemia'; notasEscala: Partial<Record<Escala, string>>; leyenda: { forma: FormaLeyenda; texto: string }[] };
+  | { tipo: 'glucemia'; notasEscala: Partial<Record<Escala, string>>; notasSesion?: Partial<Record<Momento, string>>; leyenda: { forma: FormaLeyenda; texto: string }[] };
 
 /** Formas de la leyenda de la vista de la glucemia. */
 export type FormaLeyenda = 'glucosa' | 'cetonas' | 'insulina' | 'glucagon' | 'acidos' | 'incretinas' | 'resiste' | 'reloj' | 'inyeccion';

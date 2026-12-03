@@ -10,8 +10,9 @@ import {
 /**
  * El tema de glucemia en el registro de temas (fase G5): `#tema=glucemia`.
  * Vista central «el combustible» e indicador «mapa» glucosa–cetonas
- * (docs/glucemia/vista-g4.md). Sin tratamientos ni ejercicio todavía (G6 y
- * G7), ni retos ni valores orientativos (G8): la interfaz no los enseña.
+ * (docs/glucemia/vista-g4.md). Tratamientos desde la G6c y ejercicio desde la
+ * G7c (pestaña «Ejercicio»: la sesión y el entrenamiento). Sin retos ni valores
+ * orientativos (G8): la interfaz no los enseña.
  */
 export const temaGlucemia: Tema = {
   id: 'glucemia',
@@ -30,5 +31,5 @@ export const temaGlucemia: Tema = {
   valores: { orientativos: {}, nota: '' },
   retos: [],
   terminos,
-  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: [], entrenamiento: [] },
+  mandos: { causas: ordenCausas, farmacos: ordenFarmacos, sesion: ['sesionAerobica'], entrenamiento: ['entrenoAerobico'] },
 };

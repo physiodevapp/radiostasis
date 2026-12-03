@@ -1,4 +1,4 @@
-import type { Escala } from '../../motor/tipos';
+import type { Escala, Momento } from '../../motor/tipos';
 import type { FormaLeyenda } from '../../temas/tema';
 import { h, idUnico, s } from '../dom';
 import { MOVIL } from '../hoja';
@@ -27,6 +27,8 @@ export interface OpcionesVistaGlucemia {
   comoLeer: string;
   nota: { titular: string; texto: string };
   notasEscala: Partial<Record<Escala, string>>;
+  /** Fase G7c: nota bajo el dibujo en la sesión («Antes» con algo encima, «Durante», «Al terminar»). */
+  notasSesion?: Partial<Record<Momento, string>>;
   leyenda: { forma: FormaLeyenda; texto: string }[];
   alLeer?: () => boolean;
 }
@@ -297,7 +299,7 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
       raiz.classList.toggle('con-aviso', !!aviso);
     },
     poner(valores, ctx) {
-      const d = calcularDibujo(valores, ctx.entradas, ctx.escala);
+      const d = calcularDibujo(valores, ctx.entradas, ctx.escala, ctx.momento ? { momento: ctx.momento, encima: !!ctx.encimaSesion } : undefined);
       troncos.movil.poner(d);
       troncos.escritorio.poner(d);
       for (const p of PIEZAS) {
@@ -309,7 +311,9 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
       }
       ponerTexto(cabecera, d.rotulos.cabecera);
       svg.setAttribute('aria-label', d.aria);
-      notaEscala.textContent = op.notasEscala[ctx.escala] ?? '';
+      // Fase G7c: en la sesión, la nota del momento.
+      const notaSesion = ctx.momento && ctx.momento !== 'antes' ? op.notasSesion?.[ctx.momento] : ctx.encimaSesion ? op.notasSesion?.antes : undefined;
+      notaEscala.textContent = notaSesion ?? op.notasEscala[ctx.escala] ?? '';
       notaEscala.hidden = !notaEscala.textContent;
       vista.resumen = d.resumen;
       // La animación solo se rehace si cambia algún periodo (nunca espera al motor).

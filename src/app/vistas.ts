@@ -48,6 +48,7 @@ export function crearVistaCentral(central: VistaCentralTema, op: OpcionesVista):
         comoLeer: op.textos.comoLeer ?? '',
         nota: op.textos.notaVista ?? { titular: '', texto: '' },
         notasEscala: central.notasEscala,
+        notasSesion: central.notasSesion,
         leyenda: central.leyenda,
       });
   }

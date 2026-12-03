@@ -180,6 +180,15 @@ describe('rótulos: caben en su banda y no se pisan (como la IC9)', () => {
     }),
     calcularDibujo(simular(m, { deficitInsulina: 0.6, insulinaBasal: 0.5, insulinaRapida: 1, glucagonRescate: 1, glucosaIV: 1, glucosaOral: 1 }, 'horas').valores, { deficitInsulina: 0.6, insulinaBasal: 0.5, insulinaRapida: 1, glucagonRescate: 1, glucosaIV: 1, glucosaOral: 1 }, 'horas'),
     calcularDibujo(simular(m, { comida: 0.5, estresAgudo: 1, resistenciaInsulina: 1 }, 'minutos').valores, { comida: 0.5, estresAgudo: 1, resistenciaInsulina: 1 }, 'minutos'),
+    // Fase G7c: los casos de ejercicio «durante» y «al terminar», y lo más largo del músculo (resiste, se contrae y lactato).
+    ...m.casos.filter((c) => c.ejercicio?.sesionAerobica).flatMap((c) => (['durante', 'despues'] as const).map((mo) => {
+      const e = { ...c.causas, ...c.farmacos, ...c.ejercicio };
+      return calcularDibujo(simular(m, e, 'estable', { momento: mo }).valores, e, 'estable', { momento: mo, encima: true });
+    })),
+    ...(['durante', 'despues'] as const).map((mo) => {
+      const e = { resistenciaInsulina: 1, deficitInsulina: 0.3, metformina: 1, caidaFiltracion: 1, comida: 1, sesionAerobica: 1 };
+      return calcularDibujo(simular(m, e, 'estable', { momento: mo }).valores, e, 'estable', { momento: mo, encima: true });
+    }),
   ];
   const pisa = (a: { x: number; y: number; w: number; h: number }, b: typeof a) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -255,13 +264,13 @@ describe('el mapa glucosa–cetonas', () => {
 
 describe('datos de vista y textos del tema de glucemia', () => {
   const ids = new Set(m.nodos.map((n) => n.id));
-  it('está en el registro: la dirección lo abre, con «el combustible» y el mapa; desde la G6c, con tratamientos y «Horas»; sin ejercicio, retos ni valores', () => {
+  it('está en el registro: la dirección lo abre, con «el combustible» y el mapa; desde la G6c, con tratamientos y «Horas»; desde la G7c, con la sesión y el entrenamiento; sin retos ni valores', () => {
     expect(temaPorId('glucemia').id).toBe('glucemia');
     expect(tema.vista.central.tipo).toBe('glucemia');
     expect(tema.vista.indicador).toBe('mapa');
     expect([...tema.mandos.farmacos].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id).sort());
     for (const id of tema.mandos.farmacos) expect(vista.farmacosVista[id], id).toBeDefined();
-    expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual([]);
+    expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual(['sesionAerobica', 'entrenoAerobico']);
     expect(tema.retos).toEqual([]);
     expect(Object.keys(tema.valores.orientativos)).toEqual([]);
     // Fase G6c: «Horas», con la partida por defecto crónica (J2) y las pastillas de J1 y J29.

@@ -95,6 +95,12 @@ export const central: VistaCentralTema = {
     estable: 'Estado estable: semanas o meses. Solo aquí se mueve la HbA1c (gránulos en los hematíes) y actúa la enfermedad renal.',
     horas: 'Horas: las que siguen a una comida, a un bolo, a una hipoglucemia o al primer tratamiento de una cetoacidosis. El dibujo es el final de esas horas, no una película. La HbA1c no se mueve (reloj).',
   },
+  // Fase G7c (X3 de docs/glucemia/revision-g7-fable.md): provisionales, para la revisión de Fable 5.2 (G7d).
+  notasSesion: {
+    antes: 'Antes de empezar: la glucosa de ahora, con la comida, el bolo o los hidratos que ya lleva. Las cetonas y el glucógeno son los de reposo.',
+    durante: 'Durante la sesión: minutos de esfuerzo sobre el paciente en reposo. Las cetonas, el glucógeno y la HbA1c no se mueven (reloj).',
+    despues: 'Al terminar: las primeras horas. El músculo sigue captando para rellenar su glucógeno; la noche no está en el simulador.',
+  },
   leyenda: [
     { forma: 'glucosa', texto: 'glucosa' },
     { forma: 'cetonas', texto: 'cetonas' },

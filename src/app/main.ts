@@ -1,5 +1,5 @@
 import { casoDelEnlace } from './caso-enlace';
-import { avisoCetonas, avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoHipoglucemia, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, reposoSinEntrenamiento, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
+import { avisoCetonas, avisoCorreccionRapida, avisoHiponatremiaEjercicio, avisoHipoglucemia, avisoNoEmpezar, notaPrecaucionSesion, notaTardiaSesion, avisoPotasioAlto, avisoPresionNoSube, avisoSesionNoIndicada, combinacionHipotetica, reposoSinEntrenamiento, enTope, frecuenciaDe, fueraDeRango, interaccionesActivas, notasActivas, type CausaNoComun } from '../motor/avisos';
 import { aplicarVariantes, flecha, simular, tieneHoras, tratamientosSoloEnHoras, varianteDe, type Resultado } from '../motor/motor';
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
@@ -164,14 +164,29 @@ const partidaEfectiva = (): Partida => (diaDePrueba() ? 'cronica' : partida);
 let resultado: Resultado = simular(modelo, {}, escala);
 
 const cache = new Map<string, Resultado>();
-/** Fase IC5: `e`, otra escala con los mismos mandos (la estela del perfil hemodinámico). */
-function calcular(e: Escala = escala): Resultado {
+/**
+ * Fase G7c (M1, X3 de docs/glucemia/revision-g7-fable.md): lo que la sesión pone
+ * encima del reposo (la comida, la insulina rápida y la glucosa oral). Girarlas
+ * con la sesión puesta no saca de la sesión, y «Antes» (en estado estable)
+ * enseña al paciente justo antes de empezar, con lo de encima.
+ */
+const encimaSesion = new Set(modelo.sesion?.encima ?? []);
+const haySesion = () => ordenSesion.some((id) => ejercicio[id] > 0);
+const conEncima = () => [...encimaSesion].some((id) => (causas[id] ?? farmacos[id] ?? 0) !== 0);
+/** «Antes» con algo encima: el estado «sin la sesión» de la sesión. */
+const antesConEncima = (e: Escala = escala, mo: Momento = momento) => mo === 'antes' && e === 'estable' && encimaSesion.size > 0 && haySesion() && conEncima();
+
+/** Fase IC5: `e`, otra escala con los mismos mandos (la estela del perfil hemodinámico). Fase G7c: `mo`, otro momento. */
+function calcular(e: Escala = escala, mo: Momento = momento): Resultado {
   const activas = Object.fromEntries(Object.entries(entradas()).filter(([, v]) => v !== 0));
   const p = partidaEfectiva();
-  const clave = `${e}|${e === 'horas' ? p : ''}|${momento}|${JSON.stringify(activas)}|${JSON.stringify(variantes)}`;
+  const clave = `${e}|${e === 'horas' ? p : ''}|${mo}|${JSON.stringify(activas)}|${JSON.stringify(variantes)}`;
   let r = cache.get(clave);
   if (!r) {
-    r = simular(modelo, activas, e, e === 'horas' ? { momento, variantes, partida: p } : { momento, variantes });
+    if (antesConEncima(e, mo)) {
+      const d = calcular('estable', 'durante');
+      r = { ...d, valores: d.sinSesion ?? d.base ?? d.valores };
+    } else r = simular(modelo, activas, e, e === 'horas' ? { momento: mo, variantes, partida: p } : { momento: mo, variantes });
     if (cache.size > 300) cache.clear();
     cache.set(clave, r);
   }
@@ -561,6 +576,7 @@ function datosFicha(pregunta: string): DatosFicha {
   avisos.unshift(...avisosCombustible(v).map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel })));
   // Fase IC7c: los avisos de la sesión de ejercicio, también en la ficha de estudio.
   avisos.unshift(...avisosSesion().map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel })));
+  avisos.push(...notasSesion().map((a) => ({ titulo: a.titulo, texto: a.texto, nivel: a.nivel })));
   const tope = notaTopeHoras();
   if (tope) avisos.push({ titulo: tope.titulo, texto: tope.texto, nivel: 'nota' });
   const queMirarFicha: DatosFicha['queMirar'] = caso
@@ -709,7 +725,8 @@ for (const id of ordenFarmacos) {
       farmacos[id] = v;
       // Fase N6c: un suero solo actúa en «Horas». Girarlo en otra escala pasa a «Horas»
       // (como girar una sesión pasa a «Durante»): si no, la rueda no haría nada a la vista.
-      if (soloHoras.has(id) && v > 0 && escala !== 'horas') {
+      // Fase G7c (M1): con la sesión puesta, la rápida y la glucosa oral van encima del reposo: no se sale de la sesión.
+      if (soloHoras.has(id) && v > 0 && escala !== 'horas' && !(encimaSesion.has(id) && haySesion())) {
         escala = 'horas';
         momento = 'antes';
       }
@@ -743,12 +760,14 @@ function notaTopeHoras(): Interaccion | undefined {
 }
 function pintarSoloHoras() {
   const fuera = escala !== 'horas' || enSesion();
+  // Fase G7c (M1): con la sesión, lo de encima actúa.
+  const actuaEnSesion = (id: string) => encimaSesion.has(id) && haySesion() && escala === 'estable';
   // Fase G6c (J1, J29): «en la partida» y «empieza ahora», solo en «Horas».
   for (const id of enPartidaHoras) mandosFarmaco.get(id)?.repintarPastilla();
   for (const id of empiezanAhora) mandos.get(id)?.repintarPastilla();
   let alguno = false;
   for (const id of soloHoras) {
-    const inactivo = fuera && farmacos[id] !== 0;
+    const inactivo = fuera && farmacos[id] !== 0 && !actuaEnSesion(id);
     alguno ||= inactivo;
     mandosFarmaco.get(id)!.raiz.toggleAttribute('data-inactivo', inactivo);
   }
@@ -776,7 +795,10 @@ quitarTratamiento.addEventListener('click', () => {
  */
 function avisosCombustible(v: Record<string, number>): Interaccion[] {
   const lista: Interaccion[] = [];
-  const hipo = avisoHipoglucemia(reglasAvisos, entradas(), v);
+  // Fase G7c (X12): antes de la sesión, la glucosa baja la dice el aviso de «no empezar».
+  const noEmpezar = avisoNoEmpezarSesion();
+  const tapada = momento === 'antes' && (noEmpezar?.motivo === 'glucosaBaja' || noEmpezar?.motivo === 'glucosaMuyBaja');
+  const hipo = tapada ? undefined : avisoHipoglucemia(reglasAvisos, entradas(), v, momento);
   if (hipo) lista.push({ id: 'hipoglucemia', todas: [], titulo: hipo.titulo, texto: hipo.texto, nivel: hipo.nivel === 'importante' ? 'contraindicado' : 'precaucion' });
   const cet = avisoCetonas(reglasAvisos, entradas(), v);
   if (cet) lista.push({ id: `cetonas-${cet.tipo}`, todas: [], titulo: cet.titulo, texto: cet.texto, nivel: cet.tipo === 'cetosis-isglt2' ? 'precaucion' : 'contraindicado' });
@@ -788,9 +810,33 @@ function avisosCombustible(v: Record<string, number>): Interaccion[] {
  * programa) no indicada y la presión que no sube con el esfuerzo. Miran el
  * reposo del paciente (`resultado.base` en la sesión).
  */
+/**
+ * Fase G7c (X12, X13): el aviso de «no empezar» de la glucemia. Mira al paciente
+ * justo antes de empezar (el «sin la sesión», X3) y las cetonas de reposo.
+ */
+function avisoNoEmpezarSesion() {
+  if (!reglasAvisos.sesionGlucemia || !haySesion() || escala !== 'estable') return undefined;
+  const d = calcular('estable', 'durante');
+  return avisoNoEmpezar(reglasAvisos, entradas(), d.sinSesion ?? d.base ?? d.valores, d.base ?? d.valores);
+}
+
+/** Fase G7c (X14, X16): las notas de la sesión de la glucemia (empezar por debajo de lo recomendado; la hipoglucemia tardía). */
+function notasSesion(): Interaccion[] {
+  if (!reglasAvisos.sesionGlucemia || !haySesion() || escala !== 'estable') return [];
+  const d = calcular('estable', 'durante');
+  const lista: Interaccion[] = [];
+  const precaucion = notaPrecaucionSesion(reglasAvisos, entradas(), momento, d.sinSesion ?? d.base ?? d.valores);
+  if (precaucion) lista.push({ id: 'precaucionSesion', todas: [], titulo: precaucion.titulo, texto: precaucion.texto, nivel: 'precaucion' });
+  const tardia = notaTardiaSesion(reglasAvisos, entradas(), momento);
+  if (tardia) lista.push({ id: 'hipoglucemiaTardia', todas: [], titulo: tardia.titulo, texto: tardia.texto, nivel: 'nota' });
+  return lista;
+}
+
 function avisosSesion(): Interaccion[] {
   const v = resultado.valores;
   const lista: Interaccion[] = [];
+  const noEmpezar = avisoNoEmpezarSesion();
+  if (noEmpezar) lista.push({ id: `noEmpezar-${noEmpezar.motivo}`, todas: [], titulo: noEmpezar.titulo, texto: noEmpezar.texto, nivel: 'contraindicado' });
   // IC7d (L5): el tope, en el paciente sin el entrenamiento (como llega antes del programa).
   const p = partidaEfectiva();
   const sinEntrenamiento = reposoSinEntrenamiento(modelo, entradas(), momento, escala, escala === 'horas' ? { variantes, partida: p } : { variantes });
@@ -1897,7 +1943,7 @@ let claveTratamiento: string | null = null;
 function pintarTratamiento() {
   const activos = ordenFarmacos.filter((id) => farmacos[id] !== 0);
   // Fase N6c: un suero fuera de «Horas» no actúa: sin insignias en las ventanas.
-  const actuan = (id: string) => farmacos[id] !== 0 && (!soloHoras.has(id) || (escala === 'horas' && !enSesion()));
+  const actuan = (id: string) => farmacos[id] !== 0 && (!soloHoras.has(id) || (escala === 'horas' && !enSesion()) || (encimaSesion.has(id) && haySesion() && escala === 'estable'));
   const clave = `${activos.map((id) => `${id}:${farmacos[id]}`).join(',')}|${ordenFarmacos.filter(actuan).join(',')}`;
   if (clave === claveTratamiento) return;
   claveTratamiento = clave;
@@ -2078,7 +2124,11 @@ function actualizar() {
   pintarEstela();
   // Y18 (revisión de la N8c): con la bebida oculta del reto sin corregir, el dibujo no la enseña.
   // Y1 (revisión de la IC8c): en un reto sin corregir, los rótulos del dibujo no nombran la causa.
-  vasos.poner(v, { escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0, causasOcultas: enReto() });
+  vasos.poner(v, {
+    escala: enSesion() ? 'estable' : escala, entradas: entradas(), bebidaOculta: ocultasReto().length > 0, causasOcultas: enReto(),
+    // Fase G7c (M1): en la sesión, o en «Antes» con algo encima, la comida, el bolo y los hidratos actúan en el dibujo.
+    momento, encimaSesion: encimaSesion.size > 0 && haySesion() && (enSesion() || antesConEncima()),
+  });
   for (const p of listaVaso) {
     // N7c: «Gotas de la bebida» sigue a lo que se bebe (lo calcula el dibujo), no a la sed.
     const deVista = p.deVista ? vasos.valorLista?.(p.deVista) : undefined;
@@ -2121,7 +2171,8 @@ function actualizar() {
   const potasioAviso: Interaccion | undefined = potasio && { id: 'potasioAlto', todas: [], titulo: potasio.titulo, texto: potasio.texto, nivel: 'precaucion' };
   // Fase G6c (J15, J16): hipoglucemia y cetonas de la glucemia; primero la hipoglucemia (es lo que se trata en el momento).
   const avisosGlucemia = enReto() || avisoRapido || ejercicioHipo ? [] : avisosCombustible(v);
-  const extras = [...sesionAvisos, ...(potasioAviso ? [potasioAviso] : []), ...avisosGlucemia];
+  // Fase G7c: las notas de la sesión de la glucemia, después de los avisos.
+  const extras = [...sesionAvisos, ...(potasioAviso ? [potasioAviso] : []), ...avisosGlucemia, ...(enReto() || avisoRapido || ejercicioHipo ? [] : notasSesion())];
   const avisoCelula: Interaccion | undefined = avisoRapido ?? (ejercicioHipo && {
     id: 'hiponatremiaEjercicio', todas: [], titulo: ejercicioHipo.titulo, texto: ejercicioHipo.texto, nivel: 'contraindicado',
   }) ?? extras[0];

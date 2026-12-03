@@ -1,4 +1,4 @@
-import type { Escala, Estado } from '../motor/tipos';
+import type { Escala, Estado, Momento } from '../motor/tipos';
 
 /**
  * Dibujo central de un tema (fase N5): los vasos de la hipertensión o los
@@ -53,6 +53,10 @@ export interface ContextoVista {
    * aurícula). La forma del dibujo no cambia: leerla es el reto.
    */
   causasOcultas?: boolean;
+  /** Fase G7c: momento de la sesión de ejercicio (sin él, «antes»). */
+  momento?: Momento;
+  /** Fase G7c (M1): lo que la sesión pone encima del reposo actúa (la sesión, o «Antes» con algo encima). */
+  encimaSesion?: boolean;
 }
 
 /**

@@ -143,7 +143,17 @@ export const enPalabrasRotulo = (t: string) => t.replace(/↑↑|↓↓|↑|↓|
  * propiedades del dibujo. La comida solo actúa en «Minutos»; el ayuno, desde
  * «Días»; la resistencia se dibuja con su rueda (no tiene nodo: corta el tono).
  */
-export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string, number>>, escala: Escala): DibujoGlucemia {
+/**
+ * Fase G7c: la sesión de ejercicio. `momento` («durante» o «despues») con la
+ * rueda de la sesión girada; `encima` (M1): la comida, la insulina rápida y la
+ * glucosa oral actúan en la sesión aunque la escala sea el estado estable.
+ */
+export interface SesionDibujo {
+  momento: 'antes' | 'durante' | 'despues';
+  encima: boolean;
+}
+
+export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string, number>>, escala: Escala, sesion?: SesionDibujo): DibujoGlucemia {
   const v = (id: string) => recorte(valores[id] ?? 0);
   const rueda = (id: string) => recorte(entradas[id] ?? 0, 0, 1);
   const quieto = QUIETO[escala];
@@ -180,7 +190,8 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
   };
 
   // Fase G6c: la comida actúa en «Minutos» y en «Horas» (497 y 498); la glucosa oral, solo en «Horas», entra por el mismo sitio.
-  const enHoras = escala === 'horas';
+  // Fase G7c (M1): con la sesión, lo de encima actúa como en «Horas».
+  const enHoras = escala === 'horas' || !!sesion?.encima;
   const comidaActiva = escala === 'minutos' || enHoras ? comida : 0;
   const glucosaOral = enHoras ? rueda('glucosaOral') : 0;
   const entraPorBoca = Math.max(comidaActiva, glucosaOral);
@@ -227,6 +238,9 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
   else if (intestino.ayunoActivo) int2 = 'en ayuno: no entra nada';
   else if (ayunoFantasma) int2 = 'ayuno: desde Días';
   const resiste = resist >= CORTE.activa;
+  const conSesion = (entradas.sesionAerobica ?? 0) > 0;
+  const enEsfuerzo = conSesion && sesion?.momento === 'durante';
+  const alTerminar = conSesion && sesion?.momento === 'despues';
   const lactatoAlto = lact >= CORTE.activa;
   const filtraMal = tfg <= -CORTE.activa;
   // V1 de la revisión de la G5: «sin células β» solo si el islote no dibuja ninguna viva.
@@ -247,7 +261,12 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
     intestino: ['Intestino', int2, int3],
     // D1 de la revisión de la G5: «resiste» delante, como en el músculo (el sujeto es la grasa).
     grasa: ['Grasa', `ácidos grasos ${F(lip)}`, `${resiste ? 'resiste · ' : ''}insulina ${F(ins)}`],
-    musculo: ['Músculo', `capta glucosa ${F(capt)}`, [resiste ? (lactatoAlto ? 'resiste' : 'resiste a la insulina') : '', lactatoAlto ? `lactato ${F(lact)}` : ''].filter(Boolean).join(' · ')],
+    // Fase G7c: con la sesión, el músculo se contrae («durante») o rellena su glucógeno («al terminar»).
+    // Dos cosas como mucho (cabe en la banda del móvil): durante, la contracción y el lactato o la resistencia; al terminar, el glucógeno.
+    musculo: ['Músculo', `capta glucosa ${F(capt)}`,
+      enEsfuerzo ? ['se contrae', lactatoAlto ? `lactato ${F(lact)}` : resiste ? 'resiste' : ''].filter(Boolean).join(' · ')
+      : alTerminar ? 'repone glucógeno'
+      : [resiste ? (lactatoAlto ? 'resiste' : 'resiste a la insulina') : '', lactatoAlto ? `lactato ${F(lact)}` : ''].filter(Boolean).join(' · ')],
     rinon: [
       'Riñón y suprarrenal',
       filtraMal ? `filtra ${F(tfg)} · glucosuria ${F(gu)}` : `glucosa en orina ${F(gu)}`,
