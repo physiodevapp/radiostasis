@@ -296,15 +296,16 @@ describe('el mapa glucosa–cetonas', () => {
 
 describe('datos de vista y textos del tema de glucemia', () => {
   const ids = new Set(m.nodos.map((n) => n.id));
-  it('está en el registro: la dirección lo abre, con «el combustible» y el mapa; desde la G6c, con tratamientos y «Horas»; desde la G7c, con la sesión y el entrenamiento; sin retos ni valores', () => {
+  it('está en el registro: la dirección lo abre, con «el combustible» y el mapa; desde la G6c, con tratamientos y «Horas»; desde la G7c, con la sesión y el entrenamiento; desde la G8b, con retos y valores', () => {
     expect(temaPorId('glucemia').id).toBe('glucemia');
     expect(tema.vista.central.tipo).toBe('glucemia');
     expect(tema.vista.indicador).toBe('mapa');
     expect([...tema.mandos.farmacos].sort()).toEqual(m.nodos.filter((n) => n.tipo === 'farmaco').map((n) => n.id).sort());
     for (const id of tema.mandos.farmacos) expect(vista.farmacosVista[id], id).toBeDefined();
     expect([...tema.mandos.sesion, ...tema.mandos.entrenamiento, ...(tema.mandos.prueba ?? [])]).toEqual(['sesionAerobica', 'entrenoAerobico']);
-    expect(tema.retos).toEqual([]);
-    expect(Object.keys(tema.valores.orientativos)).toEqual([]);
+    // Fase G8b: los 13 retos y los valores orientativos (tests de retos-glucemia y valores-glucemia).
+    expect(tema.retos).toHaveLength(13);
+    expect(Object.keys(tema.valores.orientativos)).toHaveLength(11);
     // Fase G6c: «Horas», con la partida por defecto crónica (J2) y las pastillas de J1 y J29.
     expect(m.parametros.horizonteHoras).toBe(0.2);
     expect(tema.vista.textos.horas?.porDefecto).toBe('cronica');

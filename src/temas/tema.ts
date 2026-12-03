@@ -145,6 +145,12 @@ export interface TextosTema {
   simuladorIA: string;
   /** Lo que se mira para resolver un reto («la presión, los mecanismos y la analítica»). */
   dondeMirar: string;
+  /**
+   * Fase G8b (T2 de docs/glucemia/revision-g8-fable.md): regla de la respuesta
+   * que sale en el panel de un reto sin corregir (el tipo de diabetes dicho en
+   * el enunciado va en la solución). Sin ella, nada.
+   */
+  reglaReto?: string;
   /** Título (oculto) de la tarjeta del indicador principal. */
   tituloIndicador: string;
   /** Rótulo de las salidas junto al indicador. */

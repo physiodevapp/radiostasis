@@ -217,19 +217,20 @@ for (const c of conEjercicio) {
 const interacciones = modelo.avisos?.interacciones ?? [];
 const condiciones = (i: (typeof interacciones)[number]) =>
   [...i.todas, ...(i.alguna ? [`alguno de ${i.alguna.join(' o ')}`] : []), ...(i.requiere ? [`alguno de ${i.requiere.join(' o ')}`] : []), ...(i.ninguna ? [`sin ${i.ninguna.join(', ')}`] : []), ...(i.momentos ? [`solo ${i.momentos.join(' o ')}`] : []), ...(i.escalas ? [`solo en ${i.escalas.join(' o ')}`] : [])].join(' + ');
-if (interacciones.length) l.push(tema.id === 'hipertension' ? '## Avisos de interacción (fases 4 y 5)' : tema.id === 'natremia' ? '## Interacciones de los tratamientos (fase N8)' : '## Combinaciones de tratamientos (fase IC6c)', '');
+if (interacciones.length) l.push(tema.id === 'hipertension' ? '## Avisos de interacción (fases 4 y 5)' : tema.id === 'natremia' ? '## Interacciones de los tratamientos (fase N8)' : tema.id === 'glucemia' ? '## Interacciones de los tratamientos (fase G8b)' : '## Combinaciones de tratamientos (fase IC6c)', '');
 for (const i of interacciones) l.push(`- **${i.titulo}** (${i.nivel}; ${condiciones(i)}): ${i.texto}`);
 if (interacciones.length) l.push('');
 // Fase N8: en la natremia, también las notas entre causas (en la hipertensión están en docs/notas-interaccion.md).
 const notasTema = tema.id === 'hipertension' ? [] : modelo.avisos?.notas ?? [];
-if (notasTema.length) l.push('## Notas entre causas (fase N8)', '', ...notasTema.map((i) => `- **${i.titulo}** (${condiciones(i)}${i.signo ? `; extremo: ${Object.entries(i.signo).map(([id, x]) => `${id} ${x > 0 ? '+' : '−'}`).join(', ')}` : ''}): ${i.texto}`), '');
-// Fase IC8b: los textos de los valores orientativos (solo la insuficiencia cardíaca, para la revisión de la IC8c).
-if (tema.id === 'insuficiencia-cardiaca') {
+if (notasTema.length) l.push(`## Notas entre causas (fase ${tema.id === 'glucemia' ? 'G8b' : 'N8'})`, '', ...notasTema.map((i) => `- **${i.titulo}** (${condiciones(i)}${i.signo ? `; extremo: ${Object.entries(i.signo).map(([id, x]) => `${id} ${x > 0 ? '+' : '−'}`).join(', ')}` : ''}): ${i.texto}`), '');
+// Fase IC8b: los textos de los valores orientativos (la insuficiencia cardíaca, para la revisión de la IC8c; G8b: y la glucemia, para la G8c).
+if (tema.id === 'insuficiencia-cardiaca' || tema.id === 'glucemia') {
   const vo = tema.valores.orientativos;
-  l.push('## Valores orientativos (fase IC8b)', '', 'Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opción de Ajustes); en «sin cifra», lo que se dice en lugar de la cifra.', '');
+  l.push(`## Valores orientativos (fase ${tema.id === 'glucemia' ? 'G8b' : 'IC8b'})`, '', `Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opción de Ajustes); en «sin cifra», lo que se dice en lugar de la cifra${tema.id === 'glucemia' ? '; en «segunda unidad», la que sale entre paréntesis en la ficha' : ''}.`, '');
   for (const [id, d] of Object.entries(vo)) {
     const sin = d.sinCifra ? ` Sin cifra: ${Object.entries(d.sinCifra).map(([k, t]) => `${k}, «${t}»`).join('; ')}.` : '';
-    l.push(`- **${modelo.nodos.find((n) => n.id === id)?.nombre ?? id}** (${d.unidad}; normal ${d.normal}): ${d.aclaracion ?? '—'}.${sin}`);
+    const seg = d.segunda ? ` Segunda unidad: ${d.segunda.unidad}.` : '';
+    l.push(`- **${modelo.nodos.find((n) => n.id === id)?.nombre ?? id}** (${d.unidad}; normal ${d.normal}): ${d.aclaracion ?? '—'}.${sin}${seg}`);
   }
   l.push('', `**Nota fija (Ajustes):** ${tema.valores.nota}`, '');
 }
@@ -260,8 +261,11 @@ if (tema.id !== 'hipertension') {
     l.push(...Object.entries(central.notasEscala).map(([e, n]) => `- **Nota bajo el dibujo (${e}):** ${n}`));
     l.push(`- **Leyenda de formas:** ${central.leyenda.map((x) => x.texto).join(' · ')}`);
     // Fase G7c: notas de la sesión bajo el dibujo.
-    l.push(...Object.entries(central.notasSesion ?? {}).map(([mo, n]) => `- **Nota bajo el dibujo en la sesión (${mo}):** ${n}`));
+    l.push(...Object.entries(central.notasSesion ?? {}).map(([mo, n]) => `- **Nota bajo el dibujo en la sesión (${mo}):** ${n}`));    // Fase G8b (T1): la línea de la leyenda en un reto sin corregir.
+    if (central.leyendaReto) l.push(`- **Leyenda en un reto sin corregir (fase G8b, T1):** ${central.leyendaReto}`);
   }
+  // Fase G8b (T2): la regla del panel del reto.
+  if (t.reglaReto) l.push(`- **Regla en el panel del reto (fase G8b, T2):** ${t.reglaReto}`);
   if (tema.vista.analiticaSoloEstable) l.push(`- **Analítica fuera del estado estable** (${tema.vista.analiticaSoloEstable.nodos.join(', ')}): «—» y «${tema.vista.analiticaSoloEstable.texto}»`);
   for (const [id, x] of Object.entries(modelo.avisos?.fueraDeRango.textoNodo ?? {})) l.push(`- **Aviso propio de tope (${id}, ${x.signo < 0 ? 'por abajo' : 'por arriba'}):** chip «${x.etiqueta}»; texto: ${x.texto}`);
   if (t.horas) {

@@ -8,6 +8,7 @@ import { frasesGlucemia } from './frases';
 import { CORTE_MAPA, mapaGlucosaCetonas } from './mapa';
 import { casosTratamiento } from './casos-tratamiento';
 import { casosEjercicio } from './casos-ejercicio';
+import { interacciones, notas } from './notas';
 
 /**
  * Tema de glucemia, diabetes y ejercicio (fases G2 y G3): el modelo como datos.
@@ -308,7 +309,10 @@ export const avisos: AvisosTema = {
     textoNodo: {
       glucogeno: { signo: -1, etiqueta: 'glucógeno vacío', texto: 'Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis.' },
     },
-  },
+  },  // Fase G8b (T16–T26 de docs/glucemia/revision-g8-fable.md): interacciones de los tratamientos y notas entre causas
+  // (src/temas/glucemia/notas.ts).
+  interacciones,
+  notas,
 };
 
 const base: Omit<Modelo, 'relaciones'> = {

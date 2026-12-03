@@ -138,7 +138,7 @@ if (deValores.length) {
     '',
     '## Fuentes de los valores orientativos',
     '',
-    `Respaldan las anclas, las bandas y las aclaraciones de los valores orientativos (${tema.id === 'insuficiencia-cardiaca' ? 'fase IC8b, `docs/insuficiencia-cardiaca/valores-orientativos.md`' : 'fase N8, `docs/natremia/valores-orientativos.md`'}). No cambian el modelo. La frase se coteja igual que las de las relaciones (\`npm run cotejar\`).`,
+    `Respaldan las anclas, las bandas y las aclaraciones de los valores orientativos (${tema.id === 'insuficiencia-cardiaca' ? 'fase IC8b, `docs/insuficiencia-cardiaca/valores-orientativos.md`' : tema.id === 'glucemia' ? 'fase G8b, `docs/glucemia/valores-orientativos.md`' : 'fase N8, `docs/natremia/valores-orientativos.md`'}). No cambian el modelo. La frase se coteja igual que las de las relaciones (\`npm run cotejar\`).`,
     '',
     '| Para qué | PMID | Frase literal |',
     '| --- | --- | --- |',

@@ -33,13 +33,14 @@ async function traer(url: string): Promise<string> {
   throw new Error(`No se pudo leer ${url}`);
 }
 
-/** Resúmenes de PubMed (texto de los AbstractText), por lotes. */
+/** Resúmenes de PubMed (texto de los AbstractText), por lotes; también de los libros (fase G8b). */
 async function resumenes(pmids: string[]): Promise<Map<string, string>> {
   const res = new Map<string, string>();
   for (let i = 0; i < pmids.length; i += 50) {
     const lote = pmids.slice(i, i + 50);
     const xml = await traer(`${EUTILS}?db=pubmed&retmode=xml&id=${lote.join(',')}`);
-    for (const art of xml.split('<PubmedArticle>').slice(1)) {
+    // Fase G8b: también los capítulos de libro indexados (StatPearls, Diabetes in America), que llegan como PubmedBookArticle.
+    for (const art of xml.split(/<PubmedArticle>|<PubmedBookArticle>/).slice(1)) {
       const pmid = /<PMID[^>]*>(\d+)<\/PMID>/.exec(art)?.[1];
       if (!pmid) continue;
       const partes = [...art.matchAll(/<AbstractText[^>]*>([\s\S]*?)<\/AbstractText>/g)].map((x) => x[1]);

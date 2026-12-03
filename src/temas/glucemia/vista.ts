@@ -21,6 +21,8 @@ export const textos: TextosTema = {
   subtitulo: 'Simulador de la glucemia: la insulina, el hígado, la grasa y las cetonas · modelo cualitativo',
   simuladorIA: 'un simulador docente y cualitativo de la glucemia y la diabetes: la insulina, el glucagón, el hígado, el músculo, la grasa y las cetonas',
   dondeMirar: 'el mapa glucosa–cetonas, los mecanismos y la analítica',
+  // G8b (T2 de docs/glucemia/revision-g8-fable.md): la regla del tipo de diabetes, en el panel del reto.
+  reglaReto: 'Si el enunciado dice el tipo de diabetes, márcalo también: tipo 1, déficit de insulina; tipo 2, resistencia y déficit.',
   tituloIndicador: 'Mapa glucosa–cetonas',
   tituloSalidas: 'Combustible en la sangre',
   salidasEnFrase: 'glucemia, cetonas, glucosuria y lactato',
@@ -216,7 +218,7 @@ export const gruposMecanismos: { nombre: string; nodos: string[] }[] = [
 /** Salidas en ventanas anchas junto al mapa. */
 export const determinantes = ['glucemia', 'cetonas', 'glucosuria', 'lactato'];
 
-/** Sin retos todavía (G8). */
+/** Nodos que la pista automática de un reto del profesor no nombra: ninguno. */
 export const evitaEnPista: string[] = [];
 export const gruposClavesReto: string[][] = [
   panelAnalitica,

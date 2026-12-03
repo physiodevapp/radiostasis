@@ -4,7 +4,7 @@ import { aplicarVariantes, flecha, simular, tieneHoras, tratamientosSoloEnHoras,
 import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultasSinCorregir, respuestasDeRueda, ruedaDeRespuesta } from '../motor/reto';
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Estado, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
-import { textoSinCifra, traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
+import { textoSegunda, textoSinCifra, traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
 import { CORTE_PERFIL } from './corazon/calculo';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
@@ -1761,6 +1761,8 @@ function pintarNotaReto(interacciones: Interaccion[]) {
       h('p', { class: 'reto-pregunta' }, r.ocultas?.length && textosTema.reto
         ? `¿Qué explica lo que ves? Mira ${textosTema.dondeMirar}. ${textosTema.reto.ocultas}`
         : `¿Qué causa o causas explican lo que ves? Mira ${textosTema.dondeMirar}, y elige ${r.profesor ? 'hasta tres' : CUANTAS_CAUSAS} en «Respuesta».`),
+      // Fase G8b (T2): la regla del tema para la respuesta (la glucemia: el tipo de diabetes dicho en el enunciado).
+      textosTema.reglaReto && !r.profesor ? h('p', { class: 'reto-regla nota-secundaria' }, textosTema.reglaReto) : null,
       notaOtraEscalaReto(r),
       st.pistas ? h('ol', { class: 'reto-pistas', 'aria-label': 'Pistas' }, ...r.pistas.slice(0, st.pistas).map((p) => h('li', {}, ...enlazarNota(p, undefined, new Set())))) : null,
       h('p', { class: 'reto-eleccion' }, st.elegidas.length ? `Tu respuesta: ${enumerar(st.elegidas.map(nombreRespuesta))}.` : `Todavía no has elegido ${r.ocultas?.length ? 'nada' : 'ninguna causa'}.`),
@@ -2008,14 +2010,30 @@ const enFuerza = () => momento === 'durante' && (ejercicio.sesionFuerza ?? 0) > 
 /** «≈ 145 mmol/L · normal 135–145» para la ficha. */
 function textoOrientativo(id: string, valores: Record<string, number>): string | null {
   const d = valoresOrientativos[id];
-  if (!d) return null;
+  if (!d || quietoFueraDeEstable(id)) return null;
   const t = orientativo(id, valores);
   // Fase N8 (U7): en «Horas», la diuresis solo con la palabra (sin el rango en mL/día).
   if (enHorasSinCifra(d)) return t!.texto;
-  const texto = d.enSesionFuerza && enFuerza() ? d.enSesionFuerza : t!.diferencia ? `${t!.texto}, ${t!.diferencia}` : t!.texto;
+  const seg = segundaUnidad(id, d, t!);
+  const texto = d.enSesionFuerza && enFuerza() ? d.enSesionFuerza : t!.diferencia ? `${t!.texto}${seg}, ${t!.diferencia}` : `${t!.texto}${seg}`;
   return `${texto} · normal ${d.normal} ${d.unidad}${d.aclaracion ? ` (${d.aclaracion})` : ''}`;
 }
 const enHorasSinCifra = (d: ValorOrientativo) => !!d.bandasHoras && escala === 'horas' && !enSesion();
+/** Fase G8b (U12): la HbA1c fuera del estado estable o en la sesión no lleva cifra («—» en la celda). */
+const quietoFueraDeEstable = (id: string) => soloEnEstable(id) && (escala !== 'estable' || enSesion());
+/**
+ * Fase G8b (U11): la segunda unidad entre paréntesis, solo en la ficha
+ * («≈ 140 mg/dL (7,8 mmol/L)»); en «Horas» con `conPartida`, la partida y el final.
+ */
+function segundaUnidad(id: string, d: ValorOrientativo, t: Traduccion & { diferencia?: string }): string {
+  const final = textoSegunda(t.valor, d);
+  if (!final) return '';
+  if (t.diferencia && resultado.base) {
+    const de = textoSegunda(traducir(resultado.base[id] ?? 0, d, reglasAvisos.fueraDeRango.umbral).valor, d);
+    return de ? ` (${de.replace(` ${d.segunda!.unidad}`, '')} → ${final})` : ` (${final})`;
+  }
+  return ` (${final})`;
+}
 /** Fase IC8b (U7): el valor no lleva cifra en esta escala o en la sesión (el NT-proBNP); se dice con palabras. */
 const ahoraSinCifra = (d: ValorOrientativo) => !!textoSinCifra(d, enSesion() ? undefined : escala, momento);
 /**
@@ -2051,8 +2069,10 @@ function pintarValores(v: Record<string, number>) {
   app.classList.toggle('con-valores', verValores);
   for (const c of celdasAnalitica) {
     const d = valoresOrientativos[c.id];
-    c.cifra.hidden = c.rango.hidden = !verValores || !d;
-    if (!verValores || !d) {
+    // Fase G8b (U12): la HbA1c fuera del estado estable, sin cifra (la celda ya dice «—»).
+    const sinValor = !verValores || !d || quietoFueraDeEstable(c.id);
+    c.cifra.hidden = c.rango.hidden = sinValor;
+    if (sinValor) {
       c.boton.removeAttribute('aria-description');
       c.boton.removeAttribute('title');
       continue;

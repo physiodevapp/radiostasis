@@ -767,6 +767,42 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 
 > ⚠ Límite del simulador: los cortes son las flechas, no los de las guías, y el mapa no da cifras. La crisis hiperosmolar de la diabetes tipo 2 (glucosa muy alta sin cetosis) no se distingue de una hiperglucemia sin cetosis.
 
+## Interacciones de los tratamientos (fase G8b)
+
+- **Sulfonilurea con insulina** (precaucion; sulfonilurea + alguno de insulinaBasal o insulinaRapida): Las dos bajan la glucosa sin mirar cuánta hay: juntas dan más hipoglucemias, también de las que acaban en urgencias. Al juntarlas se revisan las dosis.
+- **Sulfonilurea y riñón** (precaucion; sulfonilurea + caidaFiltracion + solo en estable o horas): Con el riñón enfermo la sulfonilurea y la insulina duran más: la hipoglucemia es más frecuente y más larga. Algunas no se usan con la filtración baja.
+- **Metformina y riñón** (precaucion; metformina + caidaFiltracion + solo en estable o horas): Con la filtración baja la metformina se acumula: se ajusta la dosis y por debajo de 30 mL/min no se usa.
+- **GLP-1 con sulfonilurea o insulina** (precaucion; glp1 + alguno de sulfonilurea o insulinaBasal o insulinaRapida): El GLP-1 solo no da hipoglucemia, pero suma a las que sí la dan: a menudo hay que bajar su dosis.
+- **Glucagón sin reserva** (precaucion; glucagonRescate + ayuno + solo en horas): El glucagón sube la glucosa vaciando el glucógeno del hígado. Tras días sin comer o con pocos hidratos casi no queda: funciona peor; hace falta glucosa.
+- **iSGLT2 sin comer** (precaucion; isglt2 + ayuno + solo en dias o estable o horas): Sin comer, o con muy pocos hidratos, el iSGLT2 favorece las cetonas aunque la glucosa sea normal. En los días de enfermedad o de ayuno se deja hasta recuperarse.
+- **Metformina y estrés agudo** (precaucion; metformina + estresAgudo): El estrés agudo sube el lactato y la metformina lo sube algo más. Si es una infección grave (sepsis), la metformina se deja hasta que pase.
+
+## Notas entre causas (fase G8b)
+
+- **Dos defectos** (resistenciaInsulina + deficitInsulina): La resistencia sola la compensa la célula β con más insulina. Si además falta célula β, ya no puede: la glucosa sube más que con cada una. Es la diabetes tipo 2.
+- **Un estrés agudo con poca insulina** (estresAgudo + deficitInsulina + solo en dias o estable o horas): El estrés agudo (una infección, sobre todo) sube la adrenalina y el cortisol, que piden más insulina. Con poca reserva, la grasa se suelta y suben las cetonas: la infección es el desencadenante más frecuente de la cetoacidosis.
+- **Sin comer y con poca insulina** (ayuno + deficitInsulina + solo en dias o estable o horas): Sin comer, la insulina baja y la grasa se suelta; si además hay poca insulina, las cetonas suben mucho aunque la glucosa no sea muy alta.
+- **Corticoides sobre una diabetes** (corticoides + alguno de resistenciaInsulina o deficitInsulina + solo en dias o estable o horas): El corticoide aumenta la resistencia y el hígado fabrica más glucosa. Con resistencia o poca célula β de antes, la glucosa sube mucho más; sobre todo por la tarde y después de comer.
+- **El riñón y el péptido C** (caidaFiltracion + alguno de resistenciaInsulina o deficitInsulina + solo en estable o horas): El riñón elimina el péptido C y parte de la insulina. Con la filtración baja, el péptido C sale más alto sin que el páncreas fabrique más: no se lee igual.
+
+## Valores orientativos (fase G8b)
+
+Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opción de Ajustes); en «sin cifra», lo que se dice en lugar de la cifra; en «segunda unidad», la que sale entre paréntesis en la ficha.
+
+- **Glucemia** (mg/dL; normal 70–130): en estado estable, la glucosa habitual del paciente, la que resume la HbA1c: en el sano, unos 90–100 de media; diabetes es una HbA1c de 6,5 % o más (media de unos 140 mg/dL). En «Minutos», «Horas» y la sesión, la del momento: en el sano va de 70 a 130 a lo largo del día; en ayunas, diabetes desde 126; dos horas tras una sobrecarga, intolerancia de 140 a 199 y diabetes desde 200. Tras una comida el simulador exagera el pico. Hipoglucemia por debajo de 70 (por debajo de 54, importante). Segunda unidad: mmol/L.
+- **Cuerpos cetónicos (β-hidroxibutirato)** (mmol/L; normal < 0,6): β-hidroxibutirato en sangre. De 0,6 a 1,5, cetosis leve: el simulador la marca «=» y el mapa la pone en la franja «cerca de la cetosis». Desde 1,5 no se hace ejercicio; desde 3,0, con el bicarbonato bajo, cetoacidosis.
+- **HbA1c (hemoglobina glicada)** (%; normal < 5,7): la glucosa media de los últimos meses: 6,0 % es una media de unos 126 mg/dL; 6,5 %, de 140; 7,9 %, de 180. Prediabetes de 5,7 a 6,4 % y diabetes desde 6,5 %. Solo en estado estable. Segunda unidad: mmol/mol.
+- **Péptido C** (nmol/L; normal 0,17–0,85): sale del páncreas con la insulina propia: la inyectada no lo lleva. Por debajo de 0,2 sugiere una diabetes tipo 1 y por encima de 0,6, una tipo 2. Con la enfermedad renal sale más alto (se elimina por el riñón). Los cortes dependen del laboratorio. Segunda unidad: ng/mL.
+- **Bicarbonato** (mEq/L; normal 22–26): lo bajan las cetonas y el lactato. El mapa dice «cetoacidosis» desde que el bicarbonato empieza a bajar; el criterio clínico es 18 mEq/L o menos (leve de 15 a 18, moderada de 10 a 15, grave por debajo de 10).
+- **Lactato** (mmol/L; normal < 2): por encima de 2, hiperlactatemia (de 2 a 4, leve); la suben el esfuerzo intenso y el estrés. El simulador no llega a la acidosis láctica de la metformina (lactato por encima de 5 con acidosis).
+- **Potasio plasmático** (mmol/L; normal 3,5–5,0): depende del laboratorio.
+- **Natremia** (mmol/L; normal 135–145): hiponatremia por debajo de 135 (profunda por debajo de 125) e hipernatremia por encima de 145 (grave por encima de 160).
+- **Creatinina plasmática** (mg/dL; normal 0,6–1,2): depende del sexo, la masa muscular y el laboratorio.
+- **Glucosuria** (en la tira; normal negativa): aparece por encima del umbral del riñón, unos 180 mg/dL. Con un iSGLT2 la tira sale muy positiva siempre: es el efecto del fármaco, no mal control (el simulador la deja en «positiva»).
+- **Diuresis** (mL/día; normal 800–2000): depende sobre todo de lo que se beba.
+
+**Nota fija (Ajustes):** El simulador calcula flechas, no cifras. Con esta opción, cada flecha se traduce a una cifra típica para dar una idea del orden de magnitud. Una flecha sola («↑» o «↓») dice hacia dónde se mueve el valor, y la cifra puede seguir dentro de lo normal. En estado estable, la glucemia es la habitual del paciente; en «Minutos», «Horas» y la sesión, la del momento. La HbA1c solo tiene cifra en estado estable. Son cifras orientativas: sirven para situar el cuadro, no para decidir sobre un paciente.
+
 ## Qué mirar en cada caso
 
 ### 1 · Control: sano
@@ -1148,6 +1184,8 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 - **Nota bajo el dibujo en la sesión (antes):** Antes de empezar: la glucosa de ahora, con la comida, el bolo o los hidratos que ya lleva. Es lo que marcaría el glucómetro al llegar. Las cetonas y el glucógeno son los de reposo.
 - **Nota bajo el dibujo en la sesión (durante):** Durante la sesión: minutos de esfuerzo sobre el paciente en reposo. El hígado hace más cetonas con la grasa que le llega, pero las de la sangre no suben durante el esfuerzo. El glucógeno y la HbA1c no se mueven (reloj).
 - **Nota bajo el dibujo en la sesión (despues):** Al terminar: las primeras horas. El músculo sigue captando para rellenar su glucógeno; la noche no está en el simulador.
+- **Leyenda en un reto sin corregir (fase G8b, T1):** En un reto el dibujo no enseña las causas.
+- **Regla en el panel del reto (fase G8b, T2):** Si el enunciado dice el tipo de diabetes, márcalo también: tipo 1, déficit de insulina; tipo 2, resistencia y déficit.
 - **Analítica fuera del estado estable** (hba1c): «—» y «solo en estable»
 - **Aviso propio de tope (glucogeno, por abajo):** chip «glucógeno vacío»; texto: Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis.
 - **Escala «Horas», nota con partida crónica:** Las horas tras una comida, un bolo o una hipoglucemia. La basal y los fármacos de cada día ya van en la partida
