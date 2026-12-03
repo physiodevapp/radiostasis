@@ -7,6 +7,7 @@
 // Hecho a partir de scripts/capturas-g6.mjs (comprueba lo mismo: el dibujo del móvil en una pantalla, rótulos
 // dentro del viewBox sin pisarse ni pisar piezas, el tronco o la jeringa, y sin scroll horizontal). En el repositorio
 // (docs/glucemia/capturas-g7/) quedan a media resolución y con 256 colores, como las de la G6e.
+// G7e: rehechas solo las de los casos 45–59, la pestaña y la ficha (filtros g-c4, g-c5, g-pestana y g-ficha).
 // Necesita el servidor en marcha (npx vite preview) y Playwright. Es una herramienta de revisión.
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
