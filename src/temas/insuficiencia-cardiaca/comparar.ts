@@ -14,6 +14,10 @@ export function simularSituacion(m: Modelo, s: Situacion): Resultado {
   if (!c) throw new Error(`No hay caso ${s.caso}`);
   const e = c.esperado[s.expectativa ?? 0];
   const r = simular(m, { ...c.causas, ...c.farmacos, ...c.ejercicio, ...e.ajustes }, e.escala, { partida: e.partida, variantes: c.variantes, momento: e.momento });
+  if ('sinSesionDe' in s) {
+    if (!r.sinSesion) throw new Error(`El caso ${s.caso} no está en la sesión de un tema con lo de encima`);
+    return { ...r, valores: r.sinSesion };
+  }
   if (!s.partidaDe) return r;
   if (!r.base) throw new Error(`El caso ${s.caso} no está en «horas» ni en la sesión: no tiene partida`);
   return { ...r, valores: r.base };

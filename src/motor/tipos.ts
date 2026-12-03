@@ -248,6 +248,15 @@ export interface Expectativa {
   avisoHipoglucemia?: NivelHipoglucemia | 'no' | NivelHipoglucemia[];
   /** Fase G6c (J16): qué aviso de cetonas tiene que salir («no»: ninguno). Sin él, no se comprueba. */
   avisoCetonas?: AvisoCetonas | 'no';
+  /**
+   * Fase G7c (X12, X13 de docs/glucemia/revision-g7-fable.md): qué aviso de «no
+   * empezar la sesión» tiene que salir («no»: ninguno). Sin él, no se comprueba.
+   */
+  avisoNoEmpezar?: MotivoNoEmpezar | 'no';
+  /** Fase G7c (X14): ¿tiene que salir la nota «empieza por debajo de lo recomendado»? Sin él, no se comprueba. */
+  notaPrecaucion?: boolean;
+  /** Fase G7c (X16): ¿tiene que salir la nota de la hipoglucemia tardía? Sin él, no se comprueba. */
+  notaTardia?: boolean;
   /** Causas que cambian respecto al caso base («sin acceso al agua»). */
   ajustes?: Record<string, number>;
   /** Texto de la condición, tal como aparece en la tabla. */
@@ -323,6 +332,16 @@ export interface Modelo {
      */
     tratamientosEnPartida?: boolean;
   };
+  /**
+   * Fase G7c (M1 de docs/glucemia/propuesta-g7.md, con X2 de
+   * docs/glucemia/revision-g7-fable.md): lo que la sesión de ejercicio pone
+   * encima del reposo. `encima`: entradas que el reposo de la sesión no lleva
+   * (la comida, la insulina rápida y la glucosa oral); en la sesión, sus
+   * relaciones con `hasta` actúan enteras (desviación desde 0) y no actúan las
+   * de `hasta: 'minutos'` que salen de ellas (la copia de «Minutos» de la
+   * comida contaría dos veces). Sin declararla, la sesión es la de siempre.
+   */
+  sesion?: { encima?: string[] };
 }
 
 /**
@@ -371,6 +390,8 @@ export interface AvisosTema {
   hipoglucemia?: Hipoglucemia;
   /** Fase G6c: avisos de cetonas: cetosis con iSGLT2, cetoacidosis y cetoacidosis euglucémica (J16). */
   cetonas?: AvisosCetonas;
+  /** Fase G7c: la sesión de ejercicio de la glucemia: «no empezar» y las dos notas (X12–X16). */
+  sesionGlucemia?: SesionGlucemia;
   fueraDeRango: {
     /** Texto del chip. */
     etiqueta: string;
@@ -526,6 +547,51 @@ export interface Hipoglucemia {
   dosisMinima: number;
   /** De más grave a menos: vale el primero cuyo umbral alcanza la glucemia. */
   niveles: { nivel: NivelHipoglucemia; umbral: number; titulo: string; texto: string }[];
+  /**
+   * Fase G7c (X15 de docs/glucemia/revision-g7-fable.md): título y texto de cada
+   * grado con «Durante» o «Al terminar» (qué hacer en la sala). Sin él, los de siempre.
+   */
+  sesion?: Record<NivelHipoglucemia, { titulo: string; texto: string }>;
+  fuentes: Frase[];
+}
+
+/** Fase G7c (X12, X13): por qué no se empieza la sesión. */
+export type MotivoNoEmpezar = 'glucosaMuyBaja' | 'glucosaBaja' | 'cetonasGlucosaAlta' | 'cetonas';
+
+/**
+ * Fase G7c (X12–X16 de docs/glucemia/revision-g7-fable.md): la sesión de
+ * ejercicio en la glucemia. Con la sesión girada (`sesion` > 0):
+ * - «No empezar» (`avisoNoEmpezar`), en cualquier momento: la glucosa de justo
+ *   antes de empezar (el estado «sin la sesión», X3) desde `glucosaBaja`, en dos
+ *   grados (X12, sin condición de fármaco); o las cetonas de reposo desde
+ *   `cetosis` en una persona con diabetes, con cualquier glucemia (X13): la
+ *   glucemia, desde `hiperglucemia`, solo elige el texto. Con cetoacidosis en
+ *   reposo no sale: ya está el aviso de cetonas.
+ * - Nota de precaución (X14), en «Antes» y «Durante»: con la sesión desde
+ *   `sesionMinima`, un fármaco que da hipoglucemia y la glucemia de antes de
+ *   empezar por debajo de `precaucionHasta` (y por encima de `glucosaBaja`).
+ * - Nota de la hipoglucemia tardía (X16), «Al terminar»: la sesión desde
+ *   `sesionMinima` y un fármaco que da hipoglucemia.
+ */
+export interface SesionGlucemia {
+  sesion: string;
+  glucemia: string;
+  cetonas: string;
+  glucosaBaja: number;
+  glucosaMuyBaja: number;
+  cetosis: number;
+  hiperglucemia: number;
+  /** Persona con diabetes: alguna de estas causas desde `minimo`, o alguno de estos tratamientos girado. */
+  diabetes: { causas: string[]; minimo: number; tratamientos: string[] };
+  /** Fármacos que dan hipoglucemia (insulina y sulfonilurea), desde `dosisMinima`. */
+  farmacos: string[];
+  dosisMinima: number;
+  sesionMinima: number;
+  precaucionHasta: number;
+  textos: Record<MotivoNoEmpezar, { titulo: string; texto: string }>;
+  precaucion: { titulo: string; texto: string };
+  tardia: { titulo: string; texto: string };
+  /** Frases que respaldan los avisos y las notas (se cotejan como las de las relaciones). */
   fuentes: Frase[];
 }
 

@@ -543,7 +543,8 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
         botonCapas,
         animacion?.raiz ?? null,
         enCaso,
-        f?.consulta ? seccion('En la consulta de fisioterapia', parrafo(f.consulta, id, { class: 'ficha-consulta' })) : null,
+        // Fase G7c: una consulta con líneas en blanco sale en varios párrafos (la de la sesión de la glucemia); sin ellas, la de siempre.
+        f?.consulta ? seccion('En la consulta de fisioterapia', ...f.consulta.split('\n\n').map((t) => parrafo(t, id, { class: 'ficha-consulta' }))) : null,
         seccion(
           'La mueven',
           lista(entran, nodo.tipo === 'causa' || nodo.tipo === 'ejercicio' ? 'Nada: la mueves tú con la rueda.' : nodo.tipo === 'farmaco' ? 'Nada: la dosis la pones tú con la rueda.' : 'Ninguna relación.', ctx),

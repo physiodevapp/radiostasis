@@ -28,16 +28,24 @@
  * Fase G6c: `npm run instantanea -- glucemia-tratamientos` guarda la de los casos
  * 16–44 de la glucemia, generada el 28 nov 2026 al acabar la G6c. Tampoco se
  * regenera sin el visto bueno de Edu.
+ *
+ * Fase G7c: `npm run instantanea -- glucemia-ejercicio` guarda la de los casos
+ * 45–60 de la glucemia, generada el 3 dic 2026 al acabar la G7c. Tampoco se
+ * regenera sin el visto bueno de Edu.
  */
 import { writeFileSync } from 'node:fs';
 import { calcularInstantanea } from '../tests/instantaneas/calcular';
 import { simulacionesGlucemia } from '../tests/instantaneas/glucemia';
+import { simulacionesEjercicioGlucemia } from '../tests/instantaneas/glucemia-ejercicio';
 import { simulacionesTratamientosGlucemia } from '../tests/instantaneas/glucemia-tratamientos';
 import { simulacionesInsuficienciaCardiaca } from '../tests/instantaneas/insuficiencia-cardiaca';
 import { simulacionesNatremia } from '../tests/instantaneas/natremia';
 import { simulacionesTratamientosIC } from '../tests/instantaneas/insuficiencia-cardiaca-tratamientos';
 
-if (process.argv[2] === 'glucemia-tratamientos') {
+if (process.argv[2] === 'glucemia-ejercicio') {
+  writeFileSync(new URL('../tests/instantaneas/glucemia-ejercicio.json', import.meta.url), JSON.stringify(simulacionesEjercicioGlucemia()) + '\n');
+  console.log('tests/instantaneas/glucemia-ejercicio.json generado');
+} else if (process.argv[2] === 'glucemia-tratamientos') {
   writeFileSync(new URL('../tests/instantaneas/glucemia-tratamientos.json', import.meta.url), JSON.stringify(simulacionesTratamientosGlucemia()) + '\n');
   console.log('tests/instantaneas/glucemia-tratamientos.json generado');
 } else if (process.argv[2] === 'glucemia') {

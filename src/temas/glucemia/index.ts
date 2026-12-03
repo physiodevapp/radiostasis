@@ -7,6 +7,7 @@ import { casos } from './casos';
 import { frasesGlucemia } from './frases';
 import { CORTE_MAPA, mapaGlucosaCetonas } from './mapa';
 import { casosTratamiento } from './casos-tratamiento';
+import { casosEjercicio } from './casos-ejercicio';
 
 /**
  * Tema de glucemia, diabetes y ejercicio (fases G2 y G3): el modelo como datos.
@@ -50,6 +51,9 @@ export const nodos = importarNodos(biblioteca, [
   'insulinaBasal', 'insulinaRapida', 'metformina',
   { id: 'isglt2', codigo: 'G9', explicacion: 'Inhibidor del cotransportador de sodio y glucosa 2 del túbulo proximal (dapagliflozina, empagliflozina): aquí, la glucosa que sale por la orina.' },
   'glp1', 'sulfonilurea', 'glucagonRescate', 'glucosaOral', 'glucosaIV',
+  // Fase G7c: la sesión aeróbica (con «Antes · Durante · Al terminar») y el entrenamiento aeróbico de la fase 5 (X1).
+  { id: 'sesionAerobica', explicacion: 'Ejercicio dinámico con grandes grupos musculares: andar rápido, bicicleta, nadar. La rueda es la intensidad de la sesión; el selector, el momento.' },
+  { id: 'entrenoAerobico', explicacion: 'Ejercicio aeróbico regular durante semanas o meses. Solo se ve en estado estable: el músculo entrenado capta más glucosa en reposo.' },
 ]);
 
 /**
@@ -89,6 +93,10 @@ const importadas: (number | ImportacionRelacion)[] = [
   460, 461, 462,
   463, 465,
   466, 468, 469,
+  // Fase G7c: el ejercicio (X1–X11 de docs/glucemia/revision-g7-fable.md). La 94 de la fase 5 tal cual (sesión → adrenalina):
+  // una relación sin asterisco no cambia de explicación; lo que hace en este tema lo cuenta la ficha de la sesión.
+  94,
+  470, 471, 472, 473, 474,
   // Reutilizadas
   41, 45,
   // G12 (G3c): con peso 1, la orina de la diuresis osmótica sigue a la glucosa que sale (el 0,6 es de la natremia).
@@ -149,6 +157,17 @@ export const avisos: AvisosTema = {
         texto: 'Glucosa baja con un fármaco que la baja (insulina o sulfonilurea). Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. No se empieza ni se sigue el ejercicio hasta que se recupere. Con muchos años de diabetes o hipoglucemias repetidas, los síntomas pueden faltar.',
       },
     ],
+    // Fase G7c (X15 de docs/glucemia/revision-g7-fable.md): con «Durante» o «Al terminar», qué hacer en la sala.
+    sesion: {
+      hipoglucemia: {
+        titulo: 'Hipoglucemia en la sesión',
+        texto: 'Se para. Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. Solo se vuelve a empezar, más suave y acompañado, si pasa de 90 mg/dL y se encuentra bien.',
+      },
+      importante: {
+        titulo: 'Hipoglucemia importante en la sesión',
+        texto: 'Se para y hoy no se sigue. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento, es una hipoglucemia grave: nada por boca, de lado, glucagón si lo lleva y 112.',
+      },
+    },
     fuentes: [
       { pmid: '8447379', frase: 'Critical glucose counterregulatory systems are activated at glycemic thresholds of approximately 3.8 mmol/l (the level at which brain glucose uptake is first measurably reduced), well above the thresholds for symptoms of hypoglycemia (approximately 3.0 mmol/l)' },
       { pmid: '41821607', frase: 'The general recommendation for hypoglycemia treatment is 15 grams (g) of simple carbohydrates, with re-check in 15 minutes.' },
@@ -192,6 +211,70 @@ export const avisos: AvisosTema = {
       { pmid: '42882058', frase: 'clinicians should nonetheless consider ketoacidosis in exposed patients with anion-gap acidosis or ketosis even without hyperglycemia' },
     ],
   },
+  // Fase G7c (X12–X16 de docs/glucemia/revision-g7-fable.md): la sesión de ejercicio. Textos provisionales para la G7d.
+  sesionGlucemia: {
+    sesion: 'sesionAerobica',
+    glucemia: 'glucemia',
+    cetonas: 'cetonas',
+    glucosaBaja: -CORTE_MAPA,
+    glucosaMuyBaja: -0.3,
+    cetosis: CORTE_MAPA,
+    hiperglucemia: CORTE_MAPA,
+    diabetes: {
+      causas: ['deficitInsulina', 'resistenciaInsulina'],
+      minimo: 0.15,
+      tratamientos: ['insulinaBasal', 'insulinaRapida', 'metformina', 'isglt2', 'glp1', 'sulfonilurea'],
+    },
+    farmacos: ['insulinaBasal', 'insulinaRapida', 'sulfonilurea'],
+    dosisMinima: 0.15,
+    sesionMinima: 0.35,
+    precaucionHasta: CORTE_MAPA,
+    textos: {
+      glucosaMuyBaja: {
+        titulo: 'Glucosa muy baja: hoy no hay sesión',
+        texto: 'La glucosa está muy baja antes de empezar. Se trata como una hipoglucemia y hoy no hay sesión.',
+      },
+      glucosaBaja: {
+        titulo: 'Glucosa baja: no empezar todavía',
+        texto: 'La glucosa ya está baja antes de empezar. Primero 15 g de glucosa y medir a los 15 minutos. No se empieza hasta que pase de 90 mg/dL (5,0 mmol/L), y hoy no entrena solo.',
+      },
+      cetonasGlucosaAlta: {
+        titulo: 'Glucosa alta con cetonas: no empezar',
+        texto: 'Glucosa alta con cetonas: falta insulina. El ejercicio puede subir más la glucosa y las cetonas. Hoy no es día de ejercicio: que lo valore su equipo.',
+      },
+      cetonas: {
+        titulo: 'Cetonas altas: no empezar',
+        texto: 'Cetonas altas aunque la glucosa no lo esté (ayuno largo, un iSGLT2, poca insulina sin comer). Con cetonas no se entrena: que lo valore su equipo.',
+      },
+    },
+    precaucion: {
+      titulo: 'Empieza por debajo de lo recomendado',
+      texto: 'Lleva insulina o sulfonilurea y empieza por debajo de lo recomendado (126–180 mg/dL): unos 15 g de hidratos antes y medir durante.',
+    },
+    tardia: {
+      titulo: 'La glucosa puede volver a bajar',
+      texto: 'La glucosa puede volver a bajar entre 7 y 11 horas después, a menudo de noche, sobre todo tras un esfuerzo más largo o intenso de lo habitual o por la tarde. El simulador no llega a esas horas. Que mida antes de dormir y, si está por debajo de 126 mg/dL, que tome hidratos.',
+    },
+    fuentes: [
+      { pmid: '31161377', frase: 'If glucose is between 2.9 and 3.9 mmol/L, exercise should not commence until the hypoglycaemia is treated.' },
+      { pmid: '31161377', frase: 'If still wishing to exercise, ensure glucose is ≥ 5.0 mmol/L before beginning the exercise and follow up with one serve of slow-acting carbohydrate.' },
+      { pmid: '31161377', frase: 'However, even after treatment, if starting glucose was 2.9–3.9 mmol/L, exercise should be avoided if alone' },
+      { pmid: '31161377', frase: 'Exercise is contraindicated if glucose has been < 2.9 mmol/L or if a hypoglycaemic event that required assistance from another person to treat the event within the previous 24 h.' },
+      { pmid: '31161377', frase: 'Initial hypoglycaemia treatment involves consuming one serve (15 g) of fast-acting carbohydrate and re-checking glucose after 15 min.' },
+      { pmid: '31161377', frase: 'As a general guideline for most people intending to complete any type of exercise for around 1 h, a starting glucose between 7.0 and 10.0 mmol/L is recommended.' },
+      { pmid: '31161377', frase: 'Hypoglycaemia during exercise, or for up to 12 h after exercise, is the main risk for individuals with type 2 diabetes taking insulin and/or sulfonylurea medication.' },
+      { pmid: '31161377', frase: 'If the glucose level is < 7 mmol/L before bed, additional carbohydrates should be consumed.' },
+      { pmid: '36537529', frase: 'Ketonemia ≥1.5 mmol/L is an absolute contraindication to initiation and continuation of physical exercise.' },
+      { pmid: '2662324', frase: 'On the other hand, exercise should be postponed if blood glucose is greater than 2500 mg/L and ketones are present in the urine.' },
+      { pmid: '371613', frase: 'In contrast, physical activity will further deteriorate the metabolic situation in decompensated diabetic patients by an increase in blood glucose and a rapid aggravation of ketosis.' },
+      { pmid: '21115758', frase: 'Insulin users should likely consume up to 15 g of carbohydrate before exercise for an initial BG level of 100 mg/dl or lower, with the actual amount dependent on injected insulin doses, exercise duration and intensity, and results of BG monitoring.' },
+      { pmid: '36767477', frase: 'guidelines recommend starting exercise with blood glucose (BG) concentration at 7-10 mmol/L' },
+      { pmid: '17118993', frase: 'Glucose infusion rates to maintain stable glucose levels were elevated during and shortly after exercise, compared with the rest study, and again from 7-11 h after exercise.' },
+      { pmid: '16227041', frase: 'These findings indicate that overnight hypoglycemia after exercise is common in children with T1DM and support the importance of modifying diabetes management after afternoon exercise to reduce the risk of hypoglycemia.' },
+      { pmid: '3677976', frase: 'Typically, hypoglycemia was nocturnal and occurred 6-15 h after the completion of unusually strenuous exercise or play.' },
+      { pmid: '19662620', frase: 'In diabetic subjects treated with insulin or insulin secretagogues, exercise may also result in complications, with too much insulin causing hypoglycaemia and not enough insulin leading to hyperglycaemia and possibly ketoacidosis; both complications may also occur several hours after exercise.' },
+    ],
+  },
   fueraDeRango: {
     etiqueta: 'tope de escala',
     texto: 'Tope de la escala del simulador: indica un valor muy alterado, pero no cuánto. Más allá de aquí el simulador no distingue.',
@@ -211,12 +294,14 @@ const base: Omit<Modelo, 'relaciones'> = {
   id: 'glucemia',
   nombre: 'Glucemia y diabetes',
   nodos,
-  casos: [...casos, ...casosTratamiento],
+  casos: [...casos, ...casosTratamiento, ...casosEjercicio],
   parametros,
   avisos,
   frases: frasesGlucemia,
   // Fase G6c: J1 (los tratamientos de base, en la partida) y J3 (la comida y el estrés agudo empiezan ahora).
   horas: { desencadenantes: ['comida', 'estresAgudo'], tratamientosEnPartida: true },
+  // Fase G7c (M1, X2): la comida, el bolo y los hidratos van encima del reposo en la sesión.
+  sesion: { encima: ['comida', 'insulinaRapida', 'glucosaOral'] },
 };
 
 export const glucemia: Modelo = { ...base, relaciones: aplicarAjustes(relacionesSinCalibrar, ajustes) };

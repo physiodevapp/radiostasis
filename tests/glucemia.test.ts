@@ -42,15 +42,15 @@ describe('modelo de glucemia: datos', () => {
     expect([cuenta('causa'), cuenta('mecanismo'), cuenta('salida'), cuenta('analitica')]).toEqual([7, 16, 4, 6]);
   });
 
-  it('tiene 82 relaciones: 6 reutilizadas (3 con asterisco), 55 nuevas del modelo (401–449, 492–496 y 499) y, desde la G6c, 21 de los tratamientos (450–469 sin la 467) y la comida de «Horas» (497 y 498)', () => {
+  it('tiene 88 relaciones: 6 reutilizadas (3 con asterisco), 55 nuevas del modelo (401–449, 492–496 y 499), desde la G6c, 21 de los tratamientos (450–469 sin la 467) y la comida de «Horas» (497 y 498) y, desde la G7c, la 94 y las 470–474 del ejercicio', () => {
     const ns = m.relaciones.map((r) => r.n);
-    expect(ns).toHaveLength(82);
-    expect(ns.filter((n) => n < 400).sort((a, b) => a - b)).toEqual([9, 41, 45, 203, 209, 211]);
+    expect(ns).toHaveLength(88);
+    expect(ns.filter((n) => n < 400).sort((a, b) => a - b)).toEqual([9, 41, 45, 94, 203, 209, 211]);
     const nuevas = [...Array.from({ length: 49 }, (_, i) => 401 + i), 492, 493, 494, 495, 496, 499];
-    const tratamientos = [...Array.from({ length: 20 }, (_, i) => 450 + i).filter((n) => n !== 467), 497, 498];
+    const tratamientos = [...Array.from({ length: 20 }, (_, i) => 450 + i).filter((n) => n !== 467), 497, 498, 470, 471, 472, 473, 474];
     expect(ns.filter((n) => n > 400).sort((a, b) => a - b)).toEqual([...nuevas, ...tratamientos].sort((a, b) => a - b));
     expect(m.relaciones.filter((r) => r.reasignada).map((r) => r.n).sort((a, b) => a - b)).toEqual([203, 209, 211]);
-    expect(m.relaciones.filter((r) => r.tipo === 'modula').map((r) => r.n).sort((a, b) => a - b)).toEqual([402, 419, 434, 456, 459, 460, 462, 464, 465, 499]);
+    expect(m.relaciones.filter((r) => r.tipo === 'modula').map((r) => r.n).sort((a, b) => a - b)).toEqual([402, 419, 434, 456, 459, 460, 462, 464, 465, 471, 499]);
     expect(m.relaciones.filter((r) => r.tipo === 'bloquea').map((r) => r.n).sort((a, b) => a - b)).toEqual([410, 493, 496]);
   });
 

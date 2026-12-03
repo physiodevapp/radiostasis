@@ -131,6 +131,8 @@ export const nombreCorto: Record<string, string> = {
   glucagonRescate: 'Glucagón de rescate',
   glucosaOral: 'Glucosa oral',
   glucosaIV: 'Glucosa intra­venosa',
+  sesionAerobica: 'Aeróbica',
+  entrenoAerobico: 'Aeróbico',
 
   secrecionInsulina: 'Secreción de insulina',
   insulina: 'Insulina',
@@ -282,6 +284,23 @@ export const queMirar: Record<number, string> = {
   42: 'Las dos dan una hipoglucemia a una persona sin diabetes. Con la sulfonilurea, el islote suelta insulina y el péptido C sube. Quita la sulfonilurea y pon la insulina basal al 40 %: las llaves suben sin el islote y el péptido C baja; el páncreas deja de soltar la suya. Es la pista de la hipoglucemia «que no cuadra».',
   43: 'La tipo 1 del caso 16 con enfermedad renal. La misma dosis de insulina da más insulina en la sangre (el riñón la elimina menos) y la glucosa baja algo más. Con enfermedad renal la dosis se ajusta. Compara con el caso 16.',
   44: 'En «Horas», una infección con fiebre que empieza en la tipo 1 tratada. Con la insulina de siempre (44a), la glucosa y las cetonas suben, sin acidosis todavía: hay que medir las cetonas, y con cetonas altas no se hace ejercicio. Añade insulina rápida al 20 %, un suplemento (44c): la glucosa y las cetonas bajan. Ahora quítalo, elige la partida «Desde hace unos días» y baja la basal al 50 % (44b): lleva días poniéndose menos «porque no come», y con la infección hay cetoacidosis. En los días de enfermedad la insulina no se baja ni se deja.',
+  // Fase G7c: casos de ejercicio (provisionales, para la revisión de Fable 5.2 de la G7d).
+  45: 'La sesión moderada en el sano. Mira el músculo: capta mucha más glucosa. Y la glucosa no se mueve: la insulina y el péptido C bajan (la adrenalina frena la célula β), el glucagón sube y el hígado produce lo que el músculo gasta. Pasa a «Al terminar»: casi igual. Compáralo con el caso 48.',
+  46: 'El sano en una sesión vigorosa. El lactato sube mucho y el bicarbonato baja algo: es la acidez del esfuerzo, sin cetonas (el mapa no dice cetoacidosis). Baja la rueda a suave (46b): casi nada salvo la captación.',
+  47: 'La tipo 2 en una sesión moderada. El músculo capta por su propia vía, aunque la insulina le funcione mal: la glucosa baja. Pasa a «Al terminar»: sigue algo más baja. Sin insulina ni sulfonilurea, no hay hipoglucemia.',
+  48: 'La tipo 1 con su basal en la sesión moderada. Empieza por debajo de lo recomendado (sale la nota). Durante: la insulina no baja (es inyectada) y la glucosa cae a la hipoglucemia; el glucagón sube por la adrenalina, sin bastar. «Al terminar»: sigue baja. Sube la rueda a intensa (48c): hipoglucemia también al terminar, y la nota de las horas siguientes.',
+  49: 'Tenía la glucosa alta y se puso una corrección. En «Antes» está normal: la corrección ha hecho su trabajo. Pasa a «Durante»: la insulina de la corrección sigue actuando y llega la hipoglucemia.',
+  50: 'Una comida ligera con su bolo de siempre (50a). En «Antes» la glucosa está bien; en «Durante», hipoglucemia. Baja la insulina rápida a la mitad (50b): llega algo alta y la sesión la deja normal. Quien entrena después de comer suele bajar el bolo; cuánto, lo dice su equipo.',
+  51: 'La tipo 1 del caso 48 con 15 g de hidratos antes. En «Antes» la glucosa está algo alta; en «Durante» la sesión la gasta y no llega a la hipoglucemia.',
+  52: 'La tipo 1 con poca insulina: en reposo, glucosa alta y cetonas (sale el aviso de no empezar). Si aun así se mueve, la glucosa no baja: sube un poco, y la grasa se rompe más. Baja la basal a 0,3 (52b): ya es una cetoacidosis.',
+  53: 'La tipo 2 con sulfonilurea en la sesión. La célula β sigue soltando insulina: baja algo, pero se queda alta, y la glucosa baja más que en el caso 47. Gira la enfermedad renal y baja la resistencia a 0,6 (53b): la sulfonilurea se acumula y llega la hipoglucemia.',
+  54: 'La tipo 2 con metformina: la glucosa baja con la sesión y no llega a la hipoglucemia. Con metformina, GLP-1 e iSGLT2 en una tipo 2 leve (54b), tampoco con la sesión moderada.',
+  55: 'La tipo 2 después de una comida grande, de paseo. Compara «Antes» y «Durante»: el paseo baja el pico, no lo hace desaparecer. En el sano (55b) la sesión casi no cambia nada.',
+  56: 'La tipo 1 con su basal tras un ayuno largo: glucosa normal, cetonas altas. Sale el aviso de no empezar: con cetonas no se entrena, esté como esté la glucosa. Compáralo con el caso 60.',
+  57: 'La tipo 2 entrenada, en estado estable. Compara con el caso 7: la glucosa y la HbA1c bajan con algo menos de insulina.',
+  58: 'La tipo 1 con su basal, entrenada. En «Antes» está más baja que en el caso 48 y en «Durante» baja más: con la misma insulina le sobra. Quien entrena suele necesitar menos.',
+  59: 'La tipo 1 con su basal y una infección: glucosa alta y cetonas en reposo. Sale el aviso de no empezar. Con la sesión la glucosa no baja. No es día de ejercicio.',
+  60: 'El sano en ayunas: cetonas del ayuno, sin aviso (no hay diabetes). Con la sesión la glucosa no se mueve.',
 };
 
 export const notaRetencion = '';

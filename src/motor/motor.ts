@@ -114,6 +114,14 @@ export interface Resultado {
    * en estado estable).
    */
   base?: Estado;
+  /**
+   * Fase G7c (X2 de docs/glucemia/revision-g7-fable.md): solo en la sesión de un
+   * tema con `sesion.encima`. El paciente justo antes de empezar: el reposo con
+   * lo de encima (la comida, el bolo, los hidratos) y sin ejercicio. Es lo que
+   * enseña «Antes» con algo encima (X3) y la referencia de «frente a lo mismo
+   * sin la sesión» (X4). Sin nada encima, el reposo (`base`).
+   */
+  sinSesion?: Estado;
 }
 
 export interface OpcionesSimulacion {
@@ -211,6 +219,8 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
   // Sin variantes elegidas, las de siempre (las relaciones con `variante` nunca entran sin resolver).
   const modelo = aplicarVariantes(modeloTema);
   const sesion = momento !== 'antes';
+  // M1 (X2.1): en la sesión no actúan las de «minutos» que salen de lo que va encima.
+  const encima = new Set(sesion ? modelo.sesion?.encima ?? [] : []);
   const modo = new Map<number, ModoSesion>();
   const ids = new Set(modelo.nodos.map((n) => n.id));
   const entradas = new Map<string, RelacionSuma[]>();
@@ -226,6 +236,7 @@ function compilar(modeloTema: Modelo, escala: Escala, momento: Momento = 'antes'
       throw new Error(`Relación ${r.n}: destino desconocido «${r.destino}»`);
     // Las relaciones de un momento de la sesión solo actúan en ese momento.
     if (r.momento && r.momento !== momento) continue;
+    if (r.tipo === 'suma' && r.hasta === 'minutos' && encima.has(r.origen)) continue;
     if (r.tipo === 'bloquea') {
       if (!bloqueoEnEscala(r, escala, momento)) continue;
       for (const n of r.relaciones) {
@@ -540,9 +551,23 @@ function simularSesion(
 ): Resultado {
   const p = { ...modelo.parametros, ...opciones.parametros };
   const sesion = nodosSesion(modelo);
-  const reposo = Object.fromEntries(Object.entries(entradas).filter(([id]) => !sesion.has(id)));
+  // M1 (fase G7c): el reposo tampoco lleva lo que la sesión pone encima.
+  const encima = new Set(modelo.sesion?.encima ?? []);
+  const reposo = Object.fromEntries(Object.entries(entradas).filter(([id]) => !sesion.has(id) && !encima.has(id)));
   const base = simular(modelo, reposo, 'estable', { parametros: opciones.parametros }).valores;
   const c = compilar(modelo, 'estable', momento);
+  const r = relajarSesion(c, base, entradas, p);
+  if (!modelo.sesion?.encima) return { ...r, base };
+  // X2.2: «sin la sesión», el reposo con lo de encima y sin ejercicio (sin nada encima, el reposo).
+  const conEncima = [...encima].some((id) => (entradas[id] ?? 0) !== 0);
+  const sinSesion = conEncima
+    ? relajarSesion(c, base, Object.fromEntries(Object.entries(entradas).filter(([id]) => !sesion.has(id))), p).valores
+    : { ...base };
+  return { ...r, base, sinSesion };
+}
+
+/** La respuesta de la sesión desde el reposo `base`, con las entradas dadas (las que faltan, a 0). */
+function relajarSesion(c: Compilado, base: Estado, entradas: Record<string, number>, p: ParametrosMotor): Omit<Resultado, 'base'> {
   const x: Estado = { ...base };
   for (const n of c.nodos) if (n.calculo === 'entrada') x[n.id] = clamp(entradas[n.id] ?? 0, n.rango);
 
@@ -574,7 +599,7 @@ function simularSesion(
       break;
     }
   }
-  return { valores: { ...x }, iteraciones: it, convergido, base };
+  return { valores: { ...x }, iteraciones: it, convergido };
 }
 
 /**
@@ -623,6 +648,8 @@ export function aporteRelacion(modelo: Modelo, r: RelacionSuma, valores: Estado,
   // En la sesión, como en `simularSesion`: las lentas con el origen de reposo y
   // las que se reajustan, sobre el cambio respecto al reposo.
   const sesion = momento !== 'antes' && base;
+  // M1 (fase G7c): en la sesión, la copia de «Minutos» de lo que va encima no actúa.
+  if (sesion && r.hasta === 'minutos' && modelo.sesion?.encima?.includes(r.origen)) return 0;
   const lenta = sesion && !r.hasta && !r.momento && ORDEN_ESCALA[r.tiempo] > ORDEN_ESCALA.minutos;
   const x = lenta ? base[r.origen] ?? 0 : valores[r.origen] ?? 0;
   const e = entradaEfectiva(r, origenVisto(lista, x, valores, basal));

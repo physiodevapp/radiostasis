@@ -1,5 +1,5 @@
 import { flecha, simular, type OpcionesSimulacion } from './motor';
-import type { AvisoCetonas, AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, Hipoglucemia, HiponatremiaEjercicio, Interaccion, Modelo, Momento, MotivoSesionNoIndicada, Nodo, Partida, PotasioAlto, PresionNoSube, Variantes } from './tipos';
+import type { AvisoCetonas, AvisosTema, Caso, CorreccionRapida, Escala, Estado, Frecuencia, Hipoglucemia, HiponatremiaEjercicio, MotivoNoEmpezar, Interaccion, Modelo, Momento, MotivoSesionNoIndicada, Nodo, Partida, PotasioAlto, PresionNoSube, Variantes } from './tipos';
 
 /** Frecuencia de una causa con la rueda en `valor` (según el extremo, si difiere). */
 export function frecuenciaDe(nodo: Nodo, valor: number): Frecuencia | undefined {
@@ -212,11 +212,57 @@ export function avisoPresionNoSube(reglas: AvisosTema, entradas: Estado, momento
  * la glucemia desde el umbral de un nivel y un fármaco que la da (la insulina o
  * la sulfonilurea) desde su dosis mínima.
  */
-export function avisoHipoglucemia(reglas: AvisosTema, entradas: Estado, valores: Estado): Hipoglucemia['niveles'][number] | undefined {
+export function avisoHipoglucemia(reglas: AvisosTema, entradas: Estado, valores: Estado, momento: Momento = 'antes'): Hipoglucemia['niveles'][number] | undefined {
   const a = reglas.hipoglucemia;
   if (!a || !a.farmacos.some((id) => (entradas[id] ?? 0) >= a.dosisMinima - 1e-9)) return undefined;
   const g = valores[a.glucemia] ?? 0;
-  return a.niveles.find((n) => g <= n.umbral + 1e-9);
+  const n = a.niveles.find((x) => g <= x.umbral + 1e-9);
+  // Fase G7c (X15): con «Durante» o «Al terminar», el texto de la sala.
+  return n && momento !== 'antes' && a.sesion ? { ...n, ...a.sesion[n.nivel] } : n;
+}
+
+/** Fase G7c: con la sesión, ¿algún fármaco que da hipoglucemia? */
+const conFarmacoHipo = (a: NonNullable<AvisosTema['sesionGlucemia']>, entradas: Estado) => a.farmacos.some((id) => (entradas[id] ?? 0) >= a.dosisMinima - 1e-9);
+
+/**
+ * Fase G7c (X12, X13 de docs/glucemia/revision-g7-fable.md): «no empezar la
+ * sesión». `antes`: el paciente justo antes de empezar (el «sin la sesión» del
+ * resultado, X3; sin nada encima, el reposo); `reposo`: el reposo (`base`), del
+ * que salen las cetonas (en la sesión no se mueven, C42). Ver `SesionGlucemia`.
+ */
+export function avisoNoEmpezar(
+  reglas: AvisosTema,
+  entradas: Estado,
+  antes: Estado,
+  reposo: Estado = antes,
+): { motivo: MotivoNoEmpezar; titulo: string; texto: string } | undefined {
+  const a = reglas.sesionGlucemia;
+  if (!a || (entradas[a.sesion] ?? 0) <= 0) return undefined;
+  const con = (motivo: MotivoNoEmpezar) => ({ motivo, ...a.textos[motivo] });
+  const g = antes[a.glucemia] ?? 0;
+  if (g <= a.glucosaMuyBaja + 1e-9) return con('glucosaMuyBaja');
+  if (g <= a.glucosaBaja + 1e-9) return con('glucosaBaja');
+  const diabetes = a.diabetes.causas.some((id) => (entradas[id] ?? 0) >= a.diabetes.minimo - 1e-9)
+    || a.diabetes.tratamientos.some((id) => (entradas[id] ?? 0) > 0);
+  if (!diabetes || (reposo[a.cetonas] ?? 0) < a.cetosis - 1e-9) return undefined;
+  // Con cetoacidosis en reposo ya sale el aviso de cetonas («no es momento de ejercicio»).
+  if (reglas.cetonas?.leer(reposo).cetoacidosis) return undefined;
+  return con(g >= a.hiperglucemia - 1e-9 ? 'cetonasGlucosaAlta' : 'cetonas');
+}
+
+/** Fase G7c (X14): nota «empieza por debajo de lo recomendado», en «Antes» y «Durante». */
+export function notaPrecaucionSesion(reglas: AvisosTema, entradas: Estado, momento: Momento, antes: Estado): { titulo: string; texto: string } | undefined {
+  const a = reglas.sesionGlucemia;
+  if (!a || momento === 'despues' || (entradas[a.sesion] ?? 0) < a.sesionMinima - 1e-9 || !conFarmacoHipo(a, entradas)) return undefined;
+  const g = antes[a.glucemia] ?? 0;
+  return g > a.glucosaBaja + 1e-9 && g < a.precaucionHasta - 1e-9 ? a.precaucion : undefined;
+}
+
+/** Fase G7c (X16): nota de la hipoglucemia tardía, «Al terminar». */
+export function notaTardiaSesion(reglas: AvisosTema, entradas: Estado, momento: Momento): { titulo: string; texto: string } | undefined {
+  const a = reglas.sesionGlucemia;
+  if (!a || momento !== 'despues' || (entradas[a.sesion] ?? 0) < a.sesionMinima - 1e-9 || !conFarmacoHipo(a, entradas)) return undefined;
+  return a.tardia;
 }
 
 /**

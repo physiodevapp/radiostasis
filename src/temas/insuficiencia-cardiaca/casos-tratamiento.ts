@@ -266,6 +266,8 @@ export type Situacion =
   | { caso: number; expectativa?: number; partidaDe?: false }
   /** La partida de una expectativa de «horas» del caso (sus causas, sin tratamientos); en la sesión de ejercicio, el reposo. */
   | { caso: number; expectativa?: number; partidaDe: true }
+  /** Fase G7c (X4 de docs/glucemia/revision-g7-fable.md): en la sesión de un tema con `sesion.encima`, el paciente justo antes de empezar (reposo con lo de encima). */
+  | { caso: number; expectativa?: number; sinSesionDe: true }
   | { entradas: Record<string, number>; escala: Escala; partida?: Partida; nombre: string };
 
 /**

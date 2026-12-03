@@ -316,9 +316,12 @@ describe('datos de vista y textos del tema de glucemia', () => {
     expect(m.avisos!.fueraDeRango.textoNodo!.glucogeno.signo).toBe(-1);
   });
 
-  it('sin cifras de laboratorio (mg/dL, mmol/L) en las fichas, «Qué mirar» ni los textos de la vista (salvo el límite de la ficha del mapa)', () => {
+  // Fase G7c (X24 de docs/glucemia/revision-g7-fable.md): las cifras de «cuándo no empezar» van en «En la consulta» de la
+  // sesión y del entrenamiento, con su fuente (las anclas de la escala del modelo siguen siendo de la G8).
+  it('sin cifras de laboratorio (mg/dL, mmol/L) en las fichas, «Qué mirar» ni los textos de la vista (salvo el límite de la ficha del mapa y «En la consulta» del ejercicio)', () => {
     const { fichaIndicador, ...resto } = vista.textos;
-    const textos = JSON.stringify([fichas, vista.queMirar, resto, fichaIndicador!.apartados]);
+    const sinConsultaEjercicio = Object.fromEntries(Object.entries(fichas).map(([id, f]) => [id, ['sesionAerobica', 'entrenoAerobico'].includes(id) ? { ...f, consulta: '' } : f]));
+    const textos = JSON.stringify([sinConsultaEjercicio, vista.queMirar, resto, fichaIndicador!.apartados]);
     expect(textos).not.toMatch(/mg\/dL|mmol\/L/);
   });
 

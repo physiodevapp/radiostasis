@@ -70,4 +70,9 @@ export const ajustes: Ajuste[] = [
 
   // ─────────── Fase G6e: revisión de la calibración de los tratamientos (docs/glucemia/revision-g6b-fable.md, K1–K13) ───────────
   { n: 468, campo: 'intensidad', antes: 0.6, despues: 0.75, motivo: 'K4 (G6e): con 0,6 una toma de glucosa oral (caso 21a) dejaba la glucemia en −0,31, a 0,009 del cambio de grado del aviso. Con 0,75, −0,26: una toma saca del grado importante pero sigue en hipoglucemia, y dos tomas la sacan. Solo la usa la glucosa oral; la equivalencia en gramos ya era un supuesto (S3)' },
+
+  // ─────────── Fase G7c: ejercicio (docs/glucemia/revision-g7-fable.md, X1–X30; calibracion.md, sección «G7c») ───────────
+  { n: 471, campo: 'intensidad', antes: 3, despues: 3.3, motivo: 'X6 (G7c): el rango de la revisión es 3–3,5. Con 3 la glucemia del caso 52 sube 0,036 durante la sesión (la regla pide 0,03: margen 0,006); con 3,5 la tipo 1 con su basal en ayunas apenas baja (0,014: la regla pide que no suba, con margen 0,015). Con 3,3, el 52 sube 0,065 y el 56 baja 0,037' },
+  { n: 472, campo: 'intensidad', antes: 1, despues: 0.8, motivo: 'X8 (G7c): con 1 el sano en la sesión vigorosa bajaba el bicarbonato a −0,39, tanto como la cetoacidosis del caso 52b (−0,41). Con 0,8, lactato +0,54 («↑↑») y bicarbonato −0,27 (entre −0,15 y −0,30, y 0,15 por encima del 52b)' },
+  { n: 473, campo: 'intensidad', antes: 0.8, despues: 0.68, motivo: 'X9 (G7c): con 0,8 el sano bajaba a −0,12 al terminar la sesión vigorosa (en las personas sube, 11815492) y el sano con metformina a −0,17. La revisión propone ≈ 0,65; con 0,65 la tipo 1 con su basal al terminar la moderada baja 0,164 desde antes (la regla pide 0,15: margen 0,014). Con 0,68: el sano vigoroso −0,102, la tipo 1 baja 0,169 y tras la intensa (48c) −0,197, con aviso' },
 ];
