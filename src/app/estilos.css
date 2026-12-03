@@ -5224,6 +5224,14 @@ button.analito .chip-fuera {
 .nota-horas {
   color: var(--texto-2);
 }
+/* D4 de la revisión de la G6d (glucemia): en el escritorio la nota de «Horas» va bajo el selector, fuera de su caja;
+   si la cabecera parte en dos filas, tocaba los botones de compartir y ajustes. Se le deja sitio debajo. */
+.grupo-escala:has(.nota-horas:not([hidden])) {
+  margin-bottom: 16px;
+}
+.en-movil .grupo-escala:has(.nota-horas:not([hidden])) {
+  margin-bottom: 0;
+}
 .en-movil .grupo-partida {
   margin: 6px 0 0;
 }
