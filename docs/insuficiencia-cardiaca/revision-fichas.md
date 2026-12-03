@@ -717,7 +717,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 > ⚠ Se usa mucho en la insuficiencia aguda con poca evidencia: está en el simulador porque enseña la precarga y la poscarga, no porque sea un pilar. En la clínica la presión baja limita la dosis; en el simulador la presión se sostiene.
 
-## Ejercicio (fase N7c)
+## Ejercicio (fase IC7c)
 
 ### E1 · Sesión aeróbica
 

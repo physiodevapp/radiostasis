@@ -1,6 +1,20 @@
-# Calibración del tema de glucemia (fases G2, G3, G3c, G6c, G6e y G7c)
+# Calibración del tema de glucemia (fases G2, G3, G3c, G6c, G6e, G7c y G7e)
 
 28 nov 2026 · modelo v0.2 de `docs/glucemia/propuesta-modelo.md` (con las decisiones C1–C48 de `docs/glucemia/revision-g1-fable.md`) como datos en `src/fisiologia/glucosa.ts` y `src/temas/glucemia/` · 15 casos (19 filas), reglas R1–R15 y comparaciones como tests (`tests/glucemia.test.ts`) · ajustes en `src/temas/glucemia/calibracion.ts` · tema en construcción (`src/temas/en-construccion.ts`), sin vista ni fichas. **Revisada por Fable 5.2** (`docs/glucemia/revision-g3-fable.md`, G1–G26), aprobada por Edu con las opciones principales y **aplicada en la G3c** (sección siguiente). Lo que sigue a la sección «G3c» es la G3 tal como quedó, con notas donde la G3c lo cambia.
+
+## G7e · Revisión de la calibración y los textos del ejercicio, aplicada (3 dic 2026)
+
+La G7e aplica `docs/glucemia/revision-g7b-fable.md` (G7d: K1–K14, W1–W34, D1–D6), **aprobada por Edu el 3 dic 2026 con las opciones principales** (autorización general, también en lo [MODELO]), en el orden de su apartado 4.
+
+- **Sin ajustes de pesos** (K1–K4): la 471 en 3,3, la 472 en 0,8 y la 473 en 0,68 se quedan. No hay tabla de ajustes. La rejilla de convergencia se ha vuelto a pasar con la batería entera, sin cambios.
+- **X20 (2) cerrado como límite** (K5): −0,26 deja de ser desviación. Test nuevo: con resistencia (tipo 2 y tipo 2 leve), el mínimo de la rejilla es ≥ −0,22 (hoy **−0,193**; margen 0,027).
+- **K6, corrección de la G7c:** la frase «el sano con metformina, iSGLT2 y GLP-1 sigue en −0,148 (el ejercicio no lo toca: sus ruedas valen 0)» solo es cierta con las ruedas de ejercicio en 0. **Con el entrenamiento sí lo toca:** el sano entrenado con metformina y GLP-1 queda en **−0,168** en reposo (−0,178 con los tres) y, con la sesión, sale «Glucosa baja: no empezar» sin insulina ni sulfonilurea. Ningún peso lo arregla sin romper el caso 57 o el 58 (la revisión probó la 474 en 0,2, en 0,15 y dentro de la 464). **Límite declarado:** test acotado (la tipo 2 y la tipo 2 leve entrenadas, en 0,5 y 1, con cualquier combinación de metformina, GLP-1 e iSGLT2: reposo > −0,13, hoy ≥ **−0,099**, y sin «Glucosa baja: no empezar» con la sesión suave, moderada o vigorosa), un test que dice el límite (el sano entrenado con metformina y GLP-1 por debajo de −0,15) y la frase en las fichas de la sesión y del entrenamiento (W14, W16). El aviso de «no empezar» por glucosa baja sigue sin condición de fármaco (X12).
+- **K7:** la nota de precaución y la de la hipoglucemia tardía no salen con un aviso de «no empezar» (cualquier motivo) ni con cetoacidosis en reposo (`notaPrecaucionSesion` y `notaTardiaSesion` reciben el reposo). Casos: `notaPrecaucion: false` en el 52 y el 56 (durante); la tardía, que saldría al terminar en el 52 y el 59, ya no sale (test). Test en matriz y sobre todas las filas: «no empezar» y nota, nunca a la vez.
+- **K8:** la nota de precaución en dos tramos (`precaucion.deficit`, `tipo1`, `otros`): con el déficit de insulina ≥ 0,5 (la tipo 1), hasta +0,15 (≈ 126 mg/dL, S-b) con el texto de la tipo 1 (126–180 mg/dL); los demás (la tipo 2 con insulina o sulfonilurea), hasta **+0,06** (≈ 100 mg/dL, supuesto S-g; `PRECAUCION_TIPO2`) con el de la tipo 2. Casos 48, 48c, 49, 50a y 58 (tipo 1) sin cambio; 53b sigue con nota (antes −0,092, margen 0,15) y 53 sin ella (+0,235). Test en matriz (tipo 1 y tipo 2 × glucemia × fármaco).
+- **K9:** sin cambio de lógica; el texto de «Glucosa muy baja: hoy no hay sesión» lleva lo que hay que hacer (W22), porque en «Antes» tapa el aviso de «Hipoglucemia importante».
+- **K10–K13:** se quedan. Regla de redacción del caso 56: ningún texto dice que «no llega a la hipoglucemia».
+- **Interfaz:** D1 («repone glucógeno» solo si al terminar el músculo capta al menos 0,15 más que antes: `REPONE_GLUCOGENO`, con test en los casos), D3 (en la sesión, la leyenda del mapa dice «Antes de empezar», «Durante la sesión» o «Al terminar») y D6 (`revision-fichas` pone la fase de cada tema: también corrige la insuficiencia cardíaca, que decía «N7c»).
+- **Instantáneas (K14):** ninguna cambia; las siete pasan sin tocar.
 
 ## G7c · Ejercicio (3 dic 2026)
 
@@ -26,7 +40,7 @@ La G7c programa `docs/glucemia/propuesta-g7.md` con las decisiones X1–X30 de `
 
 ### Lo que no salió como pedía la revisión
 
-- **X20 (2):** la revisión pedía que sin insulina ni sulfonilurea ninguna sesión de una persona con diabetes bajara de −0,25. El extremo de la rejilla (déficit 0,3 con metformina, GLP-1 e iSGLT2, entrenada, al terminar la sesión vigorosa) llega a **−0,253**. El test se escribe en **−0,26** y el aviso de hipoglucemia no sale nunca (pide el fármaco). Arreglarlo pediría bajar la 473 por debajo de lo que necesita la tipo 1 con basal (X9 b) o rehacer la 461 (D5). Para la revisión G7d.
+- **X20 (2):** la revisión pedía que sin insulina ni sulfonilurea ninguna sesión de una persona con diabetes bajara de −0,25. El extremo de la rejilla (déficit 0,3 con metformina, GLP-1 e iSGLT2, entrenada, al terminar la sesión vigorosa) llega a **−0,253**. El test se escribe en **−0,26** y el aviso de hipoglucemia no sale nunca (pide el fármaco). Arreglarlo pediría bajar la 473 por debajo de lo que necesita la tipo 1 con basal (X9 b) o rehacer la 461 (D5). **G7e (K5):** aceptado como límite, con «con resistencia ≥ −0,22».
 - **X20 (1)**, la regla acotada (tipo 2 y tipo 2 leve sedentarias, los tres fármacos en cualquier combinación, sesión moderada, glucemia ≥ −0,12): se cumple con **margen 0,003** (la tipo 2 leve con los tres, durante: −0,117). Es la que la revisión ya daba «al filo».
 - **47 al terminar:** con la 473 en 0,68 la tipo 2 baja 0,098 al terminar (el borrador decía 0,12): la comparación pide 0,08.
 - **51:** con los 15 g la glucosa durante queda en +0,14 (en el borde de «↑»): la celda acepta «= o ↑».
@@ -78,7 +92,7 @@ La G7c programa `docs/glucemia/propuesta-g7.md` con las decisiones X1–X30 de `
 - Comparaciones: 48 al terminar 0,15 por debajo de antes (0,020); 56 durante más baja que antes (0,021); 47 al terminar (0,023); 58 durante frente al 48 (0,023); 57 HbA1c (0,027); 48 frente al 45 (0,029).
 - Avisos y notas (mínimo 0,03): la hipoglucemia del caso 48 durante (−0,181: 0,031); 50b frente al 50a (0,030).
 - Reglas: X20 (1), 0,003; X20 (2), 0,007 sobre −0,26.
-- **El sano con metformina, iSGLT2 y GLP-1** sigue en −0,148 (el ejercicio no lo toca: sus ruedas valen 0); la regla de J7 no cambia.
+- **El sano con metformina, iSGLT2 y GLP-1** sigue en −0,148 con las ruedas de ejercicio en 0. **Corregido en la G7e (K6):** con el entrenamiento sí lo toca (−0,178 entrenado; con metformina y GLP-1, −0,168): límite declarado, ver la sección «G7e».
 
 ### Instantáneas
 

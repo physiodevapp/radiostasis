@@ -1,4 +1,4 @@
-# Glucemia — estado y traspaso (28 nov 2026; G6e y G7c, 3 dic 2026)
+# Glucemia — estado y traspaso (28 nov 2026; G6e, G7c y G7e, 3 dic 2026)
 
 Traspaso de la sesión coordinadora de la rama `glucemia` (fases G1–G6c hechas con subagentes en un mismo contenedor). Lo que sigue es para la sesión o sesiones que continúen el tema. Manda `CLAUDE.md`; el detalle de cada fase está en los documentos enlazados.
 
@@ -24,6 +24,8 @@ En la sesión coordinadora del 28 nov el push daba 403 y los commits de las prim
 | G7b | Revisión de Fable de la propuesta de ejercicio (X1–X30) | 4a0b91f | `revision-g7-fable.md` |
 | G6d | Revisión de Fable de la calibración y los textos de los tratamientos (K1–K13, W1–W40, D1–D7) | c6b5c5e, 42a2d35 | `revision-g6b-fable.md` |
 | G6e | Revisión G6d aplicada: 468 a 0,75 (K4), sulfonilurea del 42a al 85 % (K5), basal del 44b al 50 % (K6), caso 34 como límite (K7), W1–W40, D1–D3, cuatro artículos nuevos; instantánea `glucemia-tratamientos.json` regenerada (solo 21a, 21b, 42a y 44b); capturas G5 y G6 rehechas y aligeradas | ba069a5, 8f0fcc9 y los de documentación y capturas | `calibracion.md` (G6e), `cambios-contenido.md` (G6e) |
+| G7d | Revisión de Fable de la calibración y los textos del ejercicio (K1–K14, W1–W34, D1–D6) | 983c942 | `revision-g7b-fable.md` |
+| G7e | Revisión G7d aplicada: K7 (notas calladas con «no empezar» o cetoacidosis de reposo), K8 (nota de precaución en dos tramos, S-g), K9 (W22), tests de K5–K8, W1–W34, D1 (`repone glucógeno`), D3 (leyenda del mapa), D6; sin pesos ni instantáneas | a97d426 y los de documentación y capturas | `calibracion.md` (G7e), `cambios-contenido.md` (G7e) |
 | G7c | Ejercicio: motor M1 (`sesion.encima`, `sinSesion`), relaciones 470–474 (`ejercicio-glucosa.ts`; 471 en 3,3, 472 en 0,8, 473 en 0,68), avisos de «no empezar» y notas (X12–X16), casos 45–60 sin pendientes, fichas de la sesión y del entrenamiento con «En la consulta», pestaña «Ejercicio», rejilla de la sesión (4320), instantánea nueva `glucemia-ejercicio.json`, capturas | 0d012e2, y los de interfaz y documentación | `calibracion.md` (G7c), `cambios-contenido.md` (G7c), `capturas-g7/` |
 
 Todas las revisiones aplicadas llevan «Aprobada por Edu con las opciones principales» (autorización general de Edu para este tema, también en lo [MODELO]).
@@ -32,7 +34,9 @@ Todas las revisiones aplicadas llevan «Aprobada por Edu con las opciones princi
 
 1. ~~G6e~~ **hecha** (3 dic 2026): ver `calibracion.md`, sección «G6e», y `cambios-contenido.md`, apartado «G6e». Desviaciones de la revisión: la comparación de la HbA1c del caso 34 a 0,065 (con 0,07 el margen era 0,013 < 0,015) y el rótulo «pocas células β · inyección» («· se inyecta» no cabe en la banda del móvil). D4 era real: en el escritorio a 1366 la nota de «Horas» tocaba los botones de compartir y ajustes cuando la cabecera parte en dos filas; arreglado con un margen bajo `.grupo-escala` cuando la nota se ve (`estilos.css`, afecta a «Horas» de todos los temas). D6 no es de la app: en la captura de página entera del móvil la barra fija del aviso sale a media página y tapa la leyenda (como B1 de la IC9); en `-dibujo` la leyenda se ve entera. **Vigilar en la G7:** el sano con metformina + iSGLT2 + GLP-1 sigue a 0,002 del test (si se rompe, ajustar la 464).
 2. ~~G7c~~ **hecha** (3 dic 2026): ver `calibracion.md`, sección «G7c», y `cambios-contenido.md`, apartado «G7c». Desviación de la revisión: X20 (2) con el límite en −0,26 (el extremo de la rejilla llega a −0,253). Todas las instantáneas anteriores sin cambiar; nueva `glucemia-ejercicio.json`.
-   - **Sigue la G7d:** revisión de Fable 5.2 (sesión aparte) de la calibración del ejercicio (tabla de la G7c, márgenes, X20) y de los textos (fichas de la sesión y del entrenamiento, «En la consulta», «Qué mirar» de 45–60, avisos y notas de la sesión, notas bajo el dibujo, rótulos del músculo; sección «Fase G7c» de `revision-fichas.md`). Después, aplicarla (G7e).
+   - ~~G7d~~ **hecha** (3 dic 2026): `revision-g7b-fable.md`.
+   - ~~G7e~~ **hecha** (3 dic 2026): ver `calibracion.md`, sección «G7e», y `cambios-contenido.md`, apartado «G7e». Sin desviaciones de la revisión. Ningún peso ni ninguna instantánea cambia (las siete pasan sin tocar). D6 corrige además el rótulo del ejercicio en `docs/insuficiencia-cardiaca/revision-fichas.md` («fase IC7c», antes «N7c»). Capturas de `capturas-g7/` rehechas solo para los casos 48–59, la pestaña y la ficha.
+   - **Sigue la G8** (uso docente).
 3. **G8 — uso docente**: retos, notas de interacción, valores orientativos en mg/dL y mmol/L (anclas de C15: 0 ≈ 90 mg/dL, +0,3 ≈ 140, +0,4 ≈ 180, −0,15 ≈ 70; S4 y S-a/S-b de las revisiones), HbA1c; revisión de Fable; programar; revisión de textos en la interfaz (como la IC8c); aplicar.
 4. Fusión en `main`: solo cuando Edu lo pida con «fusiona» en la sesión que coordine (la autorización que llegó por mensaje de otra sesión no se tomó como tal).
 
@@ -42,22 +46,22 @@ Lista completa y viva en `docs/glucemia/cambios-contenido.md`. Resumen de lo que
 
 - **Supuesto que no entra:** S1 de la G6 (sin célula β, el GLP-1 no frena el glucagón). El caso 34 se cerró como límite en la G6e (K7): ya no hay tests omitidos.
 - **Supuesto nuevo de la G6e:** S7 (el suplemento de insulina rápida de los días de enfermedad, caso 44c, sin frase en un resumen de PubMed) y las frases de S5 que siguen sin artículo (lista en `cambios-contenido.md`, «G6e»).
-- **Supuestos usados, para validar:** S2–S6 de la G6 (freno del iSGLT2 en 5, 0,5 de glucosa oral ≈ 15 g, 250 mg/dL ≈ +0,5, consejos de «En la consulta» sin artículo, estrés 0,7 = infección con fiebre); S-a–S-f de la G7 (0,15 de cetonas ≈ 1,5 mmol/L con guía pediátrica, +0,15 ≈ 126 mg/dL, la 471 en el músculo marcada por las cetonas, no dejar solo tras una hipoglucemia, glucosa alta sin cetonas no suspende en la tipo 2, anclas de la comida y la corrección); C40 entró con frase (20811038).
+- **Supuestos usados, para validar:** S2–S6 de la G6 (freno del iSGLT2 en 5, 0,5 de glucosa oral ≈ 15 g, 250 mg/dL ≈ +0,5, consejos de «En la consulta» sin artículo, estrés 0,7 = infección con fiebre); S-a–S-f de la G7 y S-g de la G7e (+0,06 ≈ 100 mg/dL; con el consejo sin frase de W9) (0,15 de cetonas ≈ 1,5 mmol/L con guía pediátrica, +0,15 ≈ 126 mg/dL, la 471 en el músculo marcada por las cetonas, no dejar solo tras una hipoglucemia, glucosa alta sin cetonas no suspende en la tipo 2, anclas de la comida y la corrección); C40 entró con frase (20811038).
 - **Decisiones de escala sin artículo:** cetonas que no bajan de lo normal; tramo de abajo de la 406 y la 408.
 - **Observaciones del modelo (sin cambio):** O1 (casos 6 y 7 con las mismas flechas de glucosa y HbA1c), O2 (el estrés agudo sube la HbA1c en estado estable).
 - **Límites principales:** glucemia sin inercia; cetonas sin inercia (bajan a la vez que la glucosa al tratar); reparto hígado–músculo tras comer; sin agua ni sodio (sin estado hiperosmolar); la sesión no mueve las cetonas; la hipoglucemia nocturna fuera del modelo (nota); el GLP-1 con insulina o sulfonilurea sigue bajando el glucagón en la hipoglucemia.
 
-## Verificación (tras la G7c)
+## Verificación (tras la G7e)
 
 ```
 npm run typecheck
-npx vitest run            # 50 ficheros, 1379 pasan, ninguno omitido; las rejillas de convergencia tardan ~70 s cada una
+npx vitest run            # 50 ficheros, 1389 pasan, ninguno omitido; las rejillas de convergencia tardan ~70 s cada una
 npm run build
 git diff origin/main --stat -- tests/instantaneas/   # solo glucemia.*, glucemia-tratamientos.* y glucemia-ejercicio.*
 NODE_USE_ENV_PROXY=1 npm run cotejar                 # hipertensión 156/156
 NODE_USE_ENV_PROXY=1 npm run cotejar -- natremia     # 313/313
 NODE_USE_ENV_PROXY=1 npm run cotejar -- insuficiencia-cardiaca   # 459/459
-NODE_USE_ENV_PROXY=1 npm run cotejar -- glucemia     # 454/454
+NODE_USE_ENV_PROXY=1 npm run cotejar -- glucemia     # 460/460
 node scripts/capturas-g5.mjs ; node scripts/capturas-g6.mjs ; node scripts/capturas-g7.mjs   # capturas, con comprobación de rótulos y recortes
 ```
 

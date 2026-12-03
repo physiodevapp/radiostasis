@@ -190,6 +190,29 @@ Propuesta `docs/glucemia/propuesta-g6.md` (v0.2) con la revisión de Fable 5.2 (
 - **El sano con metformina, iSGLT2 y GLP-1 a la vez** sigue en −0,148, a 0,002 del test (K8): vigilarlo en la G7; si se rompe, se ajusta la 464 (S2).
 - Los casos 21a y 42a ya fijan el grado del aviso (deja de ser límite).
 
+## G7e · Revisión de la calibración y los textos del ejercicio, aplicada (3 dic 2026, rama `glucemia`)
+
+Aplica `docs/glucemia/revision-g7b-fable.md` (K1–K14, W1–W34, D1–D6), aprobada por Edu el 3 dic 2026 con las opciones principales. Ningún peso ni ninguna instantánea cambia. Detalle en `calibracion.md`, sección «G7e».
+
+### Lo que cambia lo esperable
+
+- **Las notas de la sesión no salen con un aviso de «no empezar» ni con cetoacidosis en reposo** (K7). En el caso 56 ya no dice a la vez «15 g de hidratos antes» y «no empezar»; en los casos 52 y 59 no sale la nota de la hipoglucemia tardía al terminar.
+- **La nota de precaución tiene dos intervalos** (K8): la tipo 1 (déficit de insulina desde 0,5), por debajo de 126 mg/dL, con el intervalo 126–180 mg/dL; la tipo 2 con insulina o sulfonilurea, por debajo de 100 mg/dL (la guía da 100–270 mg/dL, 5,5–15 mmol/L; 31161377). Corrige un error de X14.
+- **«Glucosa muy baja: hoy no hay sesión»** dice ahora qué hacer (glucosa ya si traga; si no, nada por boca, de lado, glucagón y 112; K9, W22).
+- **«Repone glucógeno»** solo sale en el músculo cuando al terminar capta más que antes (D1); con cetonas o en ayunas, no.
+- **X20 (2)** queda como límite: sin insulina ni sulfonilurea, la sesión de una persona con diabetes no baja de −0,26 (con resistencia, de −0,22).
+
+### Supuestos sin artículo, para validar
+
+- **S-g:** +0,06 de glucemia ≈ 100 mg/dL (interpolando C15: 0 ≈ 90 y +0,3 ≈ 140). Ancla provisional hasta la G8, como S-b.
+- **Consejo sin frase (W9, de la familia de S5):** en «En la consulta» de la sesión, «Si no puede medirlas [las cetonas] y se encuentra mal (náuseas, mucha sed, respira deprisa), no hay sesión y que lo vea un médico hoy». Si Edu no lo valida, se quita y el párrafo queda partido en dos frases.
+- **W20** repite en el aviso «Glucosa baja: no empezar todavía» la frase ya aceptada en la G6d (W22): «Si hay síntomas y no se puede medir, se trata igual».
+
+### Límites del simulador que conviene saber
+
+- **K6 (nuevo):** con el entrenamiento, una persona **sin diabetes** con metformina y un agonista de GLP-1 queda con la glucosa «baja» en reposo (−0,17) y, con la sesión, sale «Glucosa baja: no empezar» aunque no lleve insulina ni sulfonilurea. En los pacientes de los casos (tipo 2 y tipo 2 leve entrenadas) no pasa (test acotado). Está dicho en las fichas de la sesión y del entrenamiento.
+- Durante la sesión el hígado del sano dice «cetonas ↑» (o «↑↑» en la vigorosa) con la sangre en «=»: es correcto (6715541) y la nota bajo el dibujo lo explica (K12, W28).
+
 ## G7c · Ejercicio (3 dic 2026, rama `glucemia`)
 
 Aplica `docs/glucemia/propuesta-g7.md` con X1–X30 de `docs/glucemia/revision-g7-fable.md` (opciones principales). Detalle numérico en `calibracion.md`, sección «G7c».
