@@ -23,6 +23,14 @@ import { valoresOrientativos as deLaNatremia } from '../natremia/valores';
  *   tras comer, dicho. U10: potasio, creatinina, natremia y diuresis como en los
  *   otros temas. U12: en «Horas», partida → final en la glucemia, las cetonas,
  *   el bicarbonato y el potasio.
+ *
+ * G8d (docs/glucemia/revision-g8c-fable.md, aprobada por Edu el 3 dic 2026 con
+ * las opciones principales): Z1, la glucemia con dos aclaraciones, la de estado
+ * estable y la del momento (`aclaracionMomento`), sin la intolerancia a las dos
+ * horas (fuera 33651569); Z2, «Días» con el momento en la nota de Ajustes; Z3,
+ * los cortes del péptido C son para quien ya tiene diabetes (23413806); Z4, la
+ * tira que el simulador marca «positiva» desde unos 250; Z5, cuándo dice el mapa
+ * «cetoacidosis». Las cifras no cambian.
  */
 const PUNTOS_GLUCEMIA = [[-1, 30], [-0.5, 40], [-0.3, 54], [-0.15, 70], [0, 90], [0.06, 100], [0.15, 126], [0.3, 140], [0.4, 180], [0.5, 250], [0.75, 400], [1, 600]] as const;
 const PUNTOS_CETONAS = [[0, 0.1], [0.12, 0.6], [0.15, 1.5], [0.35, 3.0], [0.6, 6.0], [1, 10]] as const;
@@ -33,7 +41,8 @@ const PUNTOS_LACTATO = [[-1, 0.5], [0, 1.0], [0.15, 2.0], [0.5, 4.0], [1, 8]] as
 export const valoresOrientativos: Record<string, ValorOrientativo> = {
   glucemia: {
     unidad: 'mg/dL', normal: '70–130',
-    aclaracion: 'en estado estable, la glucosa habitual del paciente, la que resume la HbA1c: en el sano, unos 90–100 de media; diabetes es una HbA1c de 6,5 % o más (media de unos 140 mg/dL). En «Minutos», «Horas» y la sesión, la del momento: en el sano va de 70 a 130 a lo largo del día; en ayunas, diabetes desde 126; dos horas tras una sobrecarga, intolerancia de 140 a 199 y diabetes desde 200. Tras una comida el simulador exagera el pico. Hipoglucemia por debajo de 70 (por debajo de 54, importante)',
+    aclaracion: 'La glucosa habitual del paciente, la que resume la HbA1c. En el sano, unos 90–100 de media. Una media de unos 140 corresponde a una HbA1c de 6,5 %, el corte de la diabetes.',
+    aclaracionMomento: 'La glucosa de ese momento. En el sano va de 70 a 130 a lo largo del día. En ayunas, diabetes desde 126; dos horas tras una sobrecarga de glucosa, desde 200. Hipoglucemia por debajo de 70; importante por debajo de 54. Tras una comida el simulador exagera el pico.',
     anclas: anclasDePuntos(PUNTOS_GLUCEMIA), puntos: PUNTOS_GLUCEMIA, modo: 'numero', paso: 5, conPartida: true,
     segunda: { unidad: 'mmol/L', factor: 1 / 18, paso: 0.1 },
   },
@@ -50,13 +59,13 @@ export const valoresOrientativos: Record<string, ValorOrientativo> = {
   },
   peptidoC: {
     unidad: 'nmol/L', normal: '0,17–0,85',
-    aclaracion: 'sale del páncreas con la insulina propia: la inyectada no lo lleva. Por debajo de 0,2 sugiere una diabetes tipo 1 y por encima de 0,6, una tipo 2. Con la enfermedad renal sale más alto (se elimina por el riñón). Los cortes dependen del laboratorio',
+    aclaracion: 'sale del páncreas con la insulina propia: la inyectada no lo lleva. Sirve para clasificar a quien ya tiene diabetes: por debajo de 0,2 sugiere una tipo 1 y por encima de 0,6, una tipo 2. Sin diabetes, 0,6 es lo normal. Con la enfermedad renal sale más alto, porque se elimina por el riñón. Los cortes dependen del laboratorio',
     anclas: [0.02, 0.2, 0.6, 1.5, 3], modo: 'numero', paso: 0.01, interpolacion: 'log',
     segunda: { unidad: 'ng/mL', factor: 3, paso: 0.1 },
   },
   bicarbonato: {
     unidad: 'mEq/L', normal: '22–26',
-    aclaracion: 'lo bajan las cetonas y el lactato. El mapa dice «cetoacidosis» desde que el bicarbonato empieza a bajar; el criterio clínico es 18 mEq/L o menos (leve de 15 a 18, moderada de 10 a 15, grave por debajo de 10)',
+    aclaracion: 'lo bajan las cetonas y el lactato. El mapa dice «cetoacidosis» con las cetonas desde 3,0 mmol/L y el bicarbonato ya en «↓» (unos 21 mEq/L); el criterio clínico es 18 mEq/L o menos (leve de 15 a 18, moderada de 10 a 15, grave por debajo de 10)',
     anclas: anclasDePuntos(PUNTOS_BICARBONATO), puntos: PUNTOS_BICARBONATO, modo: 'numero', paso: 1, conPartida: true,
   },
   lactato: {
@@ -69,7 +78,7 @@ export const valoresOrientativos: Record<string, ValorOrientativo> = {
   creatinina: deLaNatremia.creatinina,
   glucosuria: {
     unidad: 'en la tira', normal: 'negativa',
-    aclaracion: 'aparece por encima del umbral del riñón, unos 180 mg/dL. Con un iSGLT2 la tira sale muy positiva siempre: es el efecto del fármaco, no mal control (el simulador la deja en «positiva»)',
+    aclaracion: 'aparece por encima del umbral del riñón, unos 180 mg/dL; el simulador no la marca «positiva» hasta unos 250. Con un iSGLT2 la tira sale muy positiva siempre: es el efecto del fármaco, no mal control; el simulador la deja en «positiva»',
     anclas: [0, 0, 0, 0.5, 1], modo: 'banda', paso: 0.1,
     bandas: [{ hasta: 0.15, texto: 'negativa' }, { hasta: 0.5, texto: 'positiva' }, { texto: 'muy positiva' }],
   },
@@ -78,7 +87,7 @@ export const valoresOrientativos: Record<string, ValorOrientativo> = {
 
 /** Nota fija de la opción en Ajustes (U15; como la de los otros temas, con la frase propia de U2). */
 export const notaValores =
-  'El simulador calcula flechas, no cifras. Con esta opción, cada flecha se traduce a una cifra típica para dar una idea del orden de magnitud. Una flecha sola («↑» o «↓») dice hacia dónde se mueve el valor, y la cifra puede seguir dentro de lo normal. En estado estable, la glucemia es la habitual del paciente; en «Minutos», «Horas» y la sesión, la del momento. La HbA1c solo tiene cifra en estado estable. Son cifras orientativas: sirven para situar el cuadro, no para decidir sobre un paciente.';
+  'El simulador calcula flechas, no cifras. Con esta opción, cada flecha se traduce a una cifra típica para dar una idea del orden de magnitud. Una flecha sola («↑» o «↓») dice hacia dónde se mueve el valor, y la cifra puede seguir dentro de lo normal. En estado estable, la glucemia es la habitual del paciente; en las demás escalas y en la sesión, la de ese momento. La HbA1c solo tiene cifra en estado estable. Son cifras orientativas: sirven para situar el cuadro, no para decidir sobre un paciente.';
 
 /**
  * Frases que respaldan los puntos, las bandas y las aclaraciones (tabla de
@@ -92,7 +101,6 @@ export const fuentesValores: (Frase & { para: string })[] = [
   { para: 'Glucemia y HbA1c: cortes de la diabetes', pmid: '28613650', frase: 'Diabetes mellitus is diagnosed by a fasting plasma glucose of 126 mg/dL (7.0 mmol/L) or higher, a 2-hour plasma glucose of 200 mg/dL (11.1 mmol/L) or higher during a 75-g oral glucose tolerance test, an HbA1c of 6.5% or higher, or a random plasma glucose of 200 mg/dL or higher in a patient with classic symptoms or hyperglycemic crisis.' },
   { para: 'Glucemia y HbA1c: la prediabetes', pmid: '28613650', frase: 'Prediabetes is defined as fasting plasma glucose 100 to 125 mg/dL, 2-hour plasma glucose 140 to 199 mg/dL, or HbA1c 5.7% to 6.4%.' },
   { para: 'Glucemia: −0,15 ≈ 70 y −0,3 ≈ 54 (los cita)', pmid: '42383405', frase: 'classified as level 1 (54-69 mg/dL), level 2 (<54 mg/dl), or level 3 (any hypoglycemic episode characterized by altered mental and/or physical functioning requiring assistance)' },
-  { para: 'Glucemia: intolerancia a las dos horas', pmid: '33651569', frase: 'impaired glucose tolerance (IGT), 2-hour PG 140-199 mg/dL' },
   { para: 'Glucemia +0,5 ≈ 250 (S4) y bicarbonato ≤ 18', pmid: '15887449', frase: 'A diagnosis of diabetic ketoacidosis requires the patient\'s plasma glucose concentration to be above 250 mg per dL (although it usually is much higher), the pH level to be less than 7.30, and the bicarbonate level to be 18 mEq per L or less.' },
   { para: 'Glucemia +0,4 ≈ 180: el umbral del riñón', pmid: '31770476', frase: 'The renal threshold for glucose (RTg) corresponds to a blood glucose level of ~180 mg/dL' },
   { para: 'Cetonas: cetosis desde 0,6', pmid: '28685968', frase: '242 (19.6%) had DK (blood ketone levels ≥0.6 mmol/L)' },
@@ -103,6 +111,7 @@ export const fuentesValores: (Frase & { para: string })[] = [
   { para: 'HbA1c: vale en las dos diabetes', pmid: '18540046', frase: 'A1C levels can be expressed as eAG for most patients with type 1 and type 2 diabetes.' },
   { para: 'HbA1c en mmol/mol', pmid: '29921132', frase: 'at 48 and 75 mmol/mol (6.5 and 9.0% NGSP)' },
   { para: 'Péptido C: cortes de la tipo 1 y la tipo 2', pmid: '40781799', frase: '<0.2 nmol/L C-peptide levels suggest the presence of type 1 DM while C-peptide levels >0.6 nmol/L indicate type 2 DM.' },
+  { para: 'Péptido C: los cortes son para quien ya tiene diabetes (Z3)', pmid: '23413806', frase: 'The key current clinical role of C-peptide is to assist classification and management of insulin-treated patients.' },
   { para: 'Péptido C: rango de un laboratorio', pmid: '30027696', frase: 'Reference intervals of insulin and C-peptide were 7.64-70.14 pmol/L and 0.17-0.85 nmol/L, respectively.' },
   { para: 'Bicarbonato: gravedad de la cetoacidosis', pmid: '41375809', frase: 'mild (pH 7.25-7.30; HCO3- 15-18 mmol/L), moderate (pH 7.00-7.24; HCO3- 10-15 mmol/L), and severe (pH < 7.00; HCO3- < 10 mmol/L)' },
   { para: 'Lactato: normal < 2, leve 2–4 (U6)', pmid: '34224051', frase: 'Three subgroups were defined based on the initial lactate levels: (i) normal group (< 2 mmol/L), (ii) mild group (2-4 mmol/L), and (iii) severe group (> 4 mmol/L).' },

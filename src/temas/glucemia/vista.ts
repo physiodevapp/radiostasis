@@ -21,8 +21,14 @@ export const textos: TextosTema = {
   subtitulo: 'Simulador de la glucemia: la insulina, el hígado, la grasa y las cetonas · modelo cualitativo',
   simuladorIA: 'un simulador docente y cualitativo de la glucemia y la diabetes: la insulina, el glucagón, el hígado, el músculo, la grasa y las cetonas',
   dondeMirar: 'el mapa glucosa–cetonas, los mecanismos y la analítica',
-  // G8b (T2 de docs/glucemia/revision-g8-fable.md): la regla del tipo de diabetes, en el panel del reto.
-  reglaReto: 'Si el enunciado dice el tipo de diabetes, márcalo también: tipo 1, déficit de insulina; tipo 2, resistencia y déficit.',
+  // G8b (T2 de docs/glucemia/revision-g8-fable.md): la regla del tipo de diabetes, en el panel del reto;
+  // desde la G8d (Y1 de revision-g8c-fable.md), solo si el enunciado nombra el tipo, con el texto de ese tipo.
+  reglaReto: (enunciado) =>
+    /tipo 2/.test(enunciado)
+      ? 'El enunciado dice «diabetes tipo 2»: marca también sus dos causas, resistencia a la insulina y déficit de insulina.'
+      : /tipo 1/.test(enunciado)
+        ? 'El enunciado dice «diabetes tipo 1»: marca también su causa, déficit de insulina.'
+        : undefined,
   tituloIndicador: 'Mapa glucosa–cetonas',
   tituloSalidas: 'Combustible en la sangre',
   salidasEnFrase: 'glucemia, cetonas, glucosuria y lactato',
@@ -114,8 +120,8 @@ export const central: VistaCentralTema = {
     { forma: 'reloj', texto: 'aún no se mueve' },
     { forma: 'inyeccion', texto: 'se inyecta (sin pasar por el islote)' },
   ],
-  // G8b (T1 de docs/glucemia/revision-g8-fable.md): mientras el reto está sin corregir.
-  leyendaReto: 'En un reto el dibujo no enseña las causas.',
+  // G8b (T1 de docs/glucemia/revision-g8-fable.md): mientras el reto está sin corregir; G8d (Y15): las tres que calla.
+  leyendaReto: 'Reto sin corregir: el dibujo no enseña el déficit de insulina, la resistencia ni el ayuno.',
 };
 
 /** Fase G5 (G-E6): la HbA1c solo se mueve en estado estable. */

@@ -6,7 +6,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Reglas** (vigiladas por `tests/retos-glucemia.test.ts`): ningún reto es una «Combinación hipotética»; las claves son flechas del modelo en la escala, la partida y el momento del reto (en «Antes» con algo encima, el paciente justo antes de empezar), con 0,015 de margen como mínimo, y ningún valor vigilado está en el tope de escala (tampoco en la partida, el reposo ni el «antes»); el mapa de cada reto; los avisos: cetoacidosis en el 1, la euglucémica en el 8, hipoglucemia importante en el 9, «no empezar» solo en el 11, hipoglucemia en la sesión en el 12 y el 13, la nota de precaución en el 12 y la de la hipoglucemia tardía en el 13; y lo que cuentan los textos (T15).
 
-**Reglas de redacción:** si el enunciado nombra el tipo de diabetes, sus ruedas van en la solución (tipo 1: déficit de insulina; tipo 2: resistencia y déficit), y la regla sale escrita en el panel del reto (T2); si dice que ha comido, la comida va en la solución (el 13); si dice que toma un tratamiento, está en la pestaña «Tratamientos», y si hace ejercicio, en «Ejercicio»; «Lo que lo delataba» no cita números de caso ni valores del modelo; «muy» solo con flecha doble; con corticoides, «actividad glucocorticoide» y no «cortisol muy alto» (T5); un dato que no sale del modelo ni de las fichas lleva su frase en `fuentes`.
+**Reglas de redacción:** si el enunciado nombra el tipo de diabetes, sus ruedas van en la solución (tipo 1: déficit de insulina; tipo 2: resistencia y déficit), y la regla sale escrita en el panel solo en esos retos, con el texto de su tipo (T2, Y1); si dice que ha comido, la comida va en la solución (el 13); si dice que toma un tratamiento, está en la pestaña «Tratamientos», y si hace ejercicio, en «Ejercicio»; «Lo que lo delataba» no cita números de caso ni valores del modelo; «muy» solo con flecha doble; con corticoides, «actividad glucocorticoide» y no «cortisol muy alto» (T5); un dato que no sale del modelo ni de las fichas lleva su frase en `fuentes`.
 
 **Reto 6:** marcar solo la resistencia da «A medias», con «Te falta: déficit de insulina»: es la lección. **Reto 9:** marcar también la comida da «A medias», con «Sobra» (P4). **Retos 7, 8 y 12:** tres causas, dos dichas (la tipo 2, P3).
 
@@ -30,13 +30,13 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 - Péptido C muy bajo: el páncreas casi no fabrica insulina.
 - Sin insulina la grasa se suelta y el hígado hace cetonas: cetonas muy altas y bicarbonato muy bajo, la sangre se acidifica. Es una cetoacidosis.
 - Glucosa muy alta, con glucosa en la orina y mucha orina: de ahí la sed.
-- En «Días» el simulador no enseña la HbA1c. En una paciente así, con semanas de síntomas, ya saldría alta.
+- La HbA1c tarda semanas en moverse y en «Días» el simulador no la enseña. Esta paciente lleva semanas con la glucosa alta: la suya ya habría subido.
 
 **Claves (se marcan al corregir):** Péptido C ↓↓ (−0,90) · Cuerpos cetónicos (β-hidroxibutirato) ↑↑ (0,63) · Bicarbonato ↓↓ (−0,63) · Glucemia ↑↑ (0,63)
 
 ## Reto 2 · una causa
 
-**Solución:** Resistencia a la insulina (1)
+**Solución:** Resistencia a la insulina (0.9)
 
 **Escala:** Estado estable
 
@@ -51,10 +51,10 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 - Insulina y péptido C altos: el páncreas fabrica más de lo normal.
 - Aun así la glucosa sube algo y el músculo capta menos: los tejidos responden mal a la insulina (resistencia).
-- Sin cetonas: la insulina alta frena la grasa.
+- Sin cetonas: hay insulina de sobra para que la grasa no se suelte (lipólisis «=») y el hígado no haga cetonas.
 - La célula β compensa; cuando ya no puede, aparece la diabetes tipo 2.
 
-**Claves (se marcan al corregir):** Insulina (en la sangre y en los tejidos) ↑ (0,27) · Péptido C ↑ (0,27) · Glucemia ↑ (0,28) · Cuerpos cetónicos (β-hidroxibutirato) = (0,00)
+**Claves (se marcan al corregir):** Insulina (en la sangre y en los tejidos) ↑ (0,24) · Péptido C ↑ (0,24) · Glucemia ↑ (0,25) · Cuerpos cetónicos (β-hidroxibutirato) = (0,00)
 
 ## Reto 3 · una causa
 
@@ -88,15 +88,15 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Pistas:**
 
-1. Mira la adrenalina y la actividad glucocorticoide.
+1. Mira la adrenalina y el cortisol.
 2. Mira el glucógeno del hígado: ¿se vacía o se llena?
 
 **Lo que lo delataba:**
 
-- Actividad glucocorticoide muy alta con la adrenalina normal: no es un estrés agudo; el corticoide viene de fuera (por boca, para el asma).
+- Actividad glucocorticoide muy alta (el medidor «Cortisol», que cuenta también el corticoide que se toma) con la adrenalina normal: no es un estrés agudo; el corticoide viene de fuera (por boca, para el asma).
 - El glucógeno sube: el corticoide llena el hígado y frena la captación del músculo.
 - La insulina sube algo y compensa a medias: glucosa algo alta.
-- Los corticoides suben sobre todo la glucosa de la tarde y la de después de comer.
+- Tomado por la mañana, el corticoide sube sobre todo la glucosa de la tarde y la de después de comer.
 
 **Claves (se marcan al corregir):** Cortisol (actividad glucocorticoide) ↑↑ (0,76) · Glucógeno hepático ↑ (0,34) · Adrenalina (simpático) = (0,00) · Glucemia ↑ (0,23)
 
@@ -110,7 +110,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Escala:** Minutos
 
-**Enunciado:** Varón de 40 años, sano. Le traen a urgencias tras un accidente de moto, con dolor y muy nervioso. La glucosa está alta. Nunca le han dicho que tenga diabetes.
+**Enunciado:** Varón de 40 años, sano. Le traen a urgencias tras un accidente de moto, con dolor y muy nervioso. La glucosa está algo alta. Nunca le han dicho que tenga diabetes.
 
 **Pistas:**
 
@@ -121,7 +121,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 - Adrenalina muy alta con el cortisol todavía normal: es cosa de minutos.
 - El hígado suelta su glucógeno: la glucosa sube sin comer.
-- Una glucosa alta por el estrés no es una diabetes: se repite pasado el cuadro. La HbA1c, que en «Minutos» no se mueve, descubre la diabetes que no se conocía.
+- Una glucosa alta por el estrés no es una diabetes: el análisis se repite cuando pase el cuadro. La HbA1c, que un estrés de horas no mueve, sirve para descubrir una diabetes que no se conocía.
 
 **Claves (se marcan al corregir):** Adrenalina (simpático) ↑↑ (0,76) · Glucogenólisis ↑ (0,30) · Glucemia ↑ (0,25) · Cortisol (actividad glucocorticoide) = (0,00)
 
@@ -136,7 +136,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Escala:** Estado estable
 
-**Enunciado:** Varón de 58 años con sobrepeso. Desde hace meses tiene más sed y se levanta por la noche a orinar. En el análisis la HbA1c está alta.
+**Enunciado:** Varón de 58 años con sobrepeso. No nota nada especial; si acaso, algo más de cansancio. En un análisis de rutina la HbA1c sale alta, ya en rango de diabetes.
 
 **Pistas:**
 
@@ -146,7 +146,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 **Lo que lo delataba:**
 
 - Glucosa y HbA1c altas: diabetes.
-- Péptido C normal: el páncreas fabrica lo de siempre, pero con resistencia haría falta mucho más; la insulina no basta.
+- Péptido C normal: el páncreas fabrica lo de siempre, pero con resistencia haría falta mucho más (en el reto 2 sube); la insulina no basta.
 - Sin cetonas: con algo de insulina la grasa no se suelta.
 - Son dos defectos a la vez: los tejidos responden mal a la insulina y la célula β ya no da para compensar. Es la diabetes tipo 2.
 
@@ -162,14 +162,14 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Pistas:**
 
-1. Mira la adrenalina y la actividad glucocorticoide.
+1. Mira la adrenalina y el cortisol.
 2. ¿Cuánto sube la glucosa? Mira la glucosa en la orina.
 
 **Lo que lo delataba:**
 
-- Actividad glucocorticoide muy alta con la adrenalina normal: un corticoide, no una infección.
+- Actividad glucocorticoide muy alta (el medidor «Cortisol») con la adrenalina normal: un corticoide, no una infección.
 - La glucosa sube mucho y pasa a la orina: el corticoide suma su resistencia a la de la tipo 2, y el páncreas no da para tanto.
-- La insulina sube algo, pero no basta.
+- La insulina y el péptido C suben algo: el páncreas aún responde, pero no basta.
 - La HbA1c no se ve en «Días»: tarda semanas.
 
 **Claves (se marcan al corregir):** Cortisol (actividad glucocorticoide) ↑↑ (0,76) · Glucemia ↑↑ (0,59) · Glucosuria ↑ (0,26) · Péptido C ↑ (0,27)
@@ -189,10 +189,10 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Lo que lo delataba:**
 
-- Cetonas altas y bicarbonato bajo con la glucosa poco alta: cetoacidosis sin la glucosa muy alta.
+- Cetonas altas y bicarbonato bajo con la glucosa poco alta: es una cetoacidosis, aunque la glucosa no lo parezca.
 - Glucógeno muy bajo: come muy poco, o casi sin hidratos.
-- Péptido C muy bajo: después de veinte años le queda poca célula β, y sin comer fabrica aún menos insulina. Por eso una tipo 2 puede hacer cetonas.
-- El iSGLT2 saca glucosa por la orina: la glucosa no avisa y el hígado sigue haciendo cetonas.
+- Péptido C muy bajo: después de veinte años le queda poca célula β, y sin comer fabrica aún menos insulina. Por eso esta paciente, con una tipo 2, puede hacer cetonas.
+- El iSGLT2 saca glucosa por la orina. Sin él la glucosa estaría bastante más alta y avisaría; con él parece poca cosa, y las cetonas suben más.
 - Con náuseas o cansancio y un iSGLT2, se miden las cetonas aunque la glucosa sea normal; si no come o está enferma, se deja el iSGLT2 hasta que se recupere.
 
 **Claves (se marcan al corregir):** Cuerpos cetónicos (β-hidroxibutirato) ↑ (0,47) · Bicarbonato ↓ (−0,30) · Glucemia ↑ (0,28) · Glucosuria ↑ (0,38)
@@ -218,9 +218,9 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 **Lo que lo delataba:**
 
 - Insulina muy alta con el péptido C muy bajo: la insulina es inyectada; su páncreas no fabrica (tipo 1).
-- El intestino está vacío: se puso la rápida y no llegó a comer.
+- El intestino no trae glucosa (dice «entre comidas»): se puso la rápida y no llegó a comer.
 - Glucosa muy baja y la adrenalina que sube: hipoglucemia importante.
-- El glucagón no sube: en la tipo 1 esa defensa falla.
+- El glucagón no sube: en la tipo 1 de años esa defensa se pierde. Queda la adrenalina, que aquí sube y da los síntomas; también puede fallar.
 - La grasa se frena: con insulina de sobra no hay cetonas.
 
 **Claves (se marcan al corregir):** Glucemia ↓↓ (−0,56) · Insulina (en la sangre y en los tejidos) ↑↑ (0,76) · Péptido C ↓↓ (−0,90) · Lipólisis (ácidos grasos libres) ↓ (−0,31)
@@ -235,24 +235,25 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Escala:** Horas, partida aguda
 
-**Enunciado:** Chico de 17 años. Lleva unos días con mucha sed y vómitos y llega a urgencias respirando rápido. Le ponen insulina por la vena y, cuando la glucosa baja, suero con glucosa (pestaña «Tratamientos»). Han pasado unas horas.
+**Enunciado:** Chico de 17 años. Lleva unos días con mucha sed y vómitos y llega a urgencias respirando rápido. Le ponen insulina rápida por la vena y, cuando la glucosa baja, suero con glucosa (pestaña «Tratamientos»). Han pasado unas horas.
 
 **Pistas:**
 
-1. Compara las cetonas y la glucosa con las de la partida (al llegar).
+1. Cambia a «Días»: así llegó. Vuelve a «Horas» y compara las cetonas y la glucosa.
 2. Mira el péptido C: ¿se ha curado el páncreas?
 
 **Lo que lo delataba:**
 
-- Al llegar: glucosa muy alta, cetonas muy altas y bicarbonato bajo, una cetoacidosis.
-- En horas la insulina frena la grasa: bajan las cetonas y la glucosa, y vuelve el bicarbonato; la glucosa por la vena evita que la glucosa caiga demasiado.
-- El potasio, que estaba alto, baja: la insulina lo mete en las células. En la cetoacidosis falta potasio en el cuerpo aunque el análisis salga normal: se vigila y se repone.
+- Al llegar: glucosa muy alta, cetonas muy altas y bicarbonato muy bajo: una cetoacidosis.
+- En horas la insulina frena la grasa: bajan las cetonas y la glucosa, y vuelve el bicarbonato. En el simulador lo hacen a la vez; en el paciente las cetonas tardan más, y por eso la insulina sigue con la glucosa ya normal y se añade glucosa por la vena para que no caiga.
+- El potasio baja: la insulina lo mete en las células. Al llegar salía en la parte alta, pero en la cetoacidosis falta potasio en el cuerpo aunque el primer análisis sea normal: se vigila y se repone.
 - El péptido C sigue muy bajo: la insulina viene de fuera; el páncreas no ha cambiado.
 
 **Claves (se marcan al corregir):** Péptido C ↓↓ (−0,90) · Cuerpos cetónicos (β-hidroxibutirato) = (0,00) · Lipólisis (ácidos grasos libres) ↓ (−0,31) · Glucemia = (0,03)
 
 **Fuentes:**
 
+- PMID [21255074](https://pubmed.ncbi.nlm.nih.gov/21255074/): «When the blood glucose falls below 14 mmol/l, 10% glucose should be added to allow the fixed-rate insulin to be continued.»
 - PMID [2509198](https://pubmed.ncbi.nlm.nih.gov/2509198/): «Failure to recognize the magnitude of total-body potassium depletion and to begin replacement despite an initially normal serum potassium level may lead to fatal cardiac arrhythmia.»
 - PMID [33706189](https://pubmed.ncbi.nlm.nih.gov/33706189/): «Diabetic ketoacidosis (DKA) treatment guidelines recommend to initiate potassium-replacement when serum potassium (SK) drops within normal range, and to withhold insulin if SK is below normal.»
 
@@ -262,7 +263,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 **Escala:** Estado estable
 
-**Enunciado:** Chica de 16 años con diabetes tipo 1 y su insulina de cada día (pestaña «Tratamientos»). Viene a su sesión de ejercicio (pestaña «Ejercicio»). Dice que hoy no se encuentra muy allá, pero que se ha puesto su insulina de siempre.
+**Enunciado:** Chica de 16 años con diabetes tipo 1 y su insulina de cada día (pestaña «Tratamientos»). Viene a su sesión de ejercicio (pestaña «Ejercicio»). Dice que hoy no se encuentra bien, pero que se ha puesto su insulina de siempre.
 
 **Pistas:**
 
@@ -272,7 +273,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 **Lo que lo delataba:**
 
 - Glucosa alta con cetonas: con esto no se empieza la sesión.
-- Adrenalina y cortisol altos: está enferma (una infección); con la insulina de siempre, ahora le falta.
+- Adrenalina muy alta y cortisol alto: está enferma (una infección); con la insulina de siempre, ahora le falta.
 - Es un día de enfermedad: la insulina no se baja aunque coma poco; se miden las cetonas y se ajusta con su equipo.
 - Con cetonas, el ejercicio puede subir más la glucosa y las cetonas.
 - La HbA1c sale alta porque el simulador, en estado estable, trata la infección como si durara meses. En un día de enfermedad no cambia.
@@ -298,6 +299,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 - Péptido C muy alto: la insulina es suya, forzada por la sulfonilurea, que sigue actuando aunque el músculo gaste más.
 - Creatinina alta: el riñón filtra poco y la sulfonilurea y la insulina duran más.
 - Con una sulfonilurea se mide la glucosa antes de empezar; ya empezaba por debajo de lo recomendado.
+- La glucosa de reposo y la HbA1c salen normales, tirando a bajas: con el riñón así, la misma pastilla baja la glucosa más de la cuenta, también fuera de la sesión.
 
 **Claves (se marcan al corregir):** Glucemia ↓ (−0,22) · Péptido C ↑↑ (0,71) · Creatinina plasmática ↑ (0,43) · Captación de glucosa por el músculo (GLUT4) ↑↑ (0,68)
 
@@ -322,6 +324,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 - Insulina muy alta con el péptido C muy bajo: insulina inyectada; su páncreas no fabrica (tipo 1).
 - El músculo capta mucha más glucosa con el ejercicio, y la insulina inyectada no baja como la propia: con el bolo entero, la glucosa cae y sigue baja al terminar.
+- Ya antes de empezar iba justa: una hora después de comer con el bolo entero, la glucosa estaba por debajo de lo recomendado para entrenar con insulina (mira «Antes»).
 - Con la mitad del bolo no habría bajado.
 - La glucosa puede volver a bajar horas después: que mida antes de dormir.
 
@@ -335,7 +338,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 
 - Los mandos de las causas, su valor y la pastilla de frecuencia: el panel de causas pasa a «Respuesta» y sus placas se eligen.
 - Se puede cambiar la escala y la partida (T3) y el momento de la sesión: si no son las del reto, una línea lo dice y un botón vuelve a ellas.
-- En el dibujo, el déficit de insulina (las células β salen en contorno, ni vivas ni perdidas, y el rótulo no dice cuántas quedan), la resistencia (sin candados ni «resiste») y el ayuno (el intestino sin «en ayuno»). La comida se ve. La leyenda lo dice: «En un reto el dibujo no enseña las causas.» Lo que sale de los valores (llaves, caudales, glucógeno, riñón y suprarrenal) se queda.
+- En el dibujo, el déficit de insulina (las células β salen en contorno, ni vivas ni perdidas, y el rótulo no dice cuántas quedan), la resistencia (sin candados ni «resiste») y el ayuno (el intestino sin «en ayuno»). La comida se ve. La leyenda lo dice: «Reto sin corregir: el dibujo no enseña el déficit de insulina, la resistencia ni el ayuno.» Lo que sale de los valores (llaves, caudales, glucógeno, riñón y suprarrenal) se queda.
 - El selector de casos, «Compartir», la «Combinación hipotética», los avisos de interacción y las notas entre causas (nombrarían la causa).
 - En las fichas, el valor de todas las causas (activas o no, para que no se adivinen por eliminación), su peso en «La mueven» y «Mueve a», y su nombre en «En este caso» («una causa oculta»).
 - Al corregir aparece todo, y las claves se marcan en violeta en la analítica, los mecanismos y la leyenda del dial.

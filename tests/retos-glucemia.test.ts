@@ -90,14 +90,25 @@ describe('retos de la glucemia (G8b)', () => {
     }
   });
 
-  it('T2: el tipo de diabetes dicho va en la solución (tipo 1: déficit; tipo 2: resistencia y déficit), y la regla sale en el panel', () => {
+  it('T2: el tipo de diabetes dicho va en la solución (tipo 1: déficit; tipo 2: resistencia y déficit); Y1: la regla sale solo en esos retos, con el texto de su tipo', () => {
     for (const r of retos) {
       const respuesta = causasDeReto(r);
       if (/tipo 1/.test(r.enunciado)) expect(respuesta, `reto ${r.id}`).toContain('deficitInsulina');
       if (/tipo 2/.test(r.enunciado)) expect(respuesta, `reto ${r.id}`).toEqual(expect.arrayContaining(['resistenciaInsulina', 'deficitInsulina']));
     }
     expect(retos.filter((r) => /tipo [12]/.test(r.enunciado)).map((r) => r.id)).toEqual([7, 8, 11, 12]);
-    expect(tema.vista.textos.reglaReto).toMatch(/tipo 1, déficit de insulina; tipo 2, resistencia y déficit/);
+    const regla = tema.vista.textos.reglaReto!;
+    expect(retos.filter((r) => regla(r.enunciado)).map((r) => r.id)).toEqual([7, 8, 11, 12]);
+    for (const id of [7, 8, 12]) expect(regla(reto(id).enunciado), `reto ${id}`).toBe('El enunciado dice «diabetes tipo 2»: marca también sus dos causas, resistencia a la insulina y déficit de insulina.');
+    expect(regla(reto(11).enunciado)).toBe('El enunciado dice «diabetes tipo 1»: marca también su causa, déficit de insulina.');
+    // Los nombres de las causas, como en las placas de «Respuesta».
+    const nombre = (id: string) => modelo.nodos.find((n) => n.id === id)!.nombre.toLowerCase().replace(/ \(.*\)$/, '');
+    for (const id of ['resistenciaInsulina', 'deficitInsulina']) expect(regla(reto(8).enunciado)).toContain(nombre(id));
+  });
+
+  it('Y4: las pistas de los retos con corticoides o estrés nombran el medidor «cortisol», no la actividad glucocorticoide', () => {
+    for (const id of [4, 5, 7, 11]) expect(reto(id).pistas.join(' '), `reto ${id}`).toMatch(/la adrenalina y el cortisol/);
+    for (const r of retos) for (const p of r.pistas) expect(p, `reto ${r.id}`).not.toMatch(/actividad glucocorticoide/);
   });
 
   it('la comida dicha va en la solución (el 13); la que falta no (el 9: marcarla da «A medias», P4)', () => {
@@ -135,7 +146,7 @@ describe('retos de la glucemia (G8b)', () => {
 
   it('T5: los datos que no salen del modelo ni de las fichas llevan su frase (`fuentes`)', () => {
     expect(Object.fromEntries(retos.filter((r) => r.fuentes).map((r) => [r.id, r.fuentes!.map((f) => f.pmid)]))).toEqual({
-      4: ['41621661'], 5: ['19465235', '40252625'], 8: ['33244632', '42352947'], 9: ['12766131'], 10: ['2509198', '33706189'], 12: ['25722307'], 13: ['31161377'],
+      4: ['41621661'], 5: ['19465235', '40252625'], 8: ['33244632', '42352947'], 9: ['12766131'], 10: ['21255074', '2509198', '33706189'], 12: ['25722307'], 13: ['31161377'],
     });
   });
 
@@ -230,12 +241,32 @@ describe('retos de la glucemia (G8b)', () => {
       // La adrenalina que sube (el texto), con margen.
       expect(valores.simpatico).toBeGreaterThan(0.15 + 0.03);
     });
-    it('10 (T11): bajan las cetonas y la glucosa desde la partida, y el potasio pasa de alto a bajo-normal', () => {
-      const { valores, base } = deReto(reto(10));
+    it('10 (T11 e Y10): bajan las cetonas y la glucosa desde la partida, y el potasio baja al menos 0,3 (el texto dice «baja», no «está bajo»)', () => {
+      const { valores, base, entradas } = deReto(reto(10));
       expect(flecha(base!.cetonas)).toBe('↑↑');
       expect(flecha(base!.glucemia)).toBe('↑↑');
+      // «Bicarbonato muy bajo» al llegar (Y10).
+      expect(flecha(base!.bicarbonato)).toBe('↓↓');
       expect(flecha(base!.potasio)).toBe('↑');
-      expect(valores.potasio).toBeLessThan(0);
+      expect(base!.potasio - valores.potasio).toBeGreaterThanOrEqual(0.3);
+      // Y10: la pista manda a «Días», donde las mismas ruedas dan el paciente al llegar.
+      const dias = simular(modelo, entradas, 'dias').valores;
+      expect(flecha(dias.cetonas)).toBe('↑↑');
+      expect(flecha(dias.glucemia)).toBe('↑↑');
+      expect(flecha(dias.bicarbonato)).toBe('↓↓');
+    });
+    it('6 (Y6): sin sed, sin más orina y sin glucosa en la orina (el enunciado ya no los cuenta)', () => {
+      const v = deReto(reto(6)).valores;
+      for (const id of ['sed', 'diuresis', 'glucosuria']) expect(flecha(v[id]), id).toBe('=');
+    });
+    it('8 (Y8): sin el iSGLT2 la glucosa sale al menos 0,1 más alta y sin cetoacidosis', () => {
+      const { entradas, valores } = deReto(reto(8));
+      const sin = simular(modelo, { ...entradas, isglt2: 0 }, 'dias').valores;
+      expect(sin.glucemia - valores.glucemia).toBeGreaterThanOrEqual(0.1);
+      expect(mapaGlucosaCetonas({ glucemia: sin.glucemia, cetonas: sin.cetonas, bicarbonato: sin.bicarbonato }).cetoacidosis).toBe(false);
+    });
+    it('12 (Y12): la HbA1c de reposo sale «=»', () => {
+      expect(flecha(deReto(reto(12)).reposo.hba1c)).toBe('=');
     });
     it('11: «Durante» la glucosa no baja (sube) y el aviso sigue; sin la infección no hay aviso', () => {
       const e = deReto(reto(11)).entradas;
@@ -260,6 +291,10 @@ describe('retos de la glucemia (G8b)', () => {
       const antes = situacion(e, 'estable', 'antes').valores.glucemia;
       expect(antes).toBeGreaterThan(-0.15 + 0.03);
       expect(antes).toBeLessThan(0);
+      // Y13: en «Antes», por debajo de lo recomendado para empezar, con la nota de precaución.
+      const s = situacion(e, 'estable', 'antes');
+      expect(s.antes.glucemia).toBeLessThan(0.15);
+      expect(notaPrecaucionSesion(reglas, e, 'antes', s.antes, s.reposo)).toBeTruthy();
     });
     it('los retos 9 y 13 ya no comparten las cuatro claves (T4)', () => {
       expect(reto(9).claves).not.toEqual(reto(13).claves);

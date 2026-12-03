@@ -4785,6 +4785,13 @@ button.analito .chip-fuera {
   font-size: 14px;
   color: var(--texto-2);
 }
+/* Fase G8d (D1): la aclaración del rango, en un párrafo propio bajo la cifra. */
+.ficha-orientativo-aclaracion {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--texto-2);
+}
 .nota-valores {
   line-height: 1.4;
 }

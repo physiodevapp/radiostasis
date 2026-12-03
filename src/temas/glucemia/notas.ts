@@ -9,7 +9,9 @@ import type { Escala, Interaccion } from '../../motor/tipos';
  * frases nuevas de la 3 (T17), el texto de la 2 (T18) y «el corticoide» en la
  * 4 (T5); y las siete interacciones, con el texto y las frases nuevas de la I1
  * (T20), la frase de más de la I4 (T23) y la condición de la I7 (T26).
- * Textos provisionales hasta la revisión de Fable 5.2 de la G8c.
+ * Textos revisados por Fable 5.2 en la G8c (docs/glucemia/revision-g8c-fable.md,
+ * Z7–Z10), aprobada por Edu el 3 dic 2026 con las opciones principales y
+ * aplicada en la G8d.
  *
  * T16: dónde actúa cada rueda (comprobado en el modelo): el ayuno, los
  * corticoides y las cetonas del estrés agudo, desde «Días» (en «Minutos», nada);
@@ -27,7 +29,7 @@ const DIABETES = ['resistenciaInsulina', 'deficitInsulina'];
 export const notas: Interaccion[] = [
   {
     id: 'dos-defectos', nivel: 'nota', titulo: 'Dos defectos',
-    texto: 'La resistencia sola la compensa la célula β con más insulina. Si además falta célula β, ya no puede: la glucosa sube más que con cada una. Es la diabetes tipo 2.',
+    texto: 'La resistencia sola la compensa la célula β con más insulina. Si además falta célula β, ya no puede: la glucosa sube más que con cada defecto por separado. Es la diabetes tipo 2.',
     todas: ['resistenciaInsulina', 'deficitInsulina'],
     frases: [{ pmid: '32872570', frase: 'is caused by a combination of two primary factors: defective insulin secretion by pancreatic β-cells and the inability of insulin-sensitive tissues to respond appropriately to insulin.' }],
   },
@@ -41,7 +43,7 @@ export const notas: Interaccion[] = [
   {
     // T17: dos revisiones en lugar del caso clínico del borrador.
     id: 'ayuno-deficit', nivel: 'nota', titulo: 'Sin comer y con poca insulina',
-    texto: 'Sin comer, la insulina baja y la grasa se suelta; si además hay poca insulina, las cetonas suben mucho aunque la glucosa no sea muy alta.',
+    texto: 'Sin comer, la insulina baja y la grasa se suelta. Si además falta célula β, las cetonas pueden subir hasta acidificar la sangre aunque la glucosa no sea muy alta.',
     todas: ['ayuno', 'deficitInsulina'], escalas: SIN_MINUTOS,
     frases: [
       { pmid: '33995841', frase: 'The pathophysiology of euglycemic DKA involves a relative or absolute carbohydrate deficit, milder degree of insulin deficiency or resistance and increased glucagon/insulin ratio.' },
@@ -51,7 +53,7 @@ export const notas: Interaccion[] = [
   {
     // T5: «el corticoide», no «el cortisol» (con corticoides de fuera el cortisol propio baja).
     id: 'corticoides-diabetes', nivel: 'nota', titulo: 'Corticoides sobre una diabetes',
-    texto: 'El corticoide aumenta la resistencia y el hígado fabrica más glucosa. Con resistencia o poca célula β de antes, la glucosa sube mucho más; sobre todo por la tarde y después de comer.',
+    texto: 'El corticoide aumenta la resistencia y el hígado fabrica más glucosa. Con resistencia o poca célula β de antes, la glucosa sube mucho más. Si se toma por la mañana, sobre todo por la tarde y después de comer.',
     todas: ['corticoides'], alguna: DIABETES, escalas: SIN_MINUTOS,
     frases: [
       { pmid: '41621661', frase: 'Key mechanisms include enhanced insulin resistance, increased hepatic gluconeogenesis, and β-cell dysfunction.' },
@@ -61,7 +63,7 @@ export const notas: Interaccion[] = [
   },
   {
     id: 'rinon-peptido', nivel: 'nota', titulo: 'El riñón y el péptido C',
-    texto: 'El riñón elimina el péptido C y parte de la insulina. Con la filtración baja, el péptido C sale más alto sin que el páncreas fabrique más: no se lee igual.',
+    texto: 'El riñón elimina el péptido C y parte de la insulina. Con la filtración baja, el péptido C sale más alto sin que el páncreas fabrique más: hay que leerlo sabiendo cómo filtra el riñón.',
     todas: ['caidaFiltracion'], alguna: DIABETES, escalas: CON_RINON,
     frases: [
       { pmid: '477046', frase: 'We have demonstrated persistently elevated serum C-peptide concentrations in patients with chronic renal failure on chronic hemodialysis.' },
@@ -105,7 +107,7 @@ export const interacciones: Interaccion[] = [
   {
     // T23: con la frase de 38835925.
     id: 'glp1-hipoglucemiantes', nivel: 'precaucion', titulo: 'GLP-1 con sulfonilurea o insulina',
-    texto: 'El GLP-1 solo no da hipoglucemia, pero suma a las que sí la dan: a menudo hay que bajar su dosis.',
+    texto: 'El GLP-1 solo no da hipoglucemia, pero suma a las que sí la dan: a menudo hay que bajar la dosis de la sulfonilurea o de la insulina.',
     todas: ['glp1'], alguna: ['sulfonilurea', 'insulinaBasal', 'insulinaRapida'],
     frases: [
       { pmid: '26177483', frase: 'One benefit of GLP-1 receptor agonists is that they do not cause hypoglycemia when combined with metformin or thiazolidinediones, but the dose of concomitant sulphonylurea or insulin may have to be decreased to reduce the risk of hypoglycemic episodes.' },
@@ -115,7 +117,7 @@ export const interacciones: Interaccion[] = [
   {
     // T24: como está; el glucagón solo actúa en «Horas».
     id: 'glucagon-ayuno', nivel: 'precaucion', titulo: 'Glucagón sin reserva',
-    texto: 'El glucagón sube la glucosa vaciando el glucógeno del hígado. Tras días sin comer o con pocos hidratos casi no queda: funciona peor; hace falta glucosa.',
+    texto: 'El glucagón sube la glucosa vaciando el glucógeno del hígado. Tras días sin comer o con pocos hidratos casi no queda y el glucagón apenas la sube: hace falta glucosa.',
     todas: ['glucagonRescate', 'ayuno'], escalas: ['horas'],
     frases: [
       { pmid: '27797928', frase: 'The LCD reduces the treatment effect of glucagon on mild hypoglycemia.' },

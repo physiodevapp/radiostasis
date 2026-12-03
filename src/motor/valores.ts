@@ -9,8 +9,19 @@ export interface ValorOrientativo {
   unidad: string;
   /** Rango normal del adulto, corto, para la celda («135–145»). */
   normal: string;
-  /** Aclaración del rango para la ficha («según lo que se beba», «depende del laboratorio»). */
+  /**
+   * Aclaración del rango para la ficha («según lo que se beba», «depende del
+   * laboratorio»). Desde la G8d (D1 de docs/glucemia/revision-g8c-fable.md), en
+   * la ficha va en un párrafo propio, con mayúscula inicial y punto final, y en
+   * el `title` de la celda, tras un punto (en los cuatro temas).
+   */
   aclaracion?: string;
+  /**
+   * Fase G8d (Z1 de docs/glucemia/revision-g8c-fable.md): aclaración fuera del
+   * estado estable (las demás escalas y la sesión), si es otra. Sin el campo,
+   * `aclaracion` en todas.
+   */
+  aclaracionMomento?: string;
   /** Valores en v = −1, −0,5, 0, +0,5 y +1. */
   anclas: [number, number, number, number, number];
   /**
@@ -186,4 +197,17 @@ export function traducirConPartida(v: number, base: number, def: ValorOrientativ
   const d = Math.round(((a.valor ?? 0) - (de.valor ?? 0)) / def.paso) * def.paso;
   const diferencia = d === 0 ? 'sin cambios' : `${d > 0 ? 'sube' : 'baja'} ≈ ${formatear(Math.abs(d), def.paso)}`;
   return { texto: `${sinUnidad(de.texto)} → ${a.texto}`, diferencia };
+}
+
+/**
+ * Fase G8d (D1 de docs/glucemia/revision-g8c-fable.md): una aclaración como
+ * frase suelta, con mayúscula inicial y punto final («depende del laboratorio»
+ * → «Depende del laboratorio.»; una letra griega inicial no cambia). Sin texto, nada.
+ */
+export function comoFrase(t: string | undefined): string | undefined {
+  const s = t?.trim();
+  if (!s) return undefined;
+  // Solo una letra latina pasa a mayúscula: «β-hidroxibutirato» se queda como está.
+  const f = /^[a-záéíóúüñ]/.test(s) ? s.charAt(0).toLocaleUpperCase('es') + s.slice(1) : s;
+  return /[.!?…]$/.test(f) ? f : `${f}.`;
 }

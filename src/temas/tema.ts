@@ -148,9 +148,11 @@ export interface TextosTema {
   /**
    * Fase G8b (T2 de docs/glucemia/revision-g8-fable.md): regla de la respuesta
    * que sale en el panel de un reto sin corregir (el tipo de diabetes dicho en
-   * el enunciado va en la solución). Sin ella, nada.
+   * el enunciado va en la solución). Desde la G8d (Y1 de
+   * docs/glucemia/revision-g8c-fable.md), una función del enunciado: sin texto
+   * (`undefined`), la regla no sale. Sin ella, nada.
    */
-  reglaReto?: string;
+  reglaReto?: (enunciado: string) => string | undefined;
   /** Título (oculto) de la tarjeta del indicador principal. */
   tituloIndicador: string;
   /** Rótulo de las salidas junto al indicador. */

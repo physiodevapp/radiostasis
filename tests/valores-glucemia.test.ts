@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { articulos } from '../src/fisiologia/bibliografia';
 import { flecha, simular } from '../src/motor/motor';
-import { cifraDe, textoSegunda, traducir, traducirConPartida } from '../src/motor/valores';
+import { cifraDe, comoFrase, textoSegunda, traducir, traducirConPartida } from '../src/motor/valores';
 import { glucemia as modelo, panelAnalitica } from '../src/temas/glucemia';
 import { mapaGlucosaCetonas } from '../src/temas/glucemia/mapa';
 import { temaGlucemia as tema } from '../src/temas/glucemia/tema';
@@ -107,9 +107,34 @@ describe('valores orientativos de la glucemia (G8b)', () => {
 
   it('U15 y U2: la nota fija dice que la glucemia de estado estable es la habitual y la de las otras escalas, la del momento', () => {
     expect(notaValores).toContain('no para decidir sobre un paciente');
-    expect(notaValores).toContain('En estado estable, la glucemia es la habitual del paciente; en «Minutos», «Horas» y la sesión, la del momento.');
+    // Z2 de la G8c: «Días» va con el momento.
+    expect(notaValores).toContain('En estado estable, la glucemia es la habitual del paciente; en las demás escalas y en la sesión, la de ese momento.');
     // U2: en estado estable no se cita «126 en ayunas» como corte; la diabetes, con la HbA1c.
-    expect(V.glucemia.aclaracion).toMatch(/diabetes es una HbA1c de 6,5 % o más/);
+    expect(V.glucemia.aclaracion).toMatch(/HbA1c de 6,5 %, el corte de la diabetes/);
+    expect(V.glucemia.aclaracion).not.toMatch(/126/);
+  });
+
+  it('Z1 y D1 de la G8c: dos aclaraciones de la glucemia, la de estado estable y la del momento, sin paréntesis ni la intolerancia', () => {
+    expect(V.glucemia.aclaracion).toBe('La glucosa habitual del paciente, la que resume la HbA1c. En el sano, unos 90–100 de media. Una media de unos 140 corresponde a una HbA1c de 6,5 %, el corte de la diabetes.');
+    expect(V.glucemia.aclaracionMomento).toBe('La glucosa de ese momento. En el sano va de 70 a 130 a lo largo del día. En ayunas, diabetes desde 126; dos horas tras una sobrecarga de glucosa, desde 200. Hipoglucemia por debajo de 70; importante por debajo de 54. Tras una comida el simulador exagera el pico.');
+    for (const t of [V.glucemia.aclaracion!, V.glucemia.aclaracionMomento!]) expect(t).not.toMatch(/[()]/);
+    expect(V.glucemia.aclaracionMomento).not.toMatch(/HbA1c|199/);
+    // Solo la glucemia tiene una segunda aclaración.
+    expect(Object.entries(V).filter(([, d]) => d.aclaracionMomento).map(([id]) => id)).toEqual(['glucemia']);
+    expect(comoFrase('depende del laboratorio')).toBe('Depende del laboratorio.');
+    expect(comoFrase(V.glucemia.aclaracion)).toBe(V.glucemia.aclaracion);
+    expect(comoFrase('la deja en «positiva»')).toBe('La deja en «positiva».');
+    expect(comoFrase(undefined)).toBeUndefined();
+    expect(comoFrase(V.cetonas.aclaracion)).toMatch(/^β-hidroxibutirato en sangre\..*cetoacidosis\.$/);
+  });
+
+  it('Z3, Z4 y Z5 de la G8c: péptido C para quien ya tiene diabetes, la tira «positiva» desde unos 250 y cuándo dice el mapa «cetoacidosis»', () => {
+    expect(V.peptidoC.aclaracion).toContain('Sirve para clasificar a quien ya tiene diabetes');
+    expect(V.peptidoC.aclaracion).toContain('Sin diabetes, 0,6 es lo normal');
+    expect(fuentesValores.some((f) => f.pmid === '23413806')).toBe(true);
+    expect(fuentesValores.some((f) => f.pmid === '33651569')).toBe(false);
+    expect(V.glucosuria.aclaracion).toContain('el simulador no la marca «positiva» hasta unos 250');
+    expect(V.bicarbonato.aclaracion).toContain('con las cetonas desde 3,0 mmol/L y el bicarbonato ya en «↓» (unos 21 mEq/L)');
   });
 });
 

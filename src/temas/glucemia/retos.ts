@@ -7,7 +7,10 @@ import type { Reto } from '../../motor/tipos';
  * retos (T4), con los retoques T5–T14: el reto 8 con déficit 0,55 y ayuno 0,5
  * (T9: el bicarbonato llega a ≈ 18), el 9 con la rápida en 0,5 (T10: la glucosa
  * en «↓↓») y el 13 con comida 0,6 y bolo 0,4 y la captación del músculo como
- * clave (T14). Textos provisionales hasta la revisión de Fable 5.2 de la G8c.
+ * clave (T14). Textos revisados por Fable 5.2 en la G8c
+ * (docs/glucemia/revision-g8c-fable.md, Y1–Y15), aprobada por Edu el 3 dic 2026
+ * con las opciones principales y aplicada en la G8d: el reto 2 con la resistencia
+ * en 0,9 (Y3: ≈ 135 mg/dL, en prediabetes; mismas flechas).
  *
  * Cada reto lleva su escala, su partida y su momento de la sesión (sin ellos,
  * estado estable, la partida del tema —la crónica— y «Antes»): las claves son
@@ -17,8 +20,8 @@ import type { Reto } from '../../motor/tipos';
  * Reglas de redacción:
  * - T2 (P2): si el enunciado nombra el tipo de diabetes, sus ruedas van en la
  *   solución (tipo 1: déficit de insulina; tipo 2: resistencia y déficit); la
- *   regla sale escrita en el panel del reto (`vista.textos.reto.regla`). Si no
- *   lo nombra, es lo que hay que encontrar (con el péptido C);
+ *   regla sale escrita en el panel solo en esos retos, con el texto de su tipo
+ *   (`vista.textos.reglaReto`, Y1). Si no lo nombra, es lo que hay que encontrar (con el péptido C);
  * - si el enunciado dice que ha comido, la comida va en la solución (el 13); si
  *   solo lo insinúa («empezó una dieta», el 8), es lo que hay que encontrar;
  * - si el enunciado dice que toma un tratamiento, está en la pestaña
@@ -49,13 +52,14 @@ export const retos: Reto[] = [
       'Sin insulina la grasa se suelta y el hígado hace cetonas: cetonas muy altas y bicarbonato muy bajo, la sangre se acidifica. Es una cetoacidosis.',
       'Glucosa muy alta, con glucosa en la orina y mucha orina: de ahí la sed.',
       // T6
-      'En «Días» el simulador no enseña la HbA1c. En una paciente así, con semanas de síntomas, ya saldría alta.',
+      'La HbA1c tarda semanas en moverse y en «Días» el simulador no la enseña. Esta paciente lleva semanas con la glucosa alta: la suya ya habría subido.',
     ],
     claves: { peptidoC: '↓↓', cetonas: '↑↑', bicarbonato: '↓↓', glucemia: '↑↑' },
   },
   {
-    id: 2, nivel: 'una', causas: { resistenciaInsulina: 1 },
-    // T7: «sin llegar a diabetes» (en el simulador la glucemia es la media del día; la HbA1c, ≈ 6,4 %).
+    id: 2, nivel: 'una', causas: { resistenciaInsulina: 0.9 },
+    // T7: «sin llegar a diabetes» (en el simulador la glucemia es la media del día). Y3: la
+    // resistencia en 0,9 (≈ 135 mg/dL y HbA1c ≈ 6,3 %; con 1, ≈ 140, la media de la diabetes).
     enunciado: 'Varón de 45 años, con tripa y sin síntomas. En un análisis de la empresa la glucosa y la HbA1c salen algo altas, sin llegar a diabetes. Su padre tiene diabetes.',
     pistas: [
       'Mira la insulina y el péptido C: ¿fabrica poca o mucha?',
@@ -64,7 +68,7 @@ export const retos: Reto[] = [
     delata: [
       'Insulina y péptido C altos: el páncreas fabrica más de lo normal.',
       'Aun así la glucosa sube algo y el músculo capta menos: los tejidos responden mal a la insulina (resistencia).',
-      'Sin cetonas: la insulina alta frena la grasa.',
+      'Sin cetonas: hay insulina de sobra para que la grasa no se suelte (lipólisis «=») y el hígado no haga cetonas.',
       'La célula β compensa; cuando ya no puede, aparece la diabetes tipo 2.',
     ],
     claves: { insulina: '↑', peptidoC: '↑', glucemia: '↑', cetonas: '=' },
@@ -89,22 +93,22 @@ export const retos: Reto[] = [
     id: 4, nivel: 'una', causas: { corticoides: 1 },
     enunciado: 'Mujer de 48 años con asma grave. En los últimos meses ha ganado peso, sobre todo en la cara y en la tripa, y le salen moratones con facilidad. La glucosa sale algo alta.',
     pistas: [
-      'Mira la adrenalina y la actividad glucocorticoide.',
+      'Mira la adrenalina y el cortisol.',
       'Mira el glucógeno del hígado: ¿se vacía o se llena?',
     ],
     delata: [
       // T5 y T8: el nombre del nodo, no «cortisol muy alto».
-      'Actividad glucocorticoide muy alta con la adrenalina normal: no es un estrés agudo; el corticoide viene de fuera (por boca, para el asma).',
+      'Actividad glucocorticoide muy alta (el medidor «Cortisol», que cuenta también el corticoide que se toma) con la adrenalina normal: no es un estrés agudo; el corticoide viene de fuera (por boca, para el asma).',
       'El glucógeno sube: el corticoide llena el hígado y frena la captación del músculo.',
       'La insulina sube algo y compensa a medias: glucosa algo alta.',
-      'Los corticoides suben sobre todo la glucosa de la tarde y la de después de comer.',
+      'Tomado por la mañana, el corticoide sube sobre todo la glucosa de la tarde y la de después de comer.',
     ],
     claves: { glucocorticoide: '↑↑', glucogeno: '↑', simpatico: '=', glucemia: '↑' },
     fuentes: [{ pmid: '41621661', frase: 'Afternoon and postprandial hyperglycemia are typical due to the pharmacodynamics of once-daily morning glucocorticoids.' }],
   },
   {
     id: 5, nivel: 'una', causas: { estresAgudo: 1 }, escala: 'minutos',
-    enunciado: 'Varón de 40 años, sano. Le traen a urgencias tras un accidente de moto, con dolor y muy nervioso. La glucosa está alta. Nunca le han dicho que tenga diabetes.',
+    enunciado: 'Varón de 40 años, sano. Le traen a urgencias tras un accidente de moto, con dolor y muy nervioso. La glucosa está algo alta. Nunca le han dicho que tenga diabetes.',
     pistas: [
       'Mira la adrenalina y el cortisol.',
       'Mira el hígado: ¿de dónde sale tanta glucosa sin haber comido?',
@@ -113,7 +117,7 @@ export const retos: Reto[] = [
       'Adrenalina muy alta con el cortisol todavía normal: es cosa de minutos.',
       'El hígado suelta su glucógeno: la glucosa sube sin comer.',
       // T8 (P12): las dos frases de `fuentes`.
-      'Una glucosa alta por el estrés no es una diabetes: se repite pasado el cuadro. La HbA1c, que en «Minutos» no se mueve, descubre la diabetes que no se conocía.',
+      'Una glucosa alta por el estrés no es una diabetes: el análisis se repite cuando pase el cuadro. La HbA1c, que un estrés de horas no mueve, sirve para descubrir una diabetes que no se conocía.',
     ],
     claves: { simpatico: '↑↑', glucogenolisis: '↑', glucemia: '↑', glucocorticoide: '=' },
     fuentes: [
@@ -124,14 +128,14 @@ export const retos: Reto[] = [
   // ── Más de una causa ──
   {
     id: 6, nivel: 'dos', causas: T2,
-    enunciado: 'Varón de 58 años con sobrepeso. Desde hace meses tiene más sed y se levanta por la noche a orinar. En el análisis la HbA1c está alta.',
+    enunciado: 'Varón de 58 años con sobrepeso. No nota nada especial; si acaso, algo más de cansancio. En un análisis de rutina la HbA1c sale alta, ya en rango de diabetes.',
     pistas: [
       'Mira el péptido C: ¿fabrica más insulina, como haría si solo hubiera resistencia?',
       '¿Hay cetonas?',
     ],
     delata: [
       'Glucosa y HbA1c altas: diabetes.',
-      'Péptido C normal: el páncreas fabrica lo de siempre, pero con resistencia haría falta mucho más; la insulina no basta.',
+      'Péptido C normal: el páncreas fabrica lo de siempre, pero con resistencia haría falta mucho más (en el reto 2 sube); la insulina no basta.',
       'Sin cetonas: con algo de insulina la grasa no se suelta.',
       'Son dos defectos a la vez: los tejidos responden mal a la insulina y la célula β ya no da para compensar. Es la diabetes tipo 2.',
     ],
@@ -141,14 +145,14 @@ export const retos: Reto[] = [
     id: 7, nivel: 'dos', causas: { ...T2, corticoides: 1 }, escala: 'dias',
     enunciado: 'Mujer de 70 años con diabetes tipo 2 que lleva con dieta. Por una artritis le han empezado hace unos días un tratamiento para la inflamación. Ahora tiene mucha sed y orina mucho.',
     pistas: [
-      'Mira la adrenalina y la actividad glucocorticoide.',
+      'Mira la adrenalina y el cortisol.',
       '¿Cuánto sube la glucosa? Mira la glucosa en la orina.',
     ],
     delata: [
       // T5
-      'Actividad glucocorticoide muy alta con la adrenalina normal: un corticoide, no una infección.',
+      'Actividad glucocorticoide muy alta (el medidor «Cortisol») con la adrenalina normal: un corticoide, no una infección.',
       'La glucosa sube mucho y pasa a la orina: el corticoide suma su resistencia a la de la tipo 2, y el páncreas no da para tanto.',
-      'La insulina sube algo, pero no basta.',
+      'La insulina y el péptido C suben algo: el páncreas aún responde, pero no basta.',
       'La HbA1c no se ve en «Días»: tarda semanas.',
     ],
     claves: { glucocorticoide: '↑↑', glucemia: '↑↑', glucosuria: '↑', peptidoC: '↑' },
@@ -163,10 +167,10 @@ export const retos: Reto[] = [
       'Mira el glucógeno del hígado y la glucosa de la orina.',
     ],
     delata: [
-      'Cetonas altas y bicarbonato bajo con la glucosa poco alta: cetoacidosis sin la glucosa muy alta.',
+      'Cetonas altas y bicarbonato bajo con la glucosa poco alta: es una cetoacidosis, aunque la glucosa no lo parezca.',
       'Glucógeno muy bajo: come muy poco, o casi sin hidratos.',
-      'Péptido C muy bajo: después de veinte años le queda poca célula β, y sin comer fabrica aún menos insulina. Por eso una tipo 2 puede hacer cetonas.',
-      'El iSGLT2 saca glucosa por la orina: la glucosa no avisa y el hígado sigue haciendo cetonas.',
+      'Péptido C muy bajo: después de veinte años le queda poca célula β, y sin comer fabrica aún menos insulina. Por eso esta paciente, con una tipo 2, puede hacer cetonas.',
+      'El iSGLT2 saca glucosa por la orina. Sin él la glucosa estaría bastante más alta y avisaría; con él parece poca cosa, y las cetonas suben más.',
       'Con náuseas o cansancio y un iSGLT2, se miden las cetonas aunque la glucosa sea normal; si no come o está enferma, se deja el iSGLT2 hasta que se recupere.',
     ],
     claves: { cetonas: '↑', bicarbonato: '↓', glucemia: '↑', glucosuria: '↑' },
@@ -185,9 +189,9 @@ export const retos: Reto[] = [
     ],
     delata: [
       'Insulina muy alta con el péptido C muy bajo: la insulina es inyectada; su páncreas no fabrica (tipo 1).',
-      'El intestino está vacío: se puso la rápida y no llegó a comer.',
+      'El intestino no trae glucosa (dice «entre comidas»): se puso la rápida y no llegó a comer.',
       'Glucosa muy baja y la adrenalina que sube: hipoglucemia importante.',
-      'El glucagón no sube: en la tipo 1 esa defensa falla.',
+      'El glucagón no sube: en la tipo 1 de años esa defensa se pierde. Queda la adrenalina, que aquí sube y da los síntomas; también puede fallar.',
       'La grasa se frena: con insulina de sobra no hay cetonas.',
     ],
     claves: { glucemia: '↓↓', insulina: '↑↑', peptidoC: '↓↓', lipolisis: '↓' },
@@ -195,20 +199,22 @@ export const retos: Reto[] = [
   },
   {
     id: 10, nivel: 'farmaco', causas: { deficitInsulina: 1 }, farmacos: { insulinaRapida: 1, glucosaIV: 0.7 }, escala: 'horas', partida: 'aguda',
-    enunciado: 'Chico de 17 años. Lleva unos días con mucha sed y vómitos y llega a urgencias respirando rápido. Le ponen insulina por la vena y, cuando la glucosa baja, suero con glucosa (pestaña «Tratamientos»). Han pasado unas horas.',
+    enunciado: 'Chico de 17 años. Lleva unos días con mucha sed y vómitos y llega a urgencias respirando rápido. Le ponen insulina rápida por la vena y, cuando la glucosa baja, suero con glucosa (pestaña «Tratamientos»). Han pasado unas horas.',
     pistas: [
-      'Compara las cetonas y la glucosa con las de la partida (al llegar).',
+      'Cambia a «Días»: así llegó. Vuelve a «Horas» y compara las cetonas y la glucosa.',
       'Mira el péptido C: ¿se ha curado el páncreas?',
     ],
     delata: [
-      'Al llegar: glucosa muy alta, cetonas muy altas y bicarbonato bajo, una cetoacidosis.',
-      'En horas la insulina frena la grasa: bajan las cetonas y la glucosa, y vuelve el bicarbonato; la glucosa por la vena evita que la glucosa caiga demasiado.',
-      // T11
-      'El potasio, que estaba alto, baja: la insulina lo mete en las células. En la cetoacidosis falta potasio en el cuerpo aunque el análisis salga normal: se vigila y se repone.',
+      'Al llegar: glucosa muy alta, cetonas muy altas y bicarbonato muy bajo: una cetoacidosis.',
+      'En horas la insulina frena la grasa: bajan las cetonas y la glucosa, y vuelve el bicarbonato. En el simulador lo hacen a la vez; en el paciente las cetonas tardan más, y por eso la insulina sigue con la glucosa ya normal y se añade glucosa por la vena para que no caiga.',
+      // T11 e Y10: el verbo, no «alto» (al llegar, ≈ 4,9 mmol/L).
+      'El potasio baja: la insulina lo mete en las células. Al llegar salía en la parte alta, pero en la cetoacidosis falta potasio en el cuerpo aunque el primer análisis sea normal: se vigila y se repone.',
       'El péptido C sigue muy bajo: la insulina viene de fuera; el páncreas no ha cambiado.',
     ],
     claves: { peptidoC: '↓↓', cetonas: '=', lipolisis: '↓', glucemia: '=' },
     fuentes: [
+      // Y10: la misma frase del caso 25.
+      { pmid: '21255074', frase: 'When the blood glucose falls below 14 mmol/l, 10% glucose should be added to allow the fixed-rate insulin to be continued.' },
       { pmid: '2509198', frase: 'Failure to recognize the magnitude of total-body potassium depletion and to begin replacement despite an initially normal serum potassium level may lead to fatal cardiac arrhythmia.' },
       { pmid: '33706189', frase: 'Diabetic ketoacidosis (DKA) treatment guidelines recommend to initiate potassium-replacement when serum potassium (SK) drops within normal range, and to withhold insulin if SK is below normal.' },
     ],
@@ -216,14 +222,14 @@ export const retos: Reto[] = [
   // ── Ejercicio ──
   {
     id: 11, nivel: 'ejercicio', causas: { deficitInsulina: 1, estresAgudo: 0.7 }, farmacos: { insulinaBasal: 0.7 }, ejercicio: { sesionAerobica: 0.5 },
-    enunciado: 'Chica de 16 años con diabetes tipo 1 y su insulina de cada día (pestaña «Tratamientos»). Viene a su sesión de ejercicio (pestaña «Ejercicio»). Dice que hoy no se encuentra muy allá, pero que se ha puesto su insulina de siempre.',
+    enunciado: 'Chica de 16 años con diabetes tipo 1 y su insulina de cada día (pestaña «Tratamientos»). Viene a su sesión de ejercicio (pestaña «Ejercicio»). Dice que hoy no se encuentra bien, pero que se ha puesto su insulina de siempre.',
     pistas: [
       'Antes de empezar: mira la glucosa y las cetonas en el mapa.',
       'Mira la adrenalina y el cortisol: ¿qué le pasa?',
     ],
     delata: [
       'Glucosa alta con cetonas: con esto no se empieza la sesión.',
-      'Adrenalina y cortisol altos: está enferma (una infección); con la insulina de siempre, ahora le falta.',
+      'Adrenalina muy alta y cortisol alto: está enferma (una infección); con la insulina de siempre, ahora le falta.',
       'Es un día de enfermedad: la insulina no se baja aunque coma poco; se miden las cetonas y se ajusta con su equipo.',
       'Con cetonas, el ejercicio puede subir más la glucosa y las cetonas.',
       // T12: el límite O2 del modelo, dicho.
@@ -243,6 +249,8 @@ export const retos: Reto[] = [
       'Péptido C muy alto: la insulina es suya, forzada por la sulfonilurea, que sigue actuando aunque el músculo gaste más.',
       'Creatinina alta: el riñón filtra poco y la sulfonilurea y la insulina duran más.',
       'Con una sulfonilurea se mide la glucosa antes de empezar; ya empezaba por debajo de lo recomendado.',
+      // Y12
+      'La glucosa de reposo y la HbA1c salen normales, tirando a bajas: con el riñón así, la misma pastilla baja la glucosa más de la cuenta, también fuera de la sesión.',
     ],
     claves: { glucemia: '↓', peptidoC: '↑↑', creatinina: '↑', captacionMuscular: '↑↑' },
     fuentes: [{ pmid: '25722307', frase: 'The risk for hypoglycemia is particularly high for the sulfonylureas glibenclamide and glimepiride and they are contraindicated once the GFR is < 60 ml/min/1.73 m2.' }],
@@ -258,6 +266,8 @@ export const retos: Reto[] = [
     delata: [
       'Insulina muy alta con el péptido C muy bajo: insulina inyectada; su páncreas no fabrica (tipo 1).',
       'El músculo capta mucha más glucosa con el ejercicio, y la insulina inyectada no baja como la propia: con el bolo entero, la glucosa cae y sigue baja al terminar.',
+      // Y13
+      'Ya antes de empezar iba justa: una hora después de comer con el bolo entero, la glucosa estaba por debajo de lo recomendado para entrenar con insulina (mira «Antes»).',
       'Con la mitad del bolo no habría bajado.',
       'La glucosa puede volver a bajar horas después: que mida antes de dormir.',
     ],

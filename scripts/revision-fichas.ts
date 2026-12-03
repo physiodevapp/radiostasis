@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { animaciones } from '../src/app/animaciones';
+import { comoFrase } from '../src/motor/valores';
 import { rutaRepositorio, temaDelScript } from './temas';
 
 const { tema, documentos, datos } = temaDelScript();
@@ -230,7 +231,9 @@ if (tema.id === 'insuficiencia-cardiaca' || tema.id === 'glucemia') {
   for (const [id, d] of Object.entries(vo)) {
     const sin = d.sinCifra ? ` Sin cifra: ${Object.entries(d.sinCifra).map(([k, t]) => `${k}, «${t}»`).join('; ')}.` : '';
     const seg = d.segunda ? ` Segunda unidad: ${d.segunda.unidad}.` : '';
-    l.push(`- **${modelo.nodos.find((n) => n.id === id)?.nombre ?? id}** (${d.unidad}; normal ${d.normal}): ${d.aclaracion ?? '—'}.${sin}${seg}`);
+    // Fase G8d (D1 y Z1): la aclaración como sale en la ficha (frase propia) y, si la hay, la de fuera del estado estable.
+    const momento = d.aclaracionMomento ? ` *Fuera del estado estable.* ${comoFrase(d.aclaracionMomento)}` : '';
+    l.push(`- **${modelo.nodos.find((n) => n.id === id)?.nombre ?? id}** (${d.unidad}; normal ${d.normal}): ${d.aclaracion ? `${d.aclaracionMomento ? '*En estado estable.* ' : ''}${comoFrase(d.aclaracion)}` : '—'}${momento}${sin}${seg}`);
   }
   l.push('', `**Nota fija (Ajustes):** ${tema.valores.nota}`, '');
 }

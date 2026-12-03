@@ -473,6 +473,6 @@ describe('el dibujo de un reto sin corregir (T1)', () => {
   it('la leyenda tiene la línea del reto', () => {
     const c = tema.vista.central;
     if (c.tipo !== 'glucemia') throw new Error('vista');
-    expect(c.leyendaReto).toBe('En un reto el dibujo no enseña las causas.');
+    expect(c.leyendaReto).toBe('Reto sin corregir: el dibujo no enseña el déficit de insulina, la resistencia ni el ayuno.');
   });
 });

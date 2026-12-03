@@ -48,8 +48,11 @@ interface Opciones {
   simuladorIA: string;
   /** Pie «Preguntar sobre esta ficha» de «Ampliar con IA» (null si no está disponible). */
   pieIA: (contexto: string, texto: string) => HTMLElement | null;
-  /** Fase 6, punto 5: valor orientativo de un nodo («≈ 145 mmol/L · normal 135–145»), si están activados. */
-  valorOrientativo?: (id: string, ctx: Contexto) => string | null;
+  /**
+   * Fase 6, punto 5: valor orientativo de un nodo («≈ 145 mmol/L · normal 135–145»), si están activados.
+   * Fase G8d (D1): la aclaración aparte, para un párrafo propio.
+   */
+  valorOrientativo?: (id: string, ctx: Contexto) => { texto: string; aclaracion?: string } | null;
   /** Fase N6c: cómo llama el tema a los fármacos (la natremia, «Tratamiento» y su pestaña «Tratamientos»). */
   farmacos?: { tipo: string; pestana: string };
   /** Revisión de la IC5 (P1): ficha del indicador principal, que no es un nodo; `valor`, lo que marca ahora. */
@@ -533,7 +536,9 @@ export function crearFicha(modeloActual: () => Modelo, op: Opciones) {
     cuerpo.replaceChildren(
       ...[
         indicador,
-        orientativo ? h('p', { class: 'ficha-orientativo' }, h('span', { class: 'etiqueta-orientativo' }, 'orientativo'), ` ${orientativo}`) : null,
+        orientativo ? h('p', { class: 'ficha-orientativo' }, h('span', { class: 'etiqueta-orientativo' }, 'orientativo'), ` ${orientativo.texto}`) : null,
+        // Fase G8d (D1): la aclaración del rango, en un párrafo propio y sin paréntesis.
+        orientativo?.aclaracion ? h('p', { class: 'ficha-orientativo-aclaracion' }, orientativo.aclaracion) : null,
         // Qué mide la pastilla de frecuencia (revisión de Fable 5.2, hito 3e).
         nodo.tipo === 'causa' && !ctx.ocultarCausas && ((fr) => fr && fr !== 'comun')(frecuenciaDe(nodo, v)) && modelo.avisos
           ? h('p', { class: 'tenue pequeno ficha-nota-frecuencia' }, modelo.avisos.queMideFrecuencia)
