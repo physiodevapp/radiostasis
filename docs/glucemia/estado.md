@@ -27,6 +27,9 @@ En la sesión coordinadora del 28 nov el push daba 403 y los commits de las prim
 | G7d | Revisión de Fable de la calibración y los textos del ejercicio (K1–K14, W1–W34, D1–D6) | 983c942 | `revision-g7b-fable.md` |
 | G7e | Revisión G7d aplicada: K7 (notas calladas con «no empezar» o cetoacidosis de reposo), K8 (nota de precaución en dos tramos, S-g), K9 (W22), tests de K5–K8, W1–W34, D1 (`repone glucógeno`), D3 (leyenda del mapa), D6; sin pesos ni instantáneas | a97d426 y los de documentación y capturas | `calibracion.md` (G7e), `cambios-contenido.md` (G7e) |
 | G7c | Ejercicio: motor M1 (`sesion.encima`, `sinSesion`), relaciones 470–474 (`ejercicio-glucosa.ts`; 471 en 3,3, 472 en 0,8, 473 en 0,68), avisos de «no empezar» y notas (X12–X16), casos 45–60 sin pendientes, fichas de la sesión y del entrenamiento con «En la consulta», pestaña «Ejercicio», rejilla de la sesión (4320), instantánea nueva `glucemia-ejercicio.json`, capturas | 0d012e2, y los de interfaz y documentación | `calibracion.md` (G7c), `cambios-contenido.md` (G7c), `capturas-g7/` |
+| G8a | Propuesta del uso docente (13 retos, 5 notas, 7 interacciones) y valores orientativos | 98c2fbd | `propuesta-g8.md`, `valores-orientativos.md` |
+| G8a' | Revisión de Fable de la G8 (T1–T28, U1–U15) | 2f5e2c7 | `revision-g8-fable.md` |
+| G8b | Uso docente programado: motor `ValorOrientativo.puntos` y `.segunda`; el dibujo de un reto sin corregir sin las causas (T1); 13 retos con la regla del tipo de diabetes (T2); 5 notas y 7 interacciones con `escalas`; valores orientativos (U1–U15); 27 artículos nuevos; capturas | 038d5ad, 65fabbd, 4277c8c y el de documentación | `cambios-contenido.md` (G8b), `retos.md`, `notas-interaccion.md`, `capturas-g8/` |
 
 Todas las revisiones aplicadas llevan «Aprobada por Edu con las opciones principales» (autorización general de Edu para este tema, también en lo [MODELO]).
 
@@ -37,7 +40,7 @@ Todas las revisiones aplicadas llevan «Aprobada por Edu con las opciones princi
    - ~~G7d~~ **hecha** (3 dic 2026): `revision-g7b-fable.md`.
    - ~~G7e~~ **hecha** (3 dic 2026): ver `calibracion.md`, sección «G7e», y `cambios-contenido.md`, apartado «G7e». Sin desviaciones de la revisión. Ningún peso ni ninguna instantánea cambia (las siete pasan sin tocar). D6 corrige además el rótulo del ejercicio en `docs/insuficiencia-cardiaca/revision-fichas.md` («fase IC7c», antes «N7c»). Capturas de `capturas-g7/` rehechas solo para los casos 48–59, la pestaña y la ficha.
    - **Sigue la G8** (uso docente).
-3. **G8 — uso docente**: retos, notas de interacción, valores orientativos en mg/dL y mmol/L (anclas de C15: 0 ≈ 90 mg/dL, +0,3 ≈ 140, +0,4 ≈ 180, −0,15 ≈ 70; S4 y S-a/S-b de las revisiones), HbA1c; revisión de Fable; programar; revisión de textos en la interfaz (como la IC8c); aplicar.
+3. **G8 — uso docente**: ~~G8a~~, ~~revisión de Fable~~ y ~~G8b~~ **hechas** (3 dic 2026): ver `cambios-contenido.md`, apartado «G8b» (con las decisiones de escala para validar y las observaciones del modelo T12, T24, U5, U9 y T27, sin cambio). Ningún peso, aviso ni instantánea cambia. **Queda la G8c** (Fable 5.2, sesión aparte: los textos tal como quedan en la interfaz, como la IC8c): retos (`retos.md`; sobre todo los puntos nuevos de T9, T10, T11 y T12), notas e interacciones (`notas-interaccion.md`, `revision-fichas.md`), aclaraciones de los valores y nota de Ajustes (`revision-fichas.md`, «Valores orientativos (fase G8b)»), la regla del panel del reto y la línea de la leyenda; mirando `capturas-g8/`. Después, aplicarla (G8d).
 4. Fusión en `main`: solo cuando Edu lo pida con «fusiona» en la sesión que coordine (la autorización que llegó por mensaje de otra sesión no se tomó como tal).
 
 ## Cambios de contenido para Edu
@@ -51,18 +54,18 @@ Lista completa y viva en `docs/glucemia/cambios-contenido.md`. Resumen de lo que
 - **Observaciones del modelo (sin cambio):** O1 (casos 6 y 7 con las mismas flechas de glucosa y HbA1c), O2 (el estrés agudo sube la HbA1c en estado estable).
 - **Límites principales:** glucemia sin inercia; cetonas sin inercia (bajan a la vez que la glucosa al tratar); reparto hígado–músculo tras comer; sin agua ni sodio (sin estado hiperosmolar); la sesión no mueve las cetonas; la hipoglucemia nocturna fuera del modelo (nota); el GLP-1 con insulina o sulfonilurea sigue bajando el glucagón en la hipoglucemia.
 
-## Verificación (tras la G7e)
+## Verificación (tras la G8b)
 
 ```
 npm run typecheck
-npx vitest run            # 50 ficheros, 1389 pasan, ninguno omitido; las rejillas de convergencia tardan ~70 s cada una
+npx vitest run            # 53 ficheros, 1458 pasan, ninguno omitido; las rejillas de convergencia tardan ~70 s cada una
 npm run build
 git diff origin/main --stat -- tests/instantaneas/   # solo glucemia.*, glucemia-tratamientos.* y glucemia-ejercicio.*
 NODE_USE_ENV_PROXY=1 npm run cotejar                 # hipertensión 156/156
 NODE_USE_ENV_PROXY=1 npm run cotejar -- natremia     # 313/313
 NODE_USE_ENV_PROXY=1 npm run cotejar -- insuficiencia-cardiaca   # 459/459
-NODE_USE_ENV_PROXY=1 npm run cotejar -- glucemia     # 460/460
-node scripts/capturas-g5.mjs ; node scripts/capturas-g6.mjs ; node scripts/capturas-g7.mjs   # capturas, con comprobación de rótulos y recortes
+NODE_USE_ENV_PROXY=1 npm run cotejar -- glucemia     # 517/517 (desde la G8b lee también los capítulos de libro)
+node scripts/capturas-g5.mjs ; node scripts/capturas-g6.mjs ; node scripts/capturas-g7.mjs ; node scripts/capturas-g8.mjs   # capturas, con comprobación de rótulos y recortes
 ```
 
 ## Trampas encontradas
@@ -76,3 +79,6 @@ node scripts/capturas-g5.mjs ; node scripts/capturas-g6.mjs ; node scripts/captu
 - **Los nombres de zona del mapa** viven en `src/temas/glucemia/mapa.ts` (G23); el plano de la glucosa va de −0,7 a 1.
 - **M1 y «Antes» (G7c):** con algo encima (comida, rápida, glucosa oral) y la sesión puesta, «Antes» en estado estable enseña `sinSesion`, no `simular(…, 'estable')` (en estado estable la comida no hace nada). La interfaz lo hace en `calcular` (`antesConEncima`); los tests, con `sinSesionDe`. Los avisos de «no empezar» miran ese estado y las cetonas del reposo (`base`).
 - **Tamaño (G7c):** `docs/glucemia/` queda en ≈ 23 MB con `capturas-g7/` (≈ 7 MB, 48 imágenes a media resolución y 256 colores). Por encima de 25 MB no: la próxima fase con capturas tiene que quitar antes.
+- **Tamaño (G8b):** con `capturas-g8/` (≈ 4,6 MB, 57 imágenes hechas con `deviceScaleFactor` 1 y pasadas a 256 colores con Pillow) `docs/glucemia/` queda en ≈ 29 MB (límite de la G8b, 30). La G8d, si rehace capturas, tiene que sustituir, no sumar.
+- **Retos en «Antes» con algo encima (G8b):** las claves de un reto «Antes» con comida o rápida y la sesión puesta son las de `sinSesion` (como `antesConEncima` de `main.ts`); `tests/retos-glucemia.test.ts` lo hace con `situacion`. `scripts/revision-retos.ts` no: ningún reto de ahora está en ese caso.
+- **`npm run cotejar` y los libros (G8b):** los capítulos de StatPearls y de *Diabetes in America* llegan de E-utilities como `PubmedBookArticle`; el script ya los lee.

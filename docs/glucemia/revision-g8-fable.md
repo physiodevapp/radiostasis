@@ -1,5 +1,7 @@
 # Revisión de la fase G8 de la glucemia (uso docente)
 
+**Aprobada por Edu el 3 dic 2026 con las opciones principales** (T1–T28, U1–U15 y las respuestas a P1–P12 y V1–V12). Aplicada en la G8b (`docs/glucemia/cambios-contenido.md`, apartado «G8b»).
+
 3 dic 2026 · sesión de revisión (la que el plan de la G8 asigna a Fable 5.2) · rama `glucemia`, commit `98c2fbd` · revisión fisiológica, docente y de fuentes de `docs/glucemia/propuesta-g8.md` (retos, notas de interacción, interacciones de tratamientos, P1–P12) y de `docs/glucemia/valores-orientativos.md` (puntos, bandas, V1–V12). **Solo este documento:** no se ha tocado código, datos, tests ni los dos borradores. Pendiente de la decisión de Edu; se aplica en la G8b.
 
 Las decisiones van numeradas: **T1–T28** (retos, notas e interacciones) y **U1–U15** (valores orientativos). Cada una lleva opción principal y alternativa. **[MODELO]** marca lo que tocaría el modelo o un aviso que ya existe: ninguna opción principal lo hace; son cinco observaciones o alternativas (T12, T24, T27, U5 y U9).

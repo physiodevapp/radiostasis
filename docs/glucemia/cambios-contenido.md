@@ -248,3 +248,36 @@ Aplica `docs/glucemia/propuesta-g7.md` con X1–X30 de `docs/glucemia/revision-g
 - Entre 0,35 y 0,40 de cetonas, una sesión vigorosa puede dar «cetoacidosis» en el mapa por el lactato.
 - La rueda es la intensidad, no la duración; sin sesión de fuerza ni intervalos; la defensa no se embota tras una hipoglucemia reciente.
 
+
+## G8b · Uso docente: retos, notas, interacciones y valores orientativos (3 dic 2026, rama `glucemia`)
+
+Revisión de Fable 5.2 `docs/glucemia/revision-g8-fable.md` (T1–T28, U1–U15), aprobada por Edu el 3 dic 2026 con las opciones principales. **El modelo y los avisos no cambian**: ninguna relación, intensidad ni parámetro; las siete instantáneas pasan sin regenerar.
+
+- **13 retos** (`src/temas/glucemia/retos.ts`, `docs/glucemia/retos.md`): cinco de una causa (uno en «Minutos» y dos en «Días»), dos de más de una (la tipo 2; con corticoides), tres con tratamientos («Días»; «Horas» crónica; «Horas» aguda) y tres de ejercicio («Antes», «Durante», «Al terminar»). Con las ruedas nuevas de la revisión, medidas en el repositorio: el reto 8 con déficit 0,55 y ayuno 0,5 (bicarbonato −0,30, ≈ 18 mEq/L; T9), el 9 con la rápida en 0,5 (glucosa −0,56, «↓↓»; T10) y el 13 con comida 0,6 y bolo 0,4 (margen mínimo 0,07; la captación del músculo como clave; T14).
+- **La regla del tipo de diabetes** (T2): si el enunciado lo nombra, va en la solución (tipo 1: déficit; tipo 2: resistencia y déficit), y lo dice una línea en el panel del reto.
+- **El dibujo de un reto sin corregir** (T1) no enseña el déficit (células β en contorno), la resistencia (sin candados ni «resiste») ni el ayuno; la comida se ve; una línea en la leyenda lo dice.
+- **5 notas entre causas y 7 interacciones de los tratamientos** (`docs/glucemia/notas-interaccion.md`), todas de precaución, con `escalas` donde una rueda no actúa siempre (T16).
+- **Valores orientativos** en mg/dL (con mmol/L en la ficha), % (con mmol/mol), mmol/L, nmol/L (con ng/mL) y mEq/L; la glucosuria en bandas de la tira.
+- **27 artículos nuevos** en la bibliografía común; `npm run cotejar` lee ahora también los capítulos de libro de PubMed (StatPearls, Diabetes in America).
+
+### Decisiones de escala sin artículo, para validar
+
+- **U1:** los puntos de la glucemia de C15 y de S-b, S4 y **S-g** (+0,06 ≈ 100 mg/dL). La tipo 1 con su basal pasa de ≈ 105 a ≈ 100 mg/dL.
+- **U4:** un punto más en las cetonas, +0,12 ≈ 0,6 mmol/L (donde empieza la franja del mapa), para que toda flecha «=» de los casos sea una cifra normal.
+- **U2:** en estado estable la glucemia es la glucosa **habitual** (la media que resume la HbA1c); la diabetes se dice con la HbA1c (6,5 %, media de ≈ 140), no con «126 en ayunas». El ancla del sano (90) no se mueve, aunque la media real con sensor es 98–104 (31127824): la aclaración dice «unos 90–100».
+- **U3:** la HbA1c de la glucosa media con la fórmula del ADAG por encima de lo normal, 5,3 % en 0 y recortada en 14–15 %.
+
+### Observaciones del modelo, sin cambio en la G8 (si Edu las quiere, fase aparte con recalibración e instantáneas)
+
+- **T12 (O2):** la HbA1c sube con una infección de un día en estado estable; el reto 11 lo dice.
+- **T24:** el glucagón deja de servir con solo un 15 % de la rueda del ayuno.
+- **U5:** el bicarbonato llega a 18 con las cetonas en ≈ 4,4 mmol/L (la frase del repositorio, 18184896, pone 3,0–3,8); en 3,0 el bicarbonato del modelo aún es 24.
+- **U9:** tras una comida sin insulina suficiente el pico se pasa (≈ 300–380 mg/dL); la aclaración de la glucemia lo dice.
+- **T27:** la tipo 1 con su basal entera y un iSGLT2 sale sin cetonas ni aviso; lo dice la ficha del iSGLT2.
+
+### Desviaciones de la revisión y detalles de la programación
+
+- **Títulos de dos capítulos de libro:** 28613650 es «Hyperglycemia» (StatPearls), no «Prediabetes» como decía el borrador; 33651569 es de Genuth, Palmer y Nathan (capítulo de *Diabetes in America*, editado por Cowie y otros). Las frases son las del borrador y están en el resumen.
+- **Fuentes de los retos** (T5): llevan frase el 4 (la tarde y después de comer), el 5 (dos), el 8 (dos), el 9 (el glucagón que no sube), el 10 (dos, el potasio), el 12 (el riñón y la sulfonilurea) y el 13 (medir antes de dormir). El 11 no: «la insulina no se baja aunque coma poco» ya está en la ficha de la insulina basal.
+- **La HbA1c fuera del estado estable** no lleva cifra en la celda ni en la ficha (U12): la celda ya decía «—».
+- **El péptido C** lleva su segunda unidad (ng/mL, × 3) en la ficha en lugar de en la aclaración.

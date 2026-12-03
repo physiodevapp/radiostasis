@@ -1,5 +1,7 @@
 # Valores orientativos de la glucemia (fase G8a)
 
+**G8b (3 dic 2026):** programado con la revisión de Fable 5.2 (`docs/glucemia/revision-g8-fable.md`, U1–U15), aprobada por Edu con las opciones principales. Cambia respecto a este borrador: un punto más en la glucemia (+0,06 → 100 mg/dL, U1) y en las cetonas (+0,12 → 0,6 mmol/L, U4); la glucemia de estado estable es la habitual y la diabetes se dice con la HbA1c (U2); la frase del lactato es la de 34224051 (U6); la segunda unidad va en la ficha (U11). La tabla caso a caso de abajo está regenerada con los puntos de la G8b (`src/temas/glucemia/valores.ts`); `tests/valores-glucemia.test.ts` vigila una muestra de filas y los cortes de U14.
+
 3 dic 2026 · rama `glucemia` · **borrador para Edu y para la revisión de Fable 5.2**. Solo documento: no cambia el modelo, el código ni los tests. Es el equivalente, para este tema, de `docs/valores-orientativos.md` (hipertensión), `docs/natremia/valores-orientativos.md` y `docs/insuficiencia-cardiaca/valores-orientativos.md`. La propuesta del uso docente (retos, notas e interacciones) está en `docs/glucemia/propuesta-g8.md`.
 
 ## Resumen
@@ -48,8 +50,8 @@ Puntos `[v, valor]`; entre dos puntos, interpolación lineal (el péptido C, sob
 
 | Valor | Unidad | Referencia | Puntos | Bandas o cortes que se leen | Fuentes |
 | --- | --- | --- | --- | --- | --- |
-| Glucemia | mg/dL (mmol/L) | 70–130 en el sano (en ayunas, 70–99) | −1 → 30 · −0,5 → 40 · **−0,3 → 54** · **−0,15 → 70** · **0 → 90** · **+0,15 → 126** · **+0,3 → 140** · **+0,4 → 180** · **+0,5 → 250** · +0,75 → 400 · +1 → 600 | < 54 nivel 2 (aviso «importante», −0,3) · 54–69 nivel 1 (aviso, −0,15) · ≥ 126 en ayunas, diabetes (corte de «↑») · 140 el sano tras comer (C15) · ≈ 180 umbral del riñón (433) · > 250 cetoacidosis clásica (S4, mapa) | [1] [2] [3] [4] [5] [6] |
-| Cetonas | mmol/L | < 0,6 | 0 → 0,1 · **+0,15 → 1,5** · **+0,35 → 3,0** · +0,6 → 6,0 · +1 → 10 | ≥ 0,6 cetosis · ≥ 1,5 no se hace ejercicio (corte de «↑», S-a) · ≥ 3,0 cetoacidosis (umbral de la 442 y del mapa) | [7] [8] [9] |
+| Glucemia | mg/dL (mmol/L) | 70–130 en el sano (en ayunas, 70–99) | −1 → 30 · −0,5 → 40 · **−0,3 → 54** · **−0,15 → 70** · **0 → 90** · **+0,06 → 100** (U1) · **+0,15 → 126** · **+0,3 → 140** · **+0,4 → 180** · **+0,5 → 250** · +0,75 → 400 · +1 → 600 | < 54 nivel 2 (aviso «importante», −0,3) · 54–69 nivel 1 (aviso, −0,15) · ≥ 126 en ayunas, diabetes (corte de «↑») · 140 el sano tras comer (C15) · ≈ 180 umbral del riñón (433) · > 250 cetoacidosis clásica (S4, mapa) | [1] [2] [3] [4] [5] [6] |
+| Cetonas | mmol/L | < 0,6 | 0 → 0,1 · **+0,12 → 0,6** (U4) · **+0,15 → 1,5** · **+0,35 → 3,0** · +0,6 → 6,0 · +1 → 10 | ≥ 0,6 cetosis · ≥ 1,5 no se hace ejercicio (corte de «↑», S-a) · ≥ 3,0 cetoacidosis (umbral de la 442 y del mapa) | [7] [8] [9] |
 | HbA1c | % (mmol/mol) | < 5,7 (< 39) | −1 → 4,0 · −0,3 → 4,5 · −0,15 → 4,8 · 0 → 5,3 · +0,15 → 6,0 · +0,3 → 6,5 · +0,4 → 7,9 · +0,5 → 10,3 · +0,75 → 14 · +1 → 15 | 5,7–6,4 prediabetes · ≥ 6,5 (48 mmol/mol) diabetes. De +0,15 a +0,5, la glucosa media estimada de los mismos puntos (ADAG: HbA1c = (glucosa + 46,7) / 28,7) | [2] [10] [11] |
 | Péptido C | nmol/L | 0,17–0,85 | −1 → 0,02 · −0,5 → 0,2 · 0 → 0,6 · +0,5 → 1,5 · +1 → 3 (logarítmica) | < 0,2 sugiere tipo 1 · > 0,6 sugiere tipo 2 | [12] [13] |
 | Bicarbonato | mEq/L | 22–26 | −1 → 5 · −0,7 → 10 · −0,5 → 15 · −0,3 → 18 · −0,15 → 21 · 0 → 24 · +0,5 → 28 · +1 → 32 | ≤ 18 cetoacidosis · 15–18 leve · 10–15 moderada · < 10 grave | [5] [14] |
@@ -73,7 +75,7 @@ Puntos `[v, valor]`; entre dos puntos, interpolación lineal (el péptido C, sob
 
 ## Comprobación caso a caso
 
-Los 60 casos, fila a fila (99 filas), en la escala, la partida y el momento de cada expectativa, con la calibración de la G7c (las instantáneas de `tests/instantaneas/glucemia*.json`). Entre corchetes, el valor del modelo. En «Horas», partida → final de la glucemia. La HbA1c, solo en estado estable sin la sesión (fuera, «—», como en la interfaz). Potasio y natremia en mmol/L; creatinina en mg/dL; péptido C en nmol/L.
+Los 60 casos, fila a fila (98 filas; U14), en la escala, la partida y el momento de cada expectativa, con la calibración de la G7c (las instantáneas de `tests/instantaneas/glucemia*.json`). Entre corchetes, el valor del modelo. En «Horas», partida → final de la glucemia. La HbA1c, solo en estado estable sin la sesión (fuera, «—», como en la interfaz). Potasio y natremia en mmol/L; creatinina en mg/dL; péptido C en nmol/L.
 
 | Caso · fila | Escala | Glucemia mg/dL (mmol/L) | Cetonas mmol/L | HCO₃ mEq/L | HbA1c % (mmol/mol) | Lactato | Péptido C nmol/L | K | Creat. | Na |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -82,32 +84,32 @@ Los 60 casos, fila a fila (99 filas), en la escala, la partida y el momento de c
 | 2 · Tras una comida rica en hidratos | Minutos | 130 (7,3) [0,20] | 0,1 [0,00] | 24 | — | 1,0 | 1,47 | 3,8 | 0,9 | 140 |
 | 3a · Ayuno (cetosis fisiológica) | Días | 90 (4,9) [−0,02] | 2,2 [0,24] | 24 | — | 1,0 | 0,40 | 4,3 | 0,9 | 140 |
 | 3b · Ayuno (cetosis fisiológica) | Estable | 85 (4,8) [−0,02] | 2,2 [0,25] | 24 | 5,2 (34) | 1,0 | 0,40 | 4,3 | 0,9 | 140 |
-| 4a · Diabetes tipo 1 sin insulina: hacia la cetoacido | Días | 330 (18,4) [0,63] | 6,3 [0,63] | 12 | — | 1,0 | 0,03 | 4,9 | 0,9 | 138 |
-| 4b · Diabetes tipo 1 sin insulina: hacia la cetoacido | Estable | 320 (17,9) [0,62] | 6,3 [0,63] | 12 | 11,1 (97) | 1,0 | 0,03 | 4,9 | 0,9 | 138 |
-| 5 · Insulina residual | Estable | 140 (7,8) [0,30] | 0,6 [0,05] | 24 | 6,5 (47) | 1,0 | 0,23 | 4,5 | 0,9 | 140 |
-| 6 · Resistencia a la insulina compensada (prediabete | Estable | 140 (7,7) [0,28] | 0,1 [0,00] | 24 | 6,4 (47) | 1,0 | 0,98 | 4,0 | 0,9 | 140 |
+| 4a · Diabetes tipo 1 sin insulina: hacia la cetoacidosis | Días | 330 (18,4) [0,63] | 6,3 [0,63] | 12 | — | 1,0 | 0,03 | 4,9 | 0,9 | 138 |
+| 4b · Diabetes tipo 1 sin insulina: hacia la cetoacidosis | Estable | 320 (17,9) [0,62] | 6,3 [0,63] | 12 | 11,1 (97) | 1,0 | 0,03 | 4,9 | 0,9 | 138 |
+| 5 · Insulina residual | Estable | 140 (7,8) [0,30] | 0,3 [0,05] | 24 | 6,5 (47) | 1,0 | 0,23 | 4,5 | 0,9 | 140 |
+| 6 · Resistencia a la insulina compensada (prediabetes) | Estable | 140 (7,7) [0,28] | 0,1 [0,00] | 24 | 6,4 (47) | 1,0 | 0,98 | 4,0 | 0,9 | 140 |
 | 7 · Diabetes tipo 2 | Estable | 160 (9,0) [0,35] | 0,1 [0,00] | 24 | 7,1 (54) | 1,0 | 0,73 | 4,1 | 0,9 | 140 |
 | 8 · Diabetes tipo 2 tras una comida | Minutos | 370 (20,6) [0,70] | 0,1 [0,00] | 24 | — | 1,0 | 1,52 | 3,8 | 0,9 | 137 |
 | 9a · Estrés agudo en una persona sana | Minutos | 135 (7,5) [0,25] | 0,1 [0,00] | 24 | — | 2,4 | 0,43 | 4,3 | 0,9 | 140 |
-| 9b · Estrés agudo en una persona sana | Días | 160 (9,0) [0,35] | 0,7 [0,07] | 24 | — | 2,4 | 0,62 | 4,2 | 0,9 | 140 |
+| 9b · Estrés agudo en una persona sana | Días | 160 (9,0) [0,35] | 0,4 [0,07] | 24 | — | 2,4 | 0,62 | 4,2 | 0,9 | 140 |
 | 10 · Estrés agudo en la tipo 2 (una infección) | Días | 325 (18,2) [0,63] | 1,9 [0,21] | 24 | — | 2,4 | 0,68 | 4,2 | 0,9 | 138 |
 | 11 · Diabetes tipo 1 con una infección | Días | 395 (21,8) [0,74] | 6,5 [0,65] | 11 | — | 2,4 | 0,04 | 4,8 | 0,9 | 137 |
 | 12 · Corticoides en una persona sana | Estable | 135 (7,4) [0,23] | 0,1 [0,00] | 24 | 6,3 (45) | 1,0 | 0,90 | 4,0 | 0,9 | 140 |
-| 13 · Corticoides con resistencia (diabetes esteroidea | Estable | 270 (15,0) [0,53] | 0,1 [0,00] | 24 | 10,0 (86) | 1,0 | 1,38 | 3,9 | 0,9 | 139 |
+| 13 · Corticoides con resistencia (diabetes esteroidea) | Estable | 270 (15,0) [0,53] | 0,1 [0,00] | 24 | 10,0 (86) | 1,0 | 1,38 | 3,9 | 0,9 | 139 |
 | 14 · Diabetes tipo 2 con enfermedad renal | Estable | 150 (8,5) [0,33] | 0,1 [0,00] | 24 | 6,8 (50) | 1,0 | 1,15 | 4,0 | 1,4 | 140 |
 | 15 · Control: enfermedad renal sola | Estable | 85 (4,7) [−0,04] | 0,1 [0,00] | 24 | 5,2 (33) | 1,0 | 0,88 | 4,1 | 1,4 | 140 |
-| 16 · La tipo 1 con insulina basal | Estable | 105 (5,8) [0,06] | 0,5 [0,04] | 24 | 5,6 (37) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
-| 17 · Comer sin el bolo | Horas crónica | 105 (5,8) → 380 (21,0) [0,71] | 0,5 [0,04] | 24 | — | 1,0 | 0,03 | 4,2 | 0,9 | 137 |
-| 18 · Comer con el bolo | Horas crónica | 105 (5,8) → 130 (7,1) [0,17] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,6 | 0,9 | 140 |
-| 19 · El bolo sin comer: hipoglucemia | Horas crónica | 105 (5,8) → 40 (2,2) [−0,50] | 0,1 [0,00] | 24 | — | 1,4 | 0,03 | 3,7 | 0,9 | 140 |
+| 16 · La tipo 1 con insulina basal | Estable | 100 (5,5) [0,06] | 0,3 [0,04] | 24 | 5,6 (37) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
+| 17 · Comer sin el bolo | Horas crónica | 100 (5,5) → 380 (21,0) [0,71] | 0,3 [0,04] | 24 | — | 1,0 | 0,03 | 4,2 | 0,9 | 137 |
+| 18 · Comer con el bolo | Horas crónica | 100 (5,5) → 130 (7,1) [0,17] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,6 | 0,9 | 140 |
+| 19 · El bolo sin comer: hipoglucemia | Horas crónica | 100 (5,5) → 40 (2,2) [−0,50] | 0,1 [0,00] | 24 | — | 1,4 | 0,03 | 3,7 | 0,9 | 140 |
 | 20 · El sano con la misma dosis | Horas crónica | 90 (5,0) → 65 (3,5) [−0,21] | 0,1 [0,00] | 24 | — | 1,1 | 0,25 | 3,9 | 0,9 | 140 |
-| 21a · Una toma (15 g) | Horas crónica | 105 (5,8) → 60 (3,2) [−0,26] | 0,1 [0,00] | 24 | — | 1,1 | 0,03 | 3,7 | 0,9 | 140 |
-| 21b · Dos tomas (30 g) | Horas crónica | 105 (5,8) → 95 (5,4) [0,03] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,7 | 0,9 | 140 |
-| 22a · Con poca insulina encima (22a) | Horas crónica | 105 (5,8) → 75 (4,2) [−0,11] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,9 | 0,9 | 140 |
-| 22b · Con mucha insulina encima (22b) | Horas crónica | 105 (5,8) → 60 (3,2) [−0,27] | 0,1 [0,00] | 24 | — | 1,1 | 0,03 | 3,7 | 0,9 | 140 |
-| 23 · Glucagón con el depósito vacío | Horas crónica | 75 (4,2) → 40 (2,3) [−0,48] | 0,6 [0,05] | 24 | — | 1,4 | 0,03 | 3,9 | 0,9 | 140 |
-| 24 · Cetoacidosis: la insulina | Horas aguda | 330 (18,4) → 125 (7,1) [0,16] | 1,1 [0,11] | 24 | — | 1,0 | 0,03 | 4,4 | 0,9 | 140 |
-| 25a · Con la glucosa por vena | Horas aguda | 330 (18,4) → 100 (5,4) [0,03] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,8 | 0,9 | 140 |
+| 21a · Una toma (15 g) | Horas crónica | 100 (5,5) → 60 (3,2) [−0,26] | 0,1 [0,00] | 24 | — | 1,1 | 0,03 | 3,7 | 0,9 | 140 |
+| 21b · Dos tomas (30 g) | Horas crónica | 100 (5,5) → 95 (5,3) [0,03] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,7 | 0,9 | 140 |
+| 22a · Con poca insulina encima (22a) | Horas crónica | 100 (5,5) → 75 (4,2) [−0,11] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,9 | 0,9 | 140 |
+| 22b · Con mucha insulina encima (22b) | Horas crónica | 100 (5,5) → 60 (3,2) [−0,27] | 0,1 [0,00] | 24 | — | 1,1 | 0,03 | 3,7 | 0,9 | 140 |
+| 23 · Glucagón con el depósito vacío | Horas crónica | 75 (4,2) → 40 (2,3) [−0,48] | 0,3 [0,05] | 24 | — | 1,4 | 0,03 | 3,9 | 0,9 | 140 |
+| 24 · Cetoacidosis: la insulina | Horas aguda | 330 (18,4) → 125 (7,1) [0,16] | 0,6 [0,11] | 24 | — | 1,0 | 0,03 | 4,4 | 0,9 | 140 |
+| 25a · Con la glucosa por vena | Horas aguda | 330 (18,4) → 95 (5,3) [0,03] | 0,1 [0,00] | 24 | — | 1,0 | 0,03 | 3,8 | 0,9 | 140 |
 | 25b · La misma insulina sin glucosa | Horas aguda | 330 (18,4) → 40 (2,4) [−0,47] | 0,1 [0,00] | 24 | — | 1,3 | 0,03 | 3,8 | 0,9 | 140 |
 | 26 · Glucosa sin insulina en la cetoacidosis | Horas aguda | 330 (18,4) → 535 (29,7) [0,92] | 6,3 [0,63] | 12 | — | 1,0 | 0,03 | 4,9 | 0,9 | 135 |
 | 27 · Tipo 2 con metformina | Estable | 135 (7,4) [0,24] | 0,1 [0,00] | 24 | 6,3 (45) | 1,7 | 0,63 | 4,2 | 0,9 | 140 |
@@ -117,25 +119,25 @@ Los 60 casos, fila a fila (99 filas), en la escala, la partida y el momento de c
 | 28d · La infección sin enfermedad renal (28d) | Horas crónica | 135 (7,4) → 285 (15,9) [0,56] | 2,3 [0,25] | 24 | — | 3,0 | 0,62 | 4,2 | 0,9 | 139 |
 | 29 · Tipo 2 con sulfonilurea | Estable | 135 (7,4) [0,24] | 0,1 [0,00] | 24 | 6,3 (45) | 1,0 | 1,54 | 3,8 | 0,9 | 140 |
 | 30 · Tipo 2 con insulina basal | Estable | 130 (7,3) [0,20] | 0,1 [0,00] | 24 | 6,2 (44) | 1,0 | 0,60 | 3,7 | 0,9 | 140 |
-| 31 · La hipoglucemia de la sulfonilurea | Estable | 65 (3,5) [−0,22] | 0,7 [0,06] | 24 | 4,7 (28) | 1,1 | 2,02 | 3,7 | 1,4 | 140 |
+| 31 · La hipoglucemia de la sulfonilurea | Estable | 65 (3,5) [−0,22] | 0,4 [0,06] | 24 | 4,7 (28) | 1,1 | 2,02 | 3,7 | 1,4 | 140 |
 | 32 · Sulfonilurea sin célula β | Estable | 320 (17,9) [0,62] | 6,3 [0,63] | 12 | 11,1 (97) | 1,0 | 0,03 | 4,9 | 0,9 | 138 |
 | 33 · GLP-1 y la comida | Horas crónica | 135 (7,6) → 225 (12,6) [0,47] | 0,1 [0,00] | 24 | — | 1,0 | 1,49 | 3,8 | 0,9 | 139 |
 | 34 · Tipo 2 con GLP-1 | Estable | 135 (7,6) [0,26] | 0,1 [0,00] | 24 | 6,4 (46) | 1,0 | 0,65 | 4,2 | 0,9 | 140 |
-| 35 · Tipo 2 con iSGLT2 | Estable | 130 (7,1) [0,17] | 0,4 [0,04] | 24 | 6,1 (43) | 1,0 | 0,56 | 4,2 | 0,9 | 140 |
+| 35 · Tipo 2 con iSGLT2 | Estable | 130 (7,1) [0,17] | 0,3 [0,04] | 24 | 6,1 (43) | 1,0 | 0,56 | 4,2 | 0,9 | 140 |
 | 36 · iSGLT2 con enfermedad renal | Estable | 135 (7,4) [0,23] | 0,1 [0,00] | 24 | 6,3 (45) | 1,0 | 1,03 | 4,1 | 1,4 | 140 |
 | 37a · Con poca insulina y el iSGLT2 | Estable | 170 (9,4) [0,37] | 5,7 [0,57] | 14 | 7,3 (56) | 1,0 | 0,03 | 4,8 | 0,9 | 140 |
 | 37b · La misma insulina sin el iSGLT2 | Estable | 290 (16,2) [0,57] | 5,7 [0,57] | 14 | 10,5 (92) | 1,0 | 0,03 | 4,8 | 0,9 | 138 |
-| 38a · Tipo 2 (38a) | Días | 115 (6,4) [0,10] | 2,7 [0,31] | 24 | — | 1,0 | 0,34 | 4,4 | 0,9 | 140 |
+| 38a · Tipo 2 (38a) | Días | 115 (6,3) [0,10] | 2,7 [0,31] | 24 | — | 1,0 | 0,34 | 4,4 | 0,9 | 140 |
 | 38b · Tipo 2 con poca reserva (38b) | Días | 135 (7,4) [0,22] | 4,8 [0,50] | 17 | — | 1,0 | 0,13 | 4,6 | 0,9 | 140 |
-| 39 · Control: sano con iSGLT2 | Estable | 80 (4,5) [−0,07] | 0,7 [0,07] | 24 | 5,1 (32) | 1,0 | 0,46 | 4,3 | 0,9 | 140 |
-| 40 · Control: sano con metformina | Estable | 80 (4,5) [−0,07] | 0,7 [0,07] | 24 | 5,1 (32) | 1,7 | 0,46 | 4,3 | 0,9 | 140 |
+| 39 · Control: sano con iSGLT2 | Estable | 80 (4,5) [−0,07] | 0,4 [0,07] | 24 | 5,1 (32) | 1,0 | 0,46 | 4,3 | 0,9 | 140 |
+| 40 · Control: sano con metformina | Estable | 80 (4,5) [−0,07] | 0,4 [0,07] | 24 | 5,1 (32) | 1,7 | 0,46 | 4,3 | 0,9 | 140 |
 | 41 · Control: sano con GLP-1 | Estable | 85 (4,6) [−0,05] | 0,1 [0,00] | 24 | 5,1 (32) | 1,0 | 0,48 | 4,3 | 0,9 | 140 |
 | 42a · Con sulfonilurea | Estable | 60 (3,2) [−0,27] | 0,1 [0,00] | 24 | 4,6 (27) | 1,1 | 1,28 | 3,9 | 0,9 | 140 |
 | 42b · Con insulina basal | Estable | 65 (3,5) [−0,21] | 0,1 [0,00] | 24 | 4,7 (28) | 1,1 | 0,25 | 3,9 | 0,9 | 140 |
 | 43 · Insulina y enfermedad renal | Estable | 85 (4,6) [−0,06] | 0,1 [0,00] | 24 | 5,1 (32) | 1,0 | 0,04 | 4,1 | 1,4 | 140 |
-| 44a · Con la insulina de siempre (44a) | Horas crónica | 105 (5,8) → 220 (12,2) [0,46] | 2,6 [0,30] | 24 | — | 2,2 | 0,03 | 4,2 | 0,9 | 140 |
-| 44b · Lleva unos días poniéndose menos «porque no come | Horas aguda | 170 (9,6) → 315 (17,5) [0,61] | 4,6 [0,49] | 17 | — | 2,2 | 0,03 | 4,5 | 0,9 | 138 |
-| 44c · Con un suplemento de insulina rápida (44c) | Horas crónica | 105 (5,8) → 125 (7,0) [0,16] | 1,0 [0,09] | 24 | — | 2,2 | 0,03 | 3,9 | 0,9 | 140 |
+| 44a · Con la insulina de siempre (44a) | Horas crónica | 100 (5,5) → 220 (12,2) [0,46] | 2,6 [0,30] | 24 | — | 2,2 | 0,03 | 4,2 | 0,9 | 140 |
+| 44b · Lleva unos días poniéndose menos «porque no come» (4 | Horas aguda | 170 (9,6) → 315 (17,5) [0,61] | 4,6 [0,49] | 17 | — | 2,2 | 0,03 | 4,5 | 0,9 | 138 |
+| 44c · Con un suplemento de insulina rápida (44c) | Horas crónica | 100 (5,5) → 125 (7,0) [0,16] | 0,5 [0,09] | 24 | — | 2,2 | 0,03 | 3,9 | 0,9 | 140 |
 | 45a · durante | Estable · durante | 90 (5,0) [−0,00] | 0,1 [0,00] | 24 | — | 1,8 | 0,31 | 4,4 | 0,9 | 140 |
 | 45b · al terminar | Estable · al terminar | 85 (4,6) [−0,05] | 0,1 [0,00] | 24 | — | 1,0 | 0,48 | 4,3 | 0,9 | 140 |
 | 46a · vigorosa, durante | Estable · durante | 90 (5,1) [0,01] | 0,1 [0,00] | 19 | — | 4,3 | 0,21 | 4,5 | 0,9 | 140 |
@@ -144,37 +146,37 @@ Los 60 casos, fila a fila (99 filas), en la escala, la partida y el momento de c
 | 47a · antes (en reposo) | Estable | 160 (9,0) [0,35] | 0,1 [0,00] | 24 | 7,1 (54) | 1,0 | 0,73 | 4,1 | 0,9 | 140 |
 | 47b · durante | Estable · durante | 130 (7,3) [0,21] | 0,1 [0,00] | 24 | — | 1,8 | 0,39 | 4,3 | 0,9 | 140 |
 | 47c · al terminar | Estable · al terminar | 135 (7,5) [0,25] | 0,1 [0,00] | 24 | — | 1,0 | 0,64 | 4,2 | 0,9 | 140 |
-| 48a · antes (en reposo) | Estable | 105 (5,8) [0,06] | 0,5 [0,04] | 24 | 5,6 (37) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
-| 48b · durante | Estable · durante | 65 (3,7) [−0,18] | 0,5 [0,04] | 24 | — | 1,8 | 0,03 | 4,2 | 0,9 | 140 |
-| 48c · al terminar | Estable · al terminar | 75 (4,2) [−0,11] | 0,5 [0,04] | 24 | — | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
-| 48d · suave (48b), durante | Estable · durante | 85 (4,6) [−0,05] | 0,5 [0,04] | 24 | — | 1,3 | 0,03 | 4,2 | 0,9 | 140 |
-| 48e · intensa (48c), durante | Estable · durante | 60 (3,3) [−0,24] | 0,5 [0,04] | 24 | — | 3,4 | 0,03 | 4,2 | 0,9 | 140 |
-| 48f · intensa (48c), al terminar | Estable · al terminar | 65 (3,6) [−0,20] | 0,5 [0,04] | 24 | — | 1,1 | 0,03 | 4,2 | 0,9 | 140 |
-| 49a · durante | Estable · durante | 60 (3,4) [−0,23] | 1,1 [0,11] | 24 | — | 1,8 | 0,03 | 4,1 | 0,9 | 140 |
-| 49b · al terminar | Estable · al terminar | 65 (3,6) [−0,20] | 1,1 [0,11] | 24 | — | 1,1 | 0,03 | 4,1 | 0,9 | 140 |
-| 50a · el bolo de siempre (50a), durante | Estable · durante | 65 (3,5) [−0,22] | 0,5 [0,04] | 24 | — | 1,8 | 0,03 | 3,8 | 0,9 | 140 |
-| 50b · el bolo de siempre (50a), al terminar | Estable · al terminar | 65 (3,6) [−0,20] | 0,5 [0,04] | 24 | — | 1,1 | 0,03 | 3,8 | 0,9 | 140 |
-| 50c · la mitad del bolo (50b), durante | Estable · durante | 95 (5,2) [0,01] | 0,5 [0,04] | 24 | — | 1,8 | 0,03 | 4,0 | 0,9 | 140 |
-| 50d · la mitad del bolo (50b), al terminar | Estable · al terminar | 100 (5,5) [0,04] | 0,5 [0,04] | 24 | — | 1,0 | 0,03 | 4,0 | 0,9 | 140 |
-| 51a · durante | Estable · durante | 125 (6,9) [0,14] | 0,5 [0,04] | 24 | — | 1,8 | 0,03 | 4,2 | 0,9 | 140 |
-| 51b · al terminar | Estable · al terminar | 130 (7,2) [0,20] | 0,5 [0,04] | 24 | — | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
+| 48a · antes (en reposo) | Estable | 100 (5,5) [0,06] | 0,3 [0,04] | 24 | 5,6 (37) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
+| 48b · durante | Estable · durante | 65 (3,7) [−0,18] | 0,3 [0,04] | 24 | — | 1,8 | 0,03 | 4,2 | 0,9 | 140 |
+| 48c · al terminar | Estable · al terminar | 75 (4,2) [−0,11] | 0,3 [0,04] | 24 | — | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
+| 48d · suave (48b), durante | Estable · durante | 85 (4,6) [−0,05] | 0,3 [0,04] | 24 | — | 1,3 | 0,03 | 4,2 | 0,9 | 140 |
+| 48e · intensa (48c), durante | Estable · durante | 60 (3,3) [−0,24] | 0,3 [0,04] | 24 | — | 3,4 | 0,03 | 4,2 | 0,9 | 140 |
+| 48f · intensa (48c), al terminar | Estable · al terminar | 65 (3,6) [−0,20] | 0,3 [0,04] | 24 | — | 1,1 | 0,03 | 4,2 | 0,9 | 140 |
+| 49a · durante | Estable · durante | 60 (3,4) [−0,23] | 0,6 [0,11] | 24 | — | 1,8 | 0,03 | 4,1 | 0,9 | 140 |
+| 49b · al terminar | Estable · al terminar | 65 (3,6) [−0,20] | 0,6 [0,11] | 24 | — | 1,1 | 0,03 | 4,1 | 0,9 | 140 |
+| 50a · el bolo de siempre (50a), durante | Estable · durante | 65 (3,5) [−0,22] | 0,3 [0,04] | 24 | — | 1,8 | 0,03 | 3,8 | 0,9 | 140 |
+| 50b · el bolo de siempre (50a), al terminar | Estable · al terminar | 65 (3,6) [−0,20] | 0,3 [0,04] | 24 | — | 1,1 | 0,03 | 3,8 | 0,9 | 140 |
+| 50c · la mitad del bolo (50b), durante | Estable · durante | 90 (5,1) [0,01] | 0,3 [0,04] | 24 | — | 1,8 | 0,03 | 4,0 | 0,9 | 140 |
+| 50d · la mitad del bolo (50b), al terminar | Estable · al terminar | 95 (5,4) [0,04] | 0,3 [0,04] | 24 | — | 1,0 | 0,03 | 4,0 | 0,9 | 140 |
+| 51a · durante | Estable · durante | 125 (6,9) [0,14] | 0,3 [0,04] | 24 | — | 1,8 | 0,03 | 4,2 | 0,9 | 140 |
+| 51b · al terminar | Estable · al terminar | 130 (7,2) [0,20] | 0,3 [0,04] | 24 | — | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
 | 52a · antes (en reposo) | Estable | 175 (9,8) [0,39] | 2,6 [0,30] | 24 | 7,5 (59) | 1,0 | 0,03 | 4,5 | 0,9 | 140 |
 | 52b · durante | Estable · durante | 220 (12,1) [0,45] | 2,6 [0,30] | 24 | — | 1,8 | 0,03 | 4,5 | 0,9 | 140 |
 | 52c · con menos insulina (52b), durante | Estable · durante | 295 (16,4) [0,57] | 5,0 [0,52] | 16 | — | 1,8 | 0,03 | 4,7 | 0,9 | 138 |
-| 53a · durante | Estable · durante | 105 (5,9) [0,07] | 0,1 [0,00] | 24 | — | 1,8 | 1,21 | 3,9 | 0,9 | 140 |
+| 53a · durante | Estable · durante | 105 (5,7) [0,07] | 0,1 [0,00] | 24 | — | 1,8 | 1,21 | 3,9 | 0,9 | 140 |
 | 53b · tipo 2 leve con enfermedad renal (53b), durante | Estable · durante | 65 (3,5) [−0,22] | 0,1 [0,00] | 24 | — | 1,8 | 1,99 | 3,8 | 1,4 | 140 |
-| 54a · durante | Estable · durante | 115 (6,4) [0,11] | 0,1 [0,00] | 24 | — | 2,3 | 0,30 | 4,4 | 0,9 | 140 |
-| 54b · tipo 2 leve con metformina, GLP-1 e iSGLT2 (54b) | Estable · durante | 75 (4,1) [−0,12] | 0,1 [0,00] | 24 | — | 2,3 | 0,17 | 4,6 | 0,9 | 140 |
+| 54a · durante | Estable · durante | 115 (6,3) [0,11] | 0,1 [0,00] | 24 | — | 2,3 | 0,30 | 4,4 | 0,9 | 140 |
+| 54b · tipo 2 leve con metformina, GLP-1 e iSGLT2 (54b), du | Estable · durante | 75 (4,1) [−0,12] | 0,1 [0,00] | 24 | — | 2,3 | 0,17 | 4,6 | 0,9 | 140 |
 | 55a · durante | Estable · durante | 300 (16,7) [0,59] | 0,1 [0,00] | 24 | — | 1,8 | 1,22 | 3,9 | 0,9 | 138 |
 | 55b · el sano (55b), durante | Estable · durante | 125 (7,1) [0,16] | 0,1 [0,00] | 24 | — | 1,8 | 1,16 | 3,9 | 0,9 | 140 |
 | 56a · antes (en reposo) | Estable | 75 (4,2) [−0,10] | 2,1 [0,23] | 24 | 5,0 (31) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
 | 56b · durante | Estable · durante | 70 (4,0) [−0,14] | 2,1 [0,23] | 24 | — | 1,8 | 0,03 | 4,2 | 0,9 | 140 |
 | 57 · estado estable | Estable | 135 (7,6) [0,27] | 0,1 [0,00] | 24 | 6,4 (46) | 1,0 | 0,66 | 4,2 | 0,9 | 140 |
-| 58a · antes (en reposo) | Estable | 80 (4,4) [−0,09] | 0,5 [0,04] | 24 | 5,0 (31) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
-| 58b · durante | Estable · durante | 60 (3,3) [−0,25] | 0,5 [0,04] | 24 | — | 1,9 | 0,03 | 4,2 | 0,9 | 140 |
+| 58a · antes (en reposo) | Estable | 80 (4,4) [−0,09] | 0,3 [0,04] | 24 | 5,0 (31) | 1,0 | 0,03 | 4,2 | 0,9 | 140 |
+| 58b · durante | Estable · durante | 60 (3,3) [−0,25] | 0,3 [0,04] | 24 | — | 1,9 | 0,03 | 4,2 | 0,9 | 140 |
 | 59a · antes (en reposo) | Estable | 200 (11,1) [0,43] | 2,6 [0,30] | 24 | 8,0 (64) | 2,2 | 0,03 | 4,2 | 0,9 | 140 |
 | 59b · durante | Estable · durante | 220 (12,3) [0,46] | 2,6 [0,30] | 24 | — | 2,5 | 0,03 | 4,2 | 0,9 | 139 |
-| 60 · durante | Estable · durante | 105 (5,7) [0,06] | 2,2 [0,25] | 24 | — | 1,8 | 0,28 | 4,5 | 0,9 | 140 |
+| 60 · durante | Estable · durante | 100 (5,5) [0,06] | 2,2 [0,25] | 24 | — | 1,8 | 0,28 | 4,5 | 0,9 | 140 |
 
 ### Lo que dice la tabla
 
