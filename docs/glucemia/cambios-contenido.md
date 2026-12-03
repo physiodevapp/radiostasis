@@ -164,3 +164,29 @@ Propuesta `docs/glucemia/propuesta-g6.md` (v0.2) con la revisión de Fable 5.2 (
 - **Una curva por insulina** y «Horas» es el final de esas horas, no una película. Sin agua ni volumen (la deshidratación del iSGLT2 y de la cetoacidosis, solo en el texto). La hipoglucemia que no avisa no se modela.
 - **Al girar un tratamiento de base en «Horas» cambia la partida**: la HbA1c es la de quien lo lleva desde hace meses.
 - Casos 21a y 42a: el grado del aviso no se fija (en el borde de −0,3).
+
+## G6e · Revisión de la calibración y los textos de los tratamientos, aplicada (3 dic 2026, rama `glucemia`)
+
+`docs/glucemia/revision-g6b-fable.md` (K1–K13, W1–W40, D1–D7), **aprobada por Edu el 28 nov 2026 con las opciones principales y aplicada**. Detalle en `calibracion.md`, sección «G6e».
+
+### Lo que cambia lo esperable
+
+- **Glucosa oral (468) de 0,6 a 0,75** (K4): con el bolo del caso 19, una toma de 15 g saca la glucosa del grado importante pero sigue en hipoglucemia; dos tomas la sacan (caso 21).
+- **Caso 42a con la sulfonilurea al 85 %** (K5): la hipoglucemia del sano con sulfonilurea es «Hipoglucemia», como la de la insulina basal; el péptido C es lo que las separa.
+- **Caso 44b con la basal al 50 %** (K6): «lleva días poniéndose menos porque no come». Sola, cetosis sin acidosis; con la infección, cetoacidosis. Con la mitad (35 %) ya había cetoacidosis sin la infección y el caso no enseñaba lo que decía.
+- **Caso 34 cerrado como límite** (K7, con S1 fuera del modelo): el agonista de GLP-1 baja la glucosa de ayunas y la HbA1c de la tipo 2 menos de lo que las bajan de verdad, porque en el simulador solo potencia la insulina de la comida y la HbA1c solo ve la glucosa de ayunas. Lo dicen la ficha (aviso), el caso y su nota. **Ya no hay celdas ni comparaciones pendientes en el tema.**
+- **Textos:** las dosis en % como la rueda (W1); seis errores corregidos (el GLP-1 potencia la insulina «cuando la glucosa está alta», no «solo con la comida»; el caso 25 dice que lo de las cetonas que tardan es del paciente; el caso 30 ya no se lee al revés; el 44 no atribuye a la infección la cetoacidosis de la mitad de la dosis; la basal manda a urgencias a quien la ha dejado y respira deprisa; las dosis); en los casos con varias situaciones, qué rueda girar para ver la segunda (W23, la interfaz carga la primera); «En la consulta» más claro en ocho de los nueve tratamientos.
+- **Dibujo:** jeringa mayor (1,5 veces en el móvil, el doble en el escritorio) con el cuerpo del color de lo que se inyecta; el rótulo del páncreas dice «sin células β · se inyecta» y, con célula β que queda, «pocas células β · inyección» («pocas células β · se inyecta» no cabe en la banda del móvil).
+
+### Supuestos sin artículo, para validar
+
+- **S7 (nuevo) · El suplemento de insulina rápida de los días de enfermedad** (caso 44c). Es práctica habitual, pero no hay frase en un resumen de PubMed: la guía de la ISPAD (25182314) no tiene resumen. El caso se apoya en 34838266 («inadequate insulin administration during illness») y 11149158 («Sick-day management requires increased monitoring of blood glucose and assessment for ketosis»). Los textos dicen «un suplemento de insulina rápida para los días de enfermedad», no «las reglas de los días de enfermedad». **Si Edu no lo acepta:** 44c como «más insulina», sin llamarlo suplemento de los días de enfermedad.
+- **S5 se acorta.** Pasan a tener fuente (cotejada): las molestias digestivas de la metformina (27987248), las náuseas del agonista de GLP-1 y «con insulina o sulfonilurea puede haber hipoglucemias» (26177483) y que la hipoglucemia de la sulfonilurea vuelve (2645125). **Siguen como consejo propio, sin artículo:** de lado si no está consciente; que no se quede solo y coma algo; que lleve su glucosa; no hacer ejercicio el día de una hipoglucemia con ayuda (lo revisa la G7, consenso 28126459). **Frases nuevas sin artículo:** «si hay síntomas y no se puede medir, se trata igual» (glucosa oral; lo más cercano es 2645125, sobre el paciente inconsciente), «si en la sesión lo notas torpe, confuso o irritable, para y mide» (insulina rápida), «ese día no hay sesión» tras el glucagón, «a urgencias» si la hipoglucemia de la sulfonilurea vuelve o no remonta, «si lleva días con vómitos o diarrea y apenas bebe, no es día de sesión» (GLP-1; la deshidratación sí tiene frase, 26177483) y «eso lo pauta su equipo de diabetes» (bajar el bolo antes de entrenar).
+- **S1 cerrado: fuera del modelo** (K7).
+
+### Límites del simulador que conviene saber
+
+- **La HbA1c del agonista de GLP-1** (nuevo, K7): en el simulador es el fármaco que menos baja la HbA1c (0,08, frente a 0,11 de la metformina y 0,18 del iSGLT2); en los pacientes la baja al menos como los demás (33068776).
+- **El sano con metformina, iSGLT2 y GLP-1 a la vez** sigue en −0,148, a 0,002 del test (K8): vigilarlo en la G7; si se rompe, se ajusta la 464 (S2).
+- Los casos 21a y 42a ya fijan el grado del aviso (deja de ser límite).
+
