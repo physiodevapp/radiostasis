@@ -1,5 +1,6 @@
 // Capturas de la fase G8b (uso docente de la glucemia: retos, notas, interacciones y valores orientativos; los otros
-// tres temas sin cambios), según el apartado 8 de docs/glucemia/revision-g8-fable.md. Uso:
+// tres temas sin cambios), según el apartado 8 de docs/glucemia/revision-g8-fable.md; rehechas en la G8d con el
+// apartado 7.8 de docs/glucemia/revision-g8c-fable.md (Y1, Y3, Y10, Z1, Z2, Y15 y D1 en los cuatro temas). Uso:
 //   node scripts/capturas-g8.mjs <carpeta> [url] [filtro]
 // Necesita el servidor en marcha (npx vite preview) y Playwright. Es una herramienta de revisión. Hace las capturas a
 // media resolución (deviceScaleFactor 1); en el repositorio (docs/glucemia/capturas-g8/) quedan además con 256 colores
@@ -48,11 +49,16 @@ const ESCENAS = [
   // Retos sin corregir y corregidos: que el dibujo no dé la respuesta (T1).
   ['g-reto-1-tipo1-sin-corregir', `${G}&reto=1`, [notaReto], false, true],
   ['g-reto-1-corregido', `${G}&reto=1`, [elegir('deficitInsulina'), comprobar], false, true],
+  // G8d (Y3): el reto 2 corregido con valores (≈ 135 mg/dL).
+  ['g-reto-2-corregido-valores', `${G}&reto=2`, [elegir('resistenciaInsulina'), comprobar, verAnalitica], true],
   ['g-reto-6-a-medias', `${G}&reto=6`, [elegir('resistenciaInsulina'), comprobar]],
   ['g-reto-8-sin-corregir', `${G}&reto=8`, [notaReto], false, true],
   ['g-reto-8-corregido-valores', `${G}&reto=8`, [elegir('resistenciaInsulina'), elegir('deficitInsulina'), elegir('ayuno'), comprobar, verAnalitica], true],
   ['g-reto-9-horas-sin-corregir', `${G}&reto=9`, [], false, true],
   ['g-reto-9-horas-corregido', `${G}&reto=9`, [elegir('deficitInsulina'), comprobar]],
+  // G8d (Y10): el reto 10 sin corregir en «Horas» y en «Días» (así llegó, la pista 1).
+  ['g-reto-10-horas-sin-corregir', `${G}&reto=10`, [notaReto], false, true],
+  ['g-reto-10-dias-sin-corregir', `${G}&reto=10`, [tocar('[data-escala="dias"]')], false, true],
   ['g-reto-11-antes-corregido-hba1c', `${G}&reto=11`, [elegir('deficitInsulina'), elegir('estresAgudo'), comprobar, verAnalitica], true],
   ['g-reto-13-al-terminar-sin-corregir', `${G}&reto=13`, [], false, true],
   ['g-reto-13-corregido', `${G}&reto=13`, [elegir('deficitInsulina'), elegir('comida'), comprobar]],
@@ -60,15 +66,18 @@ const ESCENAS = [
   ['g-valores-tipo2', `${G}&c=${T2}`, [verAnalitica], true],
   ['g-valores-ficha-glucemia', `${G}&c=${T2}`, [ficha('glucemia')], true],
   ['g-valores-ficha-hba1c', `${G}&c=${T2}`, [ficha('hba1c')], true],
+  // G8d (Z1 y D1): la ficha de la glucemia fuera del estado estable, con la aclaración del momento.
+  ['g-valores-ficha-glucemia-horas', `${G}&c=deficitInsulina:1&f=insulinaBasal:0.7,insulinaRapida:0.5&t=horas&pa=cronica`, [ficha('glucemia')], true],
   ['g-valores-horas-bolo', `${G}&c=deficitInsulina:1&f=insulinaBasal:0.7,insulinaRapida:0.5&t=horas&pa=cronica`, [verAnalitica], true],
   ['g-ajustes-nota-valores', `${G}&c=${T2}`, [tocar('.boton-ajustes')], true],
   // Una nota y una interacción.
   ['g-nota-estres-deficit-dias', `${G}&c=deficitInsulina:0.5,estresAgudo:1&t=dias`, []],
   ['g-interaccion-sulfonilurea-rinon', `${G}&c=resistenciaInsulina:0.6,deficitInsulina:0.3,caidaFiltracion:1&f=sulfonilurea:1`, []],
   // Los otros temas, sin cambios.
-  ['ic-reto-5-sin-cambios', `${IC}&reto=5`, []],
-  ['n-natremia-reto-1-sin-cambios', `${N}&reto=1`, []],
-  ['h-hipertension-reto-1-sin-cambios', 'reto=1', []],
+  // G8d (D1): en los otros tres temas, una ficha con valores, con la aclaración en su párrafo.
+  ['ic-ficha-ntprobnp-valores', `${IC}&c=danoMiocardio:1`, [ficha('ntprobnp')], true],
+  ['n-ficha-natremia-valores', `${N}&c=adhAutonoma:1`, [ficha('natremia')], true],
+  ['h-ficha-creatinina-valores', 'c=caidaFiltracion:1', [ficha('creatinina')], true],
 ];
 
 /** Rótulos del dibujo de la glucemia: que quepan en el viewBox y no se pisen (como `comprobar` del prototipo de la G4). */
