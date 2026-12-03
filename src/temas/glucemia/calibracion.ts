@@ -67,4 +67,7 @@ export const ajustes: Ajuste[] = [
   { n: 443, campo: 'intensidad', antes: 1, despues: 2, motivo: 'P10 y J8 (G6c): con 1, la metformina con enfermedad renal y estrés (caso 28b) deja el bicarbonato en «=» y la acidosis láctica no se ve; con 2, «↓». Con 1,5 queda al filo. Ningún caso 1–15 llega al umbral 0,4 del lactato' },
   { n: 497, campo: 'intensidad', antes: 1.6, despues: 1.1, motivo: 'J14 (G6c): la comida de «Horas» es la misma que la de «Minutos»: el peso de la 431 calibrada (R6). Un test las ata' },
   { n: 463, campo: 'intensidad', antes: 0.8, despues: 0.9, motivo: 'J11 y J20 (G6c): con 0,8 la tipo 2 con sulfonilurea baja 0,109 frente al caso 7 (el margen mínimo es 0,015 sobre 0,1); con 0,9, 0,119. El precio: el sano con sulfonilurea llega a −0,30, en el borde del segundo grado (el caso 42 no fija el grado del aviso). Es una sobredosis en una persona sin diabetes' },
+
+  // ─────────── Fase G6e: revisión de la calibración de los tratamientos (docs/glucemia/revision-g6b-fable.md, K1–K13) ───────────
+  { n: 468, campo: 'intensidad', antes: 0.6, despues: 0.75, motivo: 'K4 (G6e): con 0,6 una toma de glucosa oral (caso 21a) dejaba la glucemia en −0,31, a 0,009 del cambio de grado del aviso. Con 0,75, −0,26: una toma saca del grado importante pero sigue en hipoglucemia, y dos tomas la sacan. Solo la usa la glucosa oral; la equivalencia en gramos ya era un supuesto (S3)' },
 ];

@@ -136,7 +136,7 @@ describe('los casos de tratamiento (16–44)', () => {
       }
       for (const l of limites.filter((x) => x.caso === c.id))
         it(l.texto, () => {
-          const v = simularSituacion(m, { caso: c.id, expectativa: l.expectativa ?? 0 }).valores[l.nodo];
+          const v = simularSituacion(m, { caso: c.id, expectativa: l.expectativa ?? 0, ...(l.partida ? { partidaDe: true as const } : {}) }).valores[l.nodo];
           if (l.menor !== undefined) expect(v).toBeLessThan(l.menor);
           if (l.mayor !== undefined) expect(v).toBeGreaterThan(l.mayor);
         });
@@ -283,6 +283,13 @@ describe('reglas y límites de la revisión', () => {
     const con = simular(m, { ...T1B, glp1: 1 }, 'estable').valores.glucemia;
     expect(sin - con).toBeLessThan(0.2);
     expect(con).toBeGreaterThan(-CORTE_MAPA);
+  });
+
+  it('K7 (límite) · el agonista de GLP-1 baja la glucemia de ayunas de la tipo 2 menos de 0,1: solo potencia la insulina de la comida y la HbA1c solo ve la glucosa de ayunas', () => {
+    const sin = simular(m, T2, 'estable').valores;
+    const con = simular(m, { ...T2, glp1: 1 }, 'estable').valores;
+    expect(sin.glucemia - con.glucemia).toBeLessThan(0.1);
+    expect(sin.hba1c - con.hba1c).toBeLessThan(0.1);
   });
 
   it('J10 · las cetonas del caso 16 quedan fuera de la franja también sin C40 (452 y 453 a 0)', () => {

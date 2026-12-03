@@ -29,6 +29,10 @@ export const BOLO_SIN_COMER = 0.4;
 export const BOLO_MENOR = 0.25;
 /** J19 con J1: el suplemento de insulina rápida de los días de enfermedad (caso 44c). */
 export const SUPLEMENTO_ENFERMEDAD = 0.2;
+/** K5 (G6e): la sulfonilurea del sano del caso 42a, lejos del cambio de grado del aviso (con 1, −0,300). */
+export const SULFONILUREA_SANO = 0.85;
+/** K6 (G6e): la basal de los días de enfermedad del caso 44b; sola da cetosis, con la infección cetoacidosis (con 0,35, ya la daba sola). */
+export const BASAL_POCA = 0.5;
 
 const T1 = { deficitInsulina: 1 };
 const T2 = { resistenciaInsulina: 1, deficitInsulina: 0.3 };
@@ -91,7 +95,7 @@ export const casosTratamiento: Caso[] = [
   {
     id: 21, nombre: 'Glucosa por boca', causas: { ...T1 }, farmacos: { ...BASAL_T1, insulinaRapida: BOLO_SIN_COMER, glucosaOral: 0.5 },
     esperado: [
-      horas('cronica', { glucemia: DD }, { condicion: 'Una toma (15 g)', avisoHipoglucemia: ['hipoglucemia', 'importante'] }),
+      horas('cronica', { glucemia: '↓' }, { condicion: 'Una toma (15 g)', avisoHipoglucemia: 'hipoglucemia' }),
       horas('cronica', { glucemia: '=' }, { condicion: 'Dos tomas (30 g)', ajustes: { glucosaOral: 1 }, avisoHipoglucemia: 'no' }),
     ],
     nota: 'La regla de los 15: una toma de 15 g sube la glucosa, pero con este bolo no basta; se vuelve a medir y se repite. Con dos, sale de la hipoglucemia.',
@@ -299,9 +303,9 @@ export const casosTratamiento: Caso[] = [
     ],
   },
   {
-    id: 42, nombre: '¿Insulina inyectada o sulfonilurea?', causas: {}, farmacos: { sulfonilurea: 1 },
+    id: 42, nombre: '¿Insulina inyectada o sulfonilurea?', causas: {}, farmacos: { sulfonilurea: SULFONILUREA_SANO },
     esperado: [
-      estable({ glucemia: '↓', peptidoC: '↑' }, { condicion: 'Con sulfonilurea', avisoHipoglucemia: ['hipoglucemia', 'importante'] }),
+      estable({ glucemia: '↓', peptidoC: '↑' }, { condicion: 'Con sulfonilurea', avisoHipoglucemia: 'hipoglucemia' }),
       estable({ glucemia: '↓', peptidoC: '↓' }, { condicion: 'Con insulina basal', ajustes: { sulfonilurea: 0, insulinaBasal: 0.4 }, avisoHipoglucemia: 'hipoglucemia' }),
     ],
     nota: 'Las dos dan hipoglucemia a una persona sin diabetes. El péptido C las separa: alto con la sulfonilurea (insulina propia), bajo con la insulina inyectada.',
@@ -322,10 +326,10 @@ export const casosTratamiento: Caso[] = [
     id: 44, nombre: 'Días de enfermedad con la insulina', causas: { ...T1, estresAgudo: 0.7 }, farmacos: { ...BASAL_T1 },
     esperado: [
       horas('cronica', { glucemia: '↑', cetonas: '↑', bicarbonato: '=' }, { condicion: 'Con la insulina de siempre (44a)', avisoCetonas: 'no' }),
-      // J1: la basal es de base y va en la partida. «La mitad» es, por eso, desde hace unos días (partida aguda), y
-      // «más insulina», un suplemento de rápida encima (las reglas de los días de enfermedad); con la basal subida, la
-      // partida sin la infección ya sería una hipoglucemia (ver calibracion.md, sección «G6c»).
-      horas('aguda', { bicarbonato: '↓↓' }, { condicion: 'Lleva unos días con la mitad «porque no come» (44b)', ajustes: { insulinaBasal: DOSIS_BASAL_T1 / 2 }, avisoCetonas: 'cetoacidosis' }),
+      // J1: la basal es de base y va en la partida. «Menos insulina» es, por eso, desde hace unos días (partida aguda), y
+      // «más insulina», un suplemento de rápida encima (S7); con la basal subida, la partida sin la infección ya sería
+      // una hipoglucemia (ver calibracion.md, sección «G6c»). K6 (G6e): la basal al 50 %; sola, cetosis sin acidosis.
+      horas('aguda', { bicarbonato: '↓' }, { condicion: 'Lleva unos días poniéndose menos «porque no come» (44b)', ajustes: { insulinaBasal: BASAL_POCA }, avisoCetonas: 'cetoacidosis' }),
       horas('cronica', { cetonas: '=' }, { condicion: 'Con un suplemento de insulina rápida (44c)', ajustes: { insulinaRapida: SUPLEMENTO_ENFERMEDAD }, avisoCetonas: 'no', avisoHipoglucemia: 'no' }),
     ],
     nota: 'Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con la mitad, cetoacidosis; con un suplemento de insulina rápida, se controla. En los días de enfermedad la insulina no se deja.',
@@ -340,6 +344,8 @@ export const casosTratamiento: Caso[] = [
 export interface Limite {
   caso: number;
   expectativa?: number;
+  /** El límite es de la partida de la expectativa (en «horas»), no del final (K6). */
+  partida?: true;
   texto: string;
   nodo: string;
   menor?: number;
@@ -358,9 +364,6 @@ const CASO_14 = sin({ ...T2, caidaFiltracion: 1 }, 'estable', 'caso 14');
 const T1B_HORAS = sin({ ...T1, ...BASAL_T1 }, 'horas', 'las mismas horas sin comer', 'cronica');
 const T1_HORAS_AGUDA = sin({ ...T1 }, 'horas', 'las mismas horas sin tratar', 'aguda');
 const SANO_COMIDA_HORAS = sin({ comida: 1 }, 'horas', 'el sano tras comer', 'cronica');
-
-/** S1 de la revisión, no aceptado: con la 461 en 0,3 la tipo 2 baja 0,09 con el GLP-1 (con S1, 0,15). */
-const PENDIENTE_S1 = 'Con el supuesto S1 sin aceptar (la 461 fuera de la 402, en 0,3, para que la tipo 1 sin insulina con GLP-1 siga en cetoacidosis), la tipo 2 en ayunas solo baja 0,09 frente al caso 7. Con S1 (la 461 en 0,5 dentro de la 402) bajaría 0,15. Lo decide Edu';
 
 export const comparaciones: Comparacion[] = [
   C(16, 'Glucemia al menos 0,4 más baja que en el caso 4', de(16), CASO_4, 'glucemia', 'menor', 0.4),
@@ -403,9 +406,10 @@ export const comparaciones: Comparacion[] = [
   C(33, 'Insulina no más de 0,1 por debajo de la de la misma comida sin GLP-1 (J6)', de(33), sin({ ...T2, comida: 1 }, 'horas', 'la misma comida sin GLP-1', 'cronica'), 'insulina', 'noMenor', 0.1),
   C(33, 'Glucagón más bajo que con la misma comida sin GLP-1', de(33), sin({ ...T2, comida: 1 }, 'horas', 'la misma comida sin GLP-1', 'cronica'), 'glucagon', 'menor', 0),
   C(33, 'Glucosuria más baja que con la misma comida sin GLP-1', de(33), sin({ ...T2, comida: 1 }, 'horas', 'la misma comida sin GLP-1', 'cronica'), 'glucosuria', 'menor', 0),
-  C(34, 'Glucemia al menos 0,1 más baja que en el caso 7', de(34), CASO_7, 'glucemia', 'menor', 0.1, PENDIENTE_S1),
-  C(34, 'HbA1c al menos 0,1 más baja que en el caso 7', de(34), CASO_7, 'hba1c', 'menor', 0.1, PENDIENTE_S1),
-  C(34, 'Glucemia al menos 0,07 más baja que en el caso 7 (lo que cabe sin S1)', de(34), CASO_7, 'glucemia', 'menor', 0.07),
+  // K7 (G6e): sin S1, el caso 34 se cierra como límite (la HbA1c del simulador solo ve la glucosa de ayunas; test de límite).
+  C(34, 'Glucemia al menos 0,07 más baja que en el caso 7', de(34), CASO_7, 'glucemia', 'menor', 0.07),
+  // La HbA1c, a 0,065 y no a 0,07 como propuso la revisión: baja 0,083 y con 0,07 el margen (0,013) no llega al 0,015 de J20.
+  C(34, 'HbA1c al menos 0,065 más baja que en el caso 7', de(34), CASO_7, 'hba1c', 'menor', 0.065),
   C(35, 'Glucemia al menos 0,15 más baja que en el caso 7', de(35), CASO_7, 'glucemia', 'menor', 0.15),
   C(35, 'HbA1c al menos 0,1 más baja que en el caso 7', de(35), CASO_7, 'hba1c', 'menor', 0.1),
   C(35, 'Producción hepática más alta que en el caso 7', de(35), CASO_7, 'phg', 'mayor', 0),
@@ -433,6 +437,7 @@ export const limites: Limite[] = [
   { caso: 37, texto: 'Glucemia < 0,5: la euglucémica (J16)', nodo: 'glucemia', menor: 0.5 },
   { caso: 38, expectativa: 1, texto: '38b: glucemia < 0,5 (euglucémica)', nodo: 'glucemia', menor: 0.5 },
   { caso: 44, texto: '44a: cetonas por debajo del umbral de la acidosis (0,35): todavía no es cetoacidosis', nodo: 'cetonas', menor: 0.35 },
+  { caso: 44, expectativa: 1, partida: true, texto: '44b: la partida, con la basal al 50 % y sin la infección, no tiene cetoacidosis (cetonas < 0,35) (K6)', nodo: 'cetonas', menor: 0.35 },
 ];
 
 /** Diferencia de dos comparaciones: el caso 36 baja menos frente al 14 que el 35 frente al 7 (el riñón). */
