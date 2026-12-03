@@ -50,6 +50,7 @@ export function crearVistaCentral(central: VistaCentralTema, op: OpcionesVista):
         notasEscala: central.notasEscala,
         notasSesion: central.notasSesion,
         leyenda: central.leyenda,
+        leyendaReto: central.leyendaReto,
       });
   }
 }

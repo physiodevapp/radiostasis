@@ -5630,6 +5630,9 @@ button.analito .chip-fuera {
   color: var(--texto-2);
 }
 .gl-leyenda li { white-space: nowrap; display: inline-flex; align-items: center; gap: 2px; }
+/* Fase G8b (T1): la línea del reto ocupa su propia fila y se parte si hace falta. */
+.gl-leyenda li.gl-leyenda-reto { white-space: normal; flex-basis: 100%; font-style: italic; }
+.gl-leyenda li[hidden] { display: none; }
 .gl-muestra { flex: none; }
 .en-movil .gl-vista-svg { border-radius: 6px; }
 .en-movil .vista-glucemia.gl-movil {

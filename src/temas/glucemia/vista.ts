@@ -112,6 +112,8 @@ export const central: VistaCentralTema = {
     { forma: 'reloj', texto: 'aún no se mueve' },
     { forma: 'inyeccion', texto: 'se inyecta (sin pasar por el islote)' },
   ],
+  // G8b (T1 de docs/glucemia/revision-g8-fable.md): mientras el reto está sin corregir.
+  leyendaReto: 'En un reto el dibujo no enseña las causas.',
 };
 
 /** Fase G5 (G-E6): la HbA1c solo se mueve en estado estable. */

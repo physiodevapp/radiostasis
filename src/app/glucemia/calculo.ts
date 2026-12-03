@@ -113,7 +113,8 @@ export interface DibujoGlucemia {
     wCetonas: number; tCetonas: number; rombos: number; wAG: number; tAG: number;
     insulina: number; glucagon: number; resistencia: number;
   };
-  pancreas: { betaVivas: number; insulina: number; glucagon: number; incretinas: number };
+  /** G8b (T1): `betaNeutras`, en un reto sin corregir las células β salen en contorno (ni vivas ni perdidas). */
+  pancreas: { betaVivas: number; betaNeutras: boolean; insulina: number; glucagon: number; incretinas: number };
   intestino: { comidaActiva: number; comidaFantasma: boolean; ayunoActivo: boolean; bocados: number; wSalida: number; tSalida: number; wIncretinas: number };
   grasa: { rGota: number; acidos: number; wAG: number; tAG: number; insulina: number; resistencia: number };
   musculo: { abiertas: number; wEntrada: number; tEntrada: number; insulina: number; resistencia: number };
@@ -162,9 +163,17 @@ export interface SesionDibujo {
  */
 export const REPONE_GLUCOGENO = 0.15;
 
-export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string, number>>, escala: Escala, sesion?: SesionDibujo): DibujoGlucemia {
+/**
+ * G8b (T1 de docs/glucemia/revision-g8-fable.md): ruedas de causa que el dibujo
+ * no enseña en un reto sin corregir (`causasOcultas`): el déficit (células β),
+ * la resistencia (candados y «resiste») y el ayuno (el intestino vacío). La
+ * comida se ve: es un flujo que entra y la dicen los enunciados.
+ */
+export const RUEDAS_OCULTAS_RETO = ['deficitInsulina', 'resistenciaInsulina', 'ayuno'] as const;
+
+export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string, number>>, escala: Escala, sesion?: SesionDibujo, causasOcultas = false): DibujoGlucemia {
   const v = (id: string) => recorte(valores[id] ?? 0);
-  const rueda = (id: string) => recorte(entradas[id] ?? 0, 0, 1);
+  const rueda = (id: string) => (causasOcultas && (RUEDAS_OCULTAS_RETO as readonly string[]).includes(id) ? 0 : recorte(entradas[id] ?? 0, 0, 1));
   const quieto = QUIETO[escala];
   const g = v('glucemia'), k = recorte(valores.cetonas ?? 0, 0, 1), bic = v('bicarbonato');
   const ins = v('insulina'), secr = v('secrecionInsulina'), glucag = v('glucagon');
@@ -211,7 +220,7 @@ export function calcularDibujo(valores: Estado, entradas: Readonly<Record<string
   if (enHoras && rueda('glucosaIV') > DOSIS) contenido.push('glucosa');
   const inyeccion = { visible: contenido.length > 0, contenido };
   const insulinaInyectada = contenido.includes('insulina');
-  const pancreas = { betaVivas: Math.round(8 * (1 - deficit)), insulina: ranuras4(secr), glucagon: ranuras4(glucag), incretinas: comidaActiva };
+  const pancreas = { betaVivas: Math.round(8 * (1 - deficit)), betaNeutras: causasOcultas, insulina: ranuras4(secr), glucagon: ranuras4(glucag), incretinas: comidaActiva };
   const intestino = {
     comidaActiva,
     comidaFantasma: comida >= CORTE.activa && escala !== 'minutos' && !enHoras,

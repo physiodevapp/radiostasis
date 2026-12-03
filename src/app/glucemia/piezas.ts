@@ -173,6 +173,8 @@ export function piezaPancreas(ids: Ids): Pieza {
     perdida: s('g', {},
       s('circle', { cx: x, cy: y, r: 6.5, fill: 'none', stroke: COL.vacio, 'stroke-width': 1.2, 'stroke-dasharray': '2 2' }),
       s('path', { d: `M${x - 3} ${y - 3}l6 6m0-6l-6 6`, stroke: COL.vacio, 'stroke-width': 1.2 })),
+    // G8b (T1): en un reto sin corregir, contorno sin relleno: no dice cuántas quedan.
+    neutra: s('circle', { cx: x, cy: y, r: 6.5, fill: 'none', stroke: COL.texto, 'stroke-width': 1.2, opacity: 0.6 }),
   }));
   // Las que se pierden primero, repartidas (no todas de un lado).
   const ORDEN = [0, 4, 1, 6, 3, 7, 2, 5];
@@ -188,7 +190,7 @@ export function piezaPancreas(ids: Ids): Pieza {
     s('path', { d: `M33 97L${cx - 30} ${cy + 32}M27 97L${cx - 41} ${cy + 15}`, stroke: COL.texto, 'stroke-width': 1, 'stroke-dasharray': '2 2', opacity: 0.7 }),
     s('circle', { cx, cy, r: R, fill: COL.islote, stroke: COL.texto, 'stroke-width': 2 }),
     ...alfas,
-    ...betas.flatMap((b) => [b.viva, b.perdida]),
+    ...betas.flatMap((b) => [b.viva, b.perdida, b.neutra]),
     ...insulina.els, ...glucagon.els,
     grupoIncretinas,
   );
@@ -197,7 +199,11 @@ export function piezaPancreas(ids: Ids): Pieza {
     poner(d) {
       const p = d.pancreas;
       const vivas = new Set(ORDEN.slice(0, p.betaVivas));
-      betas.forEach((b, i) => { ver(b.viva, vivas.has(i)); ver(b.perdida, !vivas.has(i)); });
+      betas.forEach((b, i) => {
+        ver(b.viva, !p.betaNeutras && vivas.has(i));
+        ver(b.perdida, !p.betaNeutras && !vivas.has(i));
+        ver(b.neutra, p.betaNeutras);
+      });
       insulina.poner(p.insulina);
       glucagon.poner(p.glucagon);
       conIncretinas = p.incretinas > 0.02;

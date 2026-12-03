@@ -30,6 +30,8 @@ export interface OpcionesVistaGlucemia {
   /** Fase G7c: nota bajo el dibujo en la sesión («Antes» con algo encima, «Durante», «Al terminar»). */
   notasSesion?: Partial<Record<Momento, string>>;
   leyenda: { forma: FormaLeyenda; texto: string }[];
+  /** Fase G8b (T1): línea de la leyenda en un reto sin corregir («el dibujo no enseña las causas»). */
+  leyendaReto?: string;
   alLeer?: () => boolean;
 }
 
@@ -234,6 +236,9 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
   const notaEscala = h('p', { class: 'gl-nota-escala' });
   const leyenda = h('ul', { class: 'gl-leyenda', 'aria-label': 'Formas del dibujo' },
     ...op.leyenda.map((l) => h('li', {}, muestra(l.forma), ` ${l.texto}`)));
+  const lineaReto = h('li', { class: 'gl-leyenda-reto' }, op.leyendaReto ?? '');
+  lineaReto.hidden = true;
+  if (op.leyendaReto) leyenda.append(lineaReto);
   const cuerpo = h('div', { class: 'vasos-cuerpo' }, h('figure', { class: 'figura-glucemia' }, svg), notaEscala, leyenda, ranuraAviso);
   const notaVasos = h('p', { class: 'nota-vasos' }, h('strong', {}, `${op.nota.titular} `), op.nota.texto);
   const raiz = h('div', { class: 'tarjeta vasos vista-glucemia' },
@@ -299,7 +304,9 @@ export function crearVistaGlucemia(op: OpcionesVistaGlucemia): VistaCentral {
       raiz.classList.toggle('con-aviso', !!aviso);
     },
     poner(valores, ctx) {
-      const d = calcularDibujo(valores, ctx.entradas, ctx.escala, ctx.momento ? { momento: ctx.momento, encima: !!ctx.encimaSesion, captacionAntes: ctx.captacionAntes } : undefined);
+      // G8b (T1): en un reto sin corregir, el dibujo no enseña el déficit, la resistencia ni el ayuno.
+      const d = calcularDibujo(valores, ctx.entradas, ctx.escala, ctx.momento ? { momento: ctx.momento, encima: !!ctx.encimaSesion, captacionAntes: ctx.captacionAntes } : undefined, !!ctx.causasOcultas);
+      lineaReto.hidden = !ctx.causasOcultas;
       troncos.movil.poner(d);
       troncos.escritorio.poner(d);
       for (const p of PIEZAS) {

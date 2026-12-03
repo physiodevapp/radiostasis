@@ -48,6 +48,20 @@ export interface ValorOrientativo {
    * sesión, y en la clínica no: la cifra enseñaría algo falso.
    */
   sinCifra?: Partial<Record<'minutos' | 'horas' | 'sesion', string>>;
+  /**
+   * Fase G8b (U1 y U4 de docs/glucemia/revision-g8-fable.md): puntos `[v, valor]`
+   * en cualquier lugar de la escala, ordenados por v. Si está, manda sobre
+   * `anclas` (con `interpolacion: 'log'`, sobre el logaritmo). Por debajo del
+   * primero y por encima del último, el valor del extremo (las cetonas empiezan
+   * en 0). Sin el campo, las cinco anclas de siempre.
+   */
+  puntos?: readonly (readonly [number, number])[];
+  /**
+   * Fase G8b (U11): segunda unidad, para la ficha (la celda solo lleva la
+   * primera): (valor + `desplazamiento`) × `factor` (mmol/L = mg/dL ÷ 18;
+   * mmol/mol = (% − 2,15) × 10,929), redondeada a `paso`.
+   */
+  segunda?: { unidad: string; factor: number; desplazamiento?: number; paso: number };
 }
 
 const XS = [-1, -0.5, 0, 0.5, 1];
@@ -73,6 +87,45 @@ export function formatearCifras(x: number, cifras: number): string {
   const orden = Math.floor(Math.log10(Math.abs(x)));
   const paso = 10 ** (orden - cifras + 1);
   return formatear(x, paso >= 1 ? paso : Number(paso.toPrecision(1)));
+}
+
+/** Fase G8b (U1): interpolación lineal entre puntos `[v, valor]` ordenados; fuera de ellos, el extremo. */
+export function interpolarPuntos(v: number, puntos: readonly (readonly [number, number])[]): number {
+  if (v <= puntos[0][0]) return puntos[0][1];
+  for (let i = 1; i < puntos.length; i++) {
+    const [x0, y0] = puntos[i - 1], [x1, y1] = puntos[i];
+    if (v <= x1) return y0 + ((y1 - y0) * (v - x0)) / (x1 - x0);
+  }
+  return puntos[puntos.length - 1][1];
+}
+
+/**
+ * La cifra de un valor del modelo con su definición: los `puntos` si los tiene
+ * (fase G8b) y si no las cinco `anclas`; lineal o sobre el logaritmo.
+ */
+export function cifraDe(v: number, def: ValorOrientativo): number {
+  const log = def.interpolacion === 'log';
+  if (def.puntos) {
+    const p = log ? def.puntos.map(([x, y]) => [x, Math.log(y)] as const) : def.puntos;
+    const y = interpolarPuntos(v, p);
+    return log ? Math.exp(y) : y;
+  }
+  return (log ? interpolarLog : interpolar)(v, def.anclas);
+}
+
+/** Fase G8b (U1): las cinco anclas (v = −1, −0,5, 0, +0,5 y +1) que salen de unos puntos. */
+export function anclasDePuntos(puntos: readonly (readonly [number, number])[]): [number, number, number, number, number] {
+  return XS.map((x) => interpolarPuntos(x, puntos)) as [number, number, number, number, number];
+}
+
+/**
+ * Fase G8b (U11): la cifra en la segunda unidad («7,8 mmol/L»), sin signo. Sin
+ * `segunda`, o sin cifra, `undefined`.
+ */
+export function textoSegunda(valor: number | undefined, def: ValorOrientativo): string | undefined {
+  if (!def.segunda || valor === undefined || def.modo !== 'numero') return undefined;
+  const s = def.segunda;
+  return `${formatear((valor + (s.desplazamiento ?? 0)) * s.factor, s.paso)} ${s.unidad}`;
 }
 
 /** Texto en lugar de la cifra en esta escala o en la sesión (fase IC8, U7); sin él, `undefined`. */
@@ -112,7 +165,7 @@ export function traducir(v: number, def: ValorOrientativo, tope = 0.95, escala?:
   }
   // En el tope de escala, siempre el ancla del extremo: la cifra es única y es la documentada.
   const enTope = Math.abs(v) >= tope - 1e-9;
-  const x = (def.interpolacion === 'log' ? interpolarLog : interpolar)(enTope ? Math.sign(v) : v, def.anclas);
+  const x = cifraDe(enTope ? Math.sign(v) : v, def);
   const signo = enTope ? (v > 0 ? '≥ ' : '≤ ') : '≈ ';
   const cifra = `${signo}${def.cifras ? formatearCifras(x, def.cifras) : formatear(x, def.paso)} ${def.unidad}`;
   if (def.modo === 'banda' && def.bandas?.length) {

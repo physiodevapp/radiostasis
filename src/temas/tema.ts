@@ -112,7 +112,11 @@ export type VistaCentralTema =
    * (docs/glucemia/vista-g4.md). `notasEscala`: nota bajo el dibujo en cada
    * escala; `leyenda`: lo que es cada forma.
    */
-  | { tipo: 'glucemia'; notasEscala: Partial<Record<Escala, string>>; notasSesion?: Partial<Record<Momento, string>>; leyenda: { forma: FormaLeyenda; texto: string }[] };
+  | {
+      tipo: 'glucemia'; notasEscala: Partial<Record<Escala, string>>; notasSesion?: Partial<Record<Momento, string>>; leyenda: { forma: FormaLeyenda; texto: string }[];
+      /** Fase G8b (T1): línea fija de la leyenda mientras un reto está sin corregir. */
+      leyendaReto?: string;
+    };
 
 /** Formas de la leyenda de la vista de la glucemia. */
 export type FormaLeyenda = 'glucosa' | 'cetonas' | 'insulina' | 'glucagon' | 'acidos' | 'incretinas' | 'resiste' | 'reloj' | 'inyeccion';

@@ -402,3 +402,76 @@ describe('el plano del mapa deja sitio a la G6', () => {
     expect(l.x).toBeGreaterThan(PLANO.x0);
   });
 });
+
+/**
+ * Fase G8b (T1 de docs/glucemia/revision-g8-fable.md): en un reto sin corregir
+ * (`causasOcultas`) el dibujo no enseña el déficit, la resistencia ni el ayuno;
+ * la comida se ve. Lo que sale de los valores del modelo no cambia.
+ */
+describe('el dibujo de un reto sin corregir (T1)', () => {
+  const textoDe = (d: DibujoGlucemia) => [d.aria, ...Object.values(d.rotulos).flat()].join(' | ');
+  const oculto = (e: Record<string, number>, escala: Escala, sesion?: Parameters<typeof calcularDibujo>[3]) =>
+    calcularDibujo(simular(m, e, escala).valores, e, escala, sesion, true);
+  const visto = (e: Record<string, number>, escala: Escala) => calcularDibujo(simular(m, e, escala).valores, e, escala);
+
+  it('sin «células β», «resiste» ni «ayuno» en los rótulos ni en el aria; las células β, neutras', () => {
+    const entradas: [Record<string, number>, Escala][] = [
+      [{ deficitInsulina: 1 }, 'dias'],
+      [{ resistenciaInsulina: 1, deficitInsulina: 0.3 }, 'estable'],
+      [{ ayuno: 1 }, 'dias'],
+      [{ ayuno: 1 }, 'minutos'],
+      [{ resistenciaInsulina: 1, deficitInsulina: 0.55, ayuno: 0.5, isglt2: 1 }, 'dias'],
+      [{ deficitInsulina: 1, insulinaBasal: 0.7, insulinaRapida: 0.5 }, 'horas'],
+    ];
+    for (const [e, escala] of entradas) {
+      const d = oculto(e, escala);
+      const t = textoDe(d);
+      expect(t, JSON.stringify(e)).not.toMatch(/células β|resiste|ayuno|no entra nada/);
+      expect(d.pancreas.betaNeutras).toBe(true);
+      expect(d.grasa.resistencia).toBe(0);
+      expect(d.musculo.resistencia).toBe(0);
+      expect(d.higado.resistencia).toBe(0);
+      expect(d.intestino.ayunoActivo).toBe(false);
+    }
+  });
+
+  it('lo que sale de los valores se queda: llaves, caudales, glucógeno, riñón y suprarrenal', () => {
+    const e = { deficitInsulina: 1, estresAgudo: 0.7, caidaFiltracion: 1 };
+    const d = oculto(e, 'estable');
+    const v = visto(e, 'estable');
+    expect(d.higado.insulina).toBe(v.higado.insulina);
+    expect(d.higado.granulos).toBe(v.higado.granulos);
+    expect(d.musculo.abiertas).toBe(v.musculo.abiertas);
+    expect(d.rinon).toEqual(v.rinon);
+    expect(d.rotulos.rinon).toEqual(v.rotulos.rinon);
+    expect(d.rotulos.cabecera).toBe(v.rotulos.cabecera);
+  });
+
+  it('la comida se ve (reto 13): «entra glucosa» en el intestino, también en la sesión', () => {
+    const e = { deficitInsulina: 1, comida: 0.6, insulinaBasal: 0.7, insulinaRapida: 0.4 };
+    expect(oculto(e, 'minutos').rotulos.intestino[1]).toMatch(/entra glucosa/);
+    expect(oculto(e, 'horas').rotulos.intestino[1]).toMatch(/entra glucosa/);
+    expect(oculto(e, 'horas').intestino.bocados).toBeGreaterThan(0);
+  });
+
+  it('con insulina inyectada, «insulina: se inyecta» (no dice cuántas células β quedan)', () => {
+    const d = oculto({ deficitInsulina: 1, insulinaBasal: 0.7 }, 'estable');
+    expect(d.rotulos.pancreas[2]).toBe('insulina: se inyecta');
+  });
+
+  it('fuera del reto el dibujo es el de siempre', () => {
+    for (const e of [{ deficitInsulina: 1 }, { resistenciaInsulina: 1 }, { ayuno: 1 }, { deficitInsulina: 1, comida: 0.5 }] as Record<string, number>[]) {
+      for (const escala of ['minutos', 'dias', 'estable'] as Escala[]) {
+        const r = simular(m, e, escala).valores;
+        expect(calcularDibujo(r, e, escala, undefined, false)).toEqual(calcularDibujo(r, e, escala));
+        expect(calcularDibujo(r, e, escala).pancreas.betaNeutras).toBe(false);
+      }
+    }
+  });
+
+  it('la leyenda tiene la línea del reto', () => {
+    const c = tema.vista.central;
+    if (c.tipo !== 'glucemia') throw new Error('vista');
+    expect(c.leyendaReto).toBe('En un reto el dibujo no enseña las causas.');
+  });
+});

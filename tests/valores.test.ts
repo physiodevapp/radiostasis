@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simular } from '../src/motor/motor';
-import { formatear, formatearCifras, interpolar, interpolarLog, textoSinCifra, traducir, type ValorOrientativo } from '../src/motor/valores';
+import { anclasDePuntos, cifraDe, formatear, formatearCifras, interpolar, interpolarLog, interpolarPuntos, textoSegunda, textoSinCifra, traducir, type ValorOrientativo } from '../src/motor/valores';
 import { hipertension as modelo } from '../src/temas/hipertension';
 import { panelAnalitica } from '../src/temas/hipertension/nodos';
 import { valoresOrientativos as V } from '../src/temas/hipertension/valores';
@@ -109,5 +109,49 @@ describe('valores orientativos: interpolación logarítmica y texto sin cifra (I
   it('sin los campos nuevos nada cambia: lineal y con el paso', () => {
     const lineal: ValorOrientativo = { ...nt, interpolacion: undefined, cifras: undefined, sinCifra: undefined };
     expect(traducir(0.25, lineal, 0.95, 'minutos').texto).toBe(`≈ ${formatear(interpolar(0.25, nt.anclas), 1)} pg/mL`);
+  });
+});
+
+/**
+ * Fase G8b (U1, U4 y U11 de docs/glucemia/revision-g8-fable.md): puntos en
+ * cualquier lugar de la escala y una segunda unidad. Sin los campos, nada cambia.
+ */
+describe('puntos y segunda unidad (fase G8b)', () => {
+  const P = [[-1, 30], [-0.3, 54], [-0.15, 70], [0, 90], [0.06, 100], [0.15, 126], [0.3, 140], [0.4, 180], [0.5, 250], [0.75, 400], [1, 600]] as const;
+  const def: ValorOrientativo = { unidad: 'mg/dL', normal: '70–130', anclas: anclasDePuntos(P), puntos: P, modo: 'numero', paso: 5, segunda: { unidad: 'mmol/L', factor: 1 / 18, paso: 0.1 } };
+
+  it('cada punto cae donde dice y entre dos, en línea recta', () => {
+    for (const [v, y] of P) expect(interpolarPuntos(v, P)).toBeCloseTo(y, 9);
+    expect(interpolarPuntos(0.35, P)).toBeCloseTo(160, 9);
+    expect(interpolarPuntos(-2, P)).toBe(30);
+    expect(interpolarPuntos(2, P)).toBe(600);
+  });
+
+  it('los puntos mandan sobre las anclas y en el tope dan el extremo', () => {
+    expect(traducir(0.06, def).texto).toBe('≈ 100 mg/dL');
+    expect(traducir(0.15, def).texto).toBe('≈ 125 mg/dL');
+    expect(traducir(0.97, def).texto).toBe('≥ 600 mg/dL');
+    expect(traducir(-0.97, def).texto).toBe('≤ 30 mg/dL');
+    const a = anclasDePuntos(P);
+    [30, 30 + (24 * 0.5) / 0.7, 90, 250, 600].forEach((x, i) => expect(a[i]).toBeCloseTo(x, 9));
+  });
+
+  it('los puntos van también sobre el logaritmo', () => {
+    const log: ValorOrientativo = { ...def, interpolacion: 'log', puntos: [[0, 1], [1, 100]] };
+    expect(cifraDe(0.5, log)).toBeCloseTo(10, 9);
+  });
+
+  it('la segunda unidad: mg/dL ÷ 18 y (% − 2,15) × 10,929', () => {
+    expect(textoSegunda(140, def)).toBe('7,8 mmol/L');
+    const hba1c: ValorOrientativo = { unidad: '%', normal: '< 5,7', anclas: [4, 4.6, 5.3, 10.3, 15], modo: 'numero', paso: 0.1, segunda: { unidad: 'mmol/mol', factor: 10.929, desplazamiento: -2.15, paso: 1 } };
+    expect(textoSegunda(6.5, hba1c)).toBe('48 mmol/mol');
+    expect(textoSegunda(9, hba1c)).toBe('75 mmol/mol');
+    expect(textoSegunda(undefined, def)).toBeUndefined();
+    expect(textoSegunda(140, { ...def, segunda: undefined })).toBeUndefined();
+  });
+
+  it('sin puntos, las cinco anclas de siempre', () => {
+    const sin: ValorOrientativo = { unidad: 'x', normal: '', anclas: [0, 1, 2, 3, 4], modo: 'numero', paso: 0.1 };
+    expect(cifraDe(0.25, sin)).toBe(interpolar(0.25, sin.anclas));
   });
 });
