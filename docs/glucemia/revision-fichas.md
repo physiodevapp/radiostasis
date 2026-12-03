@@ -18,6 +18,10 @@ Devuelve las correcciones como una tabla (nodo o caso, apartado, texto actual, p
 
 **G5c:** revisados por Fable 5.2 (`docs/glucemia/revision-g5-fable.md`) y aplicados.
 
+### Fase G7c: ejercicio (SIN REVISAR)
+
+**Estado:** redactados por Opus 5.5 el 3 dic 2026, pendientes de Fable 5.2 (G7d): las fichas de la sesión aeróbica y del entrenamiento aeróbico (con «En la consulta de fisioterapia», en párrafos, con las cifras de X24 y sus fuentes), los «En este caso» de los casos 45–60 en las causas, el «Qué mirar» de los casos 45–60, las notas de la sesión bajo el dibujo, los avisos de «no empezar» (X12, X13), la nota de precaución (X14), la de la hipoglucemia tardía (X16) y los textos de la hipoglucemia en la sesión (X15). Los rótulos del músculo («se contrae», «repone glucógeno») son nuevos.
+
 ### Fase G6c: tratamientos (SIN REVISAR)
 
 **Estado:** redactados por Opus 5.5 el 28 nov 2026, pendientes de Fable 5.2: las 9 fichas de los tratamientos (sección «Tratamientos», con «En la consulta de fisioterapia», los textos del apartado 8 de `docs/glucemia/revision-g6-fable.md` sin PMID y con lo que no tiene artículo, el supuesto S5, como consejo prudente), los «En este caso» de los casos 16–44 en las causas y los tratamientos, el «Qué mirar» de los casos 16–44, los textos de «Horas» (notas, interruptor de la partida, «en la partida», «empieza ahora», nota bajo el dibujo y la jeringa de la leyenda) y los avisos de hipoglucemia y de cetonas (abajo). Cambian además la ficha de la comida («en Minutos y en Horas»), la del estrés agudo y la del mapa (la euglucémica).
@@ -70,6 +74,19 @@ Qué revisar, además de los puntos 1, 4 y 5:
 - Caso 38 (iSGLT2 y unos días sin comer): En 38a, la tipo 2 de siempre; en 38b, con menos reserva (0,5): sin comer, la insulina cae más y aparece la cetoacidosis.
 - Caso 43 (Insulina y enfermedad renal): Sin célula β: toda la insulina es la inyectada, y el riñón enfermo la elimina menos.
 - Caso 44 (Días de enfermedad con la insulina): La tipo 1 con su insulina: la infección pide más insulina de la que se pone.
+- Caso 47 (La tipo 2 en una sesión moderada): La diabetes tipo 2 de base: la célula β que no alcanza.
+- Caso 48 (La tipo 1 con su basal: hipoglucemia del ejercicio): Sin célula β: toda la insulina es la basal inyectada, y no baja cuando el músculo empieza a captar.
+- Caso 49 (La corrección antes de entrenar): Sin célula β: la corrección es la única insulina de más, y sigue actuando en la sesión.
+- Caso 50 (Entrenar después de comer: el bolo de siempre o la mitad): Sin célula β: la insulina de la comida es el bolo, y con la sesión sobra.
+- Caso 51 (15 g de hidratos antes de empezar): La tipo 1 del caso 48.
+- Caso 52 (Con poca insulina y cetosis, el ejercicio sube la glucosa): Sin célula β y con poca insulina inyectada: cetonas en reposo.
+- Caso 53 (La sulfonilurea en la sesión): Queda célula β: la sulfonilurea tiene a quién estimular.
+- Caso 54 (La metformina no da hipoglucemia en la sesión): La diabetes tipo 2 de base.
+- Caso 55 (Andar después de comer): La diabetes tipo 2 de base.
+- Caso 56 (La tipo 1 con su basal en ayunas: cetonas sin glucosa alta): La tipo 1 del caso 48, tras un ayuno largo.
+- Caso 57 (El entrenamiento en la tipo 2): La diabetes tipo 2 de base.
+- Caso 58 (El entrenamiento en la tipo 1 con la misma insulina): La tipo 1 del caso 48, entrenada.
+- Caso 59 (Días de enfermedad: no es día de ejercicio): La tipo 1 del caso 48, con una infección.
 
 > ⚠ Por debajo de 0,2 solo se nota después de comer: gira también la comida. La célula β tiene reserva: una pérdida pequeña no baja la insulina en ayunas, solo la respuesta a la comida. El corte en 0,2 es del simulador.
 
@@ -97,6 +114,11 @@ Qué revisar, además de los puntos 1, 4 y 5:
 - Caso 35 (Tipo 2 con iSGLT2): La diabetes tipo 2 de base: el iSGLT2 baja la glucosa sin tocar la resistencia.
 - Caso 36 (iSGLT2 con enfermedad renal): La diabetes tipo 2 de base.
 - Caso 38 (iSGLT2 y unos días sin comer): La diabetes tipo 2 de base.
+- Caso 47 (La tipo 2 en una sesión moderada): La resistencia frena la captación por la insulina, no la de la contracción: la sesión baja la glucosa.
+- Caso 53 (La sulfonilurea en la sesión): La tipo 2 de base; en 53b, más leve (0,6).
+- Caso 54 (La metformina no da hipoglucemia en la sesión): La tipo 2 de base; en 54b, más leve (0,6).
+- Caso 55 (Andar después de comer): La resistencia de la tipo 2: la comida sube mucho la glucosa; el paseo la baja.
+- Caso 57 (El entrenamiento en la tipo 2): El entrenamiento compensa parte de la resistencia: el músculo capta más en reposo.
 
 > ⚠ Un error frecuente es pensar que la diabetes tipo 2 es falta de insulina. Son dos defectos: resistencia y una secreción que no alcanza. La insulina suele estar normal o alta, y el péptido C separa los tipos. Compara los casos 6 y 7 con el 4.
 
@@ -113,6 +135,8 @@ Qué revisar, además de los puntos 1, 4 y 5:
 - Caso 17 (Comer sin el bolo): En «Horas», las horas que siguen a la comida: sin el bolo, la glucosa pasa la raya del riñón.
 - Caso 18 (Comer con el bolo): La misma comida del caso 17, cubierta con el bolo.
 - Caso 33 (GLP-1 y la comida): En la tipo 2 la comida sube mucho la glucosa; con el GLP-1, menos.
+- Caso 50 (Entrenar después de comer: el bolo de siempre o la mitad): Una comida ligera (media rueda) puesta encima: «Antes» es la glucosa de justo antes de empezar, con la comida y el bolo.
+- Caso 55 (Andar después de comer): Una comida grande encima de la sesión: el paseo baja el pico.
 
 > ⚠ En «Días» y en estado estable la comida no hace nada: en el dibujo, los bocados quedan en punteado. En «Horas» se ve lo que deja la comida al final de esas horas: con insulina inyectada, si el bolo la cubre o no (casos 17 y 18).
 
@@ -128,6 +152,8 @@ Qué revisar, además de los puntos 1, 4 y 5:
 - Caso 23 (Glucagón con el depósito vacío): Días comiendo poco: el glucógeno está vacío y el glucagón no tiene de dónde sacar glucosa.
 - Caso 31 (La hipoglucemia de la sulfonilurea): Aquí, semanas comiendo poco (estado estable): el depósito está vacío.
 - Caso 38 (iSGLT2 y unos días sin comer): Unos días sin comer: baja la insulina y la grasa se rompe. Con el iSGLT2, más.
+- Caso 56 (La tipo 1 con su basal en ayunas: cetonas sin glucosa alta): Días de ayuno: cetonas altas con la glucosa normal, y el glucógeno vacío.
+- Caso 60 (El sano en ayunas): Días de ayuno en el sano: cetonas del ayuno, sin diabetes.
 
 > ⚠ Un error frecuente es pensar que en ayunas la glucosa baja mucho. En el sano casi no baja: la insulina cae y el hígado fabrica glucosa. Quien lleva insulina inyectada no tiene esa defensa.
 
@@ -144,6 +170,7 @@ Qué revisar, además de los puntos 1, 4 y 5:
 - Caso 11 (Diabetes tipo 1 con una infección): En la diabetes tipo 1, las hormonas de estrés se suman a la falta de insulina. La infección es el desencadenante más frecuente de la cetoacidosis.
 - Caso 28 (Metformina, riñón y un segundo golpe): En 28b, una infección grave que empieza ahora («Horas»): es el segundo golpe de la acidosis láctica.
 - Caso 44 (Días de enfermedad con la insulina): Una infección con fiebre (0,7) que empieza ahora («Horas»): la adrenalina y el cortisol suben la glucosa y abren la grasa.
+- Caso 59 (Días de enfermedad: no es día de ejercicio): Una infección con fiebre (0,7), en estado estable: la misma insulina no basta y salen cetonas.
 
 > ⚠ Un error frecuente es pensar que la hiperglucemia de estrés es solo la adrenalina. También cuentan el cortisol y una resistencia a la insulina que desaparece al curar la enfermedad.
 
@@ -663,6 +690,59 @@ Qué revisar, además de los puntos 1, 4 y 5:
 
 > ⚠ Un error frecuente: «la glucosa por vena arregla la cetoacidosis». Sin insulina no cierra las cetonas (caso 26). Límite del simulador: no hay agua ni volumen, y el suero de la cetoacidosis no se ve.
 
+## Ejercicio (fase N7c)
+
+### E1 · Sesión aeróbica
+
+**Qué es.** Una sesión de ejercicio dinámico con grandes grupos musculares: andar rápido, bicicleta o nadar. La rueda es la intensidad: suave, moderada a media rueda, intensa y vigorosa al final. El selector elige el momento: antes de empezar, durante o al terminar.
+
+**Qué hace.** El músculo que se contrae capta glucosa por una vía propia, sin insulina, también en la tipo 2. En el sano la glucosa no se mueve: la adrenalina frena la célula β, la insulina baja y el hígado produce lo que el músculo gasta. Con insulina inyectada o sulfonilurea la insulina no baja y la glucosa cae: hipoglucemia durante y también al terminar, porque el músculo sigue captando para rellenar su glucógeno. Con poca insulina al empezar (cetonas altas), el ejercicio no baja la glucosa: la sube y rompe más grasa. El esfuerzo vigoroso sube el lactato y baja algo el bicarbonato. La comida, el bolo y los hidratos se ponen encima: «Antes» enseña entonces la glucosa de justo antes de empezar.
+
+**En este caso**
+
+- Caso 45 (El sano en una sesión moderada): El sano: el músculo capta «↑↑», la insulina baja, el glucagón y el hígado suben y la glucosa no se mueve. Es la referencia del caso 48.
+- Caso 46 (El sano en una sesión vigorosa (y suave)): Vigorosa: el lactato «↑↑» y el bicarbonato «↓», sin cetonas: es la acidez del esfuerzo. Suave (46b): casi nada salvo la captación.
+- Caso 47 (La tipo 2 en una sesión moderada): La glucosa de la tipo 2 baja durante la sesión y sigue algo más baja al terminar. Sin aviso.
+- Caso 48 (La tipo 1 con su basal: hipoglucemia del ejercicio): Con su basal, la insulina no baja: hipoglucemia durante. Al terminar sigue baja; con la intensa (48c), en hipoglucemia también al terminar.
+- Caso 49 (La corrección antes de entrenar): Llega normal tras la corrección y la sesión la lleva a la hipoglucemia: la insulina de la corrección sigue actuando.
+- Caso 50 (Entrenar después de comer: el bolo de siempre o la mitad): Tras una comida ligera: con el bolo de siempre (50a), hipoglucemia; con medio bolo (50b), la glucosa queda normal.
+- Caso 51 (15 g de hidratos antes de empezar): Con 15 g antes, empieza algo alta y la sesión la deja sin hipoglucemia.
+- Caso 52 (Con poca insulina y cetosis, el ejercicio sube la glucosa): Con cetonas en reposo, la glucosa sube con la sesión y la grasa se rompe más. Sale el aviso de no empezar.
+- Caso 53 (La sulfonilurea en la sesión): Con sulfonilurea la insulina sigue alta durante la sesión. Con el riñón enfermo (53b), hipoglucemia.
+- Caso 54 (La metformina no da hipoglucemia en la sesión): Con metformina baja la glucosa sin hipoglucemia; con tres fármacos (54b), tampoco con la sesión moderada.
+- Caso 55 (Andar después de comer): Después de comer, la sesión baja el pico de la glucosa de la tipo 2.
+- Caso 56 (La tipo 1 con su basal en ayunas: cetonas sin glucosa alta): En ayuno largo, cetonas altas con la glucosa normal: sale el aviso de no empezar.
+- Caso 58 (El entrenamiento en la tipo 1 con la misma insulina): Entrenada, la sesión baja la glucosa más que en el caso 48.
+- Caso 59 (Días de enfermedad: no es día de ejercicio): Con una infección, glucosa alta y cetonas: sale el aviso de no empezar. Con la sesión la glucosa no baja.
+- Caso 60 (El sano en ayunas): El sano en ayunas: cetonas del ayuno sin aviso (no hay diabetes) y la glucosa igual.
+
+**En la consulta de fisioterapia.** Antes: pregunta qué diabetes tiene y con qué se trata, cuándo se puso la última insulina rápida y dónde, qué ha comido, si ha tenido una hipoglucemia en las últimas 24 horas y si se encuentra bien. Con insulina o sulfonilurea, mide la glucosa antes de empezar; lo recomendado es empezar entre 126 y 180 mg/dL (7–10 mmol/L), y por debajo de 100 mg/dL, hasta 15 g de hidratos antes. Por debajo de 70 mg/dL (3,9 mmol/L) se trata primero y no se empieza hasta pasar de 90 (5,0 mmol/L); si ha estado por debajo de 52 (2,9 mmol/L), o si en las últimas 24 horas tuvo una hipoglucemia que necesitó ayuda, hoy no: una hipoglucemia previa apaga la defensa en el ejercicio siguiente. Con cetonas en sangre de 1,5 mmol/L o más no se hace ejercicio, esté como esté la glucosa; por encima de 250–270 mg/dL, pregunta por la insulina olvidada o una infección y, si usa insulina, que mida las cetonas. Si se ha pinchado insulina rápida, pregunta dónde: desde la pierna que trabaja se absorbe más deprisa.
+
+Durante: ten a mano 15 g de glucosa y su glucómetro. Temblor, sudor, palpitaciones o hambre, o verle confuso o torpe: para y mide. Con un betabloqueante puede faltar la taquicardia de la hipoglucemia; el sudor no falta, y el pulso tampoco sirve para medir el esfuerzo: usa la escala de esfuerzo percibido. Si ha empezado bajo y se ha recuperado, que hoy no entrene solo.
+
+Al terminar: mide antes de que se vaya. La glucosa puede volver a bajar entre 7 y 11 horas después, a menudo de noche: que mida antes de dormir y, si está por debajo de 126 mg/dL, que tome hidratos. Si entrena por la tarde y se pone insulina después, su equipo le dirá cuánto bajarla.
+
+La comida: andar un rato después de cada comida baja más la glucosa de después de comer que el mismo paseo de una vez. Con insulina rápida, quien entrena en las horas que siguen a una comida suele tener que bajar el bolo de esa comida: es un ajuste de su equipo, no del fisioterapeuta.
+
+La tipo 2: sin insulina ni sulfonilurea la hipoglucemia es rara y no hace falta medir antes de cada sesión. Con insulina o sulfonilurea, medir antes y después: el riesgo dura hasta 12 horas.
+
+> ⚠ Errores frecuentes. «El ejercicio baja la glucosa igual en todos»: en el sano no la mueve; con insulina inyectada, sí (casos 45 y 48). «Para captar glucosa el músculo necesita insulina»: al contraerse capta por su propia vía (caso 47). «Si al terminar está bien, ya no hay riesgo»: la glucosa puede volver a bajar horas después, de noche (caso 48c). «Con la glucosa alta, mejor hacer ejercicio para bajarla»: si faltan insulina y hay cetonas, la sube (caso 52). «Toda persona con diabetes puede hacer una hipoglucemia con el ejercicio»: sin insulina ni sulfonilurea es rara (casos 47 y 54). «Con cetonas, si la glucosa está bien, se puede entrenar»: no (caso 56). «Comer antes siempre protege»: con el bolo entero de esa comida, no (caso 50). Límites del simulador: la rueda es la intensidad, no la duración; las cetonas y el glucógeno no se mueven en la sesión; «al terminar» son las primeras horas, no la noche; con comida y bolo no distingue la intensidad (la captación ya está al tope); «Antes» con algo encima no es lo mismo que «Horas»; las cetonas del ayuno frenan el músculo como las de la falta de insulina; sin insulina ni sulfonilurea exagera la bajada con varios fármacos y esfuerzos intensos; y entre 0,35 y 0,40 de cetonas una sesión vigorosa puede dar «cetoacidosis» por el lactato. No hay sesión de fuerza ni intervalos, y la defensa no se embota tras una hipoglucemia reciente.
+
+### E3 · Entrenamiento aeróbico
+
+**Qué es.** Ejercicio aeróbico regular durante semanas o meses. La rueda va de sedentario a entrenado. Solo se ve en estado estable.
+
+**Qué hace.** Es el estímulo que más sube los transportadores de glucosa del músculo: el músculo entrenado capta más glucosa en reposo y es más sensible a la insulina. En la tipo 2 baja la glucosa y la HbA1c con algo menos de insulina. Quien se pone insulina puede necesitar menos: con la misma dosis, la glucosa queda más baja y la sesión la baja más.
+
+**En este caso**
+
+- Caso 57 (El entrenamiento en la tipo 2): La glucosa y la HbA1c de la tipo 2 bajan, con algo menos de insulina.
+- Caso 58 (El entrenamiento en la tipo 1 con la misma insulina): Con la misma insulina basal, la glucosa de reposo queda más baja y la sesión llega antes a la hipoglucemia.
+
+**En la consulta de fisioterapia.** Con semanas de entrenamiento el músculo responde mejor a la insulina: en la tipo 2 baja la HbA1c, más con más de 150 minutos a la semana. Quien se pone insulina o sulfonilurea puede necesitar menos: si empieza a tener hipoglucemias al entrenar, que lo sepa su equipo.
+
+> ⚠ Un error frecuente: «el ejercicio solo cuenta el día que se hace». El entrenamiento sube la sensibilidad a la insulina y baja la HbA1c de la tipo 2 (caso 57). Límites del simulador: la rueda es «sedentario → entrenado», sin semanas ni minutos a la semana; no baja el lactato del esfuerzo ni cambia la sesión más que por la captación de reposo; y no tiene el entrenamiento de fuerza.
+
 ## Ficha del indicador principal
 
 ### Mapa glucosa–cetonas
@@ -949,6 +1029,102 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 
 **El tratamiento.** Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con un suplemento de insulina rápida, se controla; si llevaba días poniéndose menos, cetoacidosis. En los días de enfermedad la insulina no se baja ni se deja.
 
+### 45 · El sano en una sesión moderada
+
+**Qué mirar.** La sesión moderada en el sano. Mira el músculo: capta mucha más glucosa. Y la glucosa no se mueve: la insulina y el péptido C bajan (la adrenalina frena la célula β), el glucagón sube y el hígado produce lo que el músculo gasta. Pasa a «Al terminar»: casi igual. Compáralo con el caso 48.
+
+**La fisiología.** El músculo que trabaja capta mucha más glucosa, pero la glucosa no se mueve: la adrenalina frena la célula β (la insulina baja), el glucagón sube y el hígado produce lo que el músculo gasta. Es la primera defensa del sano.
+
+### 46 · El sano en una sesión vigorosa (y suave)
+
+**Qué mirar.** El sano en una sesión vigorosa. El lactato sube mucho y el bicarbonato baja algo: es la acidez del esfuerzo, sin cetonas (el mapa no dice cetoacidosis). Baja la rueda a suave (46b): casi nada salvo la captación.
+
+**La fisiología.** Con el esfuerzo vigoroso el lactato sube deprisa y baja algo el bicarbonato: es la acidez del esfuerzo, no una cetoacidosis (las cetonas no se mueven). La glucosa del sano sigue en su sitio.
+
+### 47 · La tipo 2 en una sesión moderada
+
+**Qué mirar.** La tipo 2 en una sesión moderada. El músculo capta por su propia vía, aunque la insulina le funcione mal: la glucosa baja. Pasa a «Al terminar»: sigue algo más baja. Sin insulina ni sulfonilurea, no hay hipoglucemia.
+
+**La fisiología.** El músculo que se contrae capta glucosa por su propia vía, aunque la insulina le funcione mal: la glucosa de la tipo 2 baja con la sesión y sigue algo más baja al terminar. Sin insulina ni sulfonilurea no llega a la hipoglucemia.
+
+### 48 · La tipo 1 con su basal: hipoglucemia del ejercicio
+
+**Qué mirar.** La tipo 1 con su basal en la sesión moderada. Empieza por debajo de lo recomendado (sale la nota). Durante: la insulina no baja (es inyectada) y la glucosa cae a la hipoglucemia; el glucagón sube por la adrenalina, sin bastar. «Al terminar»: sigue baja. Sube la rueda a intensa (48c): hipoglucemia también al terminar, y la nota de las horas siguientes.
+
+**El tratamiento.** La insulina inyectada no baja cuando el músculo empieza a captar: la glucosa cae y llega a la hipoglucemia. El glucagón sube por la adrenalina, pero no basta. Al terminar sigue baja (el músculo rellena su glucógeno) y, con más intensidad, sigue en hipoglucemia. Empezaba por debajo de lo recomendado.
+
+### 49 · La corrección antes de entrenar
+
+**Qué mirar.** Tenía la glucosa alta y se puso una corrección. En «Antes» está normal: la corrección ha hecho su trabajo. Pasa a «Durante»: la insulina de la corrección sigue actuando y llega la hipoglucemia.
+
+**El tratamiento.** Tenía la glucosa alta y se puso una corrección: al llegar a la sala ya está normal. Con la sesión, la insulina de la corrección sigue actuando y el músculo capta además por su cuenta: hipoglucemia durante y al terminar.
+
+### 50 · Entrenar después de comer: el bolo de siempre o la mitad
+
+**Qué mirar.** Una comida ligera con su bolo de siempre (50a). En «Antes» la glucosa está bien; en «Durante», hipoglucemia. Baja la insulina rápida a la mitad (50b): llega algo alta y la sesión la deja normal. Quien entrena después de comer suele bajar el bolo; cuánto, lo dice su equipo.
+
+**El tratamiento.** Una comida ligera con su bolo de siempre deja la glucosa bien al llegar; con la sesión, la insulina del bolo y la del músculo suman y llega la hipoglucemia. Con medio bolo la glucosa llega algo alta y la sesión la deja normal: quien entrena después de comer suele tener que bajar el bolo de esa comida, y es su equipo quien dice cuánto.
+
+### 51 · 15 g de hidratos antes de empezar
+
+**Qué mirar.** La tipo 1 del caso 48 con 15 g de hidratos antes. En «Antes» la glucosa está algo alta; en «Durante» la sesión la gasta y no llega a la hipoglucemia.
+
+**El tratamiento.** La misma persona del caso 48 con 15 g de hidratos antes: empieza algo alta, la sesión gasta esa glucosa y no llega a la hipoglucemia.
+
+### 52 · Con poca insulina y cetosis, el ejercicio sube la glucosa
+
+**Qué mirar.** La tipo 1 con poca insulina: en reposo, glucosa alta y cetonas (sale el aviso de no empezar). Si aun así se mueve, la glucosa no baja: sube un poco, y la grasa se rompe más. Baja la basal a 0,3 (52b): ya es una cetoacidosis.
+
+**El tratamiento.** Con poca insulina al empezar (las cetonas ya están altas), el ejercicio no baja la glucosa: la sube un poco, y la grasa se rompe más. Es la otra cara del caso 48 y la razón de no empezar con cetonas. En el simulador las cetonas no se mueven durante la sesión; en las personas suben después.
+
+### 53 · La sulfonilurea en la sesión
+
+**Qué mirar.** La tipo 2 con sulfonilurea en la sesión. La célula β sigue soltando insulina: baja algo, pero se queda alta, y la glucosa baja más que en el caso 47. Gira la enfermedad renal y baja la resistencia a 0,6 (53b): la sulfonilurea se acumula y llega la hipoglucemia.
+
+**El tratamiento.** La sulfonilurea hace que la célula β siga soltando insulina: con la sesión baja algo, pero se queda alta, y la glucosa baja más que en el caso 47. Con el riñón enfermo la sulfonilurea se acumula y la sesión llega a la hipoglucemia.
+
+### 54 · La metformina no da hipoglucemia en la sesión
+
+**Qué mirar.** La tipo 2 con metformina: la glucosa baja con la sesión y no llega a la hipoglucemia. Con metformina, GLP-1 e iSGLT2 en una tipo 2 leve (54b), tampoco con la sesión moderada.
+
+**El tratamiento.** Sin insulina ni sulfonilurea la sesión baja la glucosa y no llega a la hipoglucemia: la célula β frena su insulina como en el sano. Con varios fármacos a la vez y esfuerzos más intensos, el simulador la exagera.
+
+### 55 · Andar después de comer
+
+**Qué mirar.** La tipo 2 después de una comida grande, de paseo. Compara «Antes» y «Durante»: el paseo baja el pico, no lo hace desaparecer. En el sano (55b) la sesión casi no cambia nada.
+
+**La fisiología.** La tipo 2 después de una comida grande: un paseo baja el pico de la glucosa. No lo hace desaparecer, pero el músculo se lleva una parte de la comida.
+
+### 56 · La tipo 1 con su basal en ayunas: cetonas sin glucosa alta
+
+**Qué mirar.** La tipo 1 con su basal tras un ayuno largo: glucosa normal, cetonas altas. Sale el aviso de no empezar: con cetonas no se entrena, esté como esté la glucosa. Compáralo con el caso 60.
+
+**El tratamiento.** Tras un ayuno largo, la tipo 1 con su insulina tiene cetonas altas aunque la glucosa sea normal: con cetonas no se entrena, esté como esté la glucosa. En el simulador las cetonas del ayuno frenan además la captación del músculo como si faltara insulina: es un límite.
+
+### 57 · El entrenamiento en la tipo 2
+
+**Qué mirar.** La tipo 2 entrenada, en estado estable. Compara con el caso 7: la glucosa y la HbA1c bajan con algo menos de insulina.
+
+**La fisiología.** Tras semanas de entrenamiento el músculo responde mejor a la insulina: la glucosa y la HbA1c de la tipo 2 bajan con algo menos de insulina.
+
+### 58 · El entrenamiento en la tipo 1 con la misma insulina
+
+**Qué mirar.** La tipo 1 con su basal, entrenada. En «Antes» está más baja que en el caso 48 y en «Durante» baja más: con la misma insulina le sobra. Quien entrena suele necesitar menos.
+
+**El tratamiento.** Entrenada, la misma insulina basal le sobra: en reposo está más baja que en el caso 48 y en la sesión baja más. Quien se pone insulina y empieza a entrenar suele necesitar menos.
+
+### 59 · Días de enfermedad: no es día de ejercicio
+
+**Qué mirar.** La tipo 1 con su basal y una infección: glucosa alta y cetonas en reposo. Sale el aviso de no empezar. Con la sesión la glucosa no baja. No es día de ejercicio.
+
+**El tratamiento.** Con una infección, la misma insulina no basta: glucosa alta y cetonas. Con la sesión la glucosa no baja. No es día de ejercicio. El estrés va en estado estable: la HbA1c es la de una infección que durara meses (límite).
+
+### 60 · El sano en ayunas
+
+**Qué mirar.** El sano en ayunas: cetonas del ayuno, sin aviso (no hay diabetes). Con la sesión la glucosa no se mueve.
+
+**La fisiología.** Las cetonas del ayuno no son una cetosis por falta de insulina: sin diabetes no hay aviso, y la glucosa no se mueve con la sesión.
+
 ## Textos de la vista y de la interfaz
 
 - **Subtítulo:** Simulador de la glucemia: la insulina, el hígado, la grasa y las cetonas · modelo cualitativo
@@ -965,6 +1141,9 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 - **Nota bajo el dibujo (estable):** Estado estable: semanas o meses. Solo aquí se mueve la HbA1c (gránulos en los hematíes) y actúa la enfermedad renal.
 - **Nota bajo el dibujo (horas):** Horas: las que siguen a una comida, a un bolo, a una hipoglucemia o al primer tratamiento de una cetoacidosis. El dibujo es el final de esas horas, no una película. La HbA1c no se mueve (reloj).
 - **Leyenda de formas:** glucosa · cetonas · insulina · glucagón · ácidos grasos · incretinas · resiste a la insulina · aún no se mueve · se inyecta (sin pasar por el islote)
+- **Nota bajo el dibujo en la sesión (antes):** Antes de empezar: la glucosa de ahora, con la comida, el bolo o los hidratos que ya lleva. Las cetonas y el glucógeno son los de reposo.
+- **Nota bajo el dibujo en la sesión (durante):** Durante la sesión: minutos de esfuerzo sobre el paciente en reposo. Las cetonas, el glucógeno y la HbA1c no se mueven (reloj).
+- **Nota bajo el dibujo en la sesión (despues):** Al terminar: las primeras horas. El músculo sigue captando para rellenar su glucógeno; la noche no está en el simulador.
 - **Analítica fuera del estado estable** (hba1c): «—» y «solo en estable»
 - **Aviso propio de tope (glucogeno, por abajo):** chip «glucógeno vacío»; texto: Glucógeno vacío: el hígado ya no tiene reserva; la glucosa sale de la gluconeogénesis.
 - **Escala «Horas», nota con partida crónica:** Las horas tras una comida, un bolo o una hipoglucemia. La basal y los fármacos de cada día ya van en la partida
@@ -978,9 +1157,20 @@ La cruz «+» es lo normal y el punto lleno, la escala elegida. Las letras dicen
 
 - **Hipoglucemia importante** (glucemia desde -0,3, con insulinaBasal, insulinaRapida, sulfonilurea desde 0,15): Glucosa muy baja. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento, es una hipoglucemia grave: nada por boca, de lado, glucagón si lo lleva y 112. Con una sulfonilurea puede repetirse durante horas.
 - **Hipoglucemia** (glucemia desde -0,15, con insulinaBasal, insulinaRapida, sulfonilurea desde 0,15): Glucosa baja con un fármaco que la baja (insulina o sulfonilurea). Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. No se empieza ni se sigue el ejercicio hasta que se recupere. Con muchos años de diabetes o hipoglucemias repetidas, los síntomas pueden faltar.
+- **Hipoglucemia en la sesión** (en la sesión, grado hipoglucemia): Se para. Si está consciente y puede tragar: 15 g de glucosa, medir a los 15 minutos y repetir si sigue baja; después, algo de comer. Solo se vuelve a empezar, más suave y acompañado, si pasa de 90 mg/dL y se encuentra bien.
+- **Hipoglucemia importante en la sesión** (en la sesión, grado importante): Se para y hoy no se sigue. Si está consciente y traga, glucosa ya, y no se le deja solo. Si está confuso, no puede tragar o pierde el conocimiento, es una hipoglucemia grave: nada por boca, de lado, glucagón si lo lleva y 112.
 
 ## Avisos de cetonas (fase G6c)
 
 - **Cetosis con un iSGLT2** (cetosis-isglt2): Cetonas altas con un iSGLT2 y la glucosa casi normal. En el paciente no se ven: con náuseas, vómitos, dolor de barriga, cansancio que no es el suyo o respiración rápida hay que medirlas aunque la glucosa sea normal. Sin sesión hasta saberlo.
 - **Cetoacidosis** (cetoacidosis): Cetoacidosis: cetonas muy altas y la sangre se acidifica. Es una urgencia; no es momento de ejercicio.
 - **Cetoacidosis sin la glucosa muy alta** (euglucemica): Cetoacidosis sin la glucosa muy alta. Con un iSGLT2, o con poca insulina y sin comer, la glucosa no avisa: lo que manda son las cetonas. Es una urgencia.
+
+## Avisos y notas de la sesión de ejercicio (fase G7c, SIN REVISAR)
+
+- **Glucosa muy baja: hoy no hay sesión** (no empezar: glucosaMuyBaja): La glucosa está muy baja antes de empezar. Se trata como una hipoglucemia y hoy no hay sesión.
+- **Glucosa baja: no empezar todavía** (no empezar: glucosaBaja): La glucosa ya está baja antes de empezar. Primero 15 g de glucosa y medir a los 15 minutos. No se empieza hasta que pase de 90 mg/dL (5,0 mmol/L), y hoy no entrena solo.
+- **Glucosa alta con cetonas: no empezar** (no empezar: cetonasGlucosaAlta): Glucosa alta con cetonas: falta insulina. El ejercicio puede subir más la glucosa y las cetonas. Hoy no es día de ejercicio: que lo valore su equipo.
+- **Cetonas altas: no empezar** (no empezar: cetonas): Cetonas altas aunque la glucosa no lo esté (ayuno largo, un iSGLT2, poca insulina sin comer). Con cetonas no se entrena: que lo valore su equipo.
+- **Empieza por debajo de lo recomendado** (nota, «Antes» y «Durante»): Lleva insulina o sulfonilurea y empieza por debajo de lo recomendado (126–180 mg/dL): unos 15 g de hidratos antes y medir durante.
+- **La glucosa puede volver a bajar** (nota, «Al terminar»): La glucosa puede volver a bajar entre 7 y 11 horas después, a menudo de noche, sobre todo tras un esfuerzo más largo o intenso de lo habitual o por la tarde. El simulador no llega a esas horas. Que mida antes de dormir y, si está por debajo de 126 mg/dL, que tome hidratos.

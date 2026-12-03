@@ -138,6 +138,10 @@ if (tema.id === 'hipertension') {
           '',
           '**G5c:** revisados por Fable 5.2 (`docs/glucemia/revision-g5-fable.md`) y aplicados.',
           '',
+          '### Fase G7c: ejercicio (SIN REVISAR)',
+          '',
+          '**Estado:** redactados por Opus 5.5 el 3 dic 2026, pendientes de Fable 5.2 (G7d): las fichas de la sesión aeróbica y del entrenamiento aeróbico (con «En la consulta de fisioterapia», en párrafos, con las cifras de X24 y sus fuentes), los «En este caso» de los casos 45–60 en las causas, el «Qué mirar» de los casos 45–60, las notas de la sesión bajo el dibujo, los avisos de «no empezar» (X12, X13), la nota de precaución (X14), la de la hipoglucemia tardía (X16) y los textos de la hipoglucemia en la sesión (X15). Los rótulos del músculo («se contrae», «repone glucógeno») son nuevos.',
+          '',
           '### Fase G6c: tratamientos (SIN REVISAR)',
           '',
           '**Estado:** redactados por Opus 5.5 el 28 nov 2026, pendientes de Fable 5.2: las 9 fichas de los tratamientos (sección «Tratamientos», con «En la consulta de fisioterapia», los textos del apartado 8 de `docs/glucemia/revision-g6-fable.md` sin PMID y con lo que no tiene artículo, el supuesto S5, como consejo prudente), los «En este caso» de los casos 16–44 en las causas y los tratamientos, el «Qué mirar» de los casos 16–44, los textos de «Horas» (notas, interruptor de la partida, «en la partida», «empieza ahora», nota bajo el dibujo y la jeringa de la leyenda) y los avisos de hipoglucemia y de cetonas (abajo). Cambian además la ficha de la comida («en Minutos y en Horas»), la del estrés agudo y la del mapa (la euglucémica).',
@@ -254,6 +258,8 @@ if (tema.id !== 'hipertension') {
   if (central.tipo === 'glucemia') {
     l.push(...Object.entries(central.notasEscala).map(([e, n]) => `- **Nota bajo el dibujo (${e}):** ${n}`));
     l.push(`- **Leyenda de formas:** ${central.leyenda.map((x) => x.texto).join(' · ')}`);
+    // Fase G7c: notas de la sesión bajo el dibujo.
+    l.push(...Object.entries(central.notasSesion ?? {}).map(([mo, n]) => `- **Nota bajo el dibujo en la sesión (${mo}):** ${n}`));
   }
   if (tema.vista.analiticaSoloEstable) l.push(`- **Analítica fuera del estado estable** (${tema.vista.analiticaSoloEstable.nodos.join(', ')}): «—» y «${tema.vista.analiticaSoloEstable.texto}»`);
   for (const [id, x] of Object.entries(modelo.avisos?.fueraDeRango.textoNodo ?? {})) l.push(`- **Aviso propio de tope (${id}, ${x.signo < 0 ? 'por abajo' : 'por arriba'}):** chip «${x.etiqueta}»; texto: ${x.texto}`);
@@ -289,6 +295,8 @@ if (tema.id !== 'hipertension') {
   if (hg) {
     l.push('## Aviso de hipoglucemia (fase G6c)', '');
     for (const n of hg.niveles) l.push(`- **${n.titulo}** (glucemia desde ${String(n.umbral).replace('.', ',')}, con ${hg.farmacos.join(', ')} desde ${String(hg.dosisMinima).replace('.', ',')}): ${n.texto}`);
+    // Fase G7c (X15): con «Durante» o «Al terminar».
+    for (const [k, x] of Object.entries(hg.sesion ?? {})) l.push(`- **${x.titulo}** (en la sesión, grado ${k}): ${x.texto}`);
     l.push('');
   }
   const ce = modelo.avisos?.cetonas;
@@ -296,6 +304,12 @@ if (tema.id !== 'hipertension') {
     l.push('## Avisos de cetonas (fase G6c)', '');
     for (const [k, x] of Object.entries(ce.textos)) l.push(`- **${x.titulo}** (${k}): ${x.texto}`);
     l.push('');
+  }
+  const sg = modelo.avisos?.sesionGlucemia;
+  if (sg) {
+    l.push('## Avisos y notas de la sesión de ejercicio (fase G7c, SIN REVISAR)', '');
+    for (const [k, x] of Object.entries(sg.textos)) l.push(`- **${x.titulo}** (no empezar: ${k}): ${x.texto}`);
+    l.push(`- **${sg.precaucion.titulo}** (nota, «Antes» y «Durante»): ${sg.precaucion.texto}`, `- **${sg.tardia.titulo}** (nota, «Al terminar»): ${sg.tardia.texto}`, '');
   }
   const he = modelo.avisos?.hiponatremiaEjercicio;
   if (he) l.push('## Aviso de hiponatremia del ejercicio (fase N7c)', '', `- **${he.titulo}** (en «Horas», con la prueba y la natremia de partida «=», si la natremia sale «↓» o menos): ${he.texto}`, '');

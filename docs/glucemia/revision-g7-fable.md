@@ -2,7 +2,7 @@
 
 28 nov 2026 · revisión fisiológica, docente y de fuentes de `docs/glucemia/propuesta-g7.md` (v0.1, borrador de Opus 5.5, repetido sobre la G6c real, `46cc8f0`). No se ha tocado código, datos ni tests. **Lo marcado [MODELO] cambia contenido docente y lo marcado [MOTOR] cambia el motor: los dos necesitan el visto bueno de Edu.** [TEXTO] es redacción.
 
-> **Pendiente de aprobación de Edu.** Hasta entonces manda la propuesta v0.1 donde esta revisión no la corrige. Cuatro cosas conviene que Edu las mire aunque acepte todo lo demás, porque son contenido nuevo o un cambio de criterio mío: **X1** (rectifico J26: la sesión no va en «Horas»), **X13** (el aviso de «no empezar» por cetonas ya no pide la glucosa alta), **X14** (una nota nueva de precaución antes de empezar) y **X17–X19** (tres casos cambian de ruedas porque, como estaban, enseñaban otra cosa).
+> **Aprobada por Edu el 28 nov 2026 con las opciones principales** (autorización general para este tema, también en lo [MODELO]); aplicada en la G7c (3 dic 2026, `docs/glucemia/calibracion.md`, sección «G7c», y `docs/glucemia/cambios-contenido.md`). Lo que no salió como pedía: X20 (2), con el límite en −0,26.
 
 ## Resumen
 

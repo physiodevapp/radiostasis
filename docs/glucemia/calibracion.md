@@ -1,6 +1,88 @@
-# Calibración del tema de glucemia (fases G2, G3, G3c, G6c y G6e)
+# Calibración del tema de glucemia (fases G2, G3, G3c, G6c, G6e y G7c)
 
 28 nov 2026 · modelo v0.2 de `docs/glucemia/propuesta-modelo.md` (con las decisiones C1–C48 de `docs/glucemia/revision-g1-fable.md`) como datos en `src/fisiologia/glucosa.ts` y `src/temas/glucemia/` · 15 casos (19 filas), reglas R1–R15 y comparaciones como tests (`tests/glucemia.test.ts`) · ajustes en `src/temas/glucemia/calibracion.ts` · tema en construcción (`src/temas/en-construccion.ts`), sin vista ni fichas. **Revisada por Fable 5.2** (`docs/glucemia/revision-g3-fable.md`, G1–G26), aprobada por Edu con las opciones principales y **aplicada en la G3c** (sección siguiente). Lo que sigue a la sección «G3c» es la G3 tal como quedó, con notas donde la G3c lo cambia.
+
+## G7c · Ejercicio (3 dic 2026)
+
+La G7c programa `docs/glucemia/propuesta-g7.md` con las decisiones X1–X30 de `docs/glucemia/revision-g7-fable.md` (aprobada por Edu el 28 nov 2026 con las opciones principales; autorización general, también en lo [MODELO]). La calibración se ha hecho en el repo con el motor real sobre la G6e (no se han copiado los pesos de la revisión, que eran puntos de partida medidos sobre un prototipo con M1 emulado).
+
+### Resumen
+
+- **Motor (M1 con X2):** `Modelo.sesion.encima` (la glucemia: la comida, la insulina rápida y la glucosa oral). El reposo de la sesión no las lleva; en la sesión sus relaciones con `hasta` actúan enteras; no actúan las de `hasta: 'minutos'` **que salen de ellas** (la 404 y la 431; X2.1). `Resultado.sinSesion` es el paciente justo antes de empezar (reposo con lo de encima y sin ejercicio; X2.2): «Antes» lo enseña en la interfaz cuando hay algo encima (X3) y las comparaciones «frente a lo mismo sin la sesión» lo usan (`sinSesionDe`, X4). Sin `sesion.encima` (los otros tres temas) nada cambia: sus instantáneas no se han tocado.
+- **Relaciones:** la 94 tal cual (una relación sin asterisco no cambia de explicación: lo que hace aquí lo cuenta la ficha de la sesión) y las 470–474 en `src/fisiologia/ejercicio-glucosa.ts`, con 33 frases literales cotejadas (las de la 471, en personas: 6768605, 3883072, 6938114, X6).
+- **Casos 45–60** (40 filas) en `src/temas/glucemia/casos-ejercicio.ts` con los cambios X17 (50 con comida ligera), X18 (49, la corrección), X19 (53, la insulina sigue alta; 53b con enfermedad renal), X20 (54b moderada), X21 (56, «no empezar» por cetonas) y X22 (52, basal 0,48). **Sin celdas pendientes.** Topes: solo el glucógeno vacío del ayuno en los casos 56 y 60 (declarados; es el ayuno, no la sesión).
+- **Avisos y notas** (`avisos.sesionGlucemia`): «no empezar» con la glucosa de antes en dos grados (X12) o con las cetonas de reposo en una persona con diabetes, con cualquier glucemia (X13); la nota de precaución (X14) y la de la hipoglucemia tardía (X16); el aviso de hipoglucemia con el texto de la sala en la sesión (X15, `hipoglucemia.sesion`).
+- **Tests:** `tests/glucemia-ejercicio.test.ts` (M1 con los cuatro tests de X2.3, celdas, comparaciones, límites, avisos en matriz, márgenes de J20, reglas X5, X6, X8, X9, X13–X16, X20, X23 y banda de amortiguación) y la rejilla de la sesión en `tests/glucemia-convergencia.test.ts` (4320 sesiones: 8 pacientes × 6 tratamientos × 5 «encima» × 3 intensidades × 2 momentos × 3 amortiguaciones; cero sin converger).
+
+### Tabla de ajustes de la G7c (relación, antes, después, motivo)
+
+| Relación | Antes | Después | Motivo |
+| --- | --- | --- | --- |
+| 471 (cetonas ⊗ 470 y 473) | 3 | **3,3** | X6: el rango de la revisión es 3–3,5. Con 3 el caso 52 sube 0,036 con la sesión (la regla pide 0,03: margen 0,006); con 3,5 la tipo 1 con su basal en ayunas apenas baja (0,014, por debajo del margen 0,015). Con 3,3: el 52 sube 0,065 y el 56 baja 0,037 |
+| 472 (sesión → lactato, desde 0,5) | 1 | **0,8** | X8: con 1 el sano vigoroso bajaba el bicarbonato a −0,39, como la cetoacidosis del 52b (−0,41). Con 0,8: lactato +0,54 («↑↑»), bicarbonato −0,27 (entre −0,30 y −0,15 y 0,15 por encima del 52b) |
+| 473 (sesión → captación, al terminar) | 0,8 | **0,68** | X9: la revisión propone ≈ 0,65; con 0,65 la tipo 1 con su basal baja al terminar 0,164 desde antes (regla 0,15: margen 0,014). Con 0,68: sano vigoroso al terminar −0,102 (regla ≥ −0,12), tipo 1 con basal −0,113 (baja 0,169), 48c −0,197 con aviso |
+| 470 (sesión → captación, durante) | 1,7 | 1,7 (sin ajuste) | X5 y P10: con 1,7 la tipo 1 con su basal llega a −0,181 durante la moderada (margen 0,031 sobre el aviso) |
+| 474 (entrenamiento → captación) | 0,25 | 0,25 (sin ajuste) | X10: tipo 2 entrenada, glucemia −0,085 y HbA1c −0,077 frente al caso 7 con algo menos de insulina |
+
+### Lo que no salió como pedía la revisión
+
+- **X20 (2):** la revisión pedía que sin insulina ni sulfonilurea ninguna sesión de una persona con diabetes bajara de −0,25. El extremo de la rejilla (déficit 0,3 con metformina, GLP-1 e iSGLT2, entrenada, al terminar la sesión vigorosa) llega a **−0,253**. El test se escribe en **−0,26** y el aviso de hipoglucemia no sale nunca (pide el fármaco). Arreglarlo pediría bajar la 473 por debajo de lo que necesita la tipo 1 con basal (X9 b) o rehacer la 461 (D5). Para la revisión G7d.
+- **X20 (1)**, la regla acotada (tipo 2 y tipo 2 leve sedentarias, los tres fármacos en cualquier combinación, sesión moderada, glucemia ≥ −0,12): se cumple con **margen 0,003** (la tipo 2 leve con los tres, durante: −0,117). Es la que la revisión ya daba «al filo».
+- **47 al terminar:** con la 473 en 0,68 la tipo 2 baja 0,098 al terminar (el borrador decía 0,12): la comparación pide 0,08.
+- **51:** con los 15 g la glucosa durante queda en +0,14 (en el borde de «↑»): la celda acepta «= o ↑».
+- **55b** (el sano tras comer, durante): +0,16, «= o ↑».
+- **Unidades en «En la consulta»:** el test de la G5 prohibía mg/dL y mmol/L en las fichas; X24 pide las cifras con su fuente en «En la consulta» de la sesión. El test las admite solo ahí (las anclas de la escala del modelo siguen siendo de la G8).
+
+### Valores de los casos (G7c, con dos decimales)
+
+«Antes» es el paciente justo antes de empezar (`sinSesion`; sin nada encima, el reposo).
+
+| Caso [fila] | Momento | Glucemia antes | Glucemia | Cetonas | Insulina |
+| --- | --- | --- | --- | --- | --- |
+| 45 [0] | durante | +0,00 | −0,00 | +0,00 | −0,29 |
+| 45 [1] | al terminar | +0,00 | −0,05 | +0,00 | −0,09 |
+| 46 [0] | vigorosa, durante (lactato +0,54, bicarbonato −0,27) | +0,00 | +0,01 | +0,00 | −0,45 |
+| 46 [1] | vigorosa, al terminar | +0,00 | −0,10 | +0,00 | −0,18 |
+| 46 [2] | suave (46b), durante | +0,00 | −0,00 | +0,00 | −0,12 |
+| 47 [1] | durante | +0,35 | +0,21 | +0,00 | −0,19 |
+| 47 [2] | al terminar | +0,35 | +0,25 | +0,00 | +0,04 |
+| 48 [1] | durante | +0,06 | −0,18 | +0,04 | −0,01 |
+| 48 [2] | al terminar | +0,06 | −0,11 | +0,04 | −0,01 |
+| 48 [3] | suave (48b), durante | +0,06 | −0,05 | +0,04 | −0,01 |
+| 48 [4] | intensa (48c), durante | +0,06 | −0,24 | +0,04 | −0,01 |
+| 48 [5] | intensa (48c), al terminar | +0,06 | −0,20 | +0,04 | −0,01 |
+| 49 [0] | durante (reposo sin la corrección: +0,22) | −0,09 | −0,23 | +0,11 | +0,09 |
+| 49 [1] | al terminar | −0,09 | −0,20 | +0,11 | +0,09 |
+| 50 [0] | el bolo de siempre (50a), durante | −0,07 | −0,22 | +0,04 | +0,53 |
+| 50 [1] | 50a, al terminar | −0,07 | −0,20 | +0,04 | +0,53 |
+| 50 [2] | la mitad del bolo (50b), durante | +0,19 | +0,01 | +0,04 | +0,29 |
+| 50 [3] | 50b, al terminar | +0,19 | +0,04 | +0,04 | +0,29 |
+| 51 [0] | durante | +0,35 | +0,14 | +0,04 | −0,01 |
+| 51 [1] | al terminar | +0,35 | +0,20 | +0,04 | −0,01 |
+| 52 [1] | durante | +0,39 | +0,45 | +0,30 | −0,42 |
+| 52 [2] | basal 0,3 (52b), durante | +0,53 | +0,57 | +0,52 | −0,67 |
+| 53 [0] | durante | +0,24 | +0,07 | +0,00 | +0,38 |
+| 53 [1] | tipo 2 leve con enfermedad renal (53b), durante | −0,09 | −0,22 | +0,00 | +0,63 |
+| 54 [0] | durante | +0,24 | +0,11 | +0,00 | −0,30 |
+| 54 [1] | tipo 2 leve con tres fármacos (54b), durante | −0,06 | −0,12 | +0,00 | −0,52 |
+| 55 [0] | durante | +0,69 | +0,59 | +0,00 | +0,39 |
+| 55 [1] | el sano (55b), durante | +0,20 | +0,16 | +0,00 | +0,36 |
+| 56 [1] | durante | −0,10 | −0,14 | +0,23 | −0,05 |
+| 57 [0] | estado estable (caso 7: +0,35) | — | +0,27 | +0,00 | +0,05 |
+| 58 [1] | durante | −0,09 | −0,25 | +0,04 | −0,01 |
+| 59 [1] | durante | +0,43 | +0,46 | +0,30 | −0,01 |
+| 60 [0] | durante | −0,02 | +0,06 | +0,25 | −0,32 |
+
+### Márgenes más estrechos (G7c)
+
+- Comparaciones: 48 al terminar 0,15 por debajo de antes (0,020); 56 durante más baja que antes (0,021); 47 al terminar (0,023); 58 durante frente al 48 (0,023); 57 HbA1c (0,027); 48 frente al 45 (0,029).
+- Avisos y notas (mínimo 0,03): la hipoglucemia del caso 48 durante (−0,181: 0,031); 50b frente al 50a (0,030).
+- Reglas: X20 (1), 0,003; X20 (2), 0,007 sobre −0,26.
+- **El sano con metformina, iSGLT2 y GLP-1** sigue en −0,148 (el ejercicio no lo toca: sus ruedas valen 0); la regla de J7 no cambia.
+
+### Instantáneas
+
+Las seis existentes (hipertensión, natremia, insuficiencia cardíaca 1–15 y 16–40, glucemia 1–15 y 16–44) no cambian. Nueva: `tests/instantaneas/glucemia-ejercicio.json` (casos 45–60, cada fila y además estado estable, «Durante» y «Al terminar», con el reposo y el estado «sin la sesión»), guardada el 3 dic 2026 al acabar la G7c; no se regenera (`npm run instantanea -- glucemia-ejercicio`) sin el visto bueno de Edu.
 
 ## G6e · Revisión de la calibración de los tratamientos, aplicada (3 dic 2026)
 

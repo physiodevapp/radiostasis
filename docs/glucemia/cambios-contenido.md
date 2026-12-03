@@ -190,3 +190,38 @@ Propuesta `docs/glucemia/propuesta-g6.md` (v0.2) con la revisión de Fable 5.2 (
 - **El sano con metformina, iSGLT2 y GLP-1 a la vez** sigue en −0,148, a 0,002 del test (K8): vigilarlo en la G7; si se rompe, se ajusta la 464 (S2).
 - Los casos 21a y 42a ya fijan el grado del aviso (deja de ser límite).
 
+## G7c · Ejercicio (3 dic 2026, rama `glucemia`)
+
+Aplica `docs/glucemia/propuesta-g7.md` con X1–X30 de `docs/glucemia/revision-g7-fable.md` (opciones principales). Detalle numérico en `calibracion.md`, sección «G7c».
+
+### Lo que cambia lo esperable
+
+- **La sesión de ejercicio** («Antes · Durante · Al terminar») en la glucemia, como en la hipertensión y la insuficiencia cardíaca. El sano no mueve la glucosa; la tipo 2 la baja; la tipo 1 con su basal hace hipoglucemia durante y sigue baja al terminar; con poca insulina y cetonas la glucosa sube.
+- **La comida, el bolo y los hidratos se ponen encima de la sesión** (M1): «Antes» enseña la glucosa de justo antes de empezar con ellos (X3).
+- **«No empezar»** con la glucosa baja (dos grados, sin condición de fármaco) o con cetonas en una persona con diabetes, **con cualquier glucemia** (X13). Nota de precaución si lleva insulina o sulfonilurea y empieza por debajo de ≈ 126 mg/dL (X14); nota de la hipoglucemia de horas después (X16).
+- **Cifras en «En la consulta de fisioterapia»** de la sesión (90, 100, 126–180 y 250–270 mg/dL; 1,5 mmol/L de cetonas; 7–11 horas; betabloqueante), cada una con su frase cotejada. Es la primera vez que una ficha de la glucemia lleva mg/dL: el resto sigue esperando a la G8.
+
+### Supuestos sin artículo, para validar (de la revisión de la G7)
+
+- **S-a:** 0,15 de cetonas ≈ 1,5 mmol/L, y la contraindicación de una guía pediátrica (36537529) aplicada a adultos.
+- **S-b:** +0,15 de glucemia ≈ 126 mg/dL (interpolación de C15).
+- **S-c:** el efecto de la 471 se pone en el músculo y lo marca la cetosis de reposo (en personas es sobre todo el hígado).
+- **S-d:** que no se quede solo tras una hipoglucemia en la sala (sin frase; fuera de los textos).
+- **S-e:** la glucosa alta sin cetonas no suspende la sesión de una tipo 2 que se encuentra bien (sin frase; **no** se ha puesto en «En la consulta»).
+- **S-f:** comida 0,5 = comida ligera; corrección 0,15 = una corrección (anclas de las ruedas).
+
+### Desviaciones de la revisión (para la G7d)
+
+- **X20 (2):** el límite queda en −0,26 en vez de −0,25 (el extremo de la rejilla llega a −0,253).
+- **La 94 no cambia de explicación** en este tema (el motor no deja cambiar la explicación de una relación sin asterisco): lo que hace aquí (la adrenalina frena la célula β) lo cuenta la ficha de la sesión.
+
+### Límites del simulador que conviene saber (X30)
+
+- Las cetonas y el glucógeno no se mueven en la sesión; «Al terminar» son las primeras horas, no la noche.
+- Con comida y bolo el simulador no distingue la intensidad (la captación ya está al tope).
+- «Antes» con algo encima no coincide con «Horas» (en la sesión las cetonas y el glucógeno están quietos).
+- Las cetonas del ayuno frenan la captación del músculo y cuentan para el aviso como las de la falta de insulina.
+- Sin insulina ni sulfonilurea el simulador exagera la bajada con varios fármacos y esfuerzos intensos (hasta −0,25).
+- Entre 0,35 y 0,40 de cetonas, una sesión vigorosa puede dar «cetoacidosis» en el mapa por el lactato.
+- La rueda es la intensidad, no la duración; sin sesión de fuerza ni intervalos; la defensa no se embota tras una hipoglucemia reciente.
+
