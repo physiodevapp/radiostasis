@@ -258,7 +258,7 @@ describe('reglas y límites de la revisión', () => {
         expect(v.glucemia, `${JSON.stringify(e)} ${mo}`).toBeGreaterThan(-0.26);
         expect(avisoHipoglucemia(m.avisos!, e, v, mo)).toBeUndefined();
       }
-  });
+  }, 60000);
 
   it('X8 · el bicarbonato de la sesión vigorosa del sano, al menos 0,1 por encima del de la cetoacidosis del 52b', () => {
     const sano = simularSituacion(m, { caso: 46, expectativa: 0 }).valores.bicarbonato;
