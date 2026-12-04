@@ -2570,7 +2570,8 @@ button.analito .chip-fuera {
   top: calc(100% + 8px);
   right: 0;
   z-index: 40;
-  width: 300px;
+  /* Crece con la letra del navegador (con la normal, unos 300 px), para que «Insuficiencia» quepa entera. */
+  width: max(300px, 19rem);
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -2612,6 +2613,19 @@ button.analito .chip-fuera {
 }
 .grupo-ajuste .interruptor button {
   flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+/* Con cuatro opciones o más (el «Simulador»), en dos columnas: en una fila, «Insuficiencia» no cabe
+   en el panel de 300 px y se salía del botón. En el móvil ya iban así. */
+.grupo-ajuste .interruptor:has(> :nth-child(4)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grupo-ajuste .interruptor:has(> :nth-child(4)) button {
+  padding: 6px 10px;
 }
 .nota-ajustes {
   font-size: 12px;
