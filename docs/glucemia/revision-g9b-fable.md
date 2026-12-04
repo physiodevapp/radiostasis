@@ -1,6 +1,6 @@
 # Revisión de Fable 5.2 de la G9b (glucemia): fuentes de los supuestos y reto 9
 
-> **4 dic 2026.** Revisión de `docs/glucemia/revision-g9b-pendiente.md`, con `docs/glucemia/fuentes-supuestos.md` y el apartado «G9b» de `docs/glucemia/cambios-contenido.md`. **Pendiente de la decisión de Edu.** Esta revisión no toca `src/`, los tests ni las instantáneas: solo propone.
+> **4 dic 2026.** Revisión de `docs/glucemia/revision-g9b-pendiente.md`, con `docs/glucemia/fuentes-supuestos.md` y el apartado «G9b» de `docs/glucemia/cambios-contenido.md`. **Aprobada por Edu el 4 dic 2026 con la opción principal en todas las decisiones y aplicada en la G9c** (`cambios-contenido.md`, apartado «G9c»). La revisión no tocó `src/`, los tests ni las instantáneas: solo proponía.
 >
 > Ninguna decisión cambia el modelo (pesos, relaciones, reglas de aviso) ni las instantáneas. Tres decisiones cambian **textos de la interfaz** (V1, V6 y V8) y por eso necesitan el visto bueno de Edu; las demás son bibliografía o anotaciones.
 

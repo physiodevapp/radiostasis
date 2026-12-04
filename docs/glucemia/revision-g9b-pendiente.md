@@ -1,5 +1,7 @@
 # Revisión pendiente para Fable 5.2: textos de la G9b (glucemia)
 
+> **Resuelto.** Revisado por Fable 5.2 en `docs/glucemia/revision-g9b-fable.md` (V1–V13), aprobado por Edu el 4 dic 2026 y aplicado en la G9c (`cambios-contenido.md`, apartado «G9c»).
+
 > **4 dic 2026.** La G9b aplicó las recomendaciones de `docs/glucemia/fuentes-supuestos.md` (aprobadas por Edu). Casi todo es bibliografía; **solo cambia un texto de la interfaz: el reto 9**. Este documento es para que Fable 5.2 lo revise en una sesión aparte. Ningún peso, relación, aviso ni instantánea cambia.
 
 ## Qué se pide

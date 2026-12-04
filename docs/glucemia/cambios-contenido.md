@@ -357,3 +357,37 @@ Recomendaciones de `docs/glucemia/fuentes-supuestos.md`, aprobadas por Edu el 4 
 - **«No hay sesión y que lo vea un médico hoy»** (párrafo W9 de la ficha de la sesión): consejo propio; los síntomas ya tienen fuente. Lo diría 43084303 en el cuerpo, que no está en PMC.
 - **La parte de adultos de S-a:** no hay una guía de adultos cotejable (28126459, Riddell 2017, sin PMC); 43081385 es una revisión narrativa.
 - **La intensidad de S2** (la 464 en 5, que apaga el iSGLT2 hacia −0,2 ≈ 65 mg/dL): de calibración. Con un filtrado normal, 80 g al día corresponden a ≈ 44 mg/dL: el simulador lo apaga antes que la fuente, del lado prudente.
+
+## G9c · Revisión de Fable 5.2 de la G9b, aplicada (4 dic 2026)
+
+Revisión `docs/glucemia/revision-g9b-fable.md` (V1–V13), aprobada por Edu el 4 dic 2026 con la opción principal en todas y aplicada. **Ningún peso, ninguna relación, ninguna regla de aviso y ninguna instantánea cambian** (las siete pasan sin regenerar). Cotejo: 550 de 550 frases encontradas literalmente en PubMed. Ningún artículo nuevo en la bibliografía.
+
+### Textos de la interfaz que cambian
+
+| Decisión | Dónde | Antes | Después |
+| --- | --- | --- | --- |
+| V1 | Reto 9, «Qué lo delata» | «…en la tipo 1 esa defensa se pierde pronto, a menudo en los primeros años.» | «…en la tipo 1 esa defensa empieza a fallar pronto, ya en los primeros años, y se acaba perdiendo.» |
+| V6 | Ficha de la glucosa oral, «La regla de los 15» | «…medir a los 15 minutos y repetir si sigue baja; después, algo de comer.» | «…medir a los 15 minutos y repetir si sigue baja; después, que coma: su comida si le toca o, si falta más de una hora, un tentempié con hidratos de absorción lenta.» |
+| V6 | Ficha de la sulfonilurea, «En la consulta» | «…tras la glucosa, que coma algo y que no se quede solo…» | «…tras la glucosa, que coma (su comida o un tentempié con hidratos) y que no se quede solo…» |
+| V8 | Ficha de la sesión, «En la consulta» (W9) | «…no hay sesión y que lo vea un médico hoy.» | «…no hay sesión y que lo vea un médico hoy; si vomita o respira deprisa, puede ser una cetoacidosis: es una urgencia.» |
+
+V2 («también puede fallar»), los avisos, la nota del caso 21 y el límite de la ficha de la glucosa oral («después, algo de comer») no cambian.
+
+### Frases y fuentes
+
+- **V1:** dos frases nuevas de 23992543 (PMC) en las `fuentes` del reto 9: «relatively early in the course of T1DM» y «…are lost». El comentario del código dice ahora «en adultos empieza a bajar a los dos años».
+- **V5:** la frase de 43081385 se cita entera desde «Exercise should be deferred and ketones assessed in the setting of marked hyperglycemia or suspected insulin deficiency; …» en la ficha de la sesión, el aviso de la sesión y los valores; el `para` del punto de 1,5 mmol/L añade «con hiperglucemia o sospecha de falta de insulina».
+- **V6:** la segunda frase de 42776707 («If the next meal is more than an hour away…») en las fichas de la sulfonilurea y la glucosa oral; la primera, también en la de la glucosa oral; la de 31161377 («one serve of slow-acting carbohydrate») en la de la glucosa oral. Límite: 42776707 es de adultos mayores y 31161377 de la tipo 2 que va a hacer ejercicio; para el resto, extrapolación razonable.
+- **V7:** la frase de la respiración de Kussmaul (38907161) en las `fuentes` del aviso de la sesión.
+- **V8:** la frase de 16492211 («a life-threatening acute complication») en la ficha de la sesión. La conducta («es una urgencia») sigue siendo un supuesto: la misma que el aviso que Edu ya aprobó.
+- **V9:** la frase de 1133176 sobre la cetosis en reposo («exercise elicited a rise in arterial glucose and FFA») en las frases de la 471.
+
+### Anotaciones (sin cambio de texto)
+
+- **V3 (caso 44c):** «rápida» no está en la frase de 16492211 (dice «supplemental insulin»); 41438310 es apoyo general («ajustar»), no la fuente de «no se baja».
+- **V4 (de lado):** la frase de 37628318 habla del inconsciente; los avisos lo extienden al confuso o al que no traga. El propio artículo dice que no es recomendación de guía.
+- **V5 y V12:** «esté como esté la glucosa» se apoya solo en la guía pediátrica (36537529); en adultos y fuera de la tipo 1 es un supuesto prudente.
+- **V9 (S-c):** 1133176 respalda «no es el músculo»; «sobre todo el hígado» se apoya en 36537529.
+- **V10, V11:** sin cambios.
+- **V13:** no poner nunca 65 mg/dL en un texto como si fuera un dato del fármaco.
+- **Tests:** la lista de PMID de las `fuentes` del reto 9 de `tests/retos-glucemia.test.ts` (T5) suma las dos frases de 23992543.
