@@ -334,3 +334,7 @@ Edu aprueba con la recomendación de la coordinadora:
 - **Límites, aprobados como límites dichos y sin recalibrar ahora:** O1, O2/T12, K7 (HbA1c del GLP-1), U5, U9, cetonas sin inercia, tira positiva desde ≈ 250 mg/dL y sin estado hiperosmolar. Las instantáneas no cambian.
 - **Queda para una fase pequeña más adelante:** K6 (el sano entrenado con metformina y GLP-1 sale con la glucosa «baja» y con el aviso «no empezar»), porque puede confundir.
 - **Búsqueda de artículos:** se buscan en PubMed artículos que pudieran sustituir los supuestos por frases cotejadas (ver el apartado siguiente cuando se haga).
+
+## G9a · Búsqueda de artículos para los supuestos (4 dic 2026)
+
+Solo búsqueda y propuesta, en `docs/glucemia/fuentes-supuestos.md`; no cambia el modelo, los textos ni las instantáneas. Con frase cotejada: el reto 9 (22699295, 23992543: la respuesta del glucagón se pierde **pronto**, y se propone cambiar «de años» por «pronto, a menudo en los primeros años»), S7 (16492211, 38907161), S-c como límite dicho (36537529, 1133176), de lado (37628318), que coma algo tras la hipoglucemia (42776707), los síntomas de W9 (38907161) y la forma del freno de S2 (27878313, 25598831). En parte: S-a (43081385; la guía de adultos, 28126459, no está en PMC). Sin frase: que no se quede solo, «que lo vea un médico hoy» y la intensidad de S2. Las anclas de la escala ya tenían frase.
