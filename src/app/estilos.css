@@ -5392,8 +5392,22 @@ button.analito .chip-fuera {
   color: var(--tenue);
 }
 .cz-credito a { color: inherit; }
+/* R16: crédito largo en la pantalla ancha y corto en el móvil; R15: leyenda corta, solo en el móvil. */
+.cz-credito-corto,
+.vista-corazon.cz-movil .cz-credito-largo { display: none; }
+.vista-corazon.cz-movil .cz-credito-corto { display: inline; }
+.cz-leyenda {
+  display: none;
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--tenue);
+}
+.vista-corazon.cz-movil .cz-leyenda { display: block; }
+/* Latido (rediseño): la cavidad y la pared se contraen sobre un punto del eje (transform-origin en línea);
+   cada velo aórtico gira sobre su bisagra. */
 .cz-latido { transform-box: fill-box; transform-origin: center; }
-.cz-chorro { transform-origin: left center; }
+.cz-velo { transform-box: fill-box; }
 .en-movil .vista-corazon-svg { border-radius: 6px; }
 .en-movil .vista-corazon.cz-movil {
   display: block;

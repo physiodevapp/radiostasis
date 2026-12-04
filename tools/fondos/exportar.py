@@ -3,7 +3,8 @@
 # Fondos anatómicos para el rediseño gráfico (docs/rediseno/encargo-diseno.md). Los de prueba
 # (paso 0) sirven para el modo diseño; «corazon-app» es el definitivo de la vista «corazón»
 # (public/fondos/corazon.webp), con el ventrículo izquierdo, la aurícula izquierda y la válvula
-# aórtica «fantasma»: los dibuja la capa SVG (docs/rediseno/vista-rediseno.md, decisión 1).
+# aórtica «fantasma»: los dibuja la capa SVG (docs/rediseno/vista-rediseno.md, decisión 1); desde
+# la R19 de docs/rediseno/revision-rotulos-fable.md, también el corazón derecho (sin datos del modelo).
 #
 #   python -m venv venv && venv/bin/pip install bpy==5.2.5 pillow numpy
 #   venv/bin/python -I tools/fondos/exportar.py <Startup.blend> <carpeta de salida> [fondo ...]
@@ -174,13 +175,14 @@ FONDOS = {
     formatos={'movil': (824, 1188, 0.36), 'escritorio': (1600, 760, 0.42)}),
   # Definitivo de la app (4 dic 2026, decisiones de Edu): un solo fondo para el móvil y el
   # escritorio; el ventrículo izquierdo, la aurícula izquierda, los tres velos aórticos y,
-  # dentro del ventrículo, la mitral y su papilar,
+  # dentro del ventrículo, la mitral y su papilar, y desde la R19 todo el corazón derecho,
   # cortados como los demás pero fantasma («fantasma_cortado»), para que la capa SVG no tenga
   # debajo un segundo ventrículo de otro tamaño. Mismo encuadre que «corazon-movil».
   'corazon-app': dict(
-    piezas={'miocardio': ['Right ventricle', 'Right atrium'], 'miocardio_fantasma': ['Left ventricle', 'Left atrium'],
-            'valvula': [v for v in VALVULAS if v not in VALVULA_AORTICA + LADO_IZQUIERDO_VALVULAS],
-            'valvula_fantasma': VALVULA_AORTICA + LADO_IZQUIERDO_VALVULAS,
+    # R19 de la revisión de Fable 5.2 (aprobada por Edu el 4 dic 2026): el corazón derecho
+    # (aurícula, ventrículo, tricúspide, pulmonar y sus papilares) también va fantasma: el modelo
+    # no tiene corazón derecho y, macizo, diría «normal». Queda el tabique como límite.
+    piezas={'miocardio_fantasma': CORAZON, 'valvula_fantasma': VALVULAS,
             'arteria': GRANDES_ARTERIAS, 'vena': GRANDES_VENAS + VENAS_PULMONARES, 'pulmon': PULMONES},
     fantasma={'pulmon', 'miocardio_fantasma', 'valvula_fantasma'},
     fantasma_cortado={'miocardio_fantasma', 'valvula_fantasma'},

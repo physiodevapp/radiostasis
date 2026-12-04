@@ -5,6 +5,7 @@
 // (docs/rediseno/capturas-poc/) quedan con 256 colores (Pillow: `quantize(256)`). Por escena, la página y el dibujo
 // (`-dibujo.png`). Comprueba el scroll horizontal, los errores de la página, que el fondo se ha cargado y que los
 // rótulos del dibujo caben en el viewBox y no se pisan (con `getBBox`, la medida real).
+// El latido se captura en pausa (como se lee sin animación); sus fotogramas, con scripts/latido-poc.mjs.
 // «escritorio-letra-grande» multiplica por 1,3 la letra de todo el HTML (como Chrome en Android); el SVG no crece.
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -83,6 +84,11 @@ for (const [vista, { letraGrande, solo, ...opciones }] of Object.entries(VISTAS)
     await page.evaluate(() => document.querySelector('.tira-compartido:not([hidden]) .boton-ocultar')?.click());
     if (letraGrande) await page.evaluate(escalarTexto, letraGrande);
     await page.addStyleTag({ content: '*{animation-play-state:paused!important;transition:none!important}' });
+    // El latido es de Web Animations (no lo para el estilo de arriba): se captura en pausa, que es como se lee en estático.
+    await page.evaluate(() => {
+      const b = document.querySelector('.vista-corazon .boton-pausa');
+      if (b && /Pausar/.test(b.textContent ?? '')) b.click();
+    });
     await page.waitForTimeout(700);
     const desborda = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const rotulos = await page.evaluate(revisarRotulos);

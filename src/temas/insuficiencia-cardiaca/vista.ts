@@ -34,10 +34,10 @@ export const textos: TextosTema = {
   comoEmpezar:
     'Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera respuesta: el simpático sostiene la presión. «Días», lo que retiene el riñón. «Estado estable», el remodelado del ventrículo. «Horas», las primeras horas de una descompensación en urgencias, con los tratamientos de la pestaña «Tratamientos». Mira dónde cae el punto en el perfil hemodinámico: húmedo o seco, caliente o frío.',
   comoLeer:
-    'El ventrículo izquierdo, en corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. ' +
+    'El ventrículo izquierdo, dibujado sobre el corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. ' +
     'La presión de llenado se ve en la aurícula, que se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. El chorro de la válvula aórtica: su largo es el gasto; su ancho, lo que abre la válvula. ' +
-    // IC9: el móvil enseña ya la circulación, debajo del corazón (texto revisado por Fable 5.2 en la IC9b, C1–C3).
-    'Desde la aorta, la sangre va por las arterias (su calibre es la resistencia) a los tejidos y vuelve por las venas. La columna de la yugular es la presión venosa; los tobillos, los edemas; la tira de ritmo, la frecuencia. En el móvil, esta parte va debajo del corazón. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, todo se lee igual sin el latido.',
+    // Rediseño gráfico (R15 y R19 de docs/rediseno/revision-rotulos-fable.md): sin segunda franja; el fondo no cambia con el modelo.
+    'Alrededor del corazón, cada pieza es una medida: el corte de una arteria (su luz es la resistencia; el halo, la presión), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo (la frecuencia). Las líneas punteadas marcan lo normal. El resto del corazón, los pulmones y los grandes vasos son el fondo: no cambian con el modelo. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, todo se lee igual sin el latido.',
   notaVista: {
     titular: 'Grande no es lo mismo que congestionado.',
     texto: 'El tamaño del ventrículo es su volumen; la congestión es su presión. Un ventrículo rígido puede tener la presión alta sin ser grande (casos 5 y 6). Las flechas son cualitativas: no son cifras de la ecografía ni de un catéter.',
@@ -238,6 +238,8 @@ export const propiedades: { propiedad: string; nodo: string; texto: string }[] =
   { propiedad: 'Aurícula y líquido en el pulmón', nodo: 'presionLlenado', texto: 'presión de llenado' },
   { propiedad: 'Largo del chorro', nodo: 'gc', texto: 'gasto cardíaco' },
   { propiedad: 'Calibre de las arterias', nodo: 'rvp', texto: 'resistencia' },
+  // R3 de la revisión del rediseño: la presión arterial, como halo ámbar del corte de la arteria.
+  { propiedad: 'Halo de la arteria', nodo: 'pam', texto: 'presión arterial media' },
   { propiedad: 'Columna de la yugular', nodo: 'presionVenosa', texto: 'presión venosa' },
   { propiedad: 'Edema de los tobillos', nodo: 'vec', texto: 'vol. extracelular' },
   { propiedad: 'Ritmo', nodo: 'fc', texto: 'frecuencia cardíaca' },

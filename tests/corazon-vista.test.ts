@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import {
-  agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, DISPOSICION, EDEMA_VISIBLE, fasesLatido, FONDO, leerPerfil, leyendaPerfil, PIERNA, rotulosVista,
-  tiraRitmo, VI, type Caja, type Disposicion,
+  agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_VISIBLE, FASES, fasesLatido, FONDO,
+  giroCierre, LARGO_AORTA, leerPerfil, leyendaPerfil, PIERNA, rotulosVista, tiraRitmo, VI, type Caja, type Disposicion, type Fotograma,
 } from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
 import type { Escala } from '../src/motor/tipos';
@@ -119,7 +119,7 @@ describe('la vista no se rompe', () => {
   it('el latido: fotogramas ordenados de 0 a 1 y un ciclo de seis latidos', () => {
     for (const id of [1, 8]) {
       const f = fasesLatido(dibujo(id));
-      for (const l of [f.cavidad, f.pared, f.chorro, f.auricula].filter((x) => x.length)) {
+      for (const l of [f.cavidad, f.pared, f.velo, f.onda, f.auricula].filter((x) => x.length)) {
         expect(l[0].offset).toBe(0);
         expect(l[l.length - 1].offset).toBe(1);
         for (let i = 1; i < l.length; i++) expect(l[i].offset).toBeGreaterThanOrEqual(l[i - 1].offset);
@@ -131,7 +131,8 @@ describe('la vista no se rompe', () => {
   });
 
   it('lector de pantalla: lo que se ve, con su flecha', () => {
-    expect(dibujo(3).descripcion).toMatch(/Ventrículo grande .*con fibrosis.*pulmón con líquido.*edemas/);
+    // R20: «izquierdo», con las cuatro cámaras del fondo a la vista.
+    expect(dibujo(3).descripcion).toMatch(/Ventrículo izquierdo grande .*con fibrosis.*pulmón con líquido.*edemas/);
     expect(dibujo(8).descripcion).toMatch(/fibrilando.*irregular/);
     expect(dibujo(7).descripcion).toMatch(/Válvula aórtica estrecha/);
   });
@@ -358,8 +359,10 @@ describe('rediseño: el fondo anatómico y la disposición sin segunda franja', 
   }
 
   it('el móvil enseña lo mismo que el escritorio (los mismos rótulos)', () => {
-    const ids = (dis: Disposicion) => rotulosVista(dibujo(9), dis).map((r) => r.id);
+    // Salvo la válvula: en el escritorio lleva siempre su nombre (R4); en el móvil, solo estrecha.
+    const ids = (dis: Disposicion) => rotulosVista(dibujo(9), dis).map((r) => r.id).filter((x) => x !== 'valvula');
     expect(ids('movil')).toEqual(ids('escritorio'));
+    expect(rotulosVista(dibujo(7), 'movil').map((r) => r.id)).toEqual(rotulosVista(dibujo(7), 'escritorio').map((r) => r.id));
   });
 
   it('Y1: en un reto sin corregir los rótulos no nombran la causa; fuera del reto, sí', () => {
@@ -384,6 +387,126 @@ describe('rediseño: el fondo anatómico y la disposición sin segunda franja', 
       const xs = [...tiraRitmo(dibujo(id), ri.x + 8, ri.y + 32, ri.w - 16, 1.5).matchAll(/[MLQ]\s*(-?[\d.]+)/g)].map((x) => Number(x[1]));
       expect(Math.max(...xs)).toBeLessThanOrEqual(ri.x + ri.w);
     }
+  });
+});
+
+describe('revisión del rediseño (R1–R22 y B1–B3 de docs/rediseno/revision-rotulos-fable.md)', () => {
+  const texto = (d: ReturnType<typeof dibujo>, dis: Disposicion = 'movil', ocultas = false) =>
+    Object.fromEntries(rotulosVista(d, dis, ocultas).map((x) => [x.id, x.texto]));
+  const extremo = calcularDibujo(Object.fromEntries(m.nodos.map((n) => [n.id, 1])), { estenosisAortica: 1, fibrilacionAuricular: 1 }, 'estable');
+
+  it('R1: «hasta dónde se vacía» queda dentro de la cavidad llena (la base baja hacia la punta)', () => {
+    for (const id of [1, 3, 5, 9]) {
+      const d = dibujo(id);
+      const c = centroSistole(d);
+      expect(c, `caso ${id}`).toBeGreaterThanOrEqual(0);
+      expect(c + d.ry * d.sSist, `caso ${id}: la punta`).toBeLessThanOrEqual(d.ry);
+    }
+  });
+
+  it('R3: la pared del corte es fija; la presión es un halo, solo si sube', () => {
+    expect(dibujo(5).haloPresion).toBeGreaterThan(0);
+    expect(normal.haloPresion).toBe(0);
+    expect(vista.propiedades.some((p) => p.nodo === 'pam' && /Halo/.test(p.propiedad))).toBe(true);
+  });
+
+  it('R4: en el escritorio la válvula lleva siempre su nombre; en el móvil, solo estrecha y fuera del reto', () => {
+    expect(texto(dibujo(1), 'escritorio').valvula).toBe('válvula aórtica');
+    expect(texto(dibujo(7), 'escritorio').valvula).toBe('válvula aórtica estrecha');
+    expect(texto(dibujo(7), 'escritorio', true).valvula).toBe('válvula aórtica');
+    expect(texto(dibujo(1)).valvula).toBeUndefined();
+    expect(texto(dibujo(7)).valvula).toBe('válvula estrecha');
+  });
+
+  it('R6 y R7: «se vacía», con «pared gruesa» y «fibrosis» en ese orden', () => {
+    expect(texto(dibujo(3)).ventriculo2).toMatch(/^se vacía \S+ · fibrosis$/);
+    expect(texto(dibujo(5)).ventriculo2).toMatch(/^se vacía \S+ · pared gruesa$/);
+    expect(texto(extremo).ventriculo2).toBe('se vacía ↑↑ · pared gruesa · fibrosis');
+  });
+
+  it('R8: «el chorro» en el móvil; «lo que sale por la válvula» en el escritorio', () => {
+    expect(texto(dibujo(3)).gasto2).toBe('el chorro');
+    expect(texto(dibujo(3), 'escritorio').gasto2).toBe('lo que sale por la válvula');
+  });
+
+  it('R9: «estrechas» o «anchas» delante de la presión, con la flecha de la resistencia', () => {
+    expect(texto(dibujo(5)).arterias2).toMatch(/^estrechas · presión /);
+    expect(texto(normal).arterias2).toBe('presión =');
+    const anchas = calcularDibujo({ rvp: -0.6 }, {}, 'estable');
+    expect(texto(anchas).arterias2).toBe('anchas · presión =');
+  });
+
+  it('R12: tres estados de los tobillos, como el dibujo (el 13 «algo hinchados»; el 3 y el 11, «edemas»)', () => {
+    expect(texto(dibujo(13)).tobillos2).toBe('algo hinchados');
+    for (const id of [3, 11]) expect(texto(dibujo(id)).tobillos2).toBe('edemas');
+    expect(texto(dibujo(1)).tobillos2).toBe('sin edemas');
+  });
+
+  it('R16: el crédito dice que la licencia es del fondo, con su versión', () => {
+    expect(CREDITO).toBe('Fondo anatómico: Z-Anatomy, a partir de BodyParts3D · CC BY-SA 4.0');
+    expect(CREDITO_MOVIL).toBe('Fondo: Z-Anatomy · CC BY-SA 4.0');
+  });
+
+  it('B1: el test de rótulos ve los textos más largos de la revisión', () => {
+    const todos = new Set<string>();
+    for (const c of m.casos) for (const ocultas of [false, true]) for (const r of rotulosVista(dibujo(c.id), 'movil', ocultas)) todos.add(r.texto);
+    for (const r of rotulosVista(extremo, 'movil')) todos.add(r.texto);
+    for (const t of ['se vacía ↑↑ · pared gruesa · fibrosis', 'estrechas · presión ↑↑', 'Ritmo ↑↑ · irregular', 'algo hinchados', 'no se contrae', 'válvula estrecha'])
+      expect(todos.has(t), t).toBe(true);
+  });
+});
+
+describe('latido con fases (rediseño, 4 dic 2026)', () => {
+  const valorEn = (l: Fotograma[], t: number, campo: 'transform' | 'opacity' | 'strokeDashoffset') => {
+    let v = l[0][campo];
+    for (const x of l) if (x.offset <= t) v = x[campo];
+    return v;
+  };
+  const escalaEn = (l: Fotograma[], t: number) => Number(/scale\(([\d.]+)\)/.exec(String(valorEn(l, t, 'transform')))![1]);
+
+  it('la aurícula se contrae antes que el ventrículo, y la cavidad llega a «hasta dónde se vacía» en la sístole', () => {
+    const d = dibujo(1);
+    const f = fasesLatido(d);
+    const total = 6;
+    // La contracción de la aurícula, al final del intervalo; la sístole, al principio del siguiente.
+    const tAuricula = f.auricula.find((x) => x.transform === `rotate(0deg) scale(${FASES.contraccionAuricula})`)!.offset;
+    expect(tAuricula).toBeCloseTo((1 - 0.04) / total, 2);
+    expect(escalaEn(f.cavidad, (FASES.eyeccion + 0.01) / total)).toBe(d.sSist);
+    expect(escalaEn(f.cavidad, (1 - 0.001) / total)).toBeGreaterThan(escalaEn(f.cavidad, (FASES.llenadoRapido + 0.01) / total));
+  });
+
+  it('la pared engrosa en la sístole: encoge menos que la cavidad y gira', () => {
+    const f = fasesLatido(dibujo(3));
+    expect(f.pared.some((x) => /rotate\(-3\.5deg\)/.test(x.transform!))).toBe(true);
+    expect(dibujo(3).sPared).toBeGreaterThan(dibujo(3).sSist);
+  });
+
+  it('los velos se abren en la eyección y se cierran en la diástole; con estenosis, giran menos', () => {
+    const d = dibujo(1);
+    const f = fasesLatido(d);
+    expect(valorEn(f.velo, 0.2 / 6, 'transform')).toBe('rotate(0deg)');
+    expect(valorEn(f.velo, 0.8 / 6, 'transform')).toBe(`rotate(${d.cierreVelos}deg)`);
+    expect(d.cierreVelos).toBeGreaterThan(0);
+    expect(dibujo(7).cierreVelos).toBeLessThan(d.cierreVelos);
+    expect(giroCierre(APERTURA, 8)).toBeGreaterThan(giroCierre(APERTURA * 0.25, 16));
+  });
+
+  it('la onda recorre la aorta en cada sístole y su largo es el gasto', () => {
+    const f = fasesLatido(dibujo(1));
+    expect(f.onda.filter((x) => x.opacity === 1)).toHaveLength(6);
+    expect(f.onda.some((x) => x.strokeDashoffset === `${-LARGO_AORTA}px`)).toBe(true);
+    expect(LARGO_AORTA).toBeGreaterThan(200);
+    expect(dibujo(1).chorro).toBeLessThan(normal.chorro);
+    expect(dibujo(13).chorro).toBeGreaterThan(normal.chorro);
+    expect(dibujo(7).anchoOnda).toBeLessThan(normal.anchoOnda);
+  });
+
+  it('con fibrilación: sin contracción de la aurícula, intervalos irregulares y llenado sin ella', () => {
+    const f = fasesLatido(dibujo(8));
+    expect(f.auricula).toEqual([]);
+    const sistoles = f.onda.filter((x) => x.opacity === 1).map((x) => x.offset);
+    const intervalos = sistoles.slice(1).map((x, i) => x - sistoles[i]);
+    expect(Math.max(...intervalos) - Math.min(...intervalos)).toBeGreaterThan(0.05);
   });
 });
 

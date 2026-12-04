@@ -20,12 +20,15 @@ import { cercaDelLimite, CORTE_PERFIL, LIMITE_PERFIL, NOMBRE_PERFIL, perfilHemod
 
 /** El fondo: ruta relativa (la build usa `base: './'`) y su tamaño en píxeles. */
 export const FONDO = { href: 'fondos/corazon.webp', licencia: 'fondos/LICENCIA.txt', w: 824, h: 1188 };
-/** Crédito bajo el dibujo y atribución completa (Ajustes). */
-export const CREDITO = 'Anatomía: Z-Anatomy y BodyParts3D · CC BY-SA';
+/** Crédito bajo el dibujo (R16 de la revisión del rediseño: la licencia cubre solo el fondo) y atribución completa (Ajustes, R17). */
+export const CREDITO = 'Fondo anatómico: Z-Anatomy, a partir de BodyParts3D · CC BY-SA 4.0';
+export const CREDITO_MOVIL = 'Fondo: Z-Anatomy · CC BY-SA 4.0';
 export const ATRIBUCION =
-  'El fondo de la vista «Corazón» es una obra derivada de Z-Anatomy (Gauthier Kervyn, Marcin Zielinski y colaboradores, CC BY-SA 4.0), ' +
-  'a su vez basado en BodyParts3D (The Database Center for Life Science, CC BY-SA 2.1 Japón). Se distribuye con licencia CC BY-SA 4.0; ' +
-  'la licencia afecta solo a esa imagen, no al código.';
+  'Los fondos anatómicos son una obra derivada de Z-Anatomy (Gauthier Kervyn, Marcin Zielinski y colaboradores, CC BY-SA 4.0), ' +
+  'que parte de BodyParts3D (The Database Center for Life Science, CC BY-SA 2.1 Japón). Se publican con la licencia CC BY-SA 4.0. ' +
+  'Lo que se dibuja encima (cámaras que cambian, flechas, medidas) es de Radiostasis.';
+/** Leyenda corta bajo el dibujo en el móvil (R15): cada trazo, nombrado, no solo su color. */
+export const LEYENDA_MOVIL = 'Línea continua: lleno · ámbar a trazos: hasta dónde se vacía · punteada: lo normal';
 
 /** Limita x al intervalo [a, b] (por defecto, de −1 a +1). Un valor que no es un número cuenta como 0. */
 export const recorte = (x: number | undefined, a = -1, b = 1) => (Number.isFinite(x) ? Math.max(a, Math.min(b, x as number)) : 0);
@@ -45,6 +48,28 @@ export const AI = { cx: 476, cy: 537, r: 34 };
 /** Válvula aórtica del fondo, girada `giro` grados; apertura normal. */
 export const VALVULA = { cx: 398, cy: 571, giro: -8 };
 export const APERTURA = 34;
+/**
+ * Trayecto de la onda del gasto (latido nuevo): de la válvula aórtica, por la aorta
+ * ascendente, hasta el cayado del fondo. Es una línea por dentro del vaso, no su contorno.
+ */
+export const AORTA: [number, number][] = [[398, 556], [386, 500], [364, 440], [378, 382], [390, 336], [418, 318], [452, 322]];
+export const caminoAorta = () => `M${AORTA[0].join(' ')}C${AORTA.slice(1, 4).flat().join(' ')} ${AORTA.slice(4).flat().join(' ')}`;
+/** Largo del trayecto (dos curvas de Bézier cúbicas, medidas a trozos). */
+export const LARGO_AORTA = (() => {
+  let largo = 0;
+  for (const i of [0, 3]) {
+    const [p0, p1, p2, p3] = AORTA.slice(i, i + 4);
+    let prev = p0;
+    for (let k = 1; k <= 200; k++) {
+      const t = k / 200;
+      const u = 1 - t;
+      const q = [0, 1].map((j) => u * u * u * p0[j] + 3 * u * u * t * p1[j] + 3 * u * t * t * p2[j] + t * t * t * p3[j]);
+      largo += Math.hypot(q[0] - prev[0], q[1] - prev[1]);
+      prev = q as [number, number];
+    }
+  }
+  return Math.round(largo);
+})();
 /** Diez alvéolos por racimo (desplazamientos desde el centro del racimo) y su radio. */
 export const ALVEOLOS: [number, number][] = [[-36, -30], [0, -34], [36, -30], [-54, 4], [-18, 2], [18, 2], [54, 4], [-36, 36], [0, 38], [36, 36]];
 export const R_ALVEOLO = 17;
@@ -161,13 +186,20 @@ export interface DibujoCorazon {
   contornoA: string;
   /** Líquido en los alvéolos, de 0 a 1 (desde el corte del perfil). */
   liquido: number;
-  /** Apertura de la válvula aórtica (de 34 a 8,5), largo del chorro y, en el corte de la arteria, luz y pared. */
+  /** Apertura de la válvula aórtica (de 34 a 8,5), largo de la onda del gasto y, en el corte de la arteria, luz y halo de la presión. */
   apertura: number;
   /** Grosor de los velos aórticos: se engruesan con la estenosis (duda 5 del diseño: que se vea en el móvil sin rótulo). */
   grosorVelos: number;
+  /** Largo de la onda que recorre la aorta en cada sístole (el gasto) y su ancho (lo que abre la válvula). */
   chorro: number;
+  anchoOnda: number;
+  /** Intensidad de la onda (opacidad, de 0,55 a 1): también sigue al gasto. */
+  intensidadOnda: number;
+  /** Cuánto giran los velos aórticos (grados, el izquierdo; el derecho al revés) para cerrar en diástole. */
+  cierreVelos: number;
   calibreArt: number;
-  paredArteria: number;
+  /** R3: la presión arterial es un halo ámbar por fuera de la pared (fija) del corte de la arteria. */
+  haloPresion: number;
   /** Luz de las venas (venoconstricción del simpático), altura de la columna de la yugular y edema de 0 a 1. */
   luzVena: number;
   yugular: number;
@@ -258,8 +290,11 @@ export function calcularDibujo(
   const apertura = f1(APERTURA * (1 - 0.75 * est));
   const grosorVelos = f1(8 + 8 * est);
   const chorro = f1(130 * (1 + 0.7 * gc));
+  const anchoOnda = f1(0.8 * apertura);
+  const intensidadOnda = f2(0.55 + 0.45 * recorte((gc + 1) / 2, 0, 1));
+  const cierreVelos = f1(giroCierre(apertura, grosorVelos));
   const calibreArt = f1(ARTERIA.luz * (1 - 0.4 * rvp));
-  const paredArteria = f1(ARTERIA.pared + 9 * Math.max(0, pam));
+  const haloPresion = f1(9 * Math.max(0, pam));
 
   // Venas, yugular y tobillos.
   const luzVena = f1(14 * (1 - 0.35 * recorte(simp, 0, 1)));
@@ -277,7 +312,7 @@ export function calcularDibujo(
   };
   const tamano = precarga >= 0.15 ? 'grande' : precarga <= -0.15 ? 'pequeño' : 'de tamaño normal';
   const descripcion =
-    `Ventrículo ${tamano} (precarga ${f.precarga}), se vacía ${fevi <= -0.15 ? 'poco' : 'bien'} (FEVI ${f.fevi})` +
+    `Ventrículo izquierdo ${tamano} (precarga ${f.precarga}), se vacía ${fevi <= -0.15 ? 'poco' : 'bien'} (FEVI ${f.fevi})` +
     `${grosor >= 0.15 ? ', pared gruesa' : ''}${rem >= 0.15 ? ', con fibrosis' : ''}. ` +
     `Aurícula ${tensa ? 'tensa' : 'normal'}${conFA ? (causasOcultas ? ', no se contrae' : ' y fibrilando') : ''}; pulmón ${liquido > 0 ? 'con líquido' : 'seco'} (presión de llenado ${f.pll}). ` +
     `${est >= RUEDA_ACTIVA ? (causasOcultas ? 'Chorro aórtico fino. ' : 'Válvula aórtica estrecha. ') : ''}` +
@@ -286,10 +321,29 @@ export function calcularDibujo(
 
   return {
     escala, rx, ry, g, grosor, centro, valvula: { x: VALVULA.cx, y: VALVULA.cy }, mitral: { ...VI.base }, feDibujo, sSist: f2(sSist), sPared: f2(sPared), fibrosis, nFibrosis,
-    rA, bordeA, tensa, conFA, contornoA, liquido, apertura, grosorVelos, chorro, calibreArt, paredArteria,
+    rA, bordeA, tensa, conFA, contornoA, liquido, apertura, grosorVelos, chorro, anchoOnda, intensidadOnda, cierreVelos, calibreArt, haloPresion,
     luzVena, yugular, edema, T, RR, f, estenosis: est >= RUEDA_ACTIVA, conFibrosis: rem >= 0.15, descripcion,
   };
 }
+
+/**
+ * Velo aórtico izquierdo (en coordenadas de la válvula): de la bisagra (−50, 12) a la
+ * punta (−ab, −26), con ab = apertura / 2 + grosor / 2. Cuánto gira sobre la bisagra para
+ * que su punta toque la del otro velo en el centro (válvula cerrada).
+ */
+export function giroCierre(apertura: number, grosor: number): number {
+  const ab = apertura / 2 + grosor / 2;
+  const r = Math.hypot(50 - ab, 38);
+  const xc = Math.min(r, 50 - grosor / 2);
+  const abierto = Math.atan2(-38, 50 - ab);
+  const cerrado = Math.atan2(-Math.sqrt(Math.max(0, r * r - xc * xc)), xc);
+  return ((cerrado - abierto) * 180) / Math.PI;
+}
+
+/** Punto (en unidades del eje, hacia la punta desde el centro) sobre el que se contrae el ventrículo: la base baja hacia la punta. */
+export const ORIGEN_CONTRACCION = 0.4;
+/** Centro del contorno «hasta dónde se vacía»: la cavidad en sístole, contraída hacia la punta. */
+export const centroSistole = (d: Pick<DibujoCorazon, 'ry' | 'sSist'>) => f1(ORIGEN_CONTRACCION * d.ry * (1 - d.sSist));
 
 /** Transformación del grupo del ventrículo: de la base, girado, al centro de la cavidad. */
 export const transformVentriculo = (centro: number) => `translate(${VI.base.x} ${VI.base.y}) rotate(${-VI.giro}) translate(0 ${centro})`;
@@ -338,23 +392,31 @@ export function rotulosVista(d: DibujoCorazon, dis: Disposicion, ocultas = false
   poner('yugular2', yg.x - 14, yg.y + 58, 22, 'end', 'presión venosa', 'texto2');
   const ar = D.arterias;
   poner('arterias', ar.rx, ar.cy + 74, 30, ar.ancla, `Arterias ${d.f.rvp}`);
-  poner('arterias2', ar.rx, ar.cy + 100, 22, ar.ancla, `presión ${d.f.pam}`, 'texto2');
+  // R9: la flecha es la de la resistencia y el círculo encoge; la palabra lo aclara.
+  const luz = d.f.rvp.includes('↑') ? 'estrechas · ' : d.f.rvp.includes('↓') ? 'anchas · ' : '';
+  poner('arterias2', ar.rx, ar.cy + 100, 22, ar.ancla, `${luz}presión ${d.f.pam}`, 'texto2');
   const tb = D.tobillo;
   const conEdema = d.edema > EDEMA_VISIBLE;
   poner('tobillos', tb.x + 130, tb.y + 104, 30, 'start', `Tobillos ${conEdema ? d.f.vec : '='}`);
-  poner('tobillos2', tb.x + 130, tb.y + 130, 22, 'start', conEdema ? 'edemas' : 'sin edemas', 'texto2');
+  // R12: tres estados, como el dibujo (ondas; ondas y fóvea).
+  poner('tobillos2', tb.x + 130, tb.y + 130, 22, 'start', !conEdema ? 'sin edemas' : d.edema > EDEMA_FOVEA ? 'edemas' : 'algo hinchados', 'texto2');
   const ri = D.ritmo;
   poner('ritmo', ri.x, ri.y - 12, 28, 'start', `Ritmo ${d.f.fc}${d.conFA ? ' · irregular' : ''}`);
   const ve = D.ventriculo;
   poner('ventriculo', ve.x, ve.y, 30, 'middle', `Ventrículo ${d.f.precarga}`);
-  poner('ventriculo2', ve.x, ve.y + 28, 24, 'middle', `vacía ${d.f.fevi}${d.conFibrosis ? ' · fibrosis' : d.grosor >= 0.15 ? ' · pared gruesa' : ''}`, 'texto2');
+  // R7 («se vacía», verbo) y R6 (las dos lecturas de la pared, en este orden).
+  poner('ventriculo2', ve.x, ve.y + 28, 24, 'middle', `se vacía ${d.f.fevi}${d.grosor >= 0.15 ? ' · pared gruesa' : ''}${d.conFibrosis ? ' · fibrosis' : ''}`, 'texto2');
   const au = D.auricula;
   poner('auricula', au.x, au.y, 30, 'start', `Aurícula ${d.f.pll}`);
   poner('auricula2', au.x, au.y + 28, 24, 'start', d.conFA ? (ocultas ? 'no se contrae' : 'fibrila') : d.tensa ? 'tensa' : 'normal', d.tensa || d.conFA ? 'acento' : 'texto2');
   const ga = D.gasto;
   poner('gasto', ga.x, ga.y, 30, 'start', `Gasto ${d.f.gc}`);
-  poner('gasto2', ga.x, ga.y + 26, 22, 'start', 'el chorro', 'texto2');
-  if (d.estenosis && !ocultas) poner('valvula', D.valvula.x, D.valvula.y, 22, 'end', 'válvula estrecha', 'acento');
+  // R8: en el escritorio cabe la segunda línea de la IC5; en el móvil choca con «Arterias» (B2).
+  poner('gasto2', ga.x, ga.y + 26, 22, 'start', dis === 'movil' ? 'el chorro' : 'lo que sale por la válvula', 'texto2');
+  // R4: en el escritorio, la válvula siempre tiene nombre; en el móvil, solo cuando está estrecha. En un reto sin corregir, sin «estrecha».
+  const estrecha = d.estenosis && !ocultas;
+  if (dis === 'escritorio') poner('valvula', D.valvula.x, D.valvula.y, 22, 'end', estrecha ? 'válvula aórtica estrecha' : 'válvula aórtica', estrecha ? 'acento' : 'texto2');
+  else if (estrecha) poner('valvula', D.valvula.x, D.valvula.y, 22, 'end', 'válvula estrecha', 'acento');
   return r;
 }
 
@@ -363,50 +425,141 @@ export interface Fotograma {
   offset: number;
   transform?: string;
   opacity?: number;
+  strokeDashoffset?: string;
+  easing?: string;
 }
 
 /**
- * Fases del latido (decisión 4 y «Ritmo»): un ciclo de seis latidos con sus
- * intervalos (iguales sin fibrilación). En cada latido la cavidad va de 1 a
- * `sSist` y vuelve (sístole en el 45 % de 0,55 · intervalo); la pared, de 1 a
- * `sPared`; el chorro aparece en la sístole; la aurícula se contrae a 0,88 justo
- * antes del latido siguiente (solo sin fibrilación).
+ * Fases de un latido, en fracciones de su intervalo (`s` = mín(intervalo, 1), para que
+ * la sístole no se alargue con un intervalo largo de la fibrilación). Lo que no tiene
+ * tiempo propio (la diástasis) se queda con lo que sobra del intervalo.
  */
-export function fasesLatido(d: Pick<DibujoCorazon, 'RR' | 'T' | 'sSist' | 'sPared' | 'conFA'>) {
+export const FASES = {
+  /** Contracción isovolumétrica: la pared se tensa, la válvula aún cerrada. */
+  isovolumetrica: 0.06,
+  /** Fin de la eyección: la cavidad llega a «hasta dónde se vacía» y la pared, a su grosor de sístole. */
+  eyeccion: 0.32,
+  /** Cierre de la válvula aórtica. */
+  cierre: 0.36,
+  /** Fin de la relajación isovolumétrica (la pared deshace el giro); se abre la mitral. */
+  relajacion: 0.42,
+  /** Fin del llenado rápido. */
+  llenadoRapido: 0.6,
+  /** La contracción auricular empieza esto antes del latido siguiente (en periodos) y dura hasta 0,04 antes. */
+  auricula: 0.16,
+  /** Lo que se llena el ventrículo en el llenado rápido y en la diástasis (fracción del camino de sístole a lleno). */
+  rapido: 0.75,
+  diastasis: 0.9,
+  /** Giro de la pared en la eyección (grados; la torsión del ventrículo) y contracción de la aurícula. */
+  giro: -3.5,
+  contraccionAuricula: 0.84,
+};
+
+/**
+ * Fases del latido (latido nuevo del rediseño, 4 dic 2026): un ciclo de seis latidos con
+ * sus intervalos (iguales sin fibrilación). En cada uno:
+ * contracción isovolumétrica → eyección (la cavidad va de 1 a `sSist` hacia la punta,
+ * la pared engrosa hasta `sPared` y gira; los velos aórticos se abren y la onda del gasto
+ * recorre la aorta) → cierre de la válvula y relajación (la pared deshace el giro) →
+ * llenado rápido → diástasis → contracción de la aurícula, que completa el llenado justo
+ * antes del latido siguiente. Con fibrilación la aurícula no se contrae (tiembla: lo
+ * anima la vista), el llenado acaba sin ella y los intervalos son irregulares.
+ * `largoAorta`: el del trayecto de la onda (en la vista, el de `AORTA`).
+ */
+export function fasesLatido(
+  d: Pick<DibujoCorazon, 'RR' | 'T' | 'sSist' | 'sPared' | 'conFA' | 'chorro' | 'cierreVelos'>,
+  largoAorta = LARGO_AORTA,
+) {
   const total = d.RR.reduce((a, b) => a + b, 0);
   const o = (t: number) => Math.min(1, Math.max(0, f2((t / total) * 1000) / 1000));
+  const F = FASES;
+  const esc = (k: number, giro = 0) => `rotate(${f2(giro)}deg) scale(${f2(k)})`;
+  const ss = d.sSist;
+  const preA = d.conFA ? 1 : ss + F.diastasis * (1 - ss);
+  const rapido = ss + F.rapido * (preA - ss);
   const cavidad: Fotograma[] = [];
   const pared: Fotograma[] = [];
-  const chorro: Fotograma[] = [{ offset: 0, opacity: 0, transform: 'scaleX(0.2)' }];
-  const auricula: Fotograma[] = [{ offset: 0, transform: 'scale(1)' }];
+  const auricula: Fotograma[] = [];
+  const velo: Fotograma[] = [];
+  const onda: Fotograma[] = [];
+  const L = d.chorro;
+  // La onda: el trazo mide L y recorre la aorta; dashoffset L = la cabeza en la válvula; −largo = la cola al final.
+  const dash = (x: number) => `${f1(x)}px`;
+  const cerrado = `rotate(${d.cierreVelos}deg)`;
   let t = 0;
   for (const rr of d.RR) {
-    const dur = Math.min(rr, 1) * 0.55;
-    cavidad.push({ offset: o(t), transform: 'scale(1)' }, { offset: o(t + dur * 0.45), transform: `scale(${d.sSist})` }, { offset: o(t + dur), transform: 'scale(1)' });
-    pared.push({ offset: o(t), transform: 'scale(1)' }, { offset: o(t + dur * 0.45), transform: `scale(${d.sPared})` }, { offset: o(t + dur), transform: 'scale(1)' });
-    chorro.push(
-      { offset: o(t), opacity: 0, transform: 'scaleX(0.2)' },
-      { offset: o(t + dur * 0.3), opacity: 1, transform: 'scaleX(1)' },
-      { offset: o(t + dur * 0.6), opacity: 0, transform: 'scaleX(1)' },
+    const s = Math.min(rr, 1);
+    const tI = t + F.isovolumetrica * s;
+    const tE = t + F.eyeccion * s;
+    const tC = t + F.cierre * s;
+    const tR = t + F.relajacion * s;
+    const tL = t + F.llenadoRapido * s;
+    const tA = t + rr - F.auricula;
+    const fin = t + rr;
+    const pPared = (k: number) => f2(1 - (1 - d.sPared) * k);
+    cavidad.push(
+      { offset: o(t), transform: esc(1) },
+      { offset: o(tI), transform: esc(1) },
+      { offset: o(tE), transform: esc(ss, F.giro * 0.6) },
+      { offset: o(tR), transform: esc(ss) },
+      { offset: o(tL), transform: esc(rapido) },
+      { offset: o(tA), transform: esc(preA) },
+      { offset: o(fin), transform: esc(1) },
     );
-    t += rr;
-    const tA = t - 0.16;
-    auricula.push({ offset: o(tA - 0.1), transform: 'scale(1)' }, { offset: o(tA), transform: 'scale(0.88)' }, { offset: o(t), transform: 'scale(1)' });
+    pared.push(
+      { offset: o(t), transform: esc(1) },
+      { offset: o(tI), transform: esc(pPared(0.15)) },
+      { offset: o(t + F.eyeccion * s * 0.7), transform: esc(pPared(0.8), F.giro) },
+      { offset: o(tE), transform: esc(d.sPared, F.giro * 0.6) },
+      { offset: o(tR), transform: esc(pPared(0.9)) },
+      { offset: o(tL), transform: esc(pPared(1 - (rapido - ss) / (1 - ss || 1))) },
+      { offset: o(tA), transform: esc(pPared(1 - (preA - ss) / (1 - ss || 1))) },
+      { offset: o(fin), transform: esc(1) },
+    );
+    // La aurícula se llena mientras el ventrículo expulsa (la base baja y la estira), se vacía al abrirse la mitral y se contrae al final.
+    if (!d.conFA)
+      auricula.push(
+        { offset: o(t), transform: esc(0.92) },
+        { offset: o(tI + 0.02), transform: esc(1) },
+        { offset: o(tE), transform: esc(1.05) },
+        { offset: o(tL), transform: esc(1) },
+        { offset: o(tA), transform: esc(1) },
+        { offset: o(fin - 0.04), transform: esc(F.contraccionAuricula) },
+        { offset: o(fin), transform: esc(0.92) },
+      );
+    velo.push(
+      { offset: o(t), transform: cerrado },
+      { offset: o(tI), transform: cerrado },
+      { offset: o(tI + 0.04 * s), transform: 'rotate(0deg)' },
+      { offset: o(tE), transform: 'rotate(0deg)' },
+      { offset: o(tC), transform: cerrado },
+      { offset: o(fin), transform: cerrado },
+    );
+    onda.push(
+      { offset: o(t), opacity: 0, strokeDashoffset: dash(L) },
+      { offset: o(tI), opacity: 0, strokeDashoffset: dash(L) },
+      { offset: o(tI + 0.04 * s), opacity: 1, strokeDashoffset: dash(L - 0.12 * (largoAorta + L)) },
+      { offset: o(tC), opacity: 0.85, strokeDashoffset: dash(-0.75 * largoAorta) },
+      { offset: o(tR + 0.04 * s), opacity: 0, strokeDashoffset: dash(-largoAorta) },
+      { offset: o(fin), opacity: 0, strokeDashoffset: dash(L) },
+    );
+    t = fin;
   }
-  const cerrar = (l: Fotograma[], ultimo: Fotograma) => {
-    // Web Animations exige offsets no decrecientes y termina en 1.
+  const cerrar = (l: Fotograma[]) => {
+    // Web Animations exige offsets no decrecientes, de 0 a 1.
     const orden = l.filter((x, i) => i === 0 || x.offset >= l[i - 1].offset);
-    if (orden[orden.length - 1].offset < 1) orden.push({ ...ultimo, offset: 1 });
-    if (orden[0].offset > 0) orden.unshift({ ...ultimo, offset: 0 });
+    if (orden[orden.length - 1].offset < 1) orden.push({ ...orden[orden.length - 1], offset: 1 });
+    if (orden[0].offset > 0) orden.unshift({ ...orden[0], offset: 0 });
     return orden;
   };
   return {
     /** Duración del ciclo de seis latidos, en milisegundos. */
     duracion: Math.round(d.T * total * 1000),
-    cavidad: cerrar(cavidad, { offset: 1, transform: 'scale(1)' }),
-    pared: cerrar(pared, { offset: 1, transform: 'scale(1)' }),
-    chorro: cerrar(chorro, { offset: 1, opacity: 0, transform: 'scaleX(1)' }),
-    auricula: d.conFA ? [] : cerrar(auricula, { offset: 1, transform: 'scale(1)' }),
+    cavidad: cerrar(cavidad),
+    pared: cerrar(pared),
+    velo: cerrar(velo),
+    onda: cerrar(onda),
+    auricula: d.conFA ? [] : cerrar(auricula),
   };
 }
 

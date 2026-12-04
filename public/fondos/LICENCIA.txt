@@ -1,5 +1,8 @@
 # Licencia del fondo anatómico de la vista «Corazón»
 
+Los fondos anatómicos de Radiostasis son una obra derivada de Z-Anatomy, que parte de
+BodyParts3D. Hoy la aplicación publica uno: el de la vista «Corazón».
+
 La imagen `corazon.webp` de esta carpeta es una **obra derivada** y se distribuye bajo la licencia
 **Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)**:
 https://creativecommons.org/licenses/by-sa/4.0/deed.es
@@ -40,10 +43,12 @@ Lo hace `tools/fondos/exportar.py` (fondo `corazon-app`), a partir de `Startup.b
 2. Se aplican sus modificadores y los vasos (curvas con grosor) se convierten en malla.
 3. Se quita lo que queda delante de un plano coronal inclinado 20° hacia atrás por arriba (la
    aorta ascendente, con su propio plano coronal por su eje).
-4. Se pintan con materiales propios: colores apagados y cálidos (sepia). Los pulmones, y también el
-   ventrículo izquierdo, la aurícula izquierda, los tres velos aórticos, la valva posterior de la
-   mitral y el músculo papilar del ventrículo izquierdo, como capas translúcidas («fantasma») con
-   el borde marcado.
+4. Se pintan con materiales propios: colores apagados y cálidos (sepia). Los pulmones y las cuatro
+   cámaras del corazón con todas sus valvas y sus músculos papilares, como capas translúcidas
+   («fantasma») con el borde marcado: el ventrículo izquierdo, la aurícula izquierda y la válvula
+   aórtica, porque los dibuja la aplicación encima; la aurícula y el ventrículo derechos, porque la
+   aplicación no tiene datos de ellos y, macizos, parecerían normales. Queda el tabique como
+   límite. Solo la aorta, sus troncos, las cavas y las venas pulmonares van macizos.
 5. Se renderiza con Cycles (Blender 5.2 como módulo de Python), con una cámara ortográfica de
    frente, y se compone sobre un fondo liso (#1C1916) en WebP.
 6. `corazon.json` no es obra derivada de las mallas: da la escala del render y las cajas de las
