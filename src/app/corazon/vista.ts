@@ -3,7 +3,7 @@ import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
 import {
   ALVEOLOS, ARTERIA, cajaRotulo, calcularDibujo, caminoVelo, caminoVena, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_FOVEA, EDEMA_VISIBLE, f1,
-  fasesLatido, FONDO, LEYENDA_MOVIL, ORIGEN_CONTRACCION, R_ALVEOLO, rotulosVista, tiraRitmo, transformVentriculo, VI,
+  fasesLatido, FONDO, LEYENDA_MOVIL, ORIGEN_CONTRACCION, R_ALVEOLO, rotulosVista, tiraRitmo, transformVentriculo, trazosOnda, VI,
   type DibujoCorazon, type Disposicion, type Fotograma,
 } from './calculo';
 
@@ -32,8 +32,8 @@ import {
  * contornos de la cavidad, la tira de ritmo, el contorno dentado de la
  * aurícula y todos los rótulos. El dibujo es el mismo en Retro y en Clásico.
  * Móvil y escritorio comparten el fondo y las coordenadas del corazón; la
- * circulación cambia de sitio (`DISPOSICION`). En el móvil no hay segunda franja
- * ni venas.
+ * circulación cambia de sitio (`DISPOSICION`). En el móvil no hay segunda franja;
+ * la vena de la pierna sí sale.
  */
 
 const C = {
@@ -180,13 +180,13 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   // La onda: un trazo de largo = gasto que sale de la válvula y recorre la raíz, la aorta ascendente y el cayado en cada sístole.
   // En pausa (o sin animaciones) se queda junto a la válvula y se lee igual: su largo es el gasto.
   // Tres trazos con el mismo desplazamiento (lo hereda del grupo): cola tenue, cuerpo y cabeza brillante.
-  const ondaHalo = s('path', { fill: 'none', stroke: C.acento, 'stroke-linecap': 'round', opacity: 0.28 });
-  const ondaCuerpo = s('path', { fill: 'none', stroke: C.acento, 'stroke-linecap': 'round', opacity: 0.7 });
-  const ondaCabeza = s('path', { fill: 'none', stroke: '#FFE2A6', 'stroke-linecap': 'round' });
+  const ondaHalo = s('path', { fill: 'none', stroke: C.acento, 'stroke-linecap': 'butt', opacity: 0.28 });
+  const ondaCuerpo = s('path', { fill: 'none', stroke: C.acento, 'stroke-linecap': 'butt', opacity: 0.7 });
+  const ondaCabeza = s('path', { fill: 'none', stroke: '#FFE2A6', 'stroke-linecap': 'butt' });
   const ondaIntensidad = s('g', {}, ondaHalo, ondaCuerpo, ondaCabeza);
   const onda = s('g', { class: 'cz-onda' }, ondaIntensidad);
 
-  // --- Circulación: yugular, arterias, venas (solo escritorio), tobillo y ritmo ---
+  // --- Circulación: yugular, arterias, vena, tobillo y ritmo ---
   const yugularTubo = s('rect', { fill: url('tubo'), stroke: '#9C8A9A', 'stroke-width': 1.6, rx: 6 });
   // B3: el relleno, más claro que en la IC5 para que se lea sobre el fondo oscuro en el móvil.
   const yugularColumna = s('rect', { fill: url('yugular'), rx: 3 });
@@ -360,7 +360,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     ver(arteriaHalo, d.haloPresion > 0.5);
     poner(arteriaHalo, { cx: ar.cx, cy: ar.cy, r: f1(d.calibreArt + ARTERIA.pared + d.haloPresion / 2), 'stroke-width': Math.max(0.5, d.haloPresion) });
     poner(arteriaLuz, { cx: ar.cx, cy: ar.cy, r: d.calibreArt });
-    // Venas (solo escritorio): el calibre, la venoconstricción del simpático.
+    // Vena: el calibre, la venoconstricción del simpático.
     ver(venas, !!D.vena);
     if (D.vena) {
       const v = caminoVena(D.tobillo);
@@ -476,13 +476,12 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       const [f0, f9] = d.aorta.fundido;
       for (const gr of raizFin) poner(gr, { x1: f0.x, y1: f0.y, x2: f9.x, y2: f9.y });
       // Onda del gasto: largo = gasto; ancho = lo que abre la válvula; quieta, con la cola en la válvula.
-      const L = d.chorro;
-      const hueco = d.aorta.largo + L + 40;
+      const tz = trazosOnda(d);
       for (const el of [ondaHalo, ondaCuerpo, ondaCabeza]) el.setAttribute('d', d.aorta.camino);
-      onda.setAttribute('stroke-dashoffset', String(f1(-d.aorta.previo - d.anchoOnda / 2)));
-      poner(ondaHalo, { 'stroke-dasharray': `${L} ${hueco}`, 'stroke-width': f1(d.anchoOnda + 12) });
-      poner(ondaCuerpo, { 'stroke-dasharray': `0 ${f1(0.3 * L)} ${f1(0.7 * L)} ${hueco}`, 'stroke-width': d.anchoOnda });
-      poner(ondaCabeza, { 'stroke-dasharray': `0 ${f1(0.72 * L)} ${f1(0.28 * L)} ${hueco}`, 'stroke-width': f1(Math.max(3, 0.55 * d.anchoOnda)) });
+      onda.setAttribute('stroke-dashoffset', String(tz.desplazamiento));
+      poner(ondaHalo, { 'stroke-dasharray': tz.halo.dasharray, 'stroke-width': tz.halo.ancho });
+      poner(ondaCuerpo, { 'stroke-dasharray': tz.cuerpo.dasharray, 'stroke-width': tz.cuerpo.ancho });
+      poner(ondaCabeza, { 'stroke-dasharray': tz.cabeza.dasharray, 'stroke-width': tz.cabeza.ancho });
       ondaIntensidad.setAttribute('opacity', String(d.intensidadOnda));
       pintarDisposicion();
       svg.setAttribute('aria-label', d.descripcion);

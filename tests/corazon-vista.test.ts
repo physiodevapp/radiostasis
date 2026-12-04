@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import {
+  trazosOnda,
   agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_VISIBLE, FASES, fasesLatido, FONDO,
-  aFondo, ALVEOLOS, AORTA, CAVA, caminoVena, giroCierre, leerPerfil, leyendaPerfil, PIERNA, puntoEnLatido, R_ALVEOLO, rotulosVista, tiraRitmo, VALVULA, VI,
+  aFondo, ALVEOLOS, AORTA, MARGEN_CAYADO, CAVA, caminoVena, giroCierre, leerPerfil, leyendaPerfil, PIERNA, puntoEnLatido, R_ALVEOLO, rotulosVista, tiraRitmo, VALVULA, VI,
   type Caja, type Disposicion, type DibujoCorazon, type Fotograma, type Punto,
 } from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
@@ -333,9 +334,9 @@ describe('rediseño: el fondo anatómico y la disposición sin segunda franja', 
     expect(dibujo(5).centro).toBeGreaterThan(dibujo(1).centro - 100);
   });
 
-  it('sin venas en el móvil (decisión de Edu); en el escritorio, sí', () => {
-    expect(DISPOSICION.movil.vena).toBe('');
-    expect(DISPOSICION.escritorio.vena).not.toBe('');
+  it('la vena sale en el móvil y en el escritorio (retoque tras la K)', () => {
+    expect(DISPOSICION.movil.vena).toBe(caminoVena(DISPOSICION.movil.tobillo).d);
+    expect(DISPOSICION.escritorio.vena).toBe(caminoVena(DISPOSICION.escritorio.tobillo).d);
   });
 
   for (const dis of ['movil', 'escritorio'] as const) {
@@ -496,6 +497,59 @@ describe('latido con fases (rediseño, 4 dic 2026)', () => {
     expect(d.cierreVelos).toBeGreaterThan(0);
     expect(dibujo(7).cierreVelos).toBeLessThan(d.cierreVelos);
     expect(giroCierre(APERTURA, 8)).toBeGreaterThan(giroCierre(APERTURA * 0.25, 16));
+  });
+
+  it('K5: el largo visible de la oleada es proporcional al del modelo, con cualquier ancho de válvula', () => {
+    const visible = (n: number) => {
+      const d = dibujo(n);
+      const t = trazosOnda(d);
+      // Extremos planos: el largo que se ve es el del trazo, sin sumar medio ancho a cada lado.
+      return { largo: t.halo.largo, d, t };
+    };
+    for (const n of [1, 7, 13]) {
+      const { largo, d, t } = visible(n);
+      expect(largo).toBe(d.chorro);
+      expect(t.halo.dasharray.startsWith(`${d.chorro} `)).toBe(true);
+      // Ninguno de los trazos empieza con un tramo de largo 0 visible: el cuerpo y la cabeza, con su hueco delante.
+      expect(t.cuerpo.dasharray.startsWith('0 ')).toBe(true);
+      expect(t.cabeza.dasharray.startsWith('0 ')).toBe(true);
+      expect(t.desplazamiento).toBe(-Math.round(d.aorta.previo * 10) / 10);
+    }
+    // La razón entre dos casos con distinta válvula es la del modelo (130 · (1 + 0,7 · gasto)), no la del largo más el ancho.
+    const a = visible(7), b = visible(13);
+    expect(a.d.anchoOnda).not.toBe(b.d.anchoOnda);
+    expect(a.t.halo.largo / b.t.halo.largo).toBeCloseTo(a.d.chorro / b.d.chorro, 10);
+  });
+
+  it('la oleada se dibuja con extremos planos (sin la bolita de la cola, K4)', () => {
+    const fuente = readFileSync('src/app/corazon/vista.ts', 'utf8');
+    for (const nombre of ['ondaHalo', 'ondaCuerpo', 'ondaCabeza'])
+      expect(fuente).toMatch(new RegExp(`const ${nombre} = s\\('path', \\{[^}]*'stroke-linecap': 'butt'`));
+  });
+
+  it('la oleada termina dentro del cayado del fondo y su frente no pasa del final del recorrido (retoque tras la K)', () => {
+    // El último punto del recorrido queda dentro del borde derecho del cayado, con margen.
+    const borde = JSON.parse(readFileSync('public/fondos/corazon.json', 'utf8')).lugares.borde_cayado as { x: number; y: number }[];
+    expect(borde.length).toBeGreaterThan(3);
+    const fin = AORTA[AORTA.length - 1];
+    const antes = borde.filter((b) => b.y <= fin[1]).pop()!;
+    const despues = borde.find((b) => b.y >= fin[1])!;
+    const w = despues.y === antes.y ? 0 : (fin[1] - antes.y) / (despues.y - antes.y);
+    expect(fin[0], 'final de AORTA dentro del cayado').toBeLessThanOrEqual(antes.x + w * (despues.x - antes.x) - MARGEN_CAYADO);
+    for (const n of [1, 3, 7, 9, 13]) {
+      const d = dibujo(n);
+      // El recorrido acaba en ese punto…
+      const num = d.aorta.camino.match(/-?[\d.]+/g)!.map(Number);
+      expect([num[num.length - 2], num[num.length - 1]]).toEqual(fin);
+      // …y en ningún fotograma visible la cola ha salido de él: el frente se corta en el final (el dash no se pinta fuera del trazo).
+      const largo = d.aorta.largo;
+      for (const x of fasesLatido(d).onda.filter((o) => (o.opacity ?? 0) > 0)) {
+        const cola = -parseFloat(x.strokeDashoffset!);
+        const frente = Math.min(largo, cola + d.chorro);
+        expect(cola, `caso ${n}, offset ${x.offset}`).toBeLessThan(largo);
+        expect(frente).toBeLessThanOrEqual(largo);
+      }
+    }
   });
 
   it('la onda recorre la aorta en cada sístole y su largo es el gasto', () => {
@@ -712,8 +766,8 @@ describe('conexiones (rama corazon-conexiones, 4 dic 2026): la válvula aórtica
     });
   }
 
-  it('escritorio: la vena sale de dentro de la pierna, hace un solo arco y entra de lado en la cava del fondo', () => {
-    const D = DISPOSICION.escritorio;
+  for (const dis of ['movil', 'escritorio'] as const) it(`${dis}: la vena sale de dentro de la pierna, hace un solo arco y entra de lado en la cava del fondo`, () => {
+    const D = DISPOSICION[dis];
     const v = caminoVena(D.tobillo);
     expect(D.vena).toBe(v.d);
     const n = v.d.match(/-?[\d.]+/g)!.map(Number);
@@ -743,11 +797,11 @@ describe('conexiones (rama corazon-conexiones, 4 dic 2026): la válvula aórtica
     const vb = D.caja;
     const media = 14;
     for (const d of [normal, dibujo(3), dibujo(9)]) {
-      const cajas = rotulosVista(d, 'escritorio').map(cajaRotulo);
+      const cajas = rotulosVista(d, dis).map(cajaRotulo);
       for (const p of pts) {
         expect(p.x > vb.x && p.y + media < vb.y + vb.h).toBe(true);
         for (const c of cajas) expect(p.x > c.x - media && p.x < c.x + c.w + media && p.y > c.y - media && p.y < c.y + c.h + media).toBe(false);
-        for (const [dx, dy2] of ALVEOLOS) expect(Math.hypot(p.x - D.pulmones[0].cx - dx, p.y - D.pulmones[0].cy - dy2)).toBeGreaterThan(R_ALVEOLO + media);
+        for (const pul of D.pulmones) for (const [dx, dy2] of ALVEOLOS) expect(Math.hypot(p.x - pul.cx - dx, p.y - pul.cy - dy2)).toBeGreaterThan(R_ALVEOLO + media);
       }
     }
   });

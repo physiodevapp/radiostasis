@@ -19,7 +19,8 @@ const FASES_NORMAL = [
   ['3-isovolumetrica', 0.05],
   ['4-eyeccion', 0.2],
   ['5-fin-sistole', 0.32],
-  ['6-llenado-rapido', 0.5],
+  ['6-final-oleada', 0.4],
+  ['7-llenado-rapido', 0.5],
 ];
 const ESCENAS = [
   ['latido-caso-1', `${IC}&c=danoMiocardio:1&t=minutos`, FASES_NORMAL],
