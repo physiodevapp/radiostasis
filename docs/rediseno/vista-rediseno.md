@@ -13,11 +13,11 @@ Edu aprobó las seis dudas del final con la recomendación:
 5. **Comprobar en el Pixel 8 que se ve la estenosis del reto 5.** Pendiente de Edu; en las capturas ya se ve (ver «Qué cambió al programarlo», punto 4).
 6. **Una ronda de diseño propia para cada una de las otras tres vistas**, más adelante.
 
-La prueba de concepto está programada en `src/app/corazon/` (rama `rediseno`). Capturas en `docs/rediseno/capturas-poc/` (`node scripts/capturas-poc.mjs <carpeta>`).
+La prueba de concepto está programada en `src/app/corazon/` (rama `rediseno`). Capturas en `docs/rediseno/capturas-poc/` (`node scripts/capturas-poc.mjs <carpeta>`; el latido, en pausa), rehechas tras la revisión de Fable y el latido nuevo (abajo).
 
 ### Qué cambió al programarlo
 
-1. **Fondo definitivo** (`public/fondos/corazon.webp`, 824 × 1188, 30 kB, 0 píxeles cerca del ámbar y del azul). Lo hace `tools/fondos/exportar.py` con el fondo `corazon-app`: las mismas 29 piezas, el mismo corte y el mismo encuadre que `corazon-movil`, con el ventrículo izquierdo, la aurícula izquierda y los tres velos aórticos cortados pero fantasma (`fantasma_cortado`). **Además, la valva posterior de la mitral y el músculo papilar del ventrículo izquierdo**, también fantasma: macizos, se veían dentro de la cavidad SVG. Al lado, `corazon.json` (escala y cajas) y `LICENCIA.txt`. El service worker guarda el fondo y la licencia para usarlos sin conexión.
+1. **Fondo definitivo** (`public/fondos/corazon.webp`, 824 × 1188, 30 kB, 0 píxeles cerca del ámbar y del azul; desde la R19, 27 kB y con el corazón derecho también fantasma). Lo hace `tools/fondos/exportar.py` con el fondo `corazon-app`: las mismas 29 piezas, el mismo corte y el mismo encuadre que `corazon-movil`, con el ventrículo izquierdo, la aurícula izquierda y los tres velos aórticos cortados pero fantasma (`fantasma_cortado`). **Además, la valva posterior de la mitral y el músculo papilar del ventrículo izquierdo**, también fantasma: macizos, se veían dentro de la cavidad SVG. Al lado, `corazon.json` (escala y cajas) y `LICENCIA.txt`. El service worker guarda el fondo y la licencia para usarlos sin conexión.
 2. **Sin velos ni coordenadas calcadas.** El orden de dibujo es fondo → oscurecido del 18 % (y orillas solo en el escritorio) → alvéolos → aurícula → ventrículo → mitral, velos aórticos y chorro → yugular, arteria, venas (escritorio), tobillo y ritmo → rótulos.
 3. **Coordenadas que se movieron** para que los rótulos no se pisen (test con 0,53 de la letra por carácter y comprobación con `getBBox` en las capturas): móvil, gasto en (474, 330), ventrículo en (470, 868) y ritmo en (474, 946) con 296 de ancho.
 4. **Estenosis (duda 5):** con la apertura sola (34 → 8,5 unidades) no se veía en el móvil. Los velos aórticos se engruesan con la rueda (8 + 8 · rueda) y sus puntas dejan entre sí justo la apertura: en el reto 5 se ve la válvula gruesa y casi cerrada, sin rótulo. Fuera de los retos, «válvula estrecha» en ámbar a su izquierda.
@@ -27,6 +27,35 @@ La prueba de concepto está programada en `src/app/corazon/` (rama `rediseno`). 
 8. **Crédito:** `figcaption` bajo el dibujo, a la derecha, enlazado a `fondos/LICENCIA.txt`. En Ajustes, «Acerca de» con la atribución completa, solo en el tema de insuficiencia cardíaca (el único que usa el fondo).
 9. **Tests** (`tests/corazon-vista.test.ts`): los de la IC5 siguen (la apertura normal pasa de 22 a 34); los de la franja del móvil se sustituyen por los del rediseño: el fondo existe, pesa menos de 150 kB y tiene su licencia; los dos viewBox caben en el fondo; la base y las válvulas no se mueven; sin venas en el móvil; piezas y rótulos caben, no se pisan y se leen (casos 1–55 y extremos, con y sin reto); los mismos rótulos en las dos disposiciones; Y1 en los rótulos. Ningún test del modelo ni ninguna instantánea cambia.
 10. **Sin cambios visuales** en la hipertensión, la natremia y la glucemia (no se tocó su código; las clases CSS quitadas eran solo del corazón).
+
+### Revisión de Fable 5.2 aplicada (R1–R22, B1–B3)
+
+`docs/rediseno/revision-rotulos-fable.md`, aprobada por Edu el 4 dic 2026 con la opción principal y aplicada ese día: su apartado «Cómo se aplicó» dice dónde quedó cada decisión. Lo que cambia respecto de lo de arriba: la punteada de lo normal es concéntrica con la cavidad (R1); la presión arterial es un halo ámbar por fuera del corte de la arteria, con pared fija (R3); el fondo lleva también fantasma el corazón derecho (R19, nueva exportación de `corazon-app`, 27 kB); los rótulos, el crédito, la leyenda corta del móvil y el tercer tramo de «Cómo leerla» son los de la revisión, tal cual. **La flecha de un rótulo es siempre la de su nodo del modelo** (la de la ficha y la ventana), nunca la de la forma dibujada; donde la forma va al revés que la flecha (las arterias), lo arregla la segunda línea.
+
+### Latido nuevo (4 dic 2026)
+
+Edu encontraba pobre el latido de la prueba de concepto (un escalado). El nuevo sigue siendo de Web Animations (la pausa lo cancela, con `prefers-reduced-motion` no arranca y solo se rehace si cambia su forma), sin filtros SVG para no cargar el Pixel 8, y **no cambia ninguna fórmula**: el tamaño es la precarga, el vaciado la FEVI, el grosor la rigidez − 0,3 · remodelado, el periodo la frecuencia y, con fibrilación, los intervalos son irregulares.
+
+- **Volumen:** la pared lleva un degradado radial con la luz arriba a la izquierda (en el eje del ventrículo, hacia la base) y el borde oscuro; la cavidad, uno más claro en el centro; la aurícula, uno distinto si está tensa. Los tonos son los del corte del fondo.
+- **Contracción con fases** (`FASES` y `fasesLatido` en `calculo.ts`): la cavidad y la pared se contraen sobre un punto del eje a 0,4 · ry hacia la punta (`ORIGEN_CONTRACCION`), así que **la base baja hacia la punta**; la pared encoge menos que la cavidad (conserva su área: **engrosa**) y **gira** 3,5° en la eyección. El contorno ámbar «hasta dónde se vacía» se dibuja donde acaba la cavidad en sístole (`centroSistole`), dentro de la línea continua.
+- **La aurícula se contrae antes que el ventrículo**, al final de cada intervalo, y completa el llenado; se estira un poco mientras el ventrículo expulsa. Con fibrilación no se contrae: tiembla, y el llenado acaba sin ella.
+- **Los velos aórticos se abren y se cierran**: cada uno gira sobre su bisagra (`giroCierre`); abiertos dejan entre sí la apertura de la rueda (en pausa se quedan abiertos, para que la estenosis se lea en estático); cerrados, se tocan. Con la estenosis giran menos.
+- **La onda del gasto** sustituye al triángulo del chorro: un trazo ámbar con la cola tenue y la cabeza clara que recorre la aorta ascendente y el cayado en cada sístole (`AORTA`, una línea por dentro del vaso, no su contorno; `LARGO_AORTA`). Su largo es el gasto (130 · (1 + 0,7 · gc), la fórmula del chorro), su ancho lo que abre la válvula (0,8 · apertura) y su intensidad sigue también al gasto. En pausa o sin animaciones se queda junto a la válvula con el mismo largo: se lee igual. El rótulo «Gasto» no cambia.
+
+Fases de un latido, en fracciones de su intervalo (s = mín(intervalo, 1), para que la sístole no se alargue en un intervalo largo de la fibrilación):
+
+| Fase | Desde → hasta | Cavidad | Pared | Aurícula | Velos aórticos | Onda |
+| --- | --- | --- | --- | --- | --- | --- |
+| Contracción isovolumétrica | 0 → 0,06 s | 1 (lleno) | empieza a engrosar | se relaja (0,92 → 1) | cerrados | — |
+| Eyección | 0,06 s → 0,32 s | 1 → «hasta dónde se vacía» (`sSist`), hacia la punta, con giro | engrosa hasta `sPared` y gira −3,5° | se estira (1,05) | se abren (0,06 s → 0,10 s) | sale de la válvula y sube por la ascendente |
+| Cierre y relajación isovolumétrica | 0,32 s → 0,42 s | `sSist`; deshace el giro | deshace el giro | — | se cierran a 0,36 s | llega al cayado y se apaga (0,46 s) |
+| Llenado rápido | 0,42 s → 0,60 s | → 75 % del camino hasta el llenado previo a la aurícula | adelgaza | se vacía (1) | cerrados | — |
+| Diástasis | 0,60 s → intervalo − 0,16 | → 90 % del camino (sin fibrilación) o → 1 (con ella) | adelgaza | 1 | cerrados | — |
+| Contracción auricular | intervalo − 0,16 → intervalo | → 1 (lleno) | 1 | 1 → 0,84 (−0,04) → 0,92 | cerrados | — |
+
+Sin fibrilación los seis intervalos del ciclo valen 1 (periodo T = 0,92 / (1 + 0,6 · fc)); con ella, 0,7 · 1,3 · 0,85 · 1,15 · 0,6 · 1,4, la aurícula no tiene la última fila (tiembla) y la diástasis llega a 1. Cada tramo entre fotogramas va con `ease-in-out` (la onda, con una curva que frena al final); el ciclo entero, lineal.
+
+Fotogramas en `docs/rediseno/capturas-poc/latido-*.png` (caso 1 en «Minutos», lo normal y el caso 9 con fibrilación): `node scripts/latido-poc.mjs <carpeta>` para el latido en unos instantes del ciclo y `python -I tools/fondos/tira.py <carpeta> <salida>` para juntarlos.
 
 ## Dónde está el diseño
 

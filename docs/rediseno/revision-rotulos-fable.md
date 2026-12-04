@@ -2,7 +2,7 @@
 
 Qué se revisa: el diseño de `docs/rediseno/vista-rediseno.md` tal como queda en el prototipo (`prototipo/corazon-rediseno.js`) y en las capturas de `docs/rediseno/capturas/`, comparado con la vista de hoy (`src/app/corazon/`, `vista-ic4.md`, `revision-ic9-fable.md`) y con las 8 reglas de «La prueba de concepto» del encargo.
 
-**Estado: pendiente de la decisión de Edu.** Nada está aplicado. Ninguna decisión toca el modelo, los casos ni las instantáneas: son geometría de la capa, rótulos y textos de la vista. Las aplica la sesión que programe la prueba de concepto (Opus 5.5); si después cambian frases de «Cómo leerla», conviene una pasada corta de Fable 5.2 sobre las capturas nuevas.
+**Estado: aprobada por Edu el 4 dic 2026 con la opción principal en todas las decisiones (R1–R22) y aplicada el mismo día en la rama `rediseno`, con los avisos B1–B3.** Ninguna decisión toca el modelo, los casos ni las instantáneas: son geometría de la capa, rótulos y textos de la vista. Los textos son los propuestos aquí, tal cual. Cómo quedó cada una, en «Cómo se aplicó», al final; las capturas, en `docs/rediseno/capturas-poc/`. Como cambian frases de «Cómo leerla», conviene una pasada corta de Fable 5.2 sobre las capturas nuevas.
 
 Cómo se comprobó: los valores de los casos son los del motor (tablas de `encargo-ic4-diseno.md`); con ellos se ejecutó `RSC.calcular` del prototipo para los casos normal, 1, 2, 3, 5, 7, 8, 9, 11 y 13 (el 1 y el 8 no están en `RSC.CASOS`; se añadieron con los valores de la tabla) y se compararon medidas y rótulos con `calcularDibujo` de `calculo.ts`.
 
@@ -177,3 +177,26 @@ El azul del agua (`#5B7D96`) no lleva flecha ni rótulo azul al lado; «baja» s
 - Las capturas son del prototipo, no de la app, y solo hay una de escritorio (caso 3). Las parejas se han comprobado con las medidas de `RSC.calcular`, no píxel a píxel.
 - La animación (latido, temblor de la aurícula) no se ve en capturas: queda para la prueba en el móvil.
 - Los casos 4, 6, 10, 12, 14 y 15 y los de tratamientos y ejercicio no tienen captura; sus rótulos salen de las mismas reglas.
+
+## Cómo se aplicó (4 dic 2026)
+
+| N.º | Dónde | Qué quedó |
+| --- | --- | --- |
+| R1 | `vista.ts` | La punteada de lo normal, concéntrica con la cavidad (`cy` 0). Además, con el latido nuevo, «hasta dónde se vacía» se dibuja donde acaba la cavidad en sístole, contraída hacia la punta (`centroSistole`): siempre dentro de la línea continua (test) |
+| R2 | fondo | Ya estaba: piezas fantasma, sin velos |
+| R3 | `calculo.ts`, `vista.ts`, `vista.ts` del tema | Pared del corte fija (7); halo ámbar de ancho 9 · máx(0; PAM) (`haloPresion`). Fila nueva de «Qué muestra la vista»: «Halo de la arteria · presión arterial media» |
+| R4 | `rotulosVista` | Escritorio: «válvula aórtica» y, con la estenosis fuera del reto, «válvula aórtica estrecha» en ámbar. Móvil: «válvula estrecha» solo así. El `aria-label` es la `descripcion` |
+| R5 | `rotulosVista` | Ya estaba: «=» sin líquido ni edema |
+| R6, R7 | `rotulosVista` | «se vacía ↓↓ · pared gruesa · fibrosis» |
+| R8 | `rotulosVista` | Escritorio: «lo que sale por la válvula»; móvil: «el chorro» |
+| R9 | `rotulosVista` | «estrechas · presión =», «anchas · presión =» o «presión =», con la flecha de la resistencia |
+| R12 | `rotulosVista` | «sin edemas» · «algo hinchados» · «edemas» (cortes 0,05 y 0,3 del dibujo) |
+| R15 | `vista.ts` del tema y de la app | Leyenda corta bajo el dibujo en el móvil y tercer tramo de «Cómo leerla», tal cual; el primero empieza «El ventrículo izquierdo, dibujado sobre el corte» |
+| R16 | `CREDITO`, `CREDITO_MOVIL` | «Fondo anatómico: Z-Anatomy, a partir de BodyParts3D · CC BY-SA 4.0»; en el móvil, «Fondo: Z-Anatomy · CC BY-SA 4.0» |
+| R17 | `public/fondos/LICENCIA.txt`, `ATRIBUCION` | La licencia de la app, sin el párrafo de los fondos de prueba, con el corazón derecho fantasma en «Qué se ha cambiado»; «Acerca de» con el texto propuesto |
+| R19 | `tools/fondos/exportar.py`, `public/fondos/corazon.webp` | Exportación nueva del fondo `corazon-app`: las cuatro cámaras con todas sus valvas y papilares, fantasma y cortadas (queda el tabique como límite). 27 kB, 0 píxeles cerca del ámbar y del azul, el mismo encuadre (`corazon.json` no cambia). El zip y el `.blend`, borrados al acabar |
+| R20 | `descripcion` | «Ventrículo izquierdo grande…» |
+| R10, R11, R13, R14, R18, R21, R22 | — | Sin cambios |
+| B1 | test | El test de rótulos recorre los casos 1–55 y los extremos, y comprueba que entre sus textos están los seis más largos de la revisión; con `getBBox` en las capturas, nada se pisa |
+| B2 | — | Resuelto por R8 («el chorro» en el móvil) |
+| B3 | `vista.ts` | Relleno de la yugular más claro (`#A48CB4`) y la raya de lo normal más visible; el tubo no cambia (fórmula y caja iguales). Para mirar en el Pixel 8 |
