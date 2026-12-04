@@ -338,6 +338,11 @@ export const casosTratamiento: Caso[] = [
     nota: 'Una infección en la tipo 1: con la insulina de siempre, la glucosa y las cetonas suben; con un suplemento de insulina rápida, se controla; si llevaba días poniéndose menos, cetoacidosis. En los días de enfermedad la insulina no se baja ni se deja.',
     fuentes: [
       { pmid: '34838266', frase: 'In established T1D patients, DKA is frequently a result of insulin omission or inadequate insulin administration during illness or stress.' },
+      // G9b (fuentes-supuestos.md, apartado 2): S7, el suplemento de rápida de los días de enfermedad, deja de ser supuesto.
+      { pmid: '16492211', frase: 'Diabetic ketoacidosis (DKA), a life-threatening acute complication of Type 1 diabetes, may be preventable with frequent monitoring of glycaemia and ketosis along with timely supplemental insulin.' },
+      { pmid: '38907161', frase: 'Omission or insufficient use of insulin therapy is a major cause of DKA admissions and readmissions.' },
+      { pmid: '38907161', frase: "Thus, education on insulin administration and 'sick day advice' must be provided or reinforced." },
+      { pmid: '41438310', frase: 'People with diabetes may be at risk for severe hypoglycemia and hyperglycemic crisis during illness unless mitigated by close monitoring and medication adjustment.' },
       { pmid: '11149158', frase: 'Sick-day management requires increased monitoring of blood glucose and assessment for ketosis.' },
       { pmid: '42340294', frase: 'Diabetic ketoacidosis is a severe complication of diabetes mellitus resulting from profound absolute or relative insulin deficiency and counterregulatory hormone excess.' },
     ],

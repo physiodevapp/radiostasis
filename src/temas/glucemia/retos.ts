@@ -191,11 +191,17 @@ export const retos: Reto[] = [
       'Insulina muy alta con el péptido C muy bajo: la insulina es inyectada; su páncreas no fabrica (tipo 1).',
       'El intestino no trae glucosa (dice «entre comidas»): se puso la rápida y no llegó a comer.',
       'Glucosa muy baja y la adrenalina que sube: hipoglucemia importante.',
-      'El glucagón no sube: en la tipo 1 de años esa defensa se pierde. Queda la adrenalina, que aquí sube y da los síntomas; también puede fallar.',
+      'El glucagón no sube: en la tipo 1 esa defensa se pierde pronto, a menudo en los primeros años. Queda la adrenalina, que aquí sube y da los síntomas; también puede fallar.',
       'La grasa se frena: con insulina de sobra no hay cetonas.',
     ],
     claves: { glucemia: '↓↓', insulina: '↑↑', peptidoC: '↓↓', lipolisis: '↓' },
-    fuentes: [{ pmid: '12766131', frase: 'In insulin-deficient diabetes (exogenous) insulin levels do not decrease as glucose levels fall, and the combination of deficient glucagon and epinephrine responses causes defective glucose counterregulation.' }],
+    fuentes: [
+      { pmid: '12766131', frase: 'In insulin-deficient diabetes (exogenous) insulin levels do not decrease as glucose levels fall, and the combination of deficient glucagon and epinephrine responses causes defective glucose counterregulation.' },
+      // G9b (fuentes-supuestos.md, apartado 1): la respuesta del glucagón se pierde pronto (adolescentes) y, en adultos, a los dos años.
+      { pmid: '22699295', frase: 'The glucagon response to hypoglycemia in adolescents with type 1 diabetes is influenced by the duration of diabetes and can be lost early in the course of the disease.' },
+      { pmid: '23992543', frase: 'Even within the first year of T1DM, glucagon responses to hypoglycemia are blunted but epinephrine responses are not' },
+      { pmid: '23992543', frase: 'In the study of Bolli et al the glucagon response to hypoglycemia in adults with T1DM began to decrease after about two years of diabetes.' },
+    ],
   },
   {
     id: 10, nivel: 'farmaco', causas: { deficitInsulina: 1 }, farmacos: { insulinaRapida: 1, glucosaIV: 0.7 }, escala: 'horas', partida: 'aguda',

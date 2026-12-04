@@ -187,6 +187,9 @@ export const avisos: AvisosTema = {
       { pmid: '35775070', frase: 'For an unconscious patient, glucagon is preferred if the patient does not have intravenous (IV) access and dextrose can be used for patients with IV access.' },
       { pmid: '42383405', frase: 'classified as level 1 (54-69 mg/dL), level 2 (<54 mg/dl), or level 3 (any hypoglycemic episode characterized by altered mental and/or physical functioning requiring assistance)' },
       { pmid: '27766794', frase: 'severe hypoglycemia (SH), which is defined as a hypoglycemic episode requiring the assistance of another person to raise the patient\'s glucose level' },
+      // G9b (fuentes-supuestos.md, apartado 5): de lado si no está consciente, y comer tras corregirla.
+      { pmid: '37628318', frase: 'Although generally underutilized, the recovery position is always indicated regardless of the cause of unconsciousness and is specifically recommended by the package leaflet of GlucaGen® HypoKit.' },
+      { pmid: '42776707', frase: 'After hypoglycemia is corrected, the individual should consume their usual meal or snack to prevent recurrence.' },
     ],
   },
   // Fase G6c (J16): cetosis con iSGLT2, cetoacidosis y euglucémica, con la lectura del mapa (un solo corte, 0,5).
@@ -284,6 +287,10 @@ export const avisos: AvisosTema = {
       { pmid: '31161377', frase: 'Hypoglycaemia during exercise, or for up to 12 h after exercise, is the main risk for individuals with type 2 diabetes taking insulin and/or sulfonylurea medication.' },
       { pmid: '31161377', frase: 'If the glucose level is < 7 mmol/L before bed, additional carbohydrates should be consumed.' },
       { pmid: '36537529', frase: 'Ketonemia ≥1.5 mmol/L is an absolute contraindication to initiation and continuation of physical exercise.' },
+      // G9b (fuentes-supuestos.md, apartados 3 y 5): el corte de cetonas sin limitarse a niños, de lado y los síntomas de la cetoacidosis.
+      { pmid: '43081385', frase: 'blood ketones ≥1.5 mmol/L are a clear reason to avoid exercise until metabolic correction' },
+      { pmid: '37628318', frase: 'Although generally underutilized, the recovery position is always indicated regardless of the cause of unconsciousness and is specifically recommended by the package leaflet of GlucaGen® HypoKit.' },
+      { pmid: '38907161', frase: 'Nausea, vomiting and abdominal pain are common in DKA (>50%) but are uncommon in HHS.' },
       { pmid: '2662324', frase: 'On the other hand, exercise should be postponed if blood glucose is greater than 2500 mg/L and ketones are present in the urine.' },
       { pmid: '371613', frase: 'In contrast, physical activity will further deteriorate the metabolic situation in decompensated diabetic patients by an increase in blood glucose and a rapid aggravation of ketosis.' },
       { pmid: '21115758', frase: 'Insulin users should likely consume up to 15 g of carbohydrate before exercise for an initial BG level of 100 mg/dl or lower, with the actual amount dependent on injected insulin doses, exercise duration and intensity, and results of BG monitoring.' },
