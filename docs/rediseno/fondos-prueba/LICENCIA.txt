@@ -1,0 +1,42 @@
+# Licencia de los fondos de prueba
+
+Las imágenes `*.webp` de esta carpeta son una **obra derivada** y se distribuyen bajo la licencia
+**Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)**:
+https://creativecommons.org/licenses/by-sa/4.0/deed.es
+
+Esta licencia se aplica solo a los archivos de esta carpeta. El código de Radiostasis no es obra
+derivada de estas imágenes y no queda afectado.
+
+Son fondos DE PRUEBA (paso 0 del rediseño gráfico, docs/rediseno/encargo-diseno.md): sirven para
+elegir estilo y encuadre en el modo diseño. No los carga la aplicación.
+
+## Atribución
+
+- **Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0.** Gauthier Kervyn (diseño, 3D,
+  anatomía), Marcin Zielinski (complemento de Blender) y colaboradores.
+  https://github.com/Z-Anatomy/Models-of-human-anatomy
+- **BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japón.** Modelo original de
+  Kousaku Okubo. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+
+La corteza cerebral del fondo `agua-sodio` viene en Z-Anatomy de «Brainder» (lo dice su
+`License.txt`, en «ATTRIBUTIONS»), dentro del mismo archivo CC BY-SA 4.0.
+
+## Qué se ha cambiado
+
+Lo hace `tools/fondos/exportar.py`, a partir de `Startup.blend` de Z-Anatomy (versión del
+2023-05-02, en `Z-Anatomy.zip`):
+
+1. Se toman solo las piezas de una lista cerrada para cada fondo, por nombre exacto. No se usa
+   ninguna de las piezas que Z-Anatomy marca con licencia no comercial: ni el riñón («Kidney» de
+   Lissie Cowley, CC BY-NC 4.0) ni el oído interno («Anatomy of the Inner Ear», University of
+   Dundee, CC BY-NC-SA 4.0), ni lo que puede venir con ellos (pelvis renal, vasos intrarrenales,
+   uréter, cóclea, vestíbulo, conductos semicirculares). El script se para si alguna entra.
+   Del riñón solo se ve su lugar: las arterias y venas renales hasta el hilio y las suprarrenales.
+2. Se aplican sus modificadores y los vasos (curvas con grosor) se convierten en malla.
+3. En los fondos del corazón se quita todo lo que queda delante del plano de cuatro cámaras (el
+   plano que pasa más cerca de los centros de las cuatro cámaras).
+4. Se pintan con materiales propios: colores apagados y cálidos (o tonos de lámina sobre papel en
+   `corazon-lamina`); la piel, los pulmones, el esqueleto, las vísceras huecas y el epiplón, como
+   capas translúcidas con el borde marcado.
+5. Se renderizan con Cycles (Blender 5.2 como módulo de Python), con una cámara ortográfica, y se
+   componen sobre un fondo liso (#1C1916, o #ECE4D6 en la lámina) en WebP.
