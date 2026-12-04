@@ -108,7 +108,7 @@ export const relacionesTratamientosGlucosa: Relacion[] = [
   s(463, 'sulfonilurea', 'secrecionInsulina', '+', 0.8, 'minutos', ['15200348', '11916913'],
     'Cierra el canal de potasio de la célula β y suelta insulina y péptido C, también con la glucosa baja'),
   // J7: el iSGLT2 deja de actuar cuando lo filtrado baja.
-  m(464, 'glucemia', [457, 458], '+', 5, ['27878313', '25488697'],
+  m(464, 'glucemia', [457, 458], '+', 5, ['27878313', '25488697', '25598831'],
     'Con la glucosa por debajo de lo normal se filtra menos glucosa y el iSGLT2 deja de sacarla: por eso solo no da hipoglucemia', { soloNegativo: true }),
   m(465, 'tfg', [463], '-', 1, ['2645125'],
     'La enfermedad renal (y comer poco, la edad) prepara la hipoglucemia de la sulfonilurea; más con las que se acumulan', { soloNegativo: true }),

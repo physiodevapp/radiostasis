@@ -220,7 +220,7 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 - Insulina muy alta con el péptido C muy bajo: la insulina es inyectada; su páncreas no fabrica (tipo 1).
 - El intestino no trae glucosa (dice «entre comidas»): se puso la rápida y no llegó a comer.
 - Glucosa muy baja y la adrenalina que sube: hipoglucemia importante.
-- El glucagón no sube: en la tipo 1 de años esa defensa se pierde. Queda la adrenalina, que aquí sube y da los síntomas; también puede fallar.
+- El glucagón no sube: en la tipo 1 esa defensa empieza a fallar pronto, ya en los primeros años, y se acaba perdiendo. Queda la adrenalina, que aquí sube y da los síntomas; también puede fallar.
 - La grasa se frena: con insulina de sobra no hay cetonas.
 
 **Claves (se marcan al corregir):** Glucemia ↓↓ (−0,56) · Insulina (en la sangre y en los tejidos) ↑↑ (0,76) · Péptido C ↓↓ (−0,90) · Lipólisis (ácidos grasos libres) ↓ (−0,31)
@@ -228,6 +228,11 @@ Fase G8b. Borrador en `docs/glucemia/propuesta-g8.md` y revisión de Fable 5.2 e
 **Fuentes:**
 
 - PMID [12766131](https://pubmed.ncbi.nlm.nih.gov/12766131/): «In insulin-deficient diabetes (exogenous) insulin levels do not decrease as glucose levels fall, and the combination of deficient glucagon and epinephrine responses causes defective glucose counterregulation.»
+- PMID [22699295](https://pubmed.ncbi.nlm.nih.gov/22699295/): «The glucagon response to hypoglycemia in adolescents with type 1 diabetes is influenced by the duration of diabetes and can be lost early in the course of the disease.»
+- PMID [23992543](https://pubmed.ncbi.nlm.nih.gov/23992543/): «Even within the first year of T1DM, glucagon responses to hypoglycemia are blunted but epinephrine responses are not»
+- PMID [23992543](https://pubmed.ncbi.nlm.nih.gov/23992543/): «In the study of Bolli et al the glucagon response to hypoglycemia in adults with T1DM began to decrease after about two years of diabetes.»
+- PMID [23992543](https://pubmed.ncbi.nlm.nih.gov/23992543/): «Loss of the glucagon response to hypoglycemia in patients with T1DM, first reported by Gerich and colleagues in adults in 1973 […] was shown to develop relatively early in the course of T1DM.»
+- PMID [23992543](https://pubmed.ncbi.nlm.nih.gov/23992543/): «In diabetic patients with absolute endogenous insulin deficiency (T1DM or advanced T2DM), decrements in insulin and increments in glucagon in response to falling glucose or hypoglycemia are lost»
 
 ## Reto 10 · con fármaco
 

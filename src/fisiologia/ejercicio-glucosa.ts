@@ -38,7 +38,7 @@ export const relacionesEjercicioGlucosa: Relacion[] = [
   s(470, 'sesionAerobica', 'captacionMuscular', '+', 1.7, 'minutos', ['23899560', '10683091', '16036906', '18401805', '19662620', '3526507', '10526729'],
     'El músculo que se contrae lleva el GLUT4 a la membrana por una vía propia, sin insulina, y capta glucosa: también en la tipo 2 y con poca insulina. Por eso el ejercicio baja la glucosa aunque haya resistencia (la 410 frena la de la insulina, no esta)',
     { momento: 'durante' }),
-  m(471, 'cetonas', 'captacionMuscular', [470, 473], '-', 3, ['6768605', '3883072', '6938114', '3526507', '371613', '1133176', '9356030', '1996330'],
+  m(471, 'cetonas', 'captacionMuscular', [470, 473], '-', 3, ['6768605', '3883072', '6938114', '3526507', '371613', '1133176', '9356030', '1996330', '36537529'],
     'Con poca insulina al empezar (cetonas altas en reposo), el ejercicio no baja la glucosa: el hígado y la grasa responden al esfuerzo sin freno y el músculo no saca de la sangre más glucosa de la que entra. En el simulador se ve como un músculo que no capta más; en las personas es sobre todo el hígado. Las cetonas no se mueven en la sesión: marcan el déficit de reposo'),
   s(472, 'sesionAerobica', 'lactato', '+', 1, 'minutos', ['24703052', '9659671'],
     'El lactato sube con el esfuerzo cuando se forma más piruvato del que se oxida; por encima de lo moderado sube deprisa',
