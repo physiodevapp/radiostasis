@@ -48,7 +48,7 @@ export const fichas: Fichas = {
   },
 
   estenosisAortica: {
-    queEs: 'La válvula aórtica se estrecha y no se abre del todo. En la vista, los velos se abren menos y el chorro es estrecho.',
+    queEs: 'La válvula aórtica se estrecha y no se abre del todo. En la vista, los velos se abren menos y la oleada que sale es estrecha.',
     queHace:
       'El ventrículo tiene que apretar mucho más para sacar la sangre por la válvula: sube mucho la poscarga. Se engrosa y se vuelve rígido como en la hipertensión, y sube la presión de llenado. Pero detrás de la válvula la presión de las arterias no sube.',
     enCaso: {
@@ -295,7 +295,7 @@ export const fichas: Fichas = {
   },
 
   gc: {
-    queEs: 'La sangre que saca el ventrículo por minuto. En la vista, el chorro de la válvula aórtica. En el perfil hemodinámico, la perfusión: «frío» es el gasto bajo.',
+    queEs: 'La sangre que saca el ventrículo por minuto. En la vista, la oleada que sale por la válvula aórtica y recorre la aorta. En el perfil hemodinámico, la perfusión: «frío» es el gasto bajo.',
     queHace: 'Sale de la frecuencia, la contractilidad y la precarga, y baja con la poscarga. Llena las arterias: si baja, el riñón y los barorreceptores reaccionan como si faltara volumen.',
     enCaso: {
       1: 'Muy bajo: es el daño.',
@@ -307,7 +307,7 @@ export const fichas: Fichas = {
   },
 
   presionLlenado: {
-    queEs: 'La presión en el ventrículo y la aurícula izquierdos al llenarse: la congestión del pulmón. En la vista, la aurícula que se tensa y los alvéolos que se mojan. En el perfil hemodinámico, «húmedo».',
+    queEs: 'La presión en el ventrículo y la aurícula izquierdos al llenarse: la congestión del pulmón. En la vista, la aurícula, que crece y se tensa, y los alvéolos, que se mojan. En el perfil hemodinámico, «húmedo».',
     queHace:
       'La sube el ventrículo que se vacía mal (lo que no sale se queda dentro), el que no se deja llenar (la rigidez), la fibrilación y el volumen de más. Pasa hacia atrás al pulmón: falta el aire. Con poco volumen de más casi no sube; desde ahí, mucho.',
     enCaso: {

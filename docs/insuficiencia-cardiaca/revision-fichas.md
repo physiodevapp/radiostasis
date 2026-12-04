@@ -47,7 +47,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### C3 · Estenosis aórtica
 
-**Qué es.** La válvula aórtica se estrecha y no se abre del todo. En la vista, los velos se abren menos y el chorro es estrecho.
+**Qué es.** La válvula aórtica se estrecha y no se abre del todo. En la vista, los velos se abren menos y la oleada que sale es estrecha.
 
 **Qué hace.** El ventrículo tiene que apretar mucho más para sacar la sangre por la válvula: sube mucho la poscarga. Se engrosa y se vuelve rígido como en la hipertensión, y sube la presión de llenado. Pero detrás de la válvula la presión de las arterias no sube.
 
@@ -362,7 +362,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### S4 · Gasto cardíaco (GC)
 
-**Qué es.** La sangre que saca el ventrículo por minuto. En la vista, el chorro de la válvula aórtica. En el perfil hemodinámico, la perfusión: «frío» es el gasto bajo.
+**Qué es.** La sangre que saca el ventrículo por minuto. En la vista, la oleada que sale por la válvula aórtica y recorre la aorta. En el perfil hemodinámico, la perfusión: «frío» es el gasto bajo.
 
 **Qué hace.** Sale de la frecuencia, la contractilidad y la precarga, y baja con la poscarga. Llena las arterias: si baja, el riñón y los barorreceptores reaccionan como si faltara volumen.
 
@@ -377,7 +377,7 @@ Documento generado con `npm run revision-fichas -- insuficiencia-cardiaca` a par
 
 ### S5 · Presión de llenado izquierda (congestión pulmonar)
 
-**Qué es.** La presión en el ventrículo y la aurícula izquierdos al llenarse: la congestión del pulmón. En la vista, la aurícula que se tensa y los alvéolos que se mojan. En el perfil hemodinámico, «húmedo».
+**Qué es.** La presión en el ventrículo y la aurícula izquierdos al llenarse: la congestión del pulmón. En la vista, la aurícula, que crece y se tensa, y los alvéolos, que se mojan. En el perfil hemodinámico, «húmedo».
 
 **Qué hace.** La sube el ventrículo que se vacía mal (lo que no sale se queda dentro), el que no se deja llenar (la rigidez), la fibrilación y el volumen de más. Pasa hacia atrás al pulmón: falta el aire. Con poco volumen de más casi no sube; desde ahí, mucho.
 
@@ -821,7 +821,7 @@ Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opci�
 
 ### 1 · El corazón que falla de golpe
 
-**Qué mirar.** Mira el ventrículo: la banda ámbar es estrecha (FEVI ↓↓) y cae el gasto. Lo que no sale se queda dentro: la aurícula se tensa y el pulmón empieza a mojarse. El perfil sale húmedo y frío. La presión arterial media no baja: las arterias se cierran (resistencia ↑). El volumen extracelular aún no ha cambiado: la congestión llega sin ganar líquido. Cambia a «Días».
+**Qué mirar.** Mira el ventrículo: la banda entre las dos líneas es estrecha (FEVI ↓↓) y cae el gasto. Lo que no sale se queda dentro: la aurícula se tensa y el pulmón empieza a mojarse. El perfil sale húmedo y frío. La presión arterial media no baja: las arterias se cierran (resistencia ↑). El volumen extracelular aún no ha cambiado: la congestión llega sin ganar líquido. Cambia a «Días».
 
 **La fisiología.** El ventrículo dañado expulsa menos sangre en cada latido: cae el gasto y lo que no sale se queda dentro y sube la presión de llenado. El simpático sube la frecuencia y cierra las arterias y las venas: sostiene la presión y manda más sangre al corazón. Todavía no ha cambiado el volumen.
 
@@ -857,7 +857,7 @@ Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opci�
 
 ### 7 · Estenosis aórtica
 
-**Qué mirar.** La válvula aórtica está estrecha: el chorro es estrecho, pero casi igual de largo (gasto =). La pared se engrosa como en la hipertensión, pero las arterias tienen calibre normal y la presión arterial no sube: el obstáculo está antes de ellas. La presión de llenado y el NT-proBNP están muy altos y la FEVI baja algo. Compara con el caso 5.
+**Qué mirar.** La válvula aórtica está estrecha: la oleada es estrecha, pero casi igual de larga (gasto =). La pared se engrosa como en la hipertensión, pero las arterias tienen calibre normal y la presión arterial no sube: el obstáculo está antes de ellas. La presión de llenado y el NT-proBNP están muy altos y la FEVI baja algo. Compara con el caso 5.
 
 **La fisiología.** La válvula estrecha obliga al ventrículo a apretar más para sacar la sangre. Se engrosa como en la hipertensión y se llena más para compensar, pero la presión de las arterias no sube: el obstáculo está antes de ellas.
 
@@ -911,7 +911,7 @@ Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opci�
 
 ### 16 · Los pilares compensan la FE reducida
 
-**Qué mirar.** El corazón del caso 38 con los cuatro pilares. Mira el sodio: ya no llega al tope, y el volumen extracelular vuelve a «=». La trama de fibrosis es más fina (el remodelado baja a menos de la mitad), la banda ámbar algo más ancha (contractilidad de «↓↓» a «↓») y la aurícula se destensa: presión de llenado y NT-proBNP «↑», no «↑↑». No curan el daño: el perfil sigue húmedo y frío, cerca de los cortes. El potasio sube a «↑» con el antagonista. Compara con el caso 38. En «Días» todavía no se ve nada de esto: lo bueno tarda meses.
+**Qué mirar.** El corazón del caso 38 con los cuatro pilares. Mira el sodio: ya no llega al tope, y el volumen extracelular vuelve a «=». La trama de fibrosis es más fina (el remodelado baja a menos de la mitad), la banda entre las dos líneas, algo más ancha (contractilidad de «↓↓» a «↓») y la aurícula se destensa: presión de llenado y NT-proBNP «↑», no «↑↑». No curan el daño: el perfil sigue húmedo y frío, cerca de los cortes. El potasio sube a «↑» con el antagonista. Compara con el caso 38. En «Días» todavía no se ve nada de esto: lo bueno tarda meses.
 
 **El tratamiento.** El mismo corazón del caso 38, con los cuatro pilares: el sodio deja de acumularse, el remodelado y la congestión bajan y la contractilidad mejora algo. No curan el daño: frenan la compensación que daña.
 
@@ -1061,13 +1061,13 @@ Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opci�
 
 ### 41 · El corazón sano se mueve
 
-**Qué mirar.** Un corazón sano en una sesión moderada. Mira la tira de ritmo y el chorro: la frecuencia y el gasto suben mucho («↑↑») y la banda ámbar se ensancha (contractilidad «↑»). La aurícula no se tensa: la presión de llenado sigue en «=», seco y caliente. Las arterias se abren (resistencia «↓») y la sistólica sube. Es la referencia: compara con los casos 42, 43 y 44.
+**Qué mirar.** Un corazón sano en una sesión moderada. Mira la tira de ritmo y la oleada de la aorta: la frecuencia y el gasto suben mucho («↑↑») y la banda entre las dos líneas del ventrículo se ensancha (contractilidad «↑»). La aurícula no se tensa: la presión de llenado sigue en «=», seco y caliente. Las arterias se abren (resistencia «↓») y la sistólica sube. Es la referencia: compara con los casos 42, 43 y 44.
 
 **La fisiología.** Con el esfuerzo vuelve más sangre al corazón, late más deprisa y se contrae más: el gasto sube mucho y la presión de llenado no se mueve. El músculo que trabaja se dilata (la resistencia baja) y el riñón recibe menos sangre.
 
 ### 42 · FE reducida compensada: la reserva
 
-**Qué mirar.** El corazón compensado del caso 4 en la misma sesión que el 41. La banda ámbar se ensancha la mitad: al miocardio dañado le queda poca reserva y el gasto sube menos que en el sano. La presión de llenado, ya alta, pasa a «↑↑»: la aurícula se tensa más y el pulmón se moja. Es la disnea de esfuerzo. El simpático queda más alto que en el sano: parte de más arriba y el músculo de este paciente manda señal de más (ergorreflejo).
+**Qué mirar.** El corazón compensado del caso 4 en la misma sesión que el 41. La banda entre las dos líneas se ensancha la mitad: al miocardio dañado le queda poca reserva y el gasto sube menos que en el sano. La presión de llenado, ya alta, pasa a «↑↑»: la aurícula se tensa más y el pulmón se moja. Es la disnea de esfuerzo. El simpático queda más alto que en el sano: parte de más arriba y el músculo de este paciente manda señal de más (ergorreflejo).
 
 **La fisiología.** La misma sesión que el caso 41: el gasto sube menos, porque al miocardio dañado le queda poca reserva para contraerse más y su curva de Frank-Starling es plana. La presión de llenado, ya alta, sube todavía: es la disnea de esfuerzo.
 
@@ -1127,7 +1127,7 @@ Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opci�
 
 ### 52 · Con betabloqueante
 
-**Qué mirar.** El caso 42 con el betabloqueante. La frecuencia es más baja durante la sesión (sigue «↑»), aunque sube lo mismo desde el reposo; la banda ámbar se ensancha menos (la contractilidad sube menos). El gasto y la sistólica sí suben: el aviso no sale. Con betabloqueante, la frecuencia no sirve sola para dosificar: frecuencia y Borg juntos.
+**Qué mirar.** El caso 42 con el betabloqueante. La frecuencia es más baja durante la sesión (sigue «↑»), aunque sube lo mismo desde el reposo; la banda entre las dos líneas se ensancha menos (la contractilidad sube menos). El gasto y la sistólica sí suben: el aviso no sale. Con betabloqueante, la frecuencia no sirve sola para dosificar: frecuencia y Borg juntos.
 
 **El tratamiento.** Con el betabloqueante la frecuencia es más baja en reposo y durante la sesión, aunque sube lo mismo: una frecuencia objetivo sacada de una fórmula queda demasiado alta. La contractilidad sube menos. Frecuencia y esfuerzo percibido (Borg), juntos.
 
@@ -1153,9 +1153,9 @@ Unidad, rango normal y aclaración de cada valor (salen en la ficha con la opci�
 
 - **Subtítulo:** Simulador de la insuficiencia cardíaca: la bomba, la congestión y el riñón · modelo cualitativo
 - **Cómo empezar:** Elige un caso en la cabecera o gira un mando de causa. Después cambia la escala de tiempo. «Minutos» enseña la primera respuesta: el simpático sostiene la presión. «Días», lo que retiene el riñón. «Estado estable», el remodelado del ventrículo. «Horas», las primeras horas de una descompensación en urgencias, con los tratamientos de la pestaña «Tratamientos». Mira dónde cae el punto en el perfil hemodinámico: húmedo o seco, caliente o frío.
-- **Cómo leer la vista:** El ventrículo izquierdo, dibujado sobre el corte. Línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. La presión de llenado se ve en la aurícula, que se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. El chorro de la válvula aórtica: su largo es el gasto; su ancho, lo que abre la válvula. Alrededor del corazón, cada pieza es una medida: el corte de una arteria (su luz es la resistencia; el halo, la presión), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo (la frecuencia). Las líneas punteadas marcan lo normal. El resto del corazón, los pulmones y los grandes vasos son el fondo: no cambian con el modelo. Con fibrilación auricular la aurícula tiene el borde dentado, no se contrae y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, todo se lee igual sin el latido.
+- **Cómo leer la vista:** El ventrículo y la aurícula izquierdos, dibujados sobre el corte. En el ventrículo, línea continua: lo lleno que está al empezar el latido (precarga). Línea ámbar discontinua: hasta dónde se vacía (FEVI); la banda entre las dos es lo que sale en cada latido. Punteada: el tamaño normal. La pared se engrosa con la rigidez, y la trama clara es la fibrosis del remodelado. La presión de llenado se ve en la aurícula, que crece y se tensa (borde ámbar), y en el pulmón, cuyos alvéolos se llenan de líquido; no en el tamaño del ventrículo. En la aurícula, el tamaño y el grosor del borde dicen lo mismo, la presión: el modelo no mide su tamaño ni su pared. La oleada ámbar que sale por la válvula aórtica y recorre la aorta: su largo es el gasto, lo que sale por minuto y no en un latido; su ancho, lo que abre la válvula. Alrededor del corazón, cada pieza es una medida: el corte de una arteria (su luz es la resistencia; el halo, la presión), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo (la frecuencia). Las líneas punteadas marcan lo normal. El resto del corazón, los pulmones y los grandes vasos son el fondo: no cambian con el modelo. Tampoco es un dato la válvula mitral, entre la aurícula y el ventrículo: se abre cuando el ventrículo se llena y se cierra cuando se vacía, en todos los casos. Con fibrilación auricular la aurícula tiene el borde dentado, tiembla en vez de contraerse y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, el dibujo se queda al empezar a vaciarse (la mitral cerrada, la oleada junto a la válvula aórtica) y todo se lee igual.
 - **Nota bajo la vista:** **Grande no es lo mismo que congestionado.** El tamaño del ventrículo es su volumen; la congestión es su presión. Un ventrículo rígido puede tener la presión alta sin ser grande (casos 5 y 6). Las flechas son cualitativas: no son cifras de la ecografía ni de un catéter.
-- **Lo que muestra la vista:** Tamaño del ventrículo (precarga) · Cuánto se vacía (banda ámbar) (FEVI) · Grosor de la pared (rigidez) · Trama de la pared (remodelado) · Aurícula y líquido en el pulmón (presión de llenado) · Largo del chorro (gasto cardíaco) · Calibre de las arterias (resistencia) · Halo de la arteria (presión arterial media) · Columna de la yugular (presión venosa) · Edema de los tobillos (vol. extracelular) · Ritmo (frecuencia cardíaca)
+- **Lo que muestra la vista:** Tamaño del ventrículo (precarga) · Cuánto se vacía (entre las dos líneas) (FEVI) · Grosor de la pared (rigidez) · Trama de la pared (remodelado) · Aurícula y líquido en el pulmón (presión de llenado) · Largo de la oleada (gasto cardíaco) · Calibre de las arterias (resistencia) · Halo de la arteria (presión arterial media) · Columna de la yugular (presión venosa) · Edema de los tobillos (vol. extracelular) · Ritmo (frecuencia cardíaca)
 - **Preguntas de la hoja de trabajo:**
   1. ¿El problema es que el ventrículo no se vacía, que no se llena o los dos? ¿Qué lo delata en la FEVI y en el tamaño del ventrículo?
   2. ¿En qué cuadrante del perfil está el paciente? ¿Qué signos de congestión y de bajo gasto buscarías en la exploración?

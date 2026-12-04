@@ -119,7 +119,7 @@ describe('la vista no se rompe', () => {
   it('el latido: fotogramas ordenados de 0 a 1 y un ciclo de seis latidos', () => {
     for (const id of [1, 8]) {
       const f = fasesLatido(dibujo(id));
-      for (const l of [f.cavidad, f.pared, f.velo, f.onda, f.auricula].filter((x) => x.length)) {
+      for (const l of [f.cavidad, f.pared, f.velo, f.onda, f.auricula, ...f.valvas].filter((x) => x.length)) {
         expect(l[0].offset).toBe(0);
         expect(l[l.length - 1].offset).toBe(1);
         for (let i = 1; i < l.length; i++) expect(l[i].offset).toBeGreaterThanOrEqual(l[i - 1].offset);
@@ -127,7 +127,8 @@ describe('la vista no se rompe', () => {
       expect(f.duracion).toBeGreaterThan(0);
     }
     // Con fibrilación la aurícula no se contrae (tiembla).
-    expect(fasesLatido(dibujo(8)).auricula).toEqual([]);
+    // Con fibrilación la aurícula sigue al anillo, pero no se contrae.
+    expect(fasesLatido(dibujo(8)).auricula.every((x) => !x.transform!.includes(`scale(${FASES.contraccionAuricula})`))).toBe(true);
   });
 
   it('lector de pantalla: lo que se ve, con su flecha', () => {
@@ -424,8 +425,8 @@ describe('revisión del rediseño (R1–R22 y B1–B3 de docs/rediseno/revision-
     expect(texto(extremo).ventriculo2).toBe('se vacía ↑↑ · pared gruesa · fibrosis');
   });
 
-  it('R8: «el chorro» en el móvil; «lo que sale por la válvula» en el escritorio', () => {
-    expect(texto(dibujo(3)).gasto2).toBe('el chorro');
+  it('R8: «la oleada» en el móvil; «lo que sale por la válvula» en el escritorio', () => {
+    expect(texto(dibujo(3)).gasto2).toBe('la oleada');
     expect(texto(dibujo(3), 'escritorio').gasto2).toBe('lo que sale por la válvula');
   });
 
@@ -469,7 +470,7 @@ describe('latido con fases (rediseño, 4 dic 2026)', () => {
     const f = fasesLatido(d);
     const total = 6;
     // La contracción de la aurícula, al final del intervalo; la sístole, al principio del siguiente.
-    const tAuricula = f.auricula.find((x) => x.transform === `rotate(0deg) scale(${FASES.contraccionAuricula})`)!.offset;
+    const tAuricula = f.auricula.find((x) => x.transform!.includes(`scale(${FASES.contraccionAuricula})`))!.offset;
     expect(tAuricula).toBeCloseTo((1 - 0.04) / total, 2);
     expect(escalaEn(f.cavidad, (FASES.eyeccion + 0.01) / total)).toBe(d.sSist);
     expect(escalaEn(f.cavidad, (1 - 0.001) / total)).toBeGreaterThan(escalaEn(f.cavidad, (FASES.llenadoRapido + 0.01) / total));
@@ -501,9 +502,51 @@ describe('latido con fases (rediseño, 4 dic 2026)', () => {
     expect(dibujo(7).anchoOnda).toBeLessThan(normal.anchoOnda);
   });
 
+  it('la mitral se abre en el llenado y se cierra en la sístole, en fase con la aórtica', () => {
+    for (const id of [1, 3, 5, 8]) {
+      const d = dibujo(id);
+      const f = fasesLatido(d);
+      const total = d.RR.reduce((a, b) => a + b, 0);
+      const s0 = Math.min(d.RR[0], 1);
+      const en = (x: number) => (x * s0) / total;
+      d.camaras.valvas.forEach((v, i) => {
+        const l = f.valvas[i];
+        expect(Math.abs(v.abrir), `${id}: la valva ${i} gira`).toBeGreaterThan(20);
+        // Cerrada en la contracción isovolumétrica y en la eyección, cuando la aórtica está abierta.
+        expect(valorEn(l, en(FASES.isovolumetrica / 2), 'transform')).toBe('rotate(0deg)');
+        expect(valorEn(l, en((FASES.isovolumetrica + FASES.eyeccion) / 2), 'transform')).toBe('rotate(0deg)');
+        expect(valorEn(f.velo, en((FASES.isovolumetrica + FASES.eyeccion) / 2), 'transform')).toBe('rotate(0deg)');
+        // Abierta del todo en el llenado rápido, con la aórtica cerrada.
+        expect(valorEn(l, en(FASES.relajacion + FASES.abreMitral + 0.01), 'transform')).toBe(`rotate(${v.abrir}deg)`);
+        expect(valorEn(f.velo, en(FASES.relajacion + FASES.abreMitral + 0.01), 'transform')).toBe(`rotate(${d.cierreVelos}deg)`);
+      });
+      // Las dos valvas se abren hacia lados opuestos.
+      expect(Math.sign(d.camaras.valvas[0].abrir)).not.toBe(Math.sign(d.camaras.valvas[1].abrir));
+    }
+  });
+
+  it('la aurícula es una cámara apoyada en el anillo mitral y lo sigue en el latido', () => {
+    for (const id of [1, 3, 5, 9, 13]) {
+      const d = dibujo(id);
+      const c = d.camaras;
+      // El techo, el anillo y el origen de la contracción, en la misma recta: el anillo queda donde lo deja la pared.
+      const f = fasesLatido(d);
+      for (const [i, x] of f.pared.entries()) {
+        const k = Number(/scale\(([\d.]+)\)/.exec(x.transform!)![1]);
+        const kA = Number(/scale\(([\d.]+)\)/.exec(f.auricula[i].transform!)![1]);
+        expect(kA, `${id}`).toBeCloseTo(1 + (c.m * (1 - k)) / c.h, 2);
+        expect(f.auricula[i].offset).toBe(x.offset);
+      }
+      expect(d.contornoA).not.toMatch(/NaN/);
+      expect(d.interiorA).not.toMatch(/NaN/);
+      // Más grande con más presión de llenado (rA), como el círculo de la IC5.
+    }
+    expect(dibujo(5).camaras.h).toBeGreaterThan(normal.camaras.h);
+  });
+
   it('con fibrilación: sin contracción de la aurícula, intervalos irregulares y llenado sin ella', () => {
     const f = fasesLatido(dibujo(8));
-    expect(f.auricula).toEqual([]);
+    expect(f.auricula.some((x) => x.transform!.includes(`scale(${FASES.contraccionAuricula})`))).toBe(false);
     const sistoles = f.onda.filter((x) => x.opacity === 1).map((x) => x.offset);
     const intervalos = sistoles.slice(1).map((x, i) => x - sistoles[i]);
     expect(Math.max(...intervalos) - Math.min(...intervalos)).toBeGreaterThan(0.05);
