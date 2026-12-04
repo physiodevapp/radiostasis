@@ -2,7 +2,7 @@
 
 Rama `revision-conexiones`, sobre `main` en el commit 7696017. Qué se revisa: si el dibujo de la rama `corazon-conexiones` (apartado «Conexiones» de `vista-rediseno.md`) sigue diciendo lo mismo que los textos de la vista y que el modelo.
 
-**Estado: pendiente de que Edu la apruebe. No se ha aplicado nada.** Ninguna propuesta toca el modelo, los casos ni las instantáneas: son una frase de «Cómo leerla», dos retoques de dibujo de la oleada y una nota en un documento.
+**Estado: aprobada por Edu el 4 dic 2026 con la opción principal y aplicada ese día (rama `corazon-revision-k`; «Cómo se aplicó», al final).** Ninguna propuesta toca el modelo, los casos ni las instantáneas: son una frase de «Cómo leerla», dos retoques de dibujo de la oleada y una nota en un documento.
 
 Cómo se comprobó:
 
@@ -214,6 +214,17 @@ Por orden de importancia: **K9** (la vena), **K4** (el punto en la válvula) y *
 - **A3.** La alternativa de K6 cambia el test de rótulos del escritorio; la alternativa 1 de K9 cambia la tabla «valor → propiedad visual» y los tests de la vena, y necesita el visto bueno expreso de Edu.
 - **A4.** Para mirar en el Pixel 8, sin decisión: la unión de la raíz con la aorta del fondo mientras late (en los fotogramas no se ve escalón, pero son seis instantes), el punto de K4 en movimiento y el nivel mínimo de K12.
 - Los campos internos (`chorro`, `anchoOnda`, `cz-onda`, `luzVena`) no son texto de la interfaz: pueden quedarse.
+
+## Cómo se aplicó
+
+Con la opción principal de cada decisión (K1–K3, K6–K8, K10–K14 y K17, sin cambios):
+
+- **K4:** la oleada ya no lleva el punto en la cola. Sus tres trazos tienen los extremos planos (`stroke-linecap: butt`): el tramo de largo 0 con que empiezan el cuerpo y la cabeza ya no se pinta.
+- **K5:** con extremos planos, el largo que se ve es el del modelo (`chorro`) con cualquier ancho de válvula. Los trazos salen de `trazosOnda` (`calculo.ts`) y el desplazamiento de reposo pierde el medio ancho que descontaba (A2): la cola sigue en la válvula. Test en `tests/corazon-vista.test.ts` («K5…», «K4…»).
+- **K9 y K15 (y K11):** frase nueva tras la de las piezas de alrededor, en «Cómo leerla» de `src/temas/insuficiencia-cardiaca/vista.ts`: «En la pantalla ancha, una vena sube de la pierna a la cava inferior. Su calibre es el simpático, que la cierra un poco; no es la sangre que vuelve al corazón ni la presión venosa, que se lee en la yugular.» El dibujo de la vena no cambia; sigue sin fila (K10). `docs/insuficiencia-cardiaca/revision-fichas.md` regenerado.
+- **K16:** aviso encima de la tabla «Valor del modelo → propiedad visual» de `vista-rediseno.md`.
+- Capturas de `capturas-poc/` rehechas. Las fórmulas del modelo, sus tests y las instantáneas no cambian.
+- Sin decisión, para mirar en el Pixel 8 (A4): la unión de la raíz con la aorta mientras late, la oleada sin punto en movimiento y el nivel mínimo del líquido (K12).
 
 ## Límites de esta revisión
 

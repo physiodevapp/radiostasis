@@ -134,6 +134,8 @@ Edu, viendo el móvil con «Sin causas»: la válvula aórtica flotaba a la izqu
 
 ## Valor del modelo → propiedad visual
 
+> **Aviso (K16 de `revision-conexiones-fable.md`).** Las fórmulas de esta tabla son las vigentes. Las formas y las coordenadas de la válvula aórtica, la oleada, la mitral, la aurícula, los alvéolos y las venas son las del diseño: las de hoy están en «Cámaras» y «Conexiones» y en `calculo.ts`.
+
 Coordenadas en píxeles del fondo del móvil (`corazon-movil.webp`, 824 × 1188). Vista del móvil: viewBox `40 236 744 760`. Escritorio: el mismo fondo, viewBox `-290 236 1404 760`. Valores de −1 a +1 (rigidez, remodelado y ruedas, de 0 a 1). «recorte(x; a a b)» limita x a ese intervalo.
 
 | Capa | Valor | Fórmula y estilo | Dónde cae sobre el fondo |

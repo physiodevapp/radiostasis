@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import {
+  trazosOnda,
   agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_VISIBLE, FASES, fasesLatido, FONDO,
   aFondo, ALVEOLOS, AORTA, CAVA, caminoVena, giroCierre, leerPerfil, leyendaPerfil, PIERNA, puntoEnLatido, R_ALVEOLO, rotulosVista, tiraRitmo, VALVULA, VI,
   type Caja, type Disposicion, type DibujoCorazon, type Fotograma, type Punto,
@@ -496,6 +497,34 @@ describe('latido con fases (rediseño, 4 dic 2026)', () => {
     expect(d.cierreVelos).toBeGreaterThan(0);
     expect(dibujo(7).cierreVelos).toBeLessThan(d.cierreVelos);
     expect(giroCierre(APERTURA, 8)).toBeGreaterThan(giroCierre(APERTURA * 0.25, 16));
+  });
+
+  it('K5: el largo visible de la oleada es proporcional al del modelo, con cualquier ancho de válvula', () => {
+    const visible = (n: number) => {
+      const d = dibujo(n);
+      const t = trazosOnda(d);
+      // Extremos planos: el largo que se ve es el del trazo, sin sumar medio ancho a cada lado.
+      return { largo: t.halo.largo, d, t };
+    };
+    for (const n of [1, 7, 13]) {
+      const { largo, d, t } = visible(n);
+      expect(largo).toBe(d.chorro);
+      expect(t.halo.dasharray.startsWith(`${d.chorro} `)).toBe(true);
+      // Ninguno de los trazos empieza con un tramo de largo 0 visible: el cuerpo y la cabeza, con su hueco delante.
+      expect(t.cuerpo.dasharray.startsWith('0 ')).toBe(true);
+      expect(t.cabeza.dasharray.startsWith('0 ')).toBe(true);
+      expect(t.desplazamiento).toBe(-Math.round(d.aorta.previo * 10) / 10);
+    }
+    // La razón entre dos casos con distinta válvula es la del modelo (130 · (1 + 0,7 · gasto)), no la del largo más el ancho.
+    const a = visible(7), b = visible(13);
+    expect(a.d.anchoOnda).not.toBe(b.d.anchoOnda);
+    expect(a.t.halo.largo / b.t.halo.largo).toBeCloseTo(a.d.chorro / b.d.chorro, 10);
+  });
+
+  it('la oleada se dibuja con extremos planos (sin la bolita de la cola, K4)', () => {
+    const fuente = readFileSync('src/app/corazon/vista.ts', 'utf8');
+    for (const nombre of ['ondaHalo', 'ondaCuerpo', 'ondaCabeza'])
+      expect(fuente).toMatch(new RegExp(`const ${nombre} = s\\('path', \\{[^}]*'stroke-linecap': 'butt'`));
   });
 
   it('la onda recorre la aorta en cada sístole y su largo es el gasto', () => {

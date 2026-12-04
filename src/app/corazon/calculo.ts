@@ -830,6 +830,23 @@ export const FASES = {
 };
 
 /**
+ * Los tres trazos de la oleada (cola tenue, cuerpo y cabeza). Los extremos son planos: el largo que se ve es el del
+ * trazo, el del modelo (`chorro`), y no depende del ancho (K4 y K5 de `revision-conexiones-fable.md`). Un tramo de
+ * largo 0 con extremo redondo se pintaba como un punto en la cola: con extremos planos no se pinta nada.
+ */
+export function trazosOnda(d: Pick<DibujoCorazon, 'chorro' | 'anchoOnda' | 'aorta'>) {
+  const L = d.chorro;
+  const hueco = f1(d.aorta.largo + L + 40);
+  return {
+    /** Desplazamiento de reposo: la cola en la válvula. */
+    desplazamiento: f1(-d.aorta.previo),
+    halo: { dasharray: `${L} ${hueco}`, ancho: f1(d.anchoOnda + 12), inicio: 0, largo: L },
+    cuerpo: { dasharray: `0 ${f1(0.3 * L)} ${f1(0.7 * L)} ${hueco}`, ancho: d.anchoOnda, inicio: f1(0.3 * L), largo: f1(0.7 * L) },
+    cabeza: { dasharray: `0 ${f1(0.72 * L)} ${f1(0.28 * L)} ${hueco}`, ancho: f1(Math.max(3, 0.55 * d.anchoOnda)), inicio: f1(0.72 * L), largo: f1(0.28 * L) },
+  };
+}
+
+/**
  * Fases del latido (latido nuevo del rediseño, 4 dic 2026): un ciclo de seis latidos con
  * sus intervalos (iguales sin fibrilación). En cada uno:
  * contracción isovolumétrica → eyección (la cavidad va de 1 a `sSist` hacia la punta,
