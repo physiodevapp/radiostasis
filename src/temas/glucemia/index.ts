@@ -288,9 +288,11 @@ export const avisos: AvisosTema = {
       { pmid: '31161377', frase: 'If the glucose level is < 7 mmol/L before bed, additional carbohydrates should be consumed.' },
       { pmid: '36537529', frase: 'Ketonemia ≥1.5 mmol/L is an absolute contraindication to initiation and continuation of physical exercise.' },
       // G9b (fuentes-supuestos.md, apartados 3 y 5): el corte de cetonas sin limitarse a niños, de lado y los síntomas de la cetoacidosis.
-      { pmid: '43081385', frase: 'blood ketones ≥1.5 mmol/L are a clear reason to avoid exercise until metabolic correction' },
+      { pmid: '43081385', frase: 'Exercise should be deferred and ketones assessed in the setting of marked hyperglycemia or suspected insulin deficiency; blood ketones ≥1.5 mmol/L are a clear reason to avoid exercise until metabolic correction' },
       { pmid: '37628318', frase: 'Although generally underutilized, the recovery position is always indicated regardless of the cause of unconsciousness and is specifically recommended by the package leaflet of GlucaGen® HypoKit.' },
       { pmid: '38907161', frase: 'Nausea, vomiting and abdominal pain are common in DKA (>50%) but are uncommon in HHS.' },
+      // G9c (revision-g9b-fable.md, V7): el aviso dice también «respira deprisa».
+      { pmid: '38907161', frase: 'a compensatory respiratory alkalosis caused by hyperventilation due to rapid and/or deep breathing (Kussmaul breathing)' },
       { pmid: '2662324', frase: 'On the other hand, exercise should be postponed if blood glucose is greater than 2500 mg/L and ketones are present in the urine.' },
       { pmid: '371613', frase: 'In contrast, physical activity will further deteriorate the metabolic situation in decompensated diabetic patients by an increase in blood glucose and a rapid aggravation of ketosis.' },
       { pmid: '21115758', frase: 'Insulin users should likely consume up to 15 g of carbohydrate before exercise for an initial BG level of 100 mg/dl or lower, with the actual amount dependent on injected insulin doses, exercise duration and intensity, and results of BG monitoring.' },
