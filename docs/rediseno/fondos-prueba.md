@@ -1,228 +1,213 @@
 # Fondos de prueba del rediseño (paso 0)
 
 Fondos anatómicos **de prueba** sacados de Z-Anatomy para adjuntarlos al modo diseño de claude.ai
-(`docs/rediseno/encargo-diseno.md`). Sirven para elegir estilo y encuadre. No son la exportación
-definitiva y la app no los carga.
+(`docs/rediseno/encargo-diseno.md`). La app no los carga.
 
-- Imágenes y licencia: `docs/rediseno/fondos-prueba/` (`*.webp` y `LICENCIA.txt`).
+- Imágenes, lugares y licencia: `docs/rediseno/fondos-prueba/` (`*.webp`, un `*.json` por imagen
+  y `LICENCIA.txt`).
 - Script: `tools/fondos/exportar.py`, con la lista cerrada de piezas de cada fondo.
-- Hecho el 4 dic 2026, rama `rediseno`.
+- Primera versión el 4 dic 2026 (rama `rediseno`). **Rehecha el mismo día con las decisiones de
+  Edu**: solo sepia, corazón en corte coronal, riñón y cerebro fuera del fondo (van en SVG) y
+  silueta recortada a la cadera.
 
 ## Cómo se repite
 
 ```
 GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/Z-Anatomy/Models-of-human-anatomy
 unzip Models-of-human-anatomy/Z-Anatomy.zip -d za      # da za/Z-Anatomy/Startup.blend (307 MB)
-python -m venv venv && venv/bin/pip install bpy==5.2.5 pillow
+python -m venv venv && venv/bin/pip install bpy==5.2.5 pillow numpy
 venv/bin/python -I tools/fondos/exportar.py za/Z-Anatomy/Startup.blend docs/rediseno/fondos-prueba [fondo ...]
 ```
 
 - Blender como módulo de Python, sin pantalla. Render con Cycles en CPU, 32 muestras con
-  eliminación de ruido. Los 9 archivos tardan unos 3 minutos con 4 núcleos.
+  eliminación de ruido. Los 8 archivos tardan unos 2 minutos con 4 núcleos.
 - `BORRADOR=1` renderiza a media resolución y con 16 muestras, para encuadrar.
-- Sin nombres de fondo, los hace todos: `corazon`, `corazon-lamina`, `vasos`, `combustible` y `agua-sodio`.
+- Sin nombres de fondo, los hace todos: `corazon`, `vasos`, `combustible` y `agua-sodio`.
+- `CORTE_Y` (metros) y `CORTE_T` (grados) prueban otro plano del corazón.
 - El zip y el `.blend` no se suben al repo. En esta sesión se borraron al acabar.
 
-## Estilo común
+## Estilo (decidido: sepia sobre oscuro)
 
-- **Retro, «sepia»:** monocromo cálido sobre el fondo `#1C1916`. Colores apagados: tierra para el
-  miocardio y las arterias, malva grisáceo para las venas, hueso y crema para las válvulas y el
-  cerebro.
-- **Dos tratamientos en la misma imagen:**
-  - lo que enseña el fondo va **macizo**, con luz;
-  - el contexto va **translúcido**, con el borde marcado por efecto Fresnel. Es lo que se llama
-    «fantasma» en el script: piel, pulmones, esqueleto, vísceras huecas y epiplón.
-- **Cámara ortográfica de frente**, salvo el corazón. Luz principal arriba a la izquierda, relleno
-  y contraluz.
-- **Colores reservados:** el script cuenta en cada imagen los píxeles a menos de 60 (distancia RGB)
-  del ámbar `#F2B544` y del azul `#6FA8DC` del modelo. En las 9 imágenes finales salen **0 y 0**.
-  En una prueba intermedia, las suprarrenales color naranja daban 5–8 píxeles cerca del ámbar, así
-  que se apagó su color.
-- **Tamaños:** móvil 824 × 1188 px (412 de ancho lógico a 2×, proporción del viewBox `452 × 652`);
-  escritorio 1600 × 760 px (`800 × 380` a 2×). WebP con calidad 90.
+- **Un solo estilo:** monocromo cálido sobre `#1C1916`. La variante «lámina» clara se quitó del
+  script y su imagen se borró.
+- Colores apagados: tierra para el miocardio y las arterias, malva grisáceo para las venas, hueso
+  y crema para las válvulas.
+- **Dos tratamientos en la misma imagen:** lo que enseña el fondo va **macizo**, con luz; el
+  contexto va **translúcido**, con el borde marcado por efecto Fresnel («fantasma» en el script):
+  piel, pulmones, esqueleto, vísceras huecas y epiplón.
+- **Cámara ortográfica de frente en los cuatro fondos**, con el lado izquierdo del cuerpo a la
+  derecha de la imagen. Luz principal arriba a la izquierda, relleno y contraluz.
+- **Colores reservados:** el script cuenta, a tamaño completo, los píxeles a menos de 60
+  (distancia RGB) del ámbar `#F2B544` y del azul `#6FA8DC`. En las 8 imágenes salen **0 y 0**.
+- **Tamaños:** móvil 824 × 1188 px; escritorio 1600 × 760 px. WebP con calidad 90.
 
 ## Los fondos
 
-| Archivo | Píxeles | Peso |
-| --- | --- | --- |
-| `corazon-movil.webp` | 824 × 1188 | 37 kB |
-| `corazon-escritorio.webp` | 1600 × 760 | 39 kB |
-| `corazon-lamina-movil.webp` | 824 × 1188 | 101 kB |
-| `vasos-movil.webp` | 824 × 1188 | 53 kB |
-| `vasos-escritorio.webp` | 1600 × 760 | 42 kB |
-| `combustible-movil.webp` | 824 × 1188 | 82 kB |
-| `combustible-escritorio.webp` | 1600 × 760 | 59 kB |
-| `agua-sodio-movil.webp` | 824 × 1188 | 29 kB |
-| `agua-sodio-escritorio.webp` | 1600 × 760 | 24 kB |
-| **Total de la carpeta** (con `LICENCIA.txt`) | | **unos 470 kB** |
+| Archivo | Píxeles | Peso | Lugares en el JSON |
+| --- | --- | --- | --- |
+| `corazon-movil.webp` | 824 × 1188 | 32 kB | cámaras, válvula aórtica, aorta, pulmones |
+| `corazon-escritorio.webp` | 1600 × 760 | 34 kB | ídem |
+| `vasos-movil.webp` | 824 × 1188 | 48 kB | riñones |
+| `vasos-escritorio.webp` | 1600 × 760 | 36 kB | riñones |
+| `combustible-movil.webp` | 824 × 1188 | 74 kB | riñones |
+| `combustible-escritorio.webp` | 1600 × 760 | 56 kB | riñones |
+| `agua-sodio-movil.webp` | 824 × 1188 | 36 kB | riñones y cerebro |
+| `agua-sodio-escritorio.webp` | 1600 × 760 | 20 kB | riñones y cerebro |
+| **Total de la carpeta** (con los JSON y `LICENCIA.txt`) | | **unos 385 kB** | |
 
-Todas quedan por debajo de 150 kB y la carpeta, muy por debajo de 3 MB.
+Todas quedan por debajo de 150 kB.
+
+### Los JSON: coordenadas para las capas SVG
+
+Junto a cada imagen hay un JSON con:
+
+- `viewBox`: el de la imagen, en píxeles (`0 0 824 1188` o `0 0 1600 760`). Todas las
+  coordenadas están en él;
+- `metros_a_px`: la transformación «metros del modelo → píxeles» (escala y centro), para colocar
+  cualquier otra cosa con números y no a ojo;
+- `lugares`: dónde van las capas que no están en el fondo;
+- `difuminado_px`: entre qué filas se desvanece la silueta.
+
+Los lugares del riñón y del cerebro son **aproximados**: sirven para colocar un dibujo
+esquemático, no son medidas.
+
+| Fondo | Riñón izquierdo (cx, cy, rx, ry) | Riñón derecho | Cerebro (cx, cy, rx, ry) |
+| --- | --- | --- | --- |
+| `vasos-movil` | 493, 897, 36, 71 | 332, 907, 36, 71 | — |
+| `vasos-escritorio` | 872, 500, 32, 63 | 729, 509, 32, 63 | — |
+| `combustible-movil` | 561, 652, 65, 131 | 265, 670, 65, 131 | — |
+| `combustible-escritorio` | 925, 389, 55, 110 | 676, 404, 55, 110 | — |
+| `agua-sodio-movil` | 493, 897, 36, 71 | 332, 907, 36, 71 | 412, 194, 86, 61 |
+| `agua-sodio-escritorio` | 852, 574, 23, 45 | 749, 580, 23, 45 | 800, 124, 55, 39 |
+
+- **Riñón:** elipse girada 15° con el polo superior hacia dentro (`giro` en grados, como el
+  `rotate` de SVG: −15 el izquierdo, +15 el derecho). Se deduce de piezas que sí están: el hilio
+  es el extremo de fuera de la arteria renal (también en el JSON), el centro está 3 cm más afuera
+  y 1 cm más abajo, y mide 11 × 5,5 cm. Queda bajo la suprarrenal, como debe.
+- **Cerebro:** elipse dentro de la bóveda del cráneo (frontal, parietales y occipital, que se
+  miden pero no se renderizan), 8 mm hacia dentro, hasta 1 cm por encima de la raíz de la nariz.
+- **Corazón:** cajas (`x`, `y`, `ancho`, `alto`) de cada pieza ya cortada. La de la aurícula
+  izquierda es ancha porque incluye la orejuela y el arranque de las venas pulmonares: la
+  cavidad que se ve abierta está arriba a la derecha del ventrículo izquierdo.
 
 ### 1. Corazón (`corazon-movil`, `corazon-escritorio`): prueba de concepto
 
-- **Piezas (25):**
+- **Piezas (29):**
   - las cuatro cámaras, con las valvas y los músculos papilares;
-  - aorta ascendente, cayado y aorta torácica, tronco braquiocefálico, carótida común y subclavia
-    izquierdas;
-  - tronco pulmonar y arterias pulmonares, las cuatro venas pulmonares, cava superior, cava
-    inferior torácica y troncos braquiocefálicos venosos;
-  - los cinco lóbulos pulmonares, la tráquea y los bronquios principales, translúcidos.
-- **Corte de cuatro cámaras:**
-  - el plano es el que pasa más cerca de los centros de las cuatro cámaras, por mínimos cuadrados;
-  - en este modelo pasa por (0,019; −0,024; 1,29) m, con normal (0,26; −0,41; 0,88);
-  - se quita todo lo macizo que queda delante del plano; los pulmones y la vía aérea no se cortan,
-    porque son translúcidos.
-- **Cámara:**
-  - mira perpendicular al plano de corte. La vista es oblicua desde arriba y delante, como un corte
-    de ecocardiografía apical, pero con la punta abajo;
-  - «arriba» en la imagen es el eje largo, de la punta del ventrículo izquierdo al centro de las
-    aurículas;
-  - el script comprueba que el ventrículo izquierdo cae a la derecha de la imagen, como en una vista
-    anterior. Sale bien.
-- **Pared cortada:**
-  - las cámaras de Z-Anatomy son superficies sin tapa, así que el corte no tendría «carne»;
-  - la cara de dentro de cada superficie se pinta plana y sin luz, en un tono de sección (`#A8664F`);
-  - así la pared y el tabique se leen como una banda maciza, sin geometría añadida.
-- **Encuadre:** el móvil abarca unos 30 cm de alto y el escritorio, unos 36 cm de ancho.
+  - aorta ascendente, cayado, tronco braquiocefálico, carótida común y subclavia izquierdas;
+  - las cuatro venas pulmonares, cava superior, cava inferior torácica y troncos
+    braquiocefálicos venosos;
+  - los cinco lóbulos pulmonares, translúcidos.
+- **Quitado respecto a la primera versión:** la tráquea y los bronquios (los anillos), la aorta
+  torácica descendente (el trozo de vaso suelto a la derecha) y el tronco y las arterias
+  pulmonares (van por delante y el corte los dejaba en trozos sueltos).
+- **Corte elegido: coronal, inclinado 20° hacia atrás por arriba.** El plano pasa 3,5 cm por
+  delante del centro de las cámaras (y = −0,035 m) y se quita lo que queda delante. La cámara
+  mira de frente, como en clase. La aorta ascendente tiene su propio plano, coronal y por su
+  eje, para que se vea abierta desde la válvula hasta el cayado; el cayado y los troncos
+  supraaórticos no se cortan.
+- **Por qué este y no los otros** (se probaron coronales puros a −4, −3, −2 y −1 cm y coronales
+  inclinados 20°, 35° y 45°):
+  - el **coronal puro** abre bien los ventrículos y la válvula aórtica, pero la aurícula
+    izquierda, que está detrás y encima, queda tapada (a −4 y −3 cm) o, si el plano va más
+    atrás, se pierden el ventrículo derecho y la válvula (a −1 cm);
+  - **inclinado 35° y 45°** abre las cuatro cámaras como un cuatro cámaras de libro, pero el
+    plano pasa por encima de la válvula aórtica y la aorta sale en trozos;
+  - **inclinado 20°** es el único que abre a la vez las cuatro cámaras, la válvula aórtica (las
+    tres valvas) y la aorta en continuidad con el cayado. Se lee como un corte frontal de libro y
+    deja sitio a la aurícula izquierda y a los pulmones a los lados, donde se dibuja la presión
+    de llenado;
+  - el plano de cuatro cámaras de la primera versión, visto de frente, queda muy escorzado (su
+    normal es casi vertical), y las cámaras por transparencia no se leen en el móvil.
+- **Pared cortada:** las cámaras de Z-Anatomy son superficies sin tapa. La cara de dentro se pinta
+  plana y sin luz, en un tono de sección (`#A8664F`), y se lee como una banda maciza. **Ese grosor
+  no es real** (ver «Qué salió mal»).
+- **Encuadre:** el móvil abarca 36 cm de alto y el escritorio, 42 cm de ancho, centrados 2 cm por
+  encima del centro de las cámaras.
 
-### 2. Corazón, segundo estilo (`corazon-lamina-movil`)
+### 2. Hipertensión, «los vasos» (`vasos-movil`, `vasos-escritorio`)
 
-- El mismo corte y el mismo encuadre, como «lámina de atlas»: tonos de grabado sobre papel claro
-  `#ECE4D6`, con los pulmones en gris pardo translúcido.
-- Solo hay versión de móvil, para comparar estilos.
-- **Ojo:** Clásico usa el mismo fondo oscuro que Retro (`docs/diseno.md`), así que esta lámina no es
-  el fondo de Clásico. Es solo la alternativa de estilo que pedía el encargo.
-- Es la imagen que más pesa (101 kB): el papel claro con translúcidos tiene más grano.
+- **Piezas (297):** la piel translúcida (236 regiones, sin pelo, uñas, región urogenital ni
+  región anal), el corazón entero y el árbol arterial y venoso de cabeza, tronco, brazos e
+  ingles: aorta en sus cuatro tramos, troncos supraaórticos, tronco celíaco, renales, axilares,
+  humerales, radiales, cubitales, ilíacas y el arranque de las femorales; cavas,
+  braquiocefálicas, subclavias, yugulares internas, renales, venas del brazo, ilíacas, femorales y
+  safena mayor.
+- **Silueta:** de la cadera a la cabeza (de 0,88 a 1,80 m en el móvil; de 0,88 a 1,54 en el
+  escritorio). Se difumina hasta desaparecer entre 0,99 y 0,90 m. Las piernas no hacían falta:
+  esta vista no tiene tobillos (los edemas están en la vista «corazón»).
+- **Riñón:** no está; su lugar, en el JSON.
 
-### 3. Hipertensión, «los vasos» (`vasos-movil`, `vasos-escritorio`)
+### 3. Glucemia, «el combustible» (`combustible-movil`, `combustible-escritorio`)
 
-- **Piezas (311):**
-  - la piel, translúcida: las 240 regiones del cuerpo de Z-Anatomy, sin pelo ni uñas;
-  - el corazón entero, sin cortar;
-  - el árbol arterial: aorta en sus cuatro tramos, troncos supraaórticos, tronco celíaco, renales,
-    y en los miembros las axilares, humerales, radiales, cubitales, ilíacas, femorales, poplíteas y
-    tibiales;
-  - el árbol venoso: cavas, braquiocefálicas, subclavias, yugulares internas, renales, y en los
-    miembros las axilares, humerales, basílicas, cefálicas, ilíacas, femorales, poplíteas y safenas.
-- **Riñón:** no está. Su lugar lo marcan las arterias y venas renales, que acaban en el hilio, a
-  los dos lados de la aorta.
-- **Cámara:** de frente.
-  - Móvil: de 0,70 a 1,80 m de altura, de la mitad del muslo a la cabeza.
-  - Escritorio: de 0,86 a 1,52 m, del pubis al cuello, con los brazos.
+- **Macizo:** el hígado; el páncreas y las dos suprarrenales, en tono de glándula; psoas mayor,
+  ilíaco y cuadrado lumbar, algo más apagados que antes; aorta abdominal, cava inferior y vasos
+  renales.
+- **Translúcido:** la piel (sin la región urogenital ni la anal), el esqueleto del tronco,
+  estómago, duodeno, yeyuno, colon, vesícula, bazo y el epiplón mayor.
+- **Encuadre:** de 0,88 a 1,38 m en el móvil y de 0,92 a 1,30 en el escritorio, con el mismo
+  difuminado en la cadera.
+- **Riñón:** no está; su lugar, en el JSON. El derecho queda en parte bajo el hígado, como en el
+  cuerpo: la capa SVG va encima.
 
-### 4. Glucemia, «el combustible» (`combustible-movil`, `combustible-escritorio`)
+### 4. Natremia, «agua y sodio» (`agua-sodio-movil`, `agua-sodio-escritorio`)
 
-- **Macizo:**
-  - el hígado;
-  - el páncreas y las dos suprarrenales, en tono de glándula;
-  - psoas mayor, ilíaco y cuadrado lumbar (el músculo);
-  - aorta abdominal, cava inferior y arterias y venas renales (el lugar del riñón).
-- **Translúcido:**
-  - la piel;
-  - el esqueleto del tronco: costillas, esternón, vértebras T1–L5, sacro y coxales;
-  - estómago, duodeno, yeyuno, colon, vesícula y bazo;
-  - el epiplón mayor, como grasa.
-- **Riñón:** ni de Z-Anatomy ni de BodyParts3D (ver «Qué salió mal»). Queda el hueco entre el
-  hilio de los vasos renales, la suprarrenal y el psoas.
-- **Cámara:** de frente.
-  - Móvil: de 0,80 a 1,36 m de altura.
-  - Escritorio: de 0,90 a 1,28 m.
-
-### 5. Natremia, «agua y sodio» (`agua-sodio-movil`, `agua-sodio-escritorio`)
-
-- **Piezas (374):**
-  - la piel, translúcida y discreta;
-  - la corteza cerebral, maciza: las 126 circunvoluciones y surcos de «Neo-cortex»;
-  - el lugar de los riñones: las dos suprarrenales, la aorta abdominal, la cava inferior y los vasos
-    renales.
-- **Cámara:** de frente.
-  - Móvil: el cuerpo entero, de 0 a 1,80 m.
-  - Escritorio: de 0,80 a 1,80 m.
-- Los compartimentos, el sodio, la célula del cerebro y el sudor seguirían siendo capas SVG
+- **Piezas (244):** la piel translúcida (sin la región urogenital ni la anal), las suprarrenales,
+  la aorta abdominal, la cava inferior y los vasos renales.
+- **Sin cerebro:** la corteza de «Brainder» se quitó (ver «Licencia»). Su lugar, en el JSON.
+- **Silueta:** de la cadera a la cabeza (de 0,88 a 1,80 m), difuminada en la cadera.
+- Los compartimentos, el sodio, la célula del cerebro y el sudor siguen siendo capas SVG
   esquemáticas encima.
 
-## Qué salió mal o no se pudo hacer
+## Qué salió mal o queda por hacer
 
-1. **El riñón de BodyParts3D no se pudo descargar.** La red de este entorno en la nube rechaza
-   `dbarchive.biosciencedbc.jp` (el proxy responde 403 a la conexión), y tampoco se pudo leer su
-   página de licencia. Queda el hueco en los tres fondos que lo necesitan.
-   - Para traerlo hay que añadir ese dominio a los dominios permitidos del entorno, o bajarlo por
-     otra vía.
-   - Antes de usarlo hay que confirmar la licencia en su página. Z-Anatomy y PhysiQ la dan como
-     CC BY-SA 2.1 Japón, sin cláusula no comercial.
-   - Si no, se dibuja esquemático (salida (b) del encargo).
-2. **El corte del corazón es oblicuo.** El plano de cuatro cámaras de este modelo mira sobre todo
-   hacia arriba (componente vertical 0,88). Para ver el corte de frente, la cámara mira desde arriba
-   y delante:
-   - el tórax de alrededor no se lee como un tórax de frente;
-   - las costillas, translúcidas, hacían un remolino que distraía y se quitaron;
-   - el diafragma tapaba y también se quitó;
-   - quedan los pulmones translúcidos como contexto.
-   Si el modo diseño prefiere el tórax de frente, hay dos salidas:
-   - un corte coronal (frontal), que enseña bien el ventrículo y la aurícula derechos y el
-     ventrículo izquierdo, pero la aurícula izquierda casi no;
-   - la vista anterior con las cámaras por transparencia, que proponía el encargo como plan B.
-   Las dos son un cambio de una línea en el script.
-3. **Las cámaras no tienen grosor real de pared.** La «banda» del corte es un recurso de
-   sombreado: la cara de dentro de la superficie, pintada plana. Sirve para el fondo, pero el
-   grosor que se ve no es medida de nada. El grosor de la pared tiene que seguir dibujándose en la
-   capa SVG, como pide el encargo (rigidez − 0,3 × remodelado).
-4. **Piezas derechas al revés.** En Z-Anatomy muchas piezas derechas son el espejo de las
-   izquierdas, con escala negativa, y salían con las normales invertidas: medio cerebro y el
-   pulmón derecho negros. El script les da la vuelta.
-5. **Costuras en la piel.** La piel son 240 regiones sueltas, y sus bordes se ven como líneas
-   finas, como un mapa de regiones de superficie. Sin pelo ni uñas, pero con pezones, ombligo y
-   genitales esbozados.
-6. **Glucemia.** El hígado macizo tapa la suprarrenal derecha y parte del páncreas, y el psoas
-   pesa mucho en la imagen. Para la definitiva:
-   - el hígado algo translúcido, o la vista un poco desde abajo;
-   - el músculo más apagado.
-7. **Natremia, escritorio.** Un cuerpo vertical en un marco apaisado deja mucho vacío a los lados.
-   El modo diseño puede preferir solo cabeza y tronco, o el cuerpo desplazado a un lado.
+1. **Las cámaras no tienen grosor real de pared.** La «banda» del corte es un recurso de
+   sombreado: la cara de dentro de la superficie, pintada plana. El grosor que se ve no es medida
+   de nada. El grosor de la pared se dibuja en la capa SVG (rigidez − 0,3 × remodelado).
+2. **Restos pequeños en el corazón:** la vena pulmonar superior derecha asoma como un tubo corto a
+   la izquierda de la aurícula derecha, y la cava superior se ve a través de la aurícula derecha.
+   No estorban; si molestan en el diseño, se quitan de la lista.
+3. **Piezas derechas al revés.** En Z-Anatomy muchas piezas derechas son el espejo de las
+   izquierdas (escala negativa) y salían con las normales invertidas. El script les da la vuelta.
+4. **Costuras en la piel.** La piel son regiones sueltas y sus bordes se ven como líneas finas.
+5. **Escritorio de la natremia y de los vasos.** Un cuerpo vertical en un marco apaisado deja
+   mucho vacío a los lados. El modo diseño puede preferir el cuerpo desplazado a un lado (el
+   script admite `x` en el encuadre).
+6. **El lugar del riñón y del cerebro es aproximado.** Para la exportación definitiva conviene
+   una revisión anatómica de esas elipses.
 
-## Licencia (confirmada)
+## Licencia
 
-- Se releyó el `License.txt` de Z-Anatomy (commit `eb671c8`): todo es **CC BY-SA 4.0**, con
-  atribución a Z-Anatomy y a **BodyParts3D (CC BY-SA 2.1 Japón)**.
-- En su apartado «ATTRIBUTIONS» hay dos modelos de terceros con licencia **no comercial**:
-  - «Anatomy of the Inner Ear» (University of Dundee, CC BY-NC-SA 4.0);
-  - «Kidney» de Lissie Cowley (CC BY-NC 4.0).
-- **Ninguno entra.** El script toma solo nombres exactos de una lista cerrada y, antes de
-  renderizar, se para si alguna pieza encaja con el riñón, la pelvis renal, los vasos
-  intrarrenales, el uréter o cualquier parte del oído interno, por nombre o por colección.
-- Los vasos renales principales sí entran. Están en las colecciones del árbol aórtico y de las
-  venas sistémicas, no en la del riñón, y no son vasos intrarrenales. Es una lectura razonable,
-  pero Z-Anatomy no dice pieza a pieza de qué modelo sale cada una.
-- **Pendiente de decidir:**
-  - la corteza cerebral (fondo `agua-sodio`) viene, según el mismo archivo, de «Brainder», y la
-    sustancia blanca, de la Universidad de Washington;
-  - Z-Anatomy las distribuye dentro de su CC BY-SA 4.0 y no les pone ninguna restricción, pero no
-    dice qué licencia tenían de origen;
-  - para la exportación definitiva conviene comprobarlo, o usar un cerebro esquemático.
-- Los fondos se publican como **CC BY-SA 4.0**. `fondos-prueba/LICENCIA.txt` recoge la atribución
-  y qué se cambió. El «compartir igual» afecta solo a las imágenes, no al código.
+- `License.txt` de Z-Anatomy (releído el 4 dic 2026): todo es **CC BY-SA 4.0**, con atribución a
+  Z-Anatomy y a **BodyParts3D (CC BY-SA 2.1 Japón)**. En «ATTRIBUTIONS» nombra cinco modelos de
+  terceros «usados como referencia o incluidos y adaptados»:
 
-## Recomendaciones para la exportación definitiva
+  | Modelo | Licencia de origen | Qué piezas | En los fondos |
+  | --- | --- | --- | --- |
+  | «Brainder» (University of Washington) | no la dice | corteza cerebral | **no** (estaba en `agua-sodio`; quitada) |
+  | «White matter» (University of Washington) | no la dice | sustancia blanca | no |
+  | «Cranial Nerves and Foramina» (Dundee) | CC BY 4.0 | nervios craneales | no |
+  | «Anatomy of the Inner Ear» (Dundee) | CC BY-NC-SA 4.0 | oído interno | no |
+  | «Kidney» (Lissie Cowley) | CC BY-NC 4.0 | riñón | no |
 
-1. **Elegir el estilo con el modo diseño:**
-   - sepia sobre oscuro: casa con Retro y deja sitio al ámbar y al azul;
-   - o lámina clara.
-   Después, fijar una sola paleta y una sola luz para los cuatro fondos.
-2. **Ajustar los encuadres al viewBox que salga del diseño**, no al de hoy. El script recibe por
-   formato la franja de alturas del cuerpo (`{'z': (desde, hasta)}`) o la escala en metros. Mejor
-   guardar junto a cada fondo, en un JSON, la transformación «metros del modelo → coordenadas del
-   viewBox». Así las capas SVG se colocan con números y no a ojo, sin calcar nada del render.
-3. **Corazón:** decidir entre el corte oblicuo (el que más se parece a un cuatro cámaras) y uno
-   coronal con el tórax de frente. En los dos casos, el ventrículo que cambia de tamaño se dibuja
-   en SVG:
-   - el fondo debería enseñar las cámaras con el tamaño «normal» (lo que hay ahora);
-   - o aclararse bajo la capa, para que no haya dos ventrículos de distinto tamaño.
-4. **Riñón:** abrir el dominio de BodyParts3D en el entorno y probar la descarga (salida (a)) antes
-   de decidir dibujarlo. El script ya deja su hueco.
-5. **Pesos:** con calidad 90 sobran márgenes. La definitiva puede ir a 2× y 3× para pantallas
-   densas, o con calidad 80, sin pasar de 150 kB.
-6. **Test sobre los nombres:** como en PhysiQ, convendría un test que lea la lista de piezas del
-   script y falle si entra alguna prohibida. Ahora la comprobación está dentro del script: si
-   encuentra una, para con un error.
-7. **Revisión anatómica** de los encuadres finales, como hizo PhysiQ con la rodilla, antes de
-   publicarlos.
+- **Qué pieza sale de dónde:** Z-Anatomy no lo dice pieza a pieza. Lo que usan los fondos (corazón,
+  vasos, pulmones, hígado, páncreas, suprarrenales, tubo digestivo, bazo, músculos, huesos y las
+  regiones de la piel) no es de ninguna de esas cinco zonas, así que sale de Z-Anatomy a partir de
+  BodyParts3D. `LICENCIA.txt` lo lista por fondo, con las colecciones de Z-Anatomy.
+- **El script se para** si alguna pieza es del riñón, del oído interno, del encéfalo o de los
+  nervios craneales, por nombre o por colección («7: Nervous system & Sense organs», «Kidney»…).
+  Las regiones de la piel con nombres parecidos («Nasolabial sulcus») se miran solo por colección.
+- Los vasos renales principales sí entran: están en las colecciones del sistema cardiovascular,
+  no en la del riñón, y no son vasos intrarrenales.
+- Los fondos se publican como **CC BY-SA 4.0**. El «compartir igual» afecta solo a las imágenes.
+
+## Para la exportación definitiva
+
+1. Ajustar los encuadres al viewBox que salga del modo diseño (el script recibe la franja de
+   alturas o la escala). Los JSON dan la transformación para colocar las capas con números.
+2. Si el ventrículo que cambia de tamaño se dibuja en SVG, el fondo debería aclararse bajo la
+   capa, para que no haya dos ventrículos de distinto tamaño.
+3. Pesos: con calidad 90 sobran márgenes; la definitiva puede ir a 3× o con calidad 80.
+4. Test sobre los nombres de las piezas, como en PhysiQ (ahora la comprobación está en el
+   script).
+5. Revisión anatómica de los encuadres y de los lugares del riñón y del cerebro.

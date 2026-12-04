@@ -18,8 +18,24 @@ elegir estilo y encuadre en el modo diseño. No los carga la aplicación.
 - **BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japón.** Modelo original de
   Kousaku Okubo. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
 
-La corteza cerebral del fondo `agua-sodio` viene en Z-Anatomy de «Brainder» (lo dice su
-`License.txt`, en «ATTRIBUTIONS»), dentro del mismo archivo CC BY-SA 4.0.
+## De dónde sale cada pieza
+
+Z-Anatomy no dice pieza a pieza de qué modelo sale cada una. Su `License.txt` («ATTRIBUTIONS»)
+nombra cinco modelos de terceros incluidos o adaptados: «Brainder» y «White matter» (University of
+Washington), «Cranial Nerves and Foramina» (University of Dundee, CC BY 4.0), «Anatomy of the
+Inner Ear» (University of Dundee, CC BY-NC-SA 4.0) y «Kidney» (Lissie Cowley, CC BY-NC 4.0).
+**Ninguna pieza de estos fondos es de esas zonas**: no hay encéfalo, sustancia blanca, nervios
+craneales, oído interno ni riñón. Todo lo demás es de Z-Anatomy, a partir de BodyParts3D:
+
+- `corazon`: cámaras, valvas, músculos papilares, aorta y troncos supraaórticos, cavas, venas
+  pulmonares y pulmones (colecciones «5: Cardiovascular system» y «8: Visceral systems»).
+- `vasos`: la piel («9: Regions of human body», sin la región urogenital ni la anal), el corazón
+  entero y las arterias y venas («5: Cardiovascular system»).
+- `combustible`: la piel, el esqueleto del tronco («1: Skeletal system»), hígado, páncreas,
+  suprarrenales, estómago, intestino, vesícula («8: Visceral systems»), bazo («6: Lymphoid
+  organs»), psoas, ilíaco y cuadrado lumbar («4: Muscular system») y la aorta, la cava y los vasos
+  renales.
+- `agua-sodio`: la piel, las suprarrenales y la aorta, la cava y los vasos renales.
 
 ## Qué se ha cambiado
 
@@ -32,11 +48,16 @@ Lo hace `tools/fondos/exportar.py`, a partir de `Startup.blend` de Z-Anatomy (ve
    Dundee, CC BY-NC-SA 4.0), ni lo que puede venir con ellos (pelvis renal, vasos intrarrenales,
    uréter, cóclea, vestíbulo, conductos semicirculares). El script se para si alguna entra.
    Del riñón solo se ve su lugar: las arterias y venas renales hasta el hilio y las suprarrenales.
+   Tampoco entra nada del encéfalo ni de los nervios craneales: la corteza de «Brainder» se
+   quitó porque Z-Anatomy no dice su licencia de origen.
 2. Se aplican sus modificadores y los vasos (curvas con grosor) se convierten en malla.
-3. En los fondos del corazón se quita todo lo que queda delante del plano de cuatro cámaras (el
-   plano que pasa más cerca de los centros de las cuatro cámaras).
-4. Se pintan con materiales propios: colores apagados y cálidos (o tonos de lámina sobre papel en
-   `corazon-lamina`); la piel, los pulmones, el esqueleto, las vísceras huecas y el epiplón, como
+3. En el corazón se quita lo que queda delante de un plano coronal inclinado 20° hacia atrás
+   por arriba (la aorta ascendente, con su propio plano coronal por su eje). En la piel se quitan
+   la región urogenital y la anal.
+4. Se pintan con materiales propios: colores apagados y cálidos (sepia); la piel, los pulmones, el esqueleto, las vísceras huecas y el epiplón, como
    capas translúcidas con el borde marcado.
-5. Se renderizan con Cycles (Blender 5.2 como módulo de Python), con una cámara ortográfica, y se
-   componen sobre un fondo liso (#1C1916, o #ECE4D6 en la lámina) en WebP.
+5. Se renderizan con Cycles (Blender 5.2 como módulo de Python), con una cámara ortográfica de
+   frente, y se componen sobre un fondo liso (#1C1916) en WebP. En `vasos`, `combustible` y
+   `agua-sodio` la silueta se difumina hasta desaparecer a la altura de la cadera.
+6. Los `*.json` junto a cada imagen no son obra derivada de las mallas: dan la escala del render
+   y el lugar (aproximado) donde las capas SVG dibujan el riñón, el cerebro y las cámaras.

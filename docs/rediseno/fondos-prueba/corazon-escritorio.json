@@ -1,0 +1,63 @@
+{
+  "imagen": "corazon-escritorio.webp",
+  "viewBox": "0 0 1600 760",
+  "nota": "Coordenadas en píxeles de la imagen (viewBox de arriba). Vista anterior: el lado izquierdo del cuerpo queda a la derecha de la imagen.",
+  "metros_a_px": {
+    "px_por_metro": 3809.5,
+    "centro_metros": {
+      "x": 0.0188,
+      "z": 1.3105
+    },
+    "formula": "px = ancho/2 + (x − centro.x)·px_por_metro; py = alto/2 − (z − centro.z)·px_por_metro"
+  },
+  "lugares": {
+    "auricula_izquierda": {
+      "x": 637.7,
+      "y": 281.0,
+      "ancho": 340.4,
+      "alto": 280.1
+    },
+    "ventriculo_izquierdo": {
+      "x": 738.0,
+      "y": 329.2,
+      "ancho": 304.1,
+      "alto": 331.7
+    },
+    "auricula_derecha": {
+      "x": 588.4,
+      "y": 249.3,
+      "ancho": 167.5,
+      "alto": 375.6
+    },
+    "ventriculo_derecho": {
+      "x": 646.4,
+      "y": 329.1,
+      "ancho": 310.8,
+      "alto": 323.3
+    },
+    "valvula_aortica": {
+      "x": 733.0,
+      "y": 326.5,
+      "ancho": 102.4,
+      "alto": 70.3
+    },
+    "aorta_ascendente": {
+      "x": 696.1,
+      "y": 189.7,
+      "ancho": 154.2,
+      "alto": 199.6
+    },
+    "pulmon_izquierdo": {
+      "x": 762.3,
+      "y": -79.3,
+      "ancho": 460.9,
+      "alto": 1005.9
+    },
+    "pulmon_derecho": {
+      "x": 229.0,
+      "y": -73.4,
+      "ancho": 489.1,
+      "alto": 988.9
+    }
+  }
+}

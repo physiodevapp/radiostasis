@@ -7,13 +7,18 @@
 - **Dónde:** un artefacto de diseño de Claude, en una sesión nueva, con el sistema de diseño «Radiostasis» (https://claude.ai/code/artifact/66ea3313-e7c3-4521-a056-c74ba275394a).
 - **Qué adjuntar:**
   - capturas del móvil de las cuatro vistas actuales: hipertensión, natremia en «Horas» con sudor, insuficiencia cardíaca caso 3 y glucemia caso 9. Están en `docs/*/capturas-*`;
-  - si ya existen, los fondos de prueba del paso 0 (`docs/rediseno/fondos-prueba/`).
+  - los fondos de prueba del paso 0 (`docs/rediseno/fondos-prueba/*.webp`) y sus JSON con los lugares del riñón, del cerebro y de las cámaras.
 
   El encargo se sostiene solo.
 - **Paso 0, antes del modo diseño (recomendado):** una sesión corta de Claude Code (Opus 5.5) exporta de Z-Anatomy cinco o seis fondos de prueba. Lo hace con Blender como módulo de Python en la nube, igual que `tools/modelo-3d/exportar.py` de physiq-assessment. Así el modo diseño trabaja con imágenes reales y no con marcadores. Si prefieres no hacerlo, el modo diseño dibuja marcadores y el paso 0 va antes de la prueba de concepto.
 - **Qué tiene que devolver:** las pantallas de «Entregables» y, para cada vista, la tabla «valor del modelo → propiedad visual» con las coordenadas sobre el fondo.
 - **Después:** se guarda en `docs/rediseno/vista-rediseno.md`, con el enlace al lienzo, las decisiones y las tablas. La prueba de concepto (la vista «corazón») la programa una sesión con Opus 5.5. Fable 5.2 revisa después que el dibujo dice lo mismo que antes.
 - **Lo que no cambia:** el modelo, los casos, las instantáneas y los textos docentes. El rediseño es solo de la vista.
+- **Decisiones de Edu (4 dic 2026), ya aplicadas en los fondos de prueba** (`docs/rediseno/fondos-prueba.md`):
+  - **estilo:** solo sepia, monocromo cálido sobre oscuro (`#1C1916`). La «lámina» clara se descarta;
+  - **corazón:** corte coronal, de frente, como se enseña en clase. Se eligió el coronal inclinado 20° hacia atrás por arriba, el único que abre a la vez las cuatro cámaras, la válvula aórtica y la aorta hasta el cayado, con los pulmones translúcidos a los lados;
+  - **riñón y cerebro:** esquemáticos, dibujados en SVG. Ni Z-Anatomy ni BodyParts3D. El fondo deja su lugar y el JSON de cada imagen da sus coordenadas. La corteza de «Brainder» se quitó porque Z-Anatomy no dice su licencia de origen;
+  - **silueta:** recortada y difuminada a la altura de la cadera en «los vasos», «el combustible» y «agua y sodio», sin la región genital, para que se pueda proyectar en un aula.
 
 ## La licencia (comprobada en physiq-assessment)
 
@@ -26,7 +31,7 @@ PhysiQ ya usa Z-Anatomy en `modelos/rodilla.glb`, con `modelos/LICENCIA.txt` y l
   - **(a)** tomar el riñón directamente de BodyParts3D (CC BY-SA 2.1 Japón, sin cláusula no comercial). Hay que comprobarlo con su licencia al exportar;
   - **(b)** dibujarlo nosotros, esquemático, como hizo PhysiQ con la plica y la piel.
 
-  Recomiendo (a) si la descarga de BodyParts3D funciona desde la nube, y (b) si no. Un test sobre los nombres de las piezas exportadas vigila que no entra ninguna pieza no comercial, como en PhysiQ.
+  **Decidido (4 dic 2026): (b).** El riñón se dibuja esquemático en SVG, y el cerebro también. Un test sobre los nombres de las piezas exportadas vigila que no entra ninguna pieza no comercial, como en PhysiQ.
 - **«Compartir igual» solo afecta a los archivos derivados**, es decir, a los fondos exportados. No afecta al código de Radiostasis. Es la misma lectura que hace PhysiQ: los fondos se publican como CC BY-SA 4.0, en una carpeta con su `LICENCIA.txt`, que dice qué se tomó y qué se cambió.
 - **Regla de diseño que sale de la licencia:** el fondo va como **imagen aparte**, por ejemplo `<image href="fondos/corazon.webp">` dentro del SVG. Las capas dinámicas se dibujan encima, con su propia geometría. **No se calcan contornos del render dentro del código SVG.** Si se calcaran, el SVG sería obra derivada y entraría en el «compartir igual».
 - **Crédito visible:** una línea bajo el dibujo o en Ajustes («Anatomía: Z-Anatomy y BodyParts3D, CC BY-SA») con un enlace a la `LICENCIA.txt`. El modo diseño decide dónde.
@@ -85,10 +90,7 @@ Es el sistema de diseño «Radiostasis». Lo esencial, por si no lo tienes a man
 - **Tema Clásico:** los mismos colores, sin madera, con mandos de baquelita y vúmetros.
 - **Tipografía:** IBM Plex Sans Condensed, e IBM Plex Mono para los valores.
 
-Los fondos anatómicos tienen que casar con los dos temas. Propón:
-
-- la paleta de los renders (por ejemplo, monocromo cálido, sepia o «lámina de atlas» sobre fondo oscuro);
-- cómo se integran sin competir con el ámbar y el azul, que son los colores del modelo.
+Los fondos anatómicos tienen que casar con los dos temas. **El estilo de los renders ya está elegido y no hay que proponer otro:** sepia, monocromo cálido sobre `#1C1916`, con lo que enseña macizo y el contexto (piel, pulmones, huesos) translúcido. Los fondos de prueba no tienen ningún píxel cerca del ámbar ni del azul. Propón solo cómo se integran sin competir con el ámbar y el azul, que son los colores del modelo (por ejemplo, cuánto se oscurece o se aclara el fondo bajo las capas).
 
 **Accesibilidad:**
 
@@ -103,7 +105,8 @@ Los fondos anatómicos tienen que casar con los dos temas. Propón:
 - **Escritorio:** la pantalla externa, en tres columnas (causas, centro y mecanismos). No debe perder nada de lo que hay ahora.
 - **Peso:** cada fondo, menos de 150 kB en el móvil (WebP o AVIF), con una versión mayor para el escritorio si hace falta.
 - **El fondo va como imagen aparte** dentro del SVG (`<image>`). No se calcan sus contornos en el código, por la licencia. El SVG define su `viewBox` y el fondo se coloca en él con coordenadas fijas.
-- **El riñón no sale de Z-Anatomy**, porque su licencia no es comercial: sale de BodyParts3D o se dibuja. El oído interno tampoco se usa.
+- **El riñón y el cerebro se dibujan en SVG**, esquemáticos, sobre su lugar en el fondo: el fondo no los tiene. Cada fondo de prueba lleva un JSON con sus coordenadas en el viewBox de la imagen (elipses aproximadas: el riñón, girado 15° con el polo superior hacia dentro, bajo la suprarrenal). El riñón de Z-Anatomy no se usa porque su licencia no es comercial, ni el de BodyParts3D; el cerebro de Z-Anatomy, porque su origen («Brainder») no tiene licencia clara. El oído interno tampoco se usa.
+- **Las paredes del render no tienen grosor real.** Las cámaras de Z-Anatomy son superficies; la banda que se ve en el corte es la cara de dentro pintada plana. No vale como medida: el grosor de la pared (rigidez − 0,3 × remodelado) se dibuja en la capa SVG.
 - **Crédito visible:** «Anatomía: Z-Anatomy y BodyParts3D, CC BY-SA», con enlace a la licencia. Propón dónde ponerlo.
 - **No cambia el resto de la interfaz:** cabecera, mandos, ventanas de los mecanismos, analítica, fichas, avisos, retos, «Qué mirar» y las pestañas «Tratamientos» y «Ejercicio».
 
@@ -126,7 +129,7 @@ Los valores de los casos están en las tablas de `docs/insuficiencia-cardiaca/en
 
 **Lo que propone el fondo:**
 
-- un corazón en corte de cuatro cámaras dentro del tórax, con los grandes vasos y los pulmones;
+- un corazón en corte coronal, visto de frente, con las cuatro cámaras abiertas, la válvula aórtica, la aorta hasta el cayado, las cavas y los pulmones translúcidos a los lados (`fondos-prueba/corazon-*.webp`). La aurícula izquierda y el pulmón tienen sitio para dibujar la presión de llenado; el JSON da la caja de cada cámara;
 - en el móvil, además, la silueta con la circulación (yugular, venas, tobillos).
 
 ### Las otras tres vistas (pautas, sin pantallas completas)
@@ -135,6 +138,7 @@ Para cada una: qué fondo, qué capas encima y qué se pierde o se gana respecto
 
 - **Hipertensión, «los vasos»:** silueta con el árbol arterial y venoso, el corazón y el riñón. Encima, el calibre de las arterias (resistencia), el volumen, el latido y la presión.
 - **Natremia, «agua y sodio»:**
+  - el fondo es la silueta de la cadera a la cabeza, con las suprarrenales y los vasos renales; el riñón y el cerebro van en SVG sobre su lugar;
   - lo central es abstracto: compartimentos, puntos de sodio y la célula del cerebro que se hincha o se arruga. Propón si el fondo es una silueta discreta (riñón, cerebro, piel) y los compartimentos siguen siendo esquemáticos encima;
   - el sudor (desde la N7, solo en «Horas») sale de la piel.
 - **Glucemia, «el combustible»:**

@@ -1,0 +1,43 @@
+{
+  "imagen": "combustible-escritorio.webp",
+  "viewBox": "0 0 1600 760",
+  "nota": "Coordenadas en píxeles de la imagen (viewBox de arriba). Vista anterior: el lado izquierdo del cuerpo queda a la derecha de la imagen.",
+  "metros_a_px": {
+    "px_por_metro": 2000.0,
+    "centro_metros": {
+      "x": 0.0,
+      "z": 1.11
+    },
+    "formula": "px = ancho/2 + (x − centro.x)·px_por_metro; py = alto/2 − (z − centro.z)·px_por_metro"
+  },
+  "lugares": {
+    "rinon_izquierdo": {
+      "forma": "elipse",
+      "cx": 925.0,
+      "cy": 389.0,
+      "rx": 55.0,
+      "ry": 110.0,
+      "giro": -15,
+      "hilio": {
+        "x": 865.0,
+        "y": 369.0
+      }
+    },
+    "rinon_derecho": {
+      "forma": "elipse",
+      "cx": 675.9,
+      "cy": 403.9,
+      "rx": 55.0,
+      "ry": 110.0,
+      "giro": 15,
+      "hilio": {
+        "x": 735.9,
+        "y": 383.9
+      }
+    }
+  },
+  "difuminado_px": {
+    "desde": 620.0,
+    "hasta": 800.0
+  }
+}
