@@ -2,7 +2,7 @@ import { h, idUnico, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
 import {
-  ALVEOLOS, ARTERIA, cajaRotulo, calcularDibujo, caminoVelo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_FOVEA, EDEMA_VISIBLE, f1,
+  ALVEOLOS, ARTERIA, cajaRotulo, calcularDibujo, caminoVelo, caminoVena, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_FOVEA, EDEMA_VISIBLE, f1,
   fasesLatido, FONDO, LEYENDA_MOVIL, ORIGEN_CONTRACCION, R_ALVEOLO, rotulosVista, tiraRitmo, transformVentriculo, VI,
   type DibujoCorazon, type Disposicion, type Fotograma,
 } from './calculo';
@@ -55,8 +55,11 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const fundido = (nombre: string, color: string) => s('linearGradient', { id: `${id}-${nombre}`, gradientUnits: 'userSpaceOnUse' },
     s('stop', { offset: 0, 'stop-color': color }), s('stop', { offset: 1, 'stop-color': color, 'stop-opacity': 0 }));
   const raizFin = [fundido('raizBorde', C.borde), fundido('raizPared', '#A85C46'), fundido('raizLuz', C.cavidad)];
+  // La vena de la pierna se funde igual con la cava inferior del fondo.
+  const venaFin = [fundido('venaBorde', '#9C8A9A'), fundido('venaPared', '#4E3F4E'), fundido('venaLuz', '#7E6A86'), fundido('venaBrillo', '#BBA3CB')];
   const defs = s('defs', {},
     ...raizFin,
+    ...venaFin,
     // Volumen sin filtros: la luz llega de arriba a la izquierda (en el eje del ventrículo, hacia la base) y el borde se oscurece.
     s('radialGradient', { id: `${id}-pared`, cx: 0.44, cy: 0.3, r: 0.8, fx: 0.4, fy: 0.16 },
       s('stop', { offset: 0, 'stop-color': '#E3A089' }), s('stop', { offset: 0.45, 'stop-color': '#B86A52' }),
@@ -194,9 +197,13 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   // La pared, rellena con el degradado de la del ventrículo y su mismo borde; la luz, con el de la cavidad.
   const arteriaPared = s('circle', { fill: url('pared'), stroke: C.borde, 'stroke-width': 1.4 });
   const arteriaLuz = s('circle', { fill: url('luz') });
-  const venaPared = s('path', { fill: 'none', stroke: '#5A4A5A', 'stroke-linecap': 'round' });
-  const venaLuz = s('path', { fill: 'none', stroke: '#7E6A86', 'stroke-linecap': 'round' });
-  const venas = s('g', {}, venaPared, venaLuz);
+  // La vena: sale de dentro de la pierna (que va encima) y entra de lado en la cava del fondo, fundiéndose con ella.
+  // Borde, pared, luz (su calibre es la venoconstricción) y un brillo, como la yugular.
+  const venaBorde = s('path', { fill: 'none', stroke: url('venaBorde'), 'stroke-linecap': 'butt' });
+  const venaPared = s('path', { fill: 'none', stroke: url('venaPared'), 'stroke-linecap': 'butt' });
+  const venaLuz = s('path', { fill: 'none', stroke: url('venaLuz'), 'stroke-linecap': 'butt' });
+  const venaBrillo = s('path', { fill: 'none', stroke: url('venaBrillo'), 'stroke-width': 1.6, 'stroke-linecap': 'butt', opacity: 0.5 });
+  const venas = s('g', {}, venaBorde, venaPared, venaLuz, venaBrillo);
   const pierna = s('path', { fill: url('pierna'), stroke: '#B9A48E', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
   const ondas = s('path', { fill: 'none', stroke: C.edema, 'stroke-width': 2.2, 'stroke-linecap': 'round' });
   const fovea = s('ellipse', { rx: 5, ry: 7, fill: C.pagina, stroke: C.edema, 'stroke-width': 1.4 });
@@ -355,8 +362,15 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     poner(arteriaLuz, { cx: ar.cx, cy: ar.cy, r: d.calibreArt });
     // Venas (solo escritorio): el calibre, la venoconstricción del simpático.
     ver(venas, !!D.vena);
-    poner(venaPared, { d: D.vena || 'M0 0', 'stroke-width': f1(d.luzVena + 6) });
-    poner(venaLuz, { d: D.vena || 'M0 0', 'stroke-width': d.luzVena });
+    if (D.vena) {
+      const v = caminoVena(D.tobillo);
+      poner(venaBorde, { d: v.d, 'stroke-width': f1(d.luzVena + 9) });
+      poner(venaPared, { d: v.d, 'stroke-width': f1(d.luzVena + 6) });
+      poner(venaLuz, { d: v.d, 'stroke-width': d.luzVena });
+      venaBrillo.setAttribute('d', v.d);
+      const [a, b] = v.fundido;
+      for (const gr of venaFin) poner(gr, { x1: a.x, y1: a.y, x2: b.x, y2: b.y });
+    }
     // Tobillo: se ensancha con el edema; ondas y fóvea.
     const { x: X, y: Y } = D.tobillo;
     const e = f1(14 * d.edema);

@@ -120,6 +120,22 @@ export interface DisposicionCorazon {
   /** Las venas (simpático), del tobillo a la cava inferior: solo en el escritorio (decisión de Edu). */
   vena: string;
 }
+/**
+ * Vena de la pierna a la cava inferior (solo escritorio; rama corazon-conexiones). Sale de dentro de la
+ * pierna por el centro de su borde de arriba, sube, gira y entra en la cava del fondo de lado, en
+ * horizontal (como entran las venas renales), a media altura: `CAVA` está en el eje de la cava
+ * inferior que da `corazon.json` (`lugares.eje_cava_inferior`, de tools/fondos/exportar.py). Una
+ * sola cúbica, sin ondas; la vista la funde con la cava (`fundido`).
+ */
+export const CAVA = { x: 300, y: 808 };
+export function caminoVena(tobillo: Punto): { d: string; fundido: [Punto, Punto] } {
+  const x0 = tobillo.x + 48;
+  const y0 = tobillo.y + 12;
+  return {
+    d: `M${x0} ${y0}C${x0} ${tobillo.y - 64} ${f1(CAVA.x - 150)} ${CAVA.y - 3} ${CAVA.x} ${CAVA.y}`,
+    fundido: [{ x: CAVA.x - 40, y: CAVA.y }, { x: CAVA.x - 4, y: CAVA.y }],
+  };
+}
 const caja = (vb: string): Caja => {
   const [x, y, w, h] = vb.split(' ').map(Number);
   return { x, y, w, h };
@@ -155,7 +171,7 @@ export const DISPOSICION: Record<Disposicion, DisposicionCorazon> = {
     gasto: { x: 474, y: 336 },
     auricula: { x: 582, y: 470 },
     valvula: { x: 364, y: 588 },
-    vena: 'M-150 846C-150 780 60 790 300 870',
+    vena: caminoVena({ x: -230, y: 824 }).d,
   },
 };
 /** Radio del corte de la arteria normal (luz + pared) y medidas de la pierna. */

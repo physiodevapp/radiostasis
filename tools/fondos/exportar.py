@@ -380,7 +380,8 @@ def lugar_corazon(p, mallas):
     for clave, nombres in (('auricula_izquierda', ['Left atrium']), ('ventriculo_izquierdo', ['Left ventricle']),
                            ('auricula_derecha', ['Right atrium']), ('ventriculo_derecho', ['Right ventricle']),
                            ('valvula_aortica', VALVULA_AORTICA), ('aorta_ascendente', ['Ascending aorta']),
-                           ('pulmon_izquierdo', PULMONES_IZQ), ('pulmon_derecho', PULMONES_DER)):
+                           ('pulmon_izquierdo', PULMONES_IZQ), ('pulmon_derecho', PULMONES_DER),
+                           ('cava_inferior', ['Inferior vena cava (thoracic part)'])):
         vs = vertices([n for n in nombres if n in mallas], mallas)
         if vs: out[clave] = p.caja(vs)
     # Siluetas de los pulmones (rama corazon-conexiones): la proyección de frente de sus
@@ -388,7 +389,26 @@ def lugar_corazon(p, mallas):
     # capa SVG caen dentro de su pulmón; no se dibujan.
     out['siluetas'] = {k: silueta(p, [mallas[n] for n in nombres if n in mallas])
                        for k, nombres in (('pulmon_izquierdo', PULMONES_IZQ), ('pulmon_derecho', PULMONES_DER))}
+    # Eje de la cava inferior (rama corazon-conexiones): el centro de la sección de la vena cada
+    # pocos píxeles de alto, de abajo arriba, para que la vena de la capa SVG entre por su extremo.
+    m = mallas.get('Inferior vena cava (thoracic part)')
+    if m is not None: out['eje_cava_inferior'] = eje_vertical(p, [m])
     return out
+
+def eje_vertical(p, ms, paso=6):
+    # Proyección de frente de los triángulos; en cada fila, el centro y el ancho del tramo pintado.
+    from PIL import Image, ImageDraw
+    import numpy as np
+    im = Image.new('L', (p.w, p.h), 0); dib = ImageDraw.Draw(im)
+    for m in ms:
+        for pol in m.polygons:
+            dib.polygon([p.px(m.vertices[i].co.x, m.vertices[i].co.z) for i in pol.vertices], fill=255)
+    a = np.asarray(im) > 0
+    eje = []
+    for y in range(p.h - 1, -1, -paso):
+        fila = np.flatnonzero(a[y])
+        if len(fila): eje.append({'x': r1((float(fila[0]) + float(fila[-1]) + 1) / 2), 'y': y, 'ancho': r1(float(fila[-1]) + 1 - float(fila[0]))})
+    return eje
 
 def silueta(p, ms, paso=8):
     # Pinta cada triángulo proyectado en una máscara del tamaño de la imagen y recorre su

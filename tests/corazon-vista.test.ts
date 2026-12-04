@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import {
   agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_VISIBLE, FASES, fasesLatido, FONDO,
-  aFondo, ALVEOLOS, AORTA, giroCierre, leerPerfil, leyendaPerfil, PIERNA, puntoEnLatido, R_ALVEOLO, rotulosVista, tiraRitmo, VALVULA, VI,
+  aFondo, ALVEOLOS, AORTA, CAVA, caminoVena, giroCierre, leerPerfil, leyendaPerfil, PIERNA, puntoEnLatido, R_ALVEOLO, rotulosVista, tiraRitmo, VALVULA, VI,
   type Caja, type Disposicion, type DibujoCorazon, type Fotograma, type Punto,
 } from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
@@ -711,6 +711,46 @@ describe('conexiones (rama corazon-conexiones, 4 dic 2026): la válvula aórtica
       });
     });
   }
+
+  it('escritorio: la vena sale de dentro de la pierna, hace un solo arco y entra de lado en la cava del fondo', () => {
+    const D = DISPOSICION.escritorio;
+    const v = caminoVena(D.tobillo);
+    expect(D.vena).toBe(v.d);
+    const n = v.d.match(/-?[\d.]+/g)!.map(Number);
+    const P = [0, 2, 4, 6].map((i) => ({ x: n[i], y: n[i + 1] }));
+    // Empieza dentro de la pierna, en su borde de arriba (de X + 30 a X + 66), tapada por ella.
+    expect(P[0].x).toBeGreaterThan(D.tobillo.x + 30);
+    expect(P[0].x).toBeLessThan(D.tobillo.x + 66);
+    expect(P[0].y).toBeGreaterThan(D.tobillo.y);
+    // Acaba en el eje de la cava inferior del fondo y llega en horizontal (como una vena renal).
+    const eje = lugares.eje_cava_inferior as { x: number; y: number; ancho: number }[];
+    const fila = eje.reduce((a, b) => (Math.abs(b.y - CAVA.y) < Math.abs(a.y - CAVA.y) ? b : a));
+    expect(Math.abs(fila.y - CAVA.y)).toBeLessThan(6);
+    expect(Math.abs(P[3].x - fila.x), 'en el eje de la cava').toBeLessThan(fila.ancho / 4);
+    expect(P[3]).toEqual(CAVA);
+    expect(Math.abs(P[3].y - P[2].y) / Math.abs(P[3].x - P[2].x)).toBeLessThan(0.1);
+    // Un solo arco: avanza siempre hacia la derecha y la altura tiene un solo extremo (sin ondas).
+    const pts = Array.from({ length: 101 }, (_, i) => {
+      const t = i / 100;
+      const u = 1 - t;
+      const c = [u * u * u, 3 * u * u * t, 3 * u * t * t, t * t * t];
+      return { x: c.reduce((a, k, j) => a + k * P[j].x, 0), y: c.reduce((a, k, j) => a + k * P[j].y, 0) };
+    });
+    const dy = pts.slice(1).map((p, i) => Math.sign(Math.round((p.y - pts[i].y) * 100)));
+    expect(pts.slice(1).every((p, i) => p.x >= pts[i].x)).toBe(true);
+    expect(dy.filter((x, i) => i > 0 && x !== 0 && dy[i - 1] !== 0 && x !== dy[i - 1]).length).toBeLessThanOrEqual(1);
+    // Dentro del dibujo y sin pisar ningún rótulo ni los alvéolos (con media vena de margen).
+    const vb = D.caja;
+    const media = 14;
+    for (const d of [normal, dibujo(3), dibujo(9)]) {
+      const cajas = rotulosVista(d, 'escritorio').map(cajaRotulo);
+      for (const p of pts) {
+        expect(p.x > vb.x && p.y + media < vb.y + vb.h).toBe(true);
+        for (const c of cajas) expect(p.x > c.x - media && p.x < c.x + c.w + media && p.y > c.y - media && p.y < c.y + c.h + media).toBe(false);
+        for (const [dx, dy2] of ALVEOLOS) expect(Math.hypot(p.x - D.pulmones[0].cx - dx, p.y - D.pulmones[0].cy - dy2)).toBeGreaterThan(R_ALVEOLO + media);
+      }
+    }
+  });
 
   it('el líquido se sigue leyendo: cada racimo tiene varios alvéolos de buen tamaño', () => {
     expect(ALVEOLOS.length).toBeGreaterThanOrEqual(7);
