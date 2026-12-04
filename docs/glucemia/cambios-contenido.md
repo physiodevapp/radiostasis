@@ -338,3 +338,22 @@ Edu aprueba con la recomendación de la coordinadora:
 ## G9a · Búsqueda de artículos para los supuestos (4 dic 2026)
 
 Solo búsqueda y propuesta, en `docs/glucemia/fuentes-supuestos.md`; no cambia el modelo, los textos ni las instantáneas. Con frase cotejada: el reto 9 (22699295, 23992543: la respuesta del glucagón se pierde **pronto**, y se propone cambiar «de años» por «pronto, a menudo en los primeros años»), S7 (16492211, 38907161), S-c como límite dicho (36537529, 1133176), de lado (37628318), que coma algo tras la hipoglucemia (42776707), los síntomas de W9 (38907161) y la forma del freno de S2 (27878313, 25598831). En parte: S-a (43081385; la guía de adultos, 28126459, no está en PMC). Sin frase: que no se quede solo, «que lo vea un médico hoy» y la intensidad de S2. Las anclas de la escala ya tenían frase.
+
+## G9b · Fuentes de los supuestos, aplicadas (4 dic 2026)
+
+Recomendaciones de `docs/glucemia/fuentes-supuestos.md`, aprobadas por Edu el 4 dic 2026 y aplicadas. **Ningún peso, ninguna relación, ninguna regla de aviso y ninguna instantánea cambian** (las siete pasan sin regenerar). Cotejo: 543 de 543 frases encontradas literalmente en PubMed.
+
+- **Bibliografía:** 10 artículos nuevos (22699295, 23992543, 16492211, 38907161, 41438310, 43081385, 37628318, 42776707, 43084303 y 25598831); 27878313 pasa a «texto completo» (su frase nueva está en PMC). No entran 22166985, 36482870, 41364197 ni 22923998: no hacían falta.
+- **Reto 9 (único texto que cambia):** «en la tipo 1 de años esa defensa se pierde» pasa a «en la tipo 1 esa defensa se pierde pronto, a menudo en los primeros años», con 22699295 y 23992543 (dos frases, una de adultos) en sus `fuentes`. Pendiente de revisión de Fable 5.2: `docs/glucemia/revision-g9b-pendiente.md`.
+- **S7 (caso 44c):** deja de ser supuesto: 16492211 («timely supplemental insulin»), 38907161 y 41438310 en `fuentes` del caso 44.
+- **S-a:** 43081385 (tipo 1, sin limitarse a niños) en la ficha de la sesión, el aviso de la sesión y el punto de 1,5 mmol/L de los valores.
+- **S-c:** pasa a «límite dicho con fuente»: 1133176 (el músculo que trabaja capta como el del sano) y 36537529 (con poca insulina el hígado suelta más glucosa) en las frases de la 471. El sitio del efecto en el modelo (el músculo) sigue siendo decisión de modelo.
+- **Consejos de «En la consulta»:** de lado (37628318, ficha del glucagón y avisos de hipoglucemia y de la sesión); que coma algo tras la hipoglucemia (42776707, ficha de la sulfonilurea y aviso de hipoglucemia); los síntomas de la cetoacidosis del párrafo W9 (38907161, y 43084303 para «hay que medir las cetonas»).
+- **S2:** dos frases más en la 464 (27878313 en PMC, 25598831): respaldan la forma del freno (lo que saca el iSGLT2 es proporcional a lo filtrado).
+
+### Supuestos aprobados por Edu que siguen sin frase
+
+- **«Que no se quede solo»** tras una hipoglucemia (ficha de la sulfonilurea y avisos): consejo propio; no hay artículo de adultos cotejable.
+- **«No hay sesión y que lo vea un médico hoy»** (párrafo W9 de la ficha de la sesión): consejo propio; los síntomas ya tienen fuente. Lo diría 43084303 en el cuerpo, que no está en PMC.
+- **La parte de adultos de S-a:** no hay una guía de adultos cotejable (28126459, Riddell 2017, sin PMC); 43081385 es una revisión narrativa.
+- **La intensidad de S2** (la 464 en 5, que apaga el iSGLT2 hacia −0,2 ≈ 65 mg/dL): de calibración. Con un filtrado normal, 80 g al día corresponden a ≈ 44 mg/dL: el simulador lo apaga antes que la fuente, del lado prudente.

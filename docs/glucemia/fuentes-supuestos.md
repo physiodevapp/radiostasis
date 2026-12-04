@@ -1,5 +1,7 @@
 # Fuentes para los supuestos de la glucemia (fase G9a)
 
+> **Aplicada en la G9b (4 dic 2026)** con las recomendaciones: ver el apartado «G9b» de `cambios-contenido.md`.
+>
 > **Fase G9a, 4 dic 2026. Solo búsqueda y propuesta:** no cambia el modelo, los textos ni las instantáneas. Edu aprobó como supuestos sin artículo los de «Validación de Edu» de `cambios-contenido.md`; aquí se buscan en PubMed artículos con una frase literal que los respalde. Lo que se aplique será otra fase, cuando Edu lo apruebe.
 
 **Cómo se cotejó.** Cada frase se buscó en el resumen de PubMed y, si el artículo está en PubMed Central y el editor deja descargar el XML, en el cuerpo del texto completo (E-utilities, `efetch`), con la normalización de `scripts/cotejo.ts` (`normalizarXml`, `normalizarFrase` y `esta`, las de `npm run cotejar`). «Cotejada: sí» quiere decir que `esta(frase, texto)` da verdadero; se dice si en el resumen o en PMC. Las frases van tal cual, en inglés; donde el texto completo trae el número de una cita en medio de la frase, se corta con «[…]», que `esta` admite.
