@@ -120,10 +120,11 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const contornoA = s('path', { fill: url('pared'), 'stroke-linejoin': 'round', 'vector-effect': 'non-scaling-stroke' });
   const interiorA = s('path', { 'stroke-linejoin': 'round' });
   const auricula = s('g', { class: 'cz-latido' }, contornoA, interiorA);
-  const auriculaDeshacer = s('g', {}, auricula);
+  // La punteada de lo normal va en el mismo grupo animado: una aurícula normal coincide con ella en todo el latido (A4 de la revisión de los textos).
+  const normalA = s('path', { fill: 'none', stroke: C.texto, 'stroke-width': 1.6, 'stroke-dasharray': '3 6', opacity: 0.55 });
+  const auriculaDeshacer = s('g', {}, auricula, normalA);
   const auriculaLatido = s('g', { class: 'cz-local' }, auriculaDeshacer);
   const auriculaO = s('g', {}, auriculaLatido);
-  const normalA = s('path', { fill: 'none', stroke: C.texto, 'stroke-width': 1.6, 'stroke-dasharray': '3 6', opacity: 0.55 });
 
   // --- Ventrículo izquierdo: crece hacia la punta desde la base (que no se mueve) ---
   const paredElipse = s('ellipse', { fill: url('pared'), stroke: '#D9A08F', 'stroke-width': 1.4 });
@@ -192,7 +193,6 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     orillas,
     ...alveolos.map((a) => a.g),
     auriculaO,
-    normalA,
     ventriculo,
     mitral,
     onda,

@@ -1,3 +1,5 @@
+> Resuelto: revisado en `revision-textos-camaras-fable.md` (C1–C14), aprobado y aplicado el 4 dic 2026.
+
 # Textos pendientes de la vista «corazón» (para Fable 5.2)
 
 4 dic 2026 · Rama `corazon-camaras`. El dibujo cambió en dos rondas (el latido nuevo y las cámaras, `docs/rediseno/vista-rediseno.md`) y algunos textos describen todavía el dibujo de antes. **No se ha tocado ningún texto**: esto es la lista para una pasada de Fable 5.2 en una sesión aparte, con preguntas y una propuesta de partida. El modelo no cambia.

@@ -425,8 +425,8 @@ describe('revisión del rediseño (R1–R22 y B1–B3 de docs/rediseno/revision-
     expect(texto(extremo).ventriculo2).toBe('se vacía ↑↑ · pared gruesa · fibrosis');
   });
 
-  it('R8: «el chorro» en el móvil; «lo que sale por la válvula» en el escritorio', () => {
-    expect(texto(dibujo(3)).gasto2).toBe('el chorro');
+  it('R8: «la oleada» en el móvil; «lo que sale por la válvula» en el escritorio', () => {
+    expect(texto(dibujo(3)).gasto2).toBe('la oleada');
     expect(texto(dibujo(3), 'escritorio').gasto2).toBe('lo que sale por la válvula');
   });
 

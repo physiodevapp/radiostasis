@@ -2,7 +2,7 @@
 
 Rama `corazon-camaras`. Qué se revisa: la lista de `docs/rediseno/textos-pendientes-fable.md` (el chorro que ya es una onda, la mitral con dos valvas, la aurícula como cámara y la «banda ámbar») y lo que el dibujo nuevo invita a leer mal.
 
-**Estado: pendiente de la aprobación de Edu.** Ninguna decisión toca el modelo, los casos ni las instantáneas: son textos de la vista, dos fichas y un rótulo. No se ha aplicado nada: este documento solo propone.
+**Estado: aprobada por Edu el 4 dic 2026 con la opción principal y aplicada ese día** (apartado «Cómo se aplicó», al final). Ninguna decisión toca el modelo, los casos ni las instantáneas: son textos de la vista, dos fichas y un rótulo.
 
 Cómo se comprobó: los textos, leídos en `src/temas/insuficiencia-cardiaca/vista.ts` y `fichas.ts` y en `rotulosVista` y `descripcion` de `src/app/corazon/calculo.ts`; el dibujo, en las capturas de `docs/rediseno/capturas-poc/` (móvil y escritorio, casos 3, 5 y lo normal) y en las tiras `latido-normal.png` y `latido-caso-9.png`. No se ha abierto la app ni se ha visto el latido en movimiento: las tiras son fotogramas sueltos.
 
@@ -186,3 +186,15 @@ Cómo se comprobó: los textos, leídos en `src/temas/insuficiencia-cardiaca/vis
 > Alrededor del corazón, cada pieza es una medida: el corte de una arteria (su luz es la resistencia; el halo, la presión), la columna de la yugular (la presión venosa), los tobillos (los edemas) y la tira de ritmo (la frecuencia). Las líneas punteadas marcan lo normal. El resto del corazón, los pulmones y los grandes vasos son el fondo: no cambian con el modelo. Tampoco es un dato la válvula mitral, entre la aurícula y el ventrículo: se abre cuando el ventrículo se llena y se cierra cuando se vacía, en todos los casos. Con fibrilación auricular la aurícula tiene el borde dentado, tiembla en vez de contraerse y el ritmo es irregular, sin onda P. Con la pausa, o si el dispositivo tiene las animaciones reducidas, el dibujo se queda al empezar a vaciarse (la mitral cerrada, la oleada junto a la válvula aórtica) y todo se lee igual.
 
 Ninguna frase nueva añade un dato fisiológico que no esté ya en las fichas: son descripciones del dibujo y límites del modelo, así que no hacen falta fuentes nuevas.
+
+
+## Cómo se aplicó (4 dic 2026, rama `corazon-camaras`)
+
+- **C1–C6:** «la oleada» en los 9 sitios con su inciso (rótulo del móvil, «Cómo leerla», fila «Largo de la oleada», casos 7 y 41, fichas de la estenosis aórtica y del gasto, lector de pantalla «Oleada aórtica fina»). Los campos internos (`chorro`, `anchoOnda`, `cz-onda`) no cambian.
+- **C7–C8:** la frase de la mitral, en «Cómo leerla»; sin rótulo ni fila.
+- **C9–C11:** los tres retoques de «Cómo leerla» (el ventrículo y la aurícula izquierdos; «crece y se tensa» con el aviso de que el tamaño y el borde son presión; «tiembla en vez de contraerse») y la ficha de la presión de llenado.
+- **C12:** «la banda entre las dos líneas» en la fila y en los casos 1, 16, 41, 42 y 52.
+- **C13:** la frase de la pausa con el instante.
+- **A1:** el test de R8 espera «la oleada».
+- **A2 y A3:** comprobados con las capturas (móvil 412 × 915, escritorio 1366 × 768 y con letra grande: sin scroll horizontal, rótulos dentro del viewBox y sin pisarse) y con «Cómo leerla» abierta: en el móvil sale entera en la hoja inferior y la fila «Cuánto se vacía (entre las dos líneas)» cabe en una línea.
+- **A4:** la punteada de la aurícula estaba fuera del grupo animado y se quedaba quieta mientras la aurícula se estiraba con el anillo; ahora va en el mismo grupo (`auriculaDeshacer`) y la sigue en todo el latido (no tiembla con la fibrilación). Fórmulas del modelo sin cambios. Las tiras `latido-*.png` están rehechas.

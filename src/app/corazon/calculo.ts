@@ -314,7 +314,7 @@ export function calcularDibujo(
     `Ventrículo izquierdo ${tamano} (precarga ${f.precarga}), se vacía ${fevi <= -0.15 ? 'poco' : 'bien'} (FEVI ${f.fevi})` +
     `${grosor >= 0.15 ? ', pared gruesa' : ''}${rem >= 0.15 ? ', con fibrosis' : ''}. ` +
     `Aurícula ${tensa ? 'tensa' : 'normal'}${conFA ? (causasOcultas ? ', no se contrae' : ' y fibrilando') : ''}; pulmón ${liquido > 0 ? 'con líquido' : 'seco'} (presión de llenado ${f.pll}). ` +
-    `${est >= RUEDA_ACTIVA ? (causasOcultas ? 'Chorro aórtico fino. ' : 'Válvula aórtica estrecha. ') : ''}` +
+    `${est >= RUEDA_ACTIVA ? (causasOcultas ? 'Oleada aórtica fina. ' : 'Válvula aórtica estrecha. ') : ''}` +
     `Gasto ${f.gc}, arterias ${rvp >= 0.15 ? 'estrechas' : rvp <= -0.15 ? 'anchas' : 'normales'}, presión arterial ${f.pam}. ` +
     `Presión venosa ${f.pv}${edema > EDEMA_VISIBLE ? ', edemas' : ''}. Ritmo ${conFA ? 'rápido e irregular' : fc >= 0.15 ? 'rápido y regular' : 'regular'}.`;
 
@@ -611,7 +611,7 @@ export function rotulosVista(d: DibujoCorazon, dis: Disposicion, ocultas = false
   const ga = D.gasto;
   poner('gasto', ga.x, ga.y, 30, 'start', `Gasto ${d.f.gc}`);
   // R8: en el escritorio cabe la segunda línea de la IC5; en el móvil choca con «Arterias» (B2).
-  poner('gasto2', ga.x, ga.y + 26, 22, 'start', dis === 'movil' ? 'el chorro' : 'lo que sale por la válvula', 'texto2');
+  poner('gasto2', ga.x, ga.y + 26, 22, 'start', dis === 'movil' ? 'la oleada' : 'lo que sale por la válvula', 'texto2');
   // R4: en el escritorio, la válvula siempre tiene nombre; en el móvil, solo cuando está estrecha. En un reto sin corregir, sin «estrecha».
   const estrecha = d.estenosis && !ocultas;
   if (dis === 'escritorio') poner('valvula', D.valvula.x, D.valvula.y, 22, 'end', estrecha ? 'válvula aórtica estrecha' : 'válvula aórtica', estrecha ? 'acento' : 'texto2');
