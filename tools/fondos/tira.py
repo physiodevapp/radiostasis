@@ -8,7 +8,7 @@ from collections import defaultdict
 from PIL import Image, ImageDraw
 
 ENTRADA, SALIDA = sys.argv[1], sys.argv[2]
-RECORTE = (110, 0, 380, 410)   # en píxeles del dibujo del móvil (412 px de ancho): corazón, aorta y aurícula
+RECORTE = (80, 0, 350, 410)    # en píxeles del dibujo del móvil (412 px de ancho): corazón, raíz aórtica, aorta y aurícula
 escenas = defaultdict(list)
 for f in sorted(os.listdir(ENTRADA)):
     m = re.match(r'(latido-.+?)-(\d-[a-z][\w-]*)\.png$', f)

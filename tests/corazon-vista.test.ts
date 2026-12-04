@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import {
   agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_VISIBLE, FASES, fasesLatido, FONDO,
-  giroCierre, LARGO_AORTA, leerPerfil, leyendaPerfil, PIERNA, rotulosVista, tiraRitmo, VI, type Caja, type Disposicion, type Fotograma,
+  aFondo, ALVEOLOS, AORTA, giroCierre, leerPerfil, leyendaPerfil, PIERNA, puntoEnLatido, R_ALVEOLO, rotulosVista, tiraRitmo, VALVULA, VI,
+  type Caja, type Disposicion, type DibujoCorazon, type Fotograma, type Punto,
 } from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
 import type { Escala } from '../src/motor/tipos';
@@ -287,6 +288,14 @@ describe('rediseño: el fondo anatómico y la disposición sin segunda franja', 
       ['arteria', { x: D.arterias.cx - r, y: D.arterias.cy - r, w: 2 * r, h: 2 * r }],
       ['tobillo', { x: D.tobillo.x - 14, y: D.tobillo.y, w: PIERNA.w + 28, h: PIERNA.h }],
       ['ritmo', D.ritmo],
+      // Los dos racimos de alvéolos (rama corazon-conexiones): ningún rótulo los pisa.
+      ...D.pulmones.map((p, i): [string, Caja] => {
+        const xs = ALVEOLOS.map(([dx]) => p.cx + dx);
+        const ys = ALVEOLOS.map(([, dy]) => p.cy + dy);
+        const x = Math.min(...xs) - R_ALVEOLO;
+        const y = Math.min(...ys) - R_ALVEOLO;
+        return [`alvéolos ${i}`, { x, y, w: Math.max(...xs) + R_ALVEOLO - x, h: Math.max(...ys) + R_ALVEOLO - y }];
+      }),
     ];
   };
   // Todos los casos y, además, lo que da los rótulos más largos (fibrilación, estenosis, todo al máximo y al mínimo).
@@ -318,11 +327,8 @@ describe('rediseño: el fondo anatómico y la disposición sin segunda franja', 
     dentro(DISPOSICION.movil.caja, { x: 0, y: 0, w: FONDO.w, h: FONDO.h }, 'móvil');
   });
 
-  it('la base del ventrículo y las válvulas no se mueven: el ventrículo crece hacia la punta', () => {
-    for (const d of dibujos) {
-      expect(d.valvula).toEqual(dibujos[0].valvula);
-      expect(d.mitral).toEqual(VI.base);
-    }
+  it('la base del ventrículo no se mueve: el ventrículo crece hacia la punta', () => {
+    for (const d of dibujos) expect(d.mitral).toEqual(VI.base);
     expect(dibujo(3).centro).toBeGreaterThan(normal.centro);
     expect(dibujo(5).centro).toBeGreaterThan(dibujo(1).centro - 100);
   });
@@ -495,8 +501,8 @@ describe('latido con fases (rediseño, 4 dic 2026)', () => {
   it('la onda recorre la aorta en cada sístole y su largo es el gasto', () => {
     const f = fasesLatido(dibujo(1));
     expect(f.onda.filter((x) => x.opacity === 1)).toHaveLength(6);
-    expect(f.onda.some((x) => x.strokeDashoffset === `${-LARGO_AORTA}px`)).toBe(true);
-    expect(LARGO_AORTA).toBeGreaterThan(200);
+    expect(f.onda.some((x) => x.strokeDashoffset === `${-dibujo(1).aorta.largo}px`)).toBe(true);
+    expect(dibujo(1).aorta.largo).toBeGreaterThan(200);
     expect(dibujo(1).chorro).toBeLessThan(normal.chorro);
     expect(dibujo(13).chorro).toBeGreaterThan(normal.chorro);
     expect(dibujo(7).anchoOnda).toBeLessThan(normal.anchoOnda);
@@ -550,6 +556,165 @@ describe('latido con fases (rediseño, 4 dic 2026)', () => {
     const sistoles = f.onda.filter((x) => x.opacity === 1).map((x) => x.offset);
     const intervalos = sistoles.slice(1).map((x, i) => x - sistoles[i]);
     expect(Math.max(...intervalos) - Math.min(...intervalos)).toBeGreaterThan(0.05);
+  });
+});
+
+describe('conexiones (rama corazon-conexiones, 4 dic 2026): la válvula aórtica en la base y los alvéolos en su pulmón', () => {
+  const extremos = [1, -1].map((x) => Object.fromEntries(m.nodos.map((n) => [n.id, x])));
+  const todos: [string, DibujoCorazon][] = [
+    ['normal', normal],
+    ...m.casos.map((c): [string, DibujoCorazon] => [`caso ${c.id}`, dibujo(c.id)]),
+    ...extremos.map((e, i): [string, DibujoCorazon] => [`extremo ${i}`, calcularDibujo(e, { estenosisAortica: 1, fibrilacionAuricular: 1 }, 'estable')]),
+  ];
+  const escalaGiro = (t: string) => ({
+    k: Number(/scale\(([\d.]+)\)/.exec(t)![1]),
+    giro: Number(/rotate\((-?[\d.]+)deg\)/.exec(t)?.[1] ?? 0),
+  });
+  /** Distancia (en el marco local, relativa) de un punto a la elipse de la mitad de la pared: |(x/a)² + (y/b)² − 1| · mín(a, b) / 2. */
+  const aLaPared = (d: DibujoCorazon, p: Punto) => {
+    const a = d.rx + d.g / 2;
+    const b = d.ry + d.g / 2;
+    return (Math.abs((p.x / a) ** 2 + (p.y / b) ** 2 - 1) * Math.min(a, b)) / 2;
+  };
+
+  it('la válvula aórtica está en la base, en la pared, al lado de la bisagra anterior de la mitral', () => {
+    for (const [que, d] of todos) {
+      const ao = d.camaras.aortica;
+      // Sus bisagras, en la mitad de la pared (a menos de 1 unidad), en el lado de la base (y local < 0: hacia la base).
+      for (const b of ao.bisagras) {
+        expect(aLaPared(d, b), `${que}: bisagra en la pared`).toBeLessThan(1);
+        expect(b.y, `${que}: en la base`).toBeLessThan(-0.5 * d.ry);
+      }
+      // Vecina de la mitral: su bisagra más cercana, a pocas unidades de la bisagra anterior (continuidad mitroaórtica).
+      const ant = d.camaras.anillo[0];
+      const cerca = Math.min(...ao.bisagras.map((b) => Math.hypot(b.x - ant.x, b.y - ant.y)));
+      expect(cerca, `${que}: junto a la mitral`).toBeLessThan(VALVULA.hueco + 2);
+      // Del lado de la aorta (x local menor que la mitral) y con la cuerda de la válvula.
+      expect(ao.centro.x, que).toBeLessThan(ant.x);
+      expect(Math.hypot(ao.bisagras[0].x - ao.bisagras[1].x, ao.bisagras[0].y - ao.bisagras[1].y)).toBeCloseTo(2 * VALVULA.semi, 0);
+      // El centro en el fondo es el del marco local (y lo que da `valvula`).
+      const A = aFondo(ao.centro, d.centro);
+      expect(Math.hypot(A.x - d.valvula.x, A.y - d.valvula.y), que).toBeLessThan(0.5);
+      // La salida apunta hacia la aorta (arriba).
+      expect(ao.n.y, que).toBeLessThan(-0.5);
+    }
+  });
+
+  it('en todas las fases, la válvula se mueve con la pared y la raíz la sigue sin despegarse de ella ni de la aorta', () => {
+    for (const [que, d] of todos) {
+      const f = fasesLatido(d);
+      const { A } = d.camaras.aortica;
+      const T = d.aorta.T;
+      expect(f.raiz.length, que).toBe(f.pared.length);
+      for (const [i, x] of f.pared.entries()) {
+        const { k, giro } = escalaGiro(x.transform!);
+        // La válvula va en el mismo marco que la pared: donde la pared lleva el centro de la válvula.
+        const P = puntoEnLatido(A, d.camaras.O, k, giro);
+        // La raíz: giro y estiramiento sobre T; su punta (la de la válvula en diástole) va a P.
+        const r = f.raiz[i].transform!;
+        const [th, l, th0] = [...r.matchAll(/rotate\((-?[\d.]+)deg\)|scale\(([\d.]+), 1\)/g)].map((mm) => Number(mm[1] ?? mm[2]));
+        const v = { x: A.x - T.x, y: A.y - T.y };
+        const a0 = (th0 * Math.PI) / 180;
+        const a1 = (th * Math.PI) / 180;
+        // translate(T) rotate(th) scale(l, 1) rotate(th0) translate(−T), aplicado a A.
+        const u = { x: v.x * Math.cos(a0) - v.y * Math.sin(a0), y: v.x * Math.sin(a0) + v.y * Math.cos(a0) };
+        const w = { x: u.x * l, y: u.y };
+        const Q = { x: T.x + w.x * Math.cos(a1) - w.y * Math.sin(a1), y: T.y + w.x * Math.sin(a1) + w.y * Math.cos(a1) };
+        expect(Math.hypot(Q.x - P.x, Q.y - P.y), `${que}, fotograma ${i}: la raíz en la válvula`).toBeLessThan(1.5);
+        // Y la válvula sigue en la base: a pocas unidades del anillo mitral, que va con la misma pared.
+        const M = puntoEnLatido(aFondo(d.camaras.anillo[0], d.centro), d.camaras.O, k, giro);
+        expect(Math.hypot(P.x - M.x, P.y - M.y), `${que}, fotograma ${i}`).toBeLessThan(VALVULA.semi + VALVULA.hueco + 3);
+        expect(f.raiz[i].offset).toBe(x.offset);
+      }
+      // La raíz entra en la aorta del fondo, donde empieza el trayecto de la oleada.
+      expect(T).toEqual({ x: AORTA[0][0], y: AORTA[0][1] });
+    }
+  });
+
+  it('la oleada sale de la válvula: su trayecto empieza en la válvula y, en pausa, su cola está junto a ella', () => {
+    for (const [que, d] of todos) {
+      const ini = /^M(-?[\d.]+) (-?[\d.]+)L(-?[\d.]+) (-?[\d.]+)/.exec(d.aorta.camino)!.slice(1).map(Number);
+      // Primero el tramo que baja la válvula en la sístole y luego la válvula en diástole.
+      expect(Math.hypot(ini[2] - d.valvula.x, ini[3] - d.valvula.y), que).toBeLessThan(0.5);
+      expect(Math.hypot(ini[0] - ini[2], ini[1] - ini[3])).toBeCloseTo(d.aorta.previo, 0);
+      // Lo que baja la base en la sístole (con todo al máximo, unas 56 unidades).
+      expect(d.aorta.previo, que).toBeLessThan(60);
+    }
+  });
+
+  it('la estenosis se sigue viendo en la válvula de la base: menos apertura y velos más gruesos, también en el reto sin corregir', () => {
+    const est = dibujo(7);
+    expect(est.apertura).toBeLessThan(normal.apertura);
+    expect(est.grosorVelos).toBeGreaterThan(normal.grosorVelos);
+    const oculto = calcularDibujo(valores(7), casoDe(7).causas, escalaDe(7), true);
+    expect(oculto.apertura).toBe(est.apertura);
+    expect(oculto.grosorVelos).toBe(est.grosorVelos);
+    expect(oculto.camaras.aortica).toEqual(est.camaras.aortica);
+    // Las puntas abiertas caben entre las bisagras.
+    for (const d of [normal, est]) expect(d.apertura / 2 + d.grosorVelos / 2).toBeLessThan(VALVULA.semi);
+  });
+
+  // Siluetas de los pulmones en el fondo (tools/fondos/exportar.py, proyección de sus piezas).
+  const lugares = JSON.parse(readFileSync('public/fondos/corazon.json', 'utf8')).lugares;
+  const dentroDe = (pol: number[][], x: number, y: number) => {
+    let si = false;
+    for (let i = 0, j = pol.length - 1; i < pol.length; j = i++) {
+      const [xi, yi] = pol[i];
+      const [xj, yj] = pol[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) si = !si;
+    }
+    return si;
+  };
+  // Pulmón derecho a la izquierda de la imagen (vista anterior) y pulmón izquierdo a la derecha.
+  const siluetas = [lugares.siluetas.pulmon_derecho, lugares.siluetas.pulmon_izquierdo] as number[][][];
+
+  it('las siluetas de los pulmones están en corazon.json y caen dentro de su caja', () => {
+    for (const [i, k] of ['pulmon_derecho', 'pulmon_izquierdo'].entries()) {
+      const c = lugares[k];
+      expect(siluetas[i].length, k).toBeGreaterThan(50);
+      for (const [x, y] of siluetas[i]) {
+        expect(x).toBeGreaterThanOrEqual(Math.max(0, c.x) - 1);
+        expect(x).toBeLessThanOrEqual(c.x + c.ancho + 1);
+        expect(y).toBeGreaterThanOrEqual(c.y - 1);
+        expect(y).toBeLessThanOrEqual(c.y + c.alto + 1);
+      }
+    }
+  });
+
+  for (const dis of ['movil', 'escritorio'] as const) {
+    it(`${dis}: los alvéolos, enteros dentro de la silueta de su pulmón y del dibujo, sin tocar el ventrículo`, () => {
+      const D = DISPOSICION[dis];
+      const vb = D.caja;
+      D.pulmones.forEach((p, ip) => {
+        for (const [dx, dy] of ALVEOLOS) {
+          const x = p.cx + dx;
+          const y = p.cy + dy;
+          expect(dentroDe(siluetas[ip], x, y), `${dis}: centro del alvéolo ${ip} (${x}, ${y})`).toBe(true);
+          // El círculo entero (con 4 unidades de margen), dentro de la silueta y del viewBox.
+          for (let a = 0; a < 16; a++) {
+            const qx = x + (R_ALVEOLO + 4) * Math.cos((a * Math.PI) / 8);
+            const qy = y + (R_ALVEOLO + 4) * Math.sin((a * Math.PI) / 8);
+            expect(dentroDe(siluetas[ip], qx, qy), `${dis}: borde del alvéolo ${ip} (${x}, ${y})`).toBe(true);
+            expect(qx > vb.x && qx < vb.x + vb.w && qy > vb.y && qy < vb.y + vb.h, `${dis}: en el viewBox`).toBe(true);
+          }
+          // Lejos de la pared del ventrículo en todos los casos y en los extremos.
+          for (const [que, d] of todos) {
+            const c = { x: x - VI.base.x, y: y - VI.base.y };
+            const C = Math.cos((VI.giro * Math.PI) / 180);
+            const S = Math.sin((VI.giro * Math.PI) / 180);
+            const l = { x: c.x * C - c.y * S, y: c.x * S + c.y * C - d.centro };
+            const a = d.rx + d.g + R_ALVEOLO + 4;
+            const b = d.ry + d.g + R_ALVEOLO + 4;
+            expect((l.x / a) ** 2 + (l.y / b) ** 2, `${dis}, ${que}: alvéolo ${ip} (${x}, ${y})`).toBeGreaterThan(1);
+          }
+        }
+      });
+    });
+  }
+
+  it('el líquido se sigue leyendo: cada racimo tiene varios alvéolos de buen tamaño', () => {
+    expect(ALVEOLOS.length).toBeGreaterThanOrEqual(7);
+    expect(R_ALVEOLO).toBeGreaterThanOrEqual(14);
   });
 });
 

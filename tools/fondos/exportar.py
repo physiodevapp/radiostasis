@@ -39,6 +39,8 @@ args = [a for a in args if not a.endswith('.py')]
 BLEND, SALIDA = args[0], args[1]
 SOLO = set(args[2:])
 BORRADOR = os.environ.get('BORRADOR') == '1'     # render rápido para encuadrar
+# Solo los lugares: no renderiza ni toca el WebP; reescribe el JSON (cajas y siluetas).
+SOLO_LUGARES = os.environ.get('SOLO_LUGARES') == '1'
 
 FONDO_RETRO = (0x1C, 0x19, 0x16)
 RESERVADOS = {'ámbar': (0xF2, 0xB5, 0x44), 'azul': (0x6F, 0xA8, 0xDC)}
@@ -381,7 +383,35 @@ def lugar_corazon(p, mallas):
                            ('pulmon_izquierdo', PULMONES_IZQ), ('pulmon_derecho', PULMONES_DER)):
         vs = vertices([n for n in nombres if n in mallas], mallas)
         if vs: out[clave] = p.caja(vs)
+    # Siluetas de los pulmones (rama corazon-conexiones): la proyección de frente de sus
+    # triángulos, como polígono. Solo para comprobar en los tests que los alvéolos de la
+    # capa SVG caen dentro de su pulmón; no se dibujan.
+    out['siluetas'] = {k: silueta(p, [mallas[n] for n in nombres if n in mallas])
+                       for k, nombres in (('pulmon_izquierdo', PULMONES_IZQ), ('pulmon_derecho', PULMONES_DER))}
     return out
+
+def silueta(p, ms, paso=8):
+    # Pinta cada triángulo proyectado en una máscara del tamaño de la imagen y recorre su
+    # borde fila a fila (cada `paso` px): baja por la izquierda y sube por la derecha. En las
+    # filas donde la máscara tiene dos tramos se queda con el más ancho (la silueta es una
+    # sola pieza). Polígono en píxeles de la imagen, con un decimal.
+    from PIL import Image, ImageDraw
+    import numpy as np
+    im = Image.new('L', (p.w, p.h), 0); dib = ImageDraw.Draw(im)
+    for m in ms:
+        for pol in m.polygons:
+            pts = [p.px(m.vertices[i].co.x, m.vertices[i].co.z) for i in pol.vertices]
+            dib.polygon(pts, fill=255)
+    a = np.asarray(im) > 0
+    izq, der = [], []
+    for y in range(0, p.h, paso):
+        fila = np.flatnonzero(a[y])
+        if not len(fila): continue
+        cortes = np.flatnonzero(np.diff(fila) > 1)
+        tramos = np.split(fila, cortes + 1)
+        t = max(tramos, key=len)
+        izq.append([r1(float(t[0])), y]); der.append([r1(float(t[-1]) + 1), y])
+    return izq + der[::-1]
 
 def componer(png, webp, ancho, alto, difuminar=None, calidad=90):
     # Sobre #1C1916. Con «difuminar» = (fila entera, fila vacía) en píxeles, el render se
@@ -469,14 +499,15 @@ def fondo(nombre, cfg):
         camara(esc, c, escala, ancho, alto)
         pr = Proyeccion(c, escala, ancho, alto)
         png = os.path.join(SALIDA, f'_{nombre}-{formato}.png')
-        esc.render.filepath = png
-        bpy.ops.render.render(write_still=True, scene=esc.name)
         dif = None
         if cfg.get('difuminar'):
             dif = tuple(pr.px(0, z)[1] for z in cfg['difuminar'])
         webp = os.path.join(SALIDA, (cfg['archivo'] if 'archivo' in cfg else f'{nombre}-{formato}') + '.webp')
-        peso, q = componer(png, webp, ancho, alto, dif)
-        os.remove(png)
+        if not SOLO_LUGARES:
+            esc.render.filepath = png
+            bpy.ops.render.render(write_still=True, scene=esc.name)
+            peso, q = componer(png, webp, ancho, alto, dif)
+            os.remove(png)
         lugares = {}
         for l in cfg.get('lugares', ()):
             lugares.update({'rinon': lambda: lugar_rinones(pr), 'cerebro': lambda: lugar_cerebro(pr),
@@ -487,7 +518,7 @@ def fondo(nombre, cfg):
                  'metros_a_px': pr.json(), 'lugares': lugares}
         if dif: datos['difuminado_px'] = {'desde': r1(dif[0]), 'hasta': r1(dif[1])}
         with open(webp[:-5] + '.json', 'w') as f: json.dump(datos, f, ensure_ascii=False, indent=2)
-        salida.append((webp, peso, q, reservados(webp)))
+        if not SOLO_LUGARES: salida.append((webp, peso, q, reservados(webp)))
     print(f'{nombre}: {len(usados)} piezas · colecciones', colecciones(usados))
     for s in salida: print('  ', os.path.basename(s[0]), f'{s[1] / 1000:.0f} kB', 'calidad', s[2], 'reservados', s[3])
     return usados

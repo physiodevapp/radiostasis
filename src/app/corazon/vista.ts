@@ -2,8 +2,8 @@ import { h, idUnico, s } from '../dom';
 import { MOVIL } from '../hoja';
 import type { VistaCentral } from '../vista-central';
 import {
-  ALVEOLOS, ARTERIA, cajaRotulo, calcularDibujo, caminoAorta, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_FOVEA, EDEMA_VISIBLE, f1,
-  fasesLatido, FONDO, LARGO_AORTA, LEYENDA_MOVIL, ORIGEN_CONTRACCION, R_ALVEOLO, rotulosVista, tiraRitmo, transformVentriculo, VALVULA, VI,
+  ALVEOLOS, ARTERIA, cajaRotulo, calcularDibujo, caminoVelo, centroSistole, CREDITO, CREDITO_MOVIL, DISPOSICION, EDEMA_FOVEA, EDEMA_VISIBLE, f1,
+  fasesLatido, FONDO, LEYENDA_MOVIL, ORIGEN_CONTRACCION, R_ALVEOLO, rotulosVista, tiraRitmo, transformVentriculo, VI,
   type DibujoCorazon, type Disposicion, type Fotograma,
 } from './calculo';
 
@@ -50,7 +50,13 @@ export interface OpcionesVistaCorazon {
 export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const id = idUnico('cz');
   const url = (n: string) => `url(#${id}-${n})`;
+  // La raíz aórtica se funde con la aorta del fondo: sus rellenos llevan un degradado por su eje, de opaco a
+  // transparente en la entrada de la aorta (sin máscara: con el latido animado, Chrome la descoloca).
+  const fundido = (nombre: string, color: string) => s('linearGradient', { id: `${id}-${nombre}`, gradientUnits: 'userSpaceOnUse' },
+    s('stop', { offset: 0, 'stop-color': color }), s('stop', { offset: 1, 'stop-color': color, 'stop-opacity': 0 }));
+  const raizFin = [fundido('raizBorde', C.borde), fundido('raizPared', '#A85C46'), fundido('raizLuz', C.cavidad)];
   const defs = s('defs', {},
+    ...raizFin,
     // Volumen sin filtros: la luz llega de arriba a la izquierda (en el eje del ventrículo, hacia la base) y el borde se oscurece.
     s('radialGradient', { id: `${id}-pared`, cx: 0.44, cy: 0.3, r: 0.8, fx: 0.4, fy: 0.16 },
       s('stop', { offset: 0, 'stop-color': '#E3A089' }), s('stop', { offset: 0.45, 'stop-color': '#B86A52' }),
@@ -108,7 +114,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
         superficie,
         s('circle', { cx: x, cy: y, r: R_ALVEOLO, fill: 'none', stroke: C.borde, 'stroke-width': 1.6, opacity: 0.9 }),
         // Brillo de arriba a la izquierda, como la pared del ventrículo.
-        s('path', { d: `M${x - 11} ${y - 4}A12 12 0 0 1 ${x - 3} ${y - 12}`, fill: 'none', stroke: '#F0C2B2', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.35 }),
+        s('path', { d: `M${f1(x - 0.65 * R_ALVEOLO)} ${f1(y - 0.24 * R_ALVEOLO)}A${f1(0.7 * R_ALVEOLO)} ${f1(0.7 * R_ALVEOLO)} 0 0 1 ${f1(x - 0.18 * R_ALVEOLO)} ${f1(y - 0.7 * R_ALVEOLO)}`, fill: 'none', stroke: '#F0C2B2', 'stroke-width': 1.4, 'stroke-linecap': 'round', opacity: 0.35 }),
       );
       return { g, nivel, superficie, y };
     }),
@@ -131,7 +137,8 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const fibrosis = s('path', { fill: 'none', stroke: C.valva, 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
   // La boca de la mitral abre la pared (del color de la cavidad), entre la aurícula y el ventrículo.
   const boca = s('path', { fill: url('cavidad') });
-  const pared = s('g', { class: 'cz-latido' }, paredElipse, fibrosis, boca);
+  const bocaAortica = s('path', { fill: url('cavidad') });
+  const pared = s('g', { class: 'cz-latido' }, paredElipse, fibrosis, boca, bocaAortica);
   const cavidadRelleno = s('ellipse', { fill: url('cavidad') });
   const cavidad = s('g', { class: 'cz-latido' }, cavidadRelleno);
   const vaciado = s('ellipse', { fill: 'none', stroke: C.acento, 'stroke-width': 3, 'stroke-dasharray': '8 6' });
@@ -152,17 +159,27 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const mitralLatido = s('g', { class: 'cz-local' }, mitralDeshacer);
   const mitralOrigen = s('g', {}, mitralLatido);
   const mitral = s('g', {}, mitralOrigen);
+  // Válvula aórtica (rama corazon-conexiones): en la base, vecina de la mitral, en el mismo marco que se mueve como la pared.
   // Cada velo gira sobre su bisagra (la esquina de abajo de su caja): abierto en reposo, cerrado en diástole al latir.
   const veloI = s('path', { fill: 'none', stroke: C.valva, 'stroke-linecap': 'round', class: 'cz-velo', style: 'transform-origin: 0% 100%' });
   const veloD = s('path', { fill: 'none', stroke: C.valva, 'stroke-linecap': 'round', class: 'cz-velo', style: 'transform-origin: 100% 100%' });
-  const grupoVelos = s('g', { transform: `rotate(${VALVULA.giro} ${VALVULA.cx} ${VALVULA.cy})` }, veloI, veloD);
-  // La onda: un trazo de largo = gasto que recorre la aorta ascendente y el cayado en cada sístole.
+  const grupoVelos = s('g', {}, veloI, veloD);
+  const aorticaDeshacer = s('g', {}, grupoVelos);
+  const aorticaLatido = s('g', { class: 'cz-local' }, aorticaDeshacer);
+  const aorticaOrigen = s('g', {}, aorticaLatido);
+  const aortica = s('g', {}, aorticaOrigen);
+  // Raíz aórtica: un tramo corto de vaso de la válvula a la aorta ascendente del fondo; sigue a la válvula en el latido.
+  // Va detrás del ventrículo: sale de la boca de la válvula en la pared.
+  const raizBorde = s('path', { fill: url('raizBorde'), opacity: 0.9 });
+  const raizPared = s('path', { fill: url('raizPared') });
+  const raizLuz = s('path', { fill: url('raizLuz') });
+  const raizAorta = s('g', { class: 'cz-local' }, raizBorde, raizPared, raizLuz);
+  // La onda: un trazo de largo = gasto que sale de la válvula y recorre la raíz, la aorta ascendente y el cayado en cada sístole.
   // En pausa (o sin animaciones) se queda junto a la válvula y se lee igual: su largo es el gasto.
-  const camino = caminoAorta();
   // Tres trazos con el mismo desplazamiento (lo hereda del grupo): cola tenue, cuerpo y cabeza brillante.
-  const ondaHalo = s('path', { d: camino, fill: 'none', stroke: C.acento, 'stroke-linecap': 'round', opacity: 0.28 });
-  const ondaCuerpo = s('path', { d: camino, fill: 'none', stroke: C.acento, 'stroke-linecap': 'round', opacity: 0.7 });
-  const ondaCabeza = s('path', { d: camino, fill: 'none', stroke: '#FFE2A6', 'stroke-linecap': 'round' });
+  const ondaHalo = s('path', { fill: 'none', stroke: C.acento, 'stroke-linecap': 'round', opacity: 0.28 });
+  const ondaCuerpo = s('path', { fill: 'none', stroke: C.acento, 'stroke-linecap': 'round', opacity: 0.7 });
+  const ondaCabeza = s('path', { fill: 'none', stroke: '#FFE2A6', 'stroke-linecap': 'round' });
   const ondaIntensidad = s('g', {}, ondaHalo, ondaCuerpo, ondaCabeza);
   const onda = s('g', { class: 'cz-onda' }, ondaIntensidad);
 
@@ -193,10 +210,11 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     orillas,
     ...alveolos.map((a) => a.g),
     auriculaO,
+    raizAorta,
     ventriculo,
     mitral,
     onda,
-    grupoVelos,
+    aortica,
     yugularTubo,
     yugularColumna,
     yugularNormal,
@@ -274,12 +292,14 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   function arrancar() {
     parar();
     if (pausado || !ultimo) return;
-    const f = fasesLatido(ultimo, LARGO_AORTA);
+    const f = fasesLatido(ultimo);
     animar(cavidad, f.cavidad, f.duracion);
     animar(pared, f.pared, f.duracion);
     animar(mitralLatido, f.pared, f.duracion);
     animar(auriculaLatido, f.auricula, f.duracion);
     valvas.forEach((v, i) => animar(v.giro, f.valvas[i], f.duracion));
+    animar(aorticaLatido, f.pared, f.duracion);
+    animar(raizAorta, f.raiz, f.duracion);
     animar(veloI, f.velo, f.duracion);
     animar(veloD, espejo(f.velo), f.duracion);
     animar(onda, f.onda, f.duracion, 'cubic-bezier(0.3, 0.5, 0.5, 1)');
@@ -426,16 +446,26 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
         poner(valvas[i].hoja, { d: vv.d, transform: `rotate(${vv.angulo})` });
         poner(valvas[i].nudo, { cx: vv.bisagra.x, cy: vv.bisagra.y });
       });
-      // Válvula aórtica (rueda de estenosis): las puntas de los velos abiertos dejan entre sí la apertura.
-      const { cx: vx, cy: vy } = VALVULA;
-      const ab = f1(d.apertura / 2 + d.grosorVelos / 2);
+      // Válvula aórtica (rueda de estenosis), en la base: las puntas de los velos abiertos dejan entre sí la apertura.
+      const ao = cam.aortica;
+      aortica.setAttribute('transform', transformVentriculo(d.centro));
+      aorticaOrigen.setAttribute('transform', `translate(0 ${cam.origenLocal})`);
+      aorticaDeshacer.setAttribute('transform', `translate(0 ${-cam.origenLocal})`);
+      grupoVelos.setAttribute('transform', `translate(${ao.centro.x} ${ao.centro.y}) rotate(${ao.giro})`);
       for (const v of [veloI, veloD]) v.setAttribute('stroke-width', String(d.grosorVelos));
-      veloI.setAttribute('d', `M${vx - 50} ${vy + 12}Q${f1(vx - ab - 8)} ${vy + 6} ${f1(vx - ab)} ${vy - 26}`);
-      veloD.setAttribute('d', `M${vx + 50} ${vy + 12}Q${f1(vx + ab + 8)} ${vy + 6} ${f1(vx + ab)} ${vy - 26}`);
-      // Onda del gasto: largo = gasto; ancho = lo que abre la válvula; quieta, junto a la válvula.
+      veloI.setAttribute('d', caminoVelo(d.apertura, d.grosorVelos, -1));
+      veloD.setAttribute('d', caminoVelo(d.apertura, d.grosorVelos, 1));
+      raizBorde.setAttribute('d', d.aorta.raiz.borde);
+      raizPared.setAttribute('d', d.aorta.raiz.pared);
+      raizLuz.setAttribute('d', d.aorta.raiz.luz);
+      bocaAortica.setAttribute('d', ao.boca);
+      const [f0, f9] = d.aorta.fundido;
+      for (const gr of raizFin) poner(gr, { x1: f0.x, y1: f0.y, x2: f9.x, y2: f9.y });
+      // Onda del gasto: largo = gasto; ancho = lo que abre la válvula; quieta, con la cola en la válvula.
       const L = d.chorro;
-      const hueco = LARGO_AORTA + L + 40;
-      onda.setAttribute('stroke-dashoffset', '0');
+      const hueco = d.aorta.largo + L + 40;
+      for (const el of [ondaHalo, ondaCuerpo, ondaCabeza]) el.setAttribute('d', d.aorta.camino);
+      onda.setAttribute('stroke-dashoffset', String(f1(-d.aorta.previo - d.anchoOnda / 2)));
       poner(ondaHalo, { 'stroke-dasharray': `${L} ${hueco}`, 'stroke-width': f1(d.anchoOnda + 12) });
       poner(ondaCuerpo, { 'stroke-dasharray': `0 ${f1(0.3 * L)} ${f1(0.7 * L)} ${hueco}`, 'stroke-width': d.anchoOnda });
       poner(ondaCabeza, { 'stroke-dasharray': `0 ${f1(0.72 * L)} ${f1(0.28 * L)} ${hueco}`, 'stroke-width': f1(Math.max(3, 0.55 * d.anchoOnda)) });
@@ -444,7 +474,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
       svg.setAttribute('aria-label', d.descripcion);
       vista.resumen = `ventrículo ${d.f.precarga} · llenado ${d.f.pll} · gasto ${d.f.gc}`;
       // El latido solo se rehace si cambia su forma (nunca espera al motor).
-      const clave = `${d.T}|${d.sSist}|${d.sPared}|${d.conFA}|${d.chorro}|${d.cierreVelos}|${d.ry}|${d.g}|${d.rA}`;
+      const clave = `${d.T}|${d.sSist}|${d.sPared}|${d.conFA}|${d.chorro}|${d.cierreVelos}|${d.ry}|${d.rx}|${d.g}|${d.rA}|${d.aorta.largo}`;
       if (clave !== claveLatido) {
         claveLatido = clave;
         arrancar();
