@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Combustible en Clásico</title>
+<script src="./support.js"></script>
+<script src="./combustible-rediseno.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}a{color:#CFC6B6}a:hover{color:#EDE6D6}</style>
+</helmet>
+<div style="width: 1004px; height: 940px; box-sizing: border-box; padding: 20px 60px; background: #14120F; display: flex; gap: 60px; align-items: flex-start; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif">
+<sc-for list="{{casos}}" as="c" hint-placeholder-count="2">
+<div style="width: 412px; height: 900px; box-sizing: border-box; background: #1C1916; color: #EDE6D6; display: flex; flex-direction: column; font-size: 15px; line-height: 1.35">
+<div style="height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #3A342E">
+<span style="font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Radiostasis</span>
+<span style="color: #A89F91; font-size: 13px">Clásico</span>
+<span style="flex-grow: 1"></span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F2B544">{{c.escala}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px">
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #CFC6B6">El combustible</span>
+<span style="font-size: 17px; color: #F2B544">{{c.zona}}</span>
+</div>
+<button style="min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #3A342E; background: #1C1916; color: #EDE6D6; font: inherit">Pausa</button>
+</div>
+<dc-import name="CombustibleVista" caso="{{c.id}}" disposicion="movil" pausa="{{c.pausa}}" hint-size="412px,532px"></dc-import>
+<div style="display: flex; justify-content: flex-end; padding: 4px 16px 0; font-size: 12px; color: #A89F91">
+<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Anatomía: Z-Anatomy · CC BY-SA</a>
+</div>
+<div style="margin: 12px 16px 0; display: flex; gap: 12px; align-items: center">
+<div style="width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4A423A, #1E1A16); box-shadow: 0 2px 6px rgba(0,0,0,0.6)"></div>
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 14px; color: #EDE6D6">{{c.mando}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F2B544">100 %</span>
+</div>
+</div>
+<div style="margin: 12px 16px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid #3A342E; background: #1C1916; font-size: 14px; color: #CFC6B6">{{c.nota}}</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1004,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+const casos = [
+{ id: 'c4', escala: 'Días', mando: 'Déficit de insulina', nota: 'El mismo dibujo que en Retro: el fondo es oscuro en los dos temas. Solo cambian los mandos (baquelita) y las ventanas.' },
+{ id: 'c13', escala: 'Estable', mando: 'Corticoides + resistencia', nota: 'La resistencia se lee en el rayado sobre los receptores, no en el color: vale igual en Clásico.' },
+];
+return { casos: casos.map((c) => ({ ...c, pausa: true, zona: window.RSG && window.RSG.CASOS[c.id] ? window.RSG.CASOS[c.id].mapa.nombre : '' })) };
+}
+}
+</script>
+</body>
+</html>

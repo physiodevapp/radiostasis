@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Combustible en el móvil</title>
+<script src="./support.js"></script>
+<script src="./combustible-rediseno.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}a{color:#CFC6B6}a:hover{color:#EDE6D6}</style>
+</helmet>
+<div style="width: 2808px; height: 940px; box-sizing: border-box; padding: 20px 48px; background: #14120F; display: flex; gap: 48px; align-items: flex-start; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif">
+<sc-for list="{{casos}}" as="c" hint-placeholder-count="6">
+<div style="width: 412px; height: 900px; box-sizing: border-box; background: #1C1916; color: #EDE6D6; display: flex; flex-direction: column; font-size: 15px; line-height: 1.35">
+<div style="height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #3A342E">
+<span style="font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Radiostasis</span>
+<span style="flex-grow: 1"></span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F2B544">{{c.escala}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px">
+<div style="display: flex; flex-direction: column; flex-grow: 1; min-width: 0">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #CFC6B6">El combustible</span>
+<span style="font-size: 17px; color: #F2B544">{{c.zona}}</span>
+</div>
+<button style="min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #5A5148; background: #26221E; color: #EDE6D6; font: inherit">Pausa</button>
+</div>
+<dc-import name="CombustibleVista" caso="{{c.id}}" disposicion="movil" pausa="{{c.pausa}}" hint-size="412px,532px"></dc-import>
+<div style="display: flex; justify-content: flex-end; padding: 4px 16px 0; font-size: 12px; color: #A89F91">
+<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Anatomía: Z-Anatomy · CC BY-SA</a>
+</div>
+<div style="margin: 12px 16px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid #3A342E; background: #26221E; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #CFC6B6">{{c.titulo}}</span>
+<span style="font-size: 14px; color: #CFC6B6">{{c.nota}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2808,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+const casos = [
+{ id: 'c1', escala: 'Estable', titulo: 'Caso 1 · Control: sano', nota: 'Todo en su sitio: once gránulos en el depósito, dos llaves y dos triángulos en cada receptor, la glucosa por debajo de la raya ámbar del riñón.' },
+{ id: 'c3', escala: 'Días', titulo: 'Caso 3 · Ayuno', nota: 'El depósito del hígado casi vacío y el engranaje gira: la glucosa sale de la gluconeogénesis. El intestino, en ayuno; rombos de cetonas en la sangre sin acidez.' },
+{ id: 'c4', escala: 'Días', titulo: 'Caso 4 · Tipo 1 sin insulina', nota: 'Sin células β en la lupa. La sangre ácida (violeta) con rombos; los dos grifos y las cetonas abiertos; la glucosa pasa la raya del riñón y rebosa a la orina.' },
+{ id: 'c9', escala: 'Minutos', titulo: 'Caso 9 · Estrés agudo', nota: 'Rayos de adrenalina en la suprarrenal y el reloj del cortisol: en Minutos aún no se mueve. El glucógeno tampoco (reloj); el músculo hace lactato.' },
+{ id: 'c13', escala: 'Estable', titulo: 'Caso 13 · Diabetes esteroidea', nota: 'Cortisol en la suprarrenal, rayado de resistencia en el músculo, la grasa y el hígado; la glucosa pasa la raya del riñón. Gránulos de HbA1c en los hematíes.' },
+{ id: 'c11', escala: 'Días', titulo: 'Tipo 1 con cetoacidosis (caso 11)', nota: 'La infección suma adrenalina y cortisol a la falta de insulina: quedan dos células β, la sangre ácida y llena de rombos, muchas gotas de orina con glucosa.' },
+];
+return { casos: casos.map((c) => ({ ...c, pausa: true, zona: window.RSG && window.RSG.CASOS[c.id] ? window.RSG.CASOS[c.id].mapa.nombre : '' })) };
+}
+}
+</script>
+</body>
+</html>

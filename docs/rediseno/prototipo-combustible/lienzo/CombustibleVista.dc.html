@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vista del combustible</title>
+<script src="./support.js"></script>
+<script src="./combustible-rediseno.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0;background:#1C1916}
+.rsg-flujo{animation:rsg-flujo linear infinite}.rsg-giro{animation:rsg-giro linear infinite;transform-box:view-box}
+@keyframes rsg-flujo{to{stroke-dashoffset:-22}}@keyframes rsg-giro{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.rsg-flujo,.rsg-giro{animation:none}}</style>
+</helmet>
+<div style="width: 100%; background: #1C1916; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; color: #EDE6D6">
+<svg viewBox="{{viewBox}}" role="img" aria-label="{{aria}}" style="display: block; width: 100%; height: auto">
+<defs>
+<pattern id="rsg-resiste" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#1C1916" opacity="0.55"></rect><path d="M0 0V8" stroke="#CFC6B6" stroke-width="2.6"></path></pattern>
+<linearGradient id="rsg-orillaI"><stop offset="0" stop-color="#1C1916"></stop><stop offset="1" stop-color="#1C1916" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="rsg-orillaD" x1="1" x2="0"><stop offset="0" stop-color="#1C1916"></stop><stop offset="1" stop-color="#1C1916" stop-opacity="0"></stop></linearGradient>
+</defs>
+<rect x="-400" y="0" width="1700" height="1200" fill="#1C1916"></rect>
+<image href="/_blob/c64e002ea9e8a5462efb90e088817674" x="0" y="0" width="824" height="1188"></image>
+<rect x="0" y="0" width="824" height="1188" fill="#1C1916" opacity="0.22"></rect>
+<sc-if value="{{orillas}}" hint-placeholder-val="{{ false }}">
+<rect x="0" y="0" width="80" height="1188" fill="url(#rsg-orillaI)"></rect>
+<rect x="744" y="0" width="80" height="1188" fill="url(#rsg-orillaD)"></rect>
+</sc-if>
+<sc-for list="{{capas}}" as="c" hint-placeholder-count="60">
+<path d="{{c.d}}" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="{{c.sw}}" stroke-dasharray="{{c.dash}}" opacity="{{c.op}}" transform="{{c.tr}}" class="{{c.cls}}" style="{{c.estilo}}" stroke-linecap="round" stroke-linejoin="round"></path>
+</sc-for>
+<sc-for list="{{rotulos}}" as="t" hint-placeholder-count="16">
+<rect x="{{t.px}}" y="{{t.py}}" width="{{t.pw}}" height="{{t.ph}}" rx="4" fill="#1C1916" opacity="0.74"></rect>
+<text x="{{t.x}}" y="{{t.y}}" text-anchor="{{t.ancla}}" font-size="{{t.tam}}" font-weight="{{t.peso}}" fill="{{t.color}}">{{t.t}}</text>
+</sc-for>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"caso":{"editor":"enum","options":["c1","c3","c4","c9","c13","cad","c11","c2","basal","reto"],"default":"c4"},"disposicion":{"editor":"enum","options":["movil","escritorio"],"default":"movil"},"pausa":{"editor":"boolean","default":false},"$preview":{"width":412,"height":532}}'>
+class Component extends DCLogic {
+renderVals() {
+const R = window.RSG;
+const dis = this.props.disposicion ?? 'movil';
+if (!R) return { viewBox: '40 200 744 960', capas: [], rotulos: [], orillas: false, aria: 'Vista del combustible' };
+const caso = R.CASOS[this.props.caso ?? 'c4'] || R.CASOS.c4;
+const r = R.calcular(caso.dibujo, { disposicion: dis });
+const pausa = !!this.props.pausa;
+const capas = r.capas.map((c) => ({
+d: c.d, fill: c.fill, stroke: c.stroke, sw: c.sw, dash: c.dash, op: c.op,
+tr: c.anim ? '' : c.tr,
+cls: pausa || !c.anim ? '' : c.anim === 'giro' ? 'rsg-giro' : 'rsg-flujo',
+estilo: pausa || !c.anim ? '' : c.anim === 'giro' ? 'transform-origin: ' + c.tr.split(' ').join('px ') + 'px; animation-duration: ' + c.dur + 'ms' : 'animation-duration: ' + c.dur + 'ms',
+}));
+const rotulos = r.rotulos.map((t) => {
+const w = t.t.length * 0.47 * t.tam + 10;
+const x0 = t.ancla === 'start' ? t.x - 5 : t.ancla === 'end' ? t.x - w + 5 : t.x - w / 2;
+return { t: t.t, x: t.x, y: t.y, tam: t.tam, ancla: t.ancla, peso: t.peso, color: t.color, px: x0, py: t.y - 0.86 * t.tam, pw: w, ph: t.tam * 1.12 };
+});
+return { viewBox: r.viewBox, capas, rotulos, orillas: dis === 'escritorio', aria: r.aria };
+}
+}
+</script>
+</body>
+</html>

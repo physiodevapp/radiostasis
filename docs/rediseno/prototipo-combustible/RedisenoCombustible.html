@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rediseño del combustible</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+  :root { --fondo: #1C1916; --superficie: #26221E; --linea: #3A342E; --texto: #EDE6D6; --texto-2: #CFC6B6; --tenue: #A89F91; --acento: #F2B544; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14120F; color: var(--texto); font: 15px/1.35 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; }
+  .fila { display: flex; flex-wrap: wrap; gap: 32px; padding: 24px; align-items: flex-start; }
+  .movil { width: 412px; background: var(--fondo); }
+  .escritorio { width: 880px; background: var(--fondo); }
+  .cab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
+  .cab b { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); font-weight: 500; }
+  .cab span { color: var(--acento); }
+  .pie { display: flex; justify-content: space-between; gap: 8px; padding: 4px 16px 12px; font-size: 12px; color: var(--tenue); }
+  .pie a { color: var(--texto-2); }
+  button { min-width: 44px; min-height: 44px; margin-left: auto; border-radius: 8px; border: 1px solid #5A5148; background: var(--superficie); color: var(--texto); font: inherit; }
+  .rsg text { font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; }
+  .rsg .rsg-fl { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: 500; }
+  .rsg-flujo { animation: rsg-flujo linear infinite; }
+  .rsg-giro { animation: rsg-giro linear infinite; transform-box: view-box; }
+  @keyframes rsg-flujo { to { stroke-dashoffset: -22; } }
+  @keyframes rsg-giro { to { transform: rotate(360deg); } }
+  .pausa .rsg-flujo, .pausa .rsg-giro { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .rsg-flujo, .rsg-giro { animation: none !important; } }
+  .unico .fila { padding: 0; }
+  .unico .movil { width: 100%; }
+  .unico .escritorio { width: 100%; max-width: 880px; }
+</style>
+</head>
+<body>
+<main id="raiz"></main>
+<script src="combustible-rediseno.js"></script>
+<script>
+  // ?caso=c9&dis=movil|escritorio enseña una sola vista (para las capturas); sin nada, todas.
+  var q = new URLSearchParams(location.search);
+  var fondo = '../fondos-prueba/combustible-movil.webp';
+  function vista(id, dis) {
+    var c = RSG.CASOS[id];
+    var r = RSG.calcular(c.dibujo, { disposicion: dis });
+    return '<section class="' + dis + '" data-caso="' + id + '"><div class="cab"><div><b>El combustible</b><br><span>' + c.mapa.nombre + '</span></div>' +
+      '<button type="button" onclick="document.body.classList.toggle(\'pausa\')">Pausa</button></div>' +
+      RSG.svg(r, { fondo: fondo }) + '<div class="pie"><span>' + c.nombre + '</span><a href="../fondos-prueba/LICENCIA.txt">Anatomía: Z-Anatomy · CC BY-SA</a></div></section>';
+  }
+  var raiz = document.getElementById('raiz');
+  if (q.get('caso')) {
+    document.body.classList.add('unico');
+    raiz.innerHTML = '<div class="fila">' + vista(q.get('caso'), q.get('dis') || 'movil') + '</div>';
+  } else {
+    raiz.innerHTML = '<div class="fila">' + ['c1', 'c3', 'c4', 'c9', 'c13', 'c11'].map(function (id) { return vista(id, 'movil'); }).join('') + '</div>' +
+      '<div class="fila">' + vista('c4', 'escritorio') + vista('basal', 'movil') + vista('c2', 'movil') + vista('reto', 'movil') + '</div>';
+  }
+</script>
+</body>
+</html>

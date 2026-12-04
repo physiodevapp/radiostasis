@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tabla del combustible</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; padding: 48px; background: #1C1916; color: #EDE6D6; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; font-size: 14px; line-height: 1.4; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 30px; font-weight: 600">Valor del modelo → propiedad visual, sobre el fondo</h1>
+<p style="margin: 0; color: #CFC6B6; max-width: 1080px">Las fórmulas son las de <code style="font-family: 'IBM Plex Mono', monospace">src/app/glucemia/calculo.ts</code> (calcularDibujo) y no cambian. Cambian la forma y el sitio. Coordenadas en píxeles de <code style="font-family: 'IBM Plex Mono', monospace">combustible-movil.webp</code> (824 × 1188). Móvil: viewBox 40 200 744 960. Escritorio: el mismo fondo, viewBox −330 210 1484 900, rótulos en los márgenes. Los grosores de los caudales van × 1,6 (la escala del fondo).</p>
+<div style="display: grid; grid-template-columns: 170px 200px 400px 1fr; border-top: 1px solid #3A342E; font-size: 13px">
+<sc-for list="{{filas}}" as="f" hint-placeholder-count="28">
+<div style="padding: 7px 10px 7px 0; border-bottom: 1px solid #3A342E; font-weight: 600">{{f.capa}}</div>
+<div style="padding: 7px 10px 7px 0; border-bottom: 1px solid #3A342E; color: #F2B544; font-family: 'IBM Plex Mono', monospace; font-size: 12px">{{f.valor}}</div>
+<div style="padding: 7px 10px 7px 0; border-bottom: 1px solid #3A342E; color: #CFC6B6">{{f.formula}}</div>
+<div style="padding: 7px 0; border-bottom: 1px solid #3A342E; color: #CFC6B6">{{f.sitio}}</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":2100}}'>
+class Component extends DCLogic {
+renderVals() {
+const F = (capa, valor, formula, sitio) => ({ capa, valor, formula, sitio });
+return { filas: [
+F('Capa', 'Valor', 'Fórmula (calculo.ts, sin cambios)', 'Forma y sitio sobre el fondo'),
+F('Fondo', '—', 'combustible-movil.webp en (0, 0), 824 × 1188', 'Oscurecido #1C1916 al 22 %; en el escritorio, orillas de 80 a los lados'),
+F('Sangre', 'bicarbonato', 'relleno = mezcla(#4A1416, #3B2152, (−bic − 0,1) / 0,6); ácida si bic ≤ −0,15', 'Ventana 66 × 388 en (380, 612), radio 26, sobre la aorta y la cava del render; borde #C98C80'),
+F('Glucosa en sangre', 'glucemia', 'fracGlucosa = recorte(0,16 · (1 + 1,1 · g); 0,03 a 0,4); reparto de repartoTronco', 'Círculos r 5,2 en ranuras de 3 columnas (x 395, 413, 431) cada 13, sin pisar los hematíes'),
+F('Cetonas en sangre', 'cetonas', 'fracCetonas = recorte(0,3 · k; 0 a 0,3)', 'Rombos r 7 en las ranuras que deja la glucosa'),
+F('HbA1c', 'hba1c', 'glucados = redondeo(recorte(4 · máx(0, hba1c); 0 a 4)) solo en estable; reloj si no', 'Tres hematíes 34 × 28 en x 413, a 0,17, 0,5 y 0,83 del alto; gránulos r 4,2'),
+F('Carril de ácidos grasos', 'lipolisis', 'carriles.acidos = redondeo(6 · (1 + lip) / 2)', 'Elipses por dentro del borde derecho de la sangre (x 439), de la grasa (y 890) al hígado'),
+F('Glucógeno', 'glucogeno', 'llenado en dos tramos; gránulos = redondeo(20 · llenado); 11 lo normal', 'Depósito 90 × 150 en (196, 384), sobre el lóbulo derecho; 4 × 5 gránulos r 7,4; raya de lo normal a 0,55; reloj arriba en Minutos'),
+F('Engranaje', 'gluconeogenesis', 'giro = 6000 / (0,3 + recorte((1 + gng) / 2) · 1,4) ms por vuelta', 'Centro (340, 470), r 18 con 8 dientes de 17 a 25; gira sobre su centro; quieto en pausa'),
+F('Grifos del hígado', 'glucogenolisis, gluconeogenesis', 'ancho(v) = 0,8 + 5 · recorte((1 + v) / 2); periodo(v)', 'Del depósito y del engranaje a la sangre: entran por arriba en (398, 612) y (414, 612), como las venas hepáticas en la cava'),
+F('Cetogénesis', 'cetogenesis', 'ancho, periodo; rombos = redondeo(recorte(4 · cetog; 0 a 4))', 'Matraz en (298, 572); caudal violeta hasta (382, 626) con sus rombos'),
+F('Ácidos grasos al hígado', 'lipolisis', 'ancho(lip), periodo(lip)', 'De la sangre (380, 664) al hígado (282, 586)'),
+F('Receptores del hígado', 'insulina, glucagon, rueda de resistencia', 'ranuras4(v) = redondeo(recorte(2 + 2v; 0 a 4)); rayado 0,85 · rueda', 'Llaves en x 216–270 y triángulos en x 296–350, y 352: borde de arriba del hígado'),
+F('Células β', 'rueda deficitInsulina; reto', 'betaVivas = redondeo(8 · (1 − déficit)); betaNeutras con causasOcultas', 'Lupa del islote (690, 300), R 72, con asa a la cola del páncreas (575, 540); 7 α en un anillo de 53; 8 β (centro y anillo de 26), r 11; orden de pérdida 0, 4, 1, 6, 3, 7, 2, 5'),
+F('Secreción del islote', 'secrecionInsulina, glucagon', 'ranuras4', 'A la izquierda de la lupa: llaves en y 262 y triángulos en y 286 (x 550–604)'),
+F('Comida', 'rueda comida, glucosaOral', 'bocados = redondeo(10 · comida), llenos solo en Minutos y Horas; salida 0,8 + 5 · máx(comida, glucosa oral)', '10 círculos r 6,4 en las asas del delgado, centro (530, 848); caudal hasta la sangre (444, 852)'),
+F('Ayuno', 'rueda ayuno', 'ayunoActivo desde Días', 'Óvalo punteado 116 × 80 sobre las asas'),
+F('Incretinas', 'rueda comida', 'wIncretinas = 1 + 2,5 · comida; cruces = redondeo(5 · comida)', 'Línea azul de las asas a la cola del páncreas, donde nace el asa de la lupa'),
+F('Músculo', 'captacionMuscular, insulina, resistencia', 'abiertas = redondeo(recorte(3 + 3 · capt; 0 a 6)); entrada ancho(capt)', 'Lupa (172, 905), R 76, con asa al psoas (318, 985); 3 fibras, membrana en x 228, 6 puertas cada 16,4; caudal desde la sangre en y 905; llaves y rayado fuera de la lupa (x 261)'),
+F('Grasa', 'lipolisis, insulina, resistencia', 'rGota = 15 · (1 − 0,3 · máx(0, lip)); salida ancho(lip); ácidos = mín(3, redondeo(6 · fa))', 'Lupa (684, 935), R 70, con asa al flanco (782, 880); 6 adipocitos r 21, gota × 1,15; caudal a la sangre (444, 900); llaves arriba a la izquierda (y 846)'),
+F('Riñón', '— (forma)', 'No es de Z-Anatomy: se dibuja', 'Judía SVG en el lugar del JSON: (560,5, 652,2), 65,3 × 130,7, giro −15°; el derecho, fantasma punteado en (264,6, 670), +15°; arteria renal de la sangre al hilio (489, 628)'),
+F('Glomérulos', 'tfg', 'apagados = redondeo(recorte(4,6 · máx(0, −tfg); 0 a 4))', '4 en la corteza, a (34 a 46, ±26 y ±78) del centro, girados con el riñón'),
+F('Rebosadero', 'glucemia, glucosuria', 'nivel = recorte((g + 1) / 2); umbral 0,4; rebosa si gu > 0,02; ancho 0,8 + 4 · gu', 'Tubo 36 × 152 en (652, 548), a la derecha del riñón; raya ámbar del umbral en y 594; rebose hasta las gotas'),
+F('Orina', 'diuresis, glucosuria', 'gotas = redondeo(recorte(2 + 4 · diur; 0 a 4)); glucosa si gu > 0,05', '4 gotas × 1,5 en y 712 (x 606–666), bajo el tubo'),
+F('Suprarrenal', 'simpatico, glucocorticoide', 'rayos = redondeo(recorte(4 · máx(0, adr))); cortisol = redondeo(recorte(6 · máx(0, cort))); reloj en Minutos', 'Sobre la suprarrenal maciza del render (522, 510): rayos encima, puntos a los lados; reloj en (580, 502)'),
+F('Jeringa', 'insulinaBasal; en Horas, rápida, glucagón y glucosa IV', 'visible si alguna > 0,02; una forma por cosa', 'Punta en la sangre por la izquierda (378, 704), × 2,4; formas sobre el cuerpo, del color de la primera'),
+F('Rótulos', 'flechas del modelo', 'Los de calculo.ts, tal cual', 'Móvil 29 / 23,5 unidades (15 y 12,7 px) sobre placa #1C1916 al 74 %; escritorio 28 / 23 en los márgenes, con guía punteada'),
+] };
+}
+}
+</script>
+</body>
+</html>
