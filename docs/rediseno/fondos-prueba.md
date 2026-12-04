@@ -10,6 +10,12 @@ Fondos anatómicos **de prueba** sacados de Z-Anatomy para adjuntarlos al modo d
   Edu**: solo sepia, corazón en corte coronal, riñón y cerebro fuera del fondo (van en SVG) y
   silueta recortada a la cadera.
 
+**Fondo definitivo del corazón (4 dic 2026):** el fondo `corazon-app` del mismo script da
+`public/fondos/corazon.webp` (lo carga la app), con el ventrículo izquierdo, la aurícula izquierda,
+los velos aórticos, la valva posterior de la mitral y el papilar izquierdo «fantasma». Ver
+`docs/rediseno/vista-rediseno.md`, «Qué cambió al programarlo». Se repite igual que los de prueba,
+con `corazon-app` como nombre de fondo y la carpeta `public/fondos` de salida.
+
 ## Cómo se repite
 
 ```

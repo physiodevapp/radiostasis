@@ -2,6 +2,32 @@
 
 4 dic 2026 · Ronda de diseño del encargo `docs/rediseno/encargo-diseno.md` (punto 9 del plan), con el sistema de diseño «Radiostasis» y los fondos de prueba del paso 0 (`docs/rediseno/fondos-prueba.md`). Prueba de concepto: la vista «corazón» de la insuficiencia cardíaca; pautas para las otras tres. **No toca el modelo, los casos, las instantáneas ni los textos docentes.** Los rótulos y notas del lienzo son provisionales: los revisa Fable 5.2.
 
+## Decisiones de Edu (4 dic 2026) y prueba de concepto en la app
+
+Edu aprobó las seis dudas del final con la recomendación:
+
+1. **Piezas «fantasma» en vez del velo.** Hecho: el fondo definitivo trae el ventrículo izquierdo, la aurícula izquierda y los velos aórticos translúcidos, y los velos SVG sobran.
+2. **El azul del agua se queda** (`#5B7D96`).
+3. **Sin venas en el móvil.**
+4. **Un solo fondo del corazón** para el móvil y el escritorio.
+5. **Comprobar en el Pixel 8 que se ve la estenosis del reto 5.** Pendiente de Edu; en las capturas ya se ve (ver «Qué cambió al programarlo», punto 4).
+6. **Una ronda de diseño propia para cada una de las otras tres vistas**, más adelante.
+
+La prueba de concepto está programada en `src/app/corazon/` (rama `rediseno`). Capturas en `docs/rediseno/capturas-poc/` (`node scripts/capturas-poc.mjs <carpeta>`).
+
+### Qué cambió al programarlo
+
+1. **Fondo definitivo** (`public/fondos/corazon.webp`, 824 × 1188, 30 kB, 0 píxeles cerca del ámbar y del azul). Lo hace `tools/fondos/exportar.py` con el fondo `corazon-app`: las mismas 29 piezas, el mismo corte y el mismo encuadre que `corazon-movil`, con el ventrículo izquierdo, la aurícula izquierda y los tres velos aórticos cortados pero fantasma (`fantasma_cortado`). **Además, la valva posterior de la mitral y el músculo papilar del ventrículo izquierdo**, también fantasma: macizos, se veían dentro de la cavidad SVG. Al lado, `corazon.json` (escala y cajas) y `LICENCIA.txt`. El service worker guarda el fondo y la licencia para usarlos sin conexión.
+2. **Sin velos ni coordenadas calcadas.** El orden de dibujo es fondo → oscurecido del 18 % (y orillas solo en el escritorio) → alvéolos → aurícula → ventrículo → mitral, velos aórticos y chorro → yugular, arteria, venas (escritorio), tobillo y ritmo → rótulos.
+3. **Coordenadas que se movieron** para que los rótulos no se pisen (test con 0,53 de la letra por carácter y comprobación con `getBBox` en las capturas): móvil, gasto en (474, 330), ventrículo en (470, 868) y ritmo en (474, 946) con 296 de ancho.
+4. **Estenosis (duda 5):** con la apertura sola (34 → 8,5 unidades) no se veía en el móvil. Los velos aórticos se engruesan con la rueda (8 + 8 · rueda) y sus puntas dejan entre sí justo la apertura: en el reto 5 se ve la válvula gruesa y casi cerrada, sin rótulo. Fuera de los retos, «válvula estrecha» en ámbar a su izquierda.
+5. **Letra del escritorio:** a 1366 px el dibujo mide unos 600 px de ancho (no 880): con el factor 0,72 los rótulos salían a 9 px. Pasa a **0,92** (rótulos de unos 12 px; los de segunda línea, de unos 9,5).
+6. **El pulmón y los tobillos dicen «=»** si no se dibuja líquido ni edema (como en la IC5), aunque la flecha de su nodo sea «↑».
+7. **La tira de ritmo** es la de la IC5 con un factor de forma (`tiraRitmo(…, k)`, 1,5 sobre el fondo); el tiempo no cambia.
+8. **Crédito:** `figcaption` bajo el dibujo, a la derecha, enlazado a `fondos/LICENCIA.txt`. En Ajustes, «Acerca de» con la atribución completa, solo en el tema de insuficiencia cardíaca (el único que usa el fondo).
+9. **Tests** (`tests/corazon-vista.test.ts`): los de la IC5 siguen (la apertura normal pasa de 22 a 34); los de la franja del móvil se sustituyen por los del rediseño: el fondo existe, pesa menos de 150 kB y tiene su licencia; los dos viewBox caben en el fondo; la base y las válvulas no se mueven; sin venas en el móvil; piezas y rótulos caben, no se pisan y se leen (casos 1–55 y extremos, con y sin reto); los mismos rótulos en las dos disposiciones; Y1 en los rótulos. Ningún test del modelo ni ninguna instantánea cambia.
+10. **Sin cambios visuales** en la hipertensión, la natremia y la glucemia (no se tocó su código; las clases CSS quitadas eran solo del corazón).
+
 ## Dónde está el diseño
 
 - **Artefacto de diseño:** https://claude.ai/artifact/2oHqYGTWcMYJmyWXHBUZ91 («Radiostasis · rediseño gráfico»), privado hasta que Edu lo comparta. Siete mesas de trabajo:
@@ -87,7 +113,7 @@ Coordenadas en píxeles del fondo del móvil (`corazon-movil.webp`, 824 × 1188)
 - **Escritorio:** viewBox `-290 236 1404 760`, ancho máximo 880 px, como ahora.
 - **«Qué muestra la vista»:** las mismas filas; la del corazón derecho se quita.
 - **Crédito:** línea bajo el dibujo (HTML), enlace a `fondos/LICENCIA.txt`; en Ajustes, «Acerca de».
-- **Capturas:** antes y después con `scripts/capturas-ic9.mjs` (casos 1, 2, 3, 9 y 13, reto 5) y comparar con las de `capturas-ic9/`; la hipertensión, la natremia y la glucemia, idénticas.
+- **Capturas:** `scripts/capturas-poc.mjs` (casos 2, 3, 5, 7, 9, 11, 13, lo normal y el reto 5, móvil y escritorio, y letra grande); comprueba el scroll horizontal, el fondo y los rótulos con `getBBox`.
 - Después, Fable 5.2 revisa que el dibujo dice lo mismo que antes (casos 1–15 y las parejas del encargo de la IC4).
 
 ## Textos nuevos (provisionales, para Fable 5.2)
@@ -99,7 +125,7 @@ Coordenadas en píxeles del fondo del móvil (`corazon-movil.webp`, 824 × 1188)
 | Leyenda corta del móvil | «Crema: lleno · ámbar: se vacía hasta ahí» |
 | Notas de los casos del lienzo | Son notas de diseño, no textos docentes: no entran en la app |
 
-## Dudas, con la recomendación
+## Dudas, con la recomendación (aprobadas por Edu el 4 dic 2026; ver arriba)
 
 1. **Velo o piezas fantasma.** Con el fondo de prueba, el velo apaga el ventrículo del render pero se nota un poco el tabique bajo la capa. *Recomendación:* exportar el ventrículo izquierdo, la aurícula izquierda y los velos aórticos como fantasma (lista de fondos) y quitar los velos; hasta entonces, la prueba de concepto puede programarse con los velos.
 2. **El agua en azul.** El azul apagado del agua (`#5B7D96`) se parece al azul «baja». Es el de hoy en la natremia y en el corazón. *Recomendación:* mantenerlo (es más oscuro y no lleva flecha); si Fable o Edu lo ven ambiguo, pasar el agua a un gris azulado más neutro en los cuatro temas a la vez.
