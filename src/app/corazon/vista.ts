@@ -32,8 +32,8 @@ import {
  * contornos de la cavidad, la tira de ritmo, el contorno dentado de la
  * aurícula y todos los rótulos. El dibujo es el mismo en Retro y en Clásico.
  * Móvil y escritorio comparten el fondo y las coordenadas del corazón; la
- * circulación cambia de sitio (`DISPOSICION`). En el móvil no hay segunda franja
- * ni venas.
+ * circulación cambia de sitio (`DISPOSICION`). En el móvil no hay segunda franja;
+ * la vena de la pierna sí sale.
  */
 
 const C = {
@@ -186,7 +186,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
   const ondaIntensidad = s('g', {}, ondaHalo, ondaCuerpo, ondaCabeza);
   const onda = s('g', { class: 'cz-onda' }, ondaIntensidad);
 
-  // --- Circulación: yugular, arterias, venas (solo escritorio), tobillo y ritmo ---
+  // --- Circulación: yugular, arterias, vena, tobillo y ritmo ---
   const yugularTubo = s('rect', { fill: url('tubo'), stroke: '#9C8A9A', 'stroke-width': 1.6, rx: 6 });
   // B3: el relleno, más claro que en la IC5 para que se lea sobre el fondo oscuro en el móvil.
   const yugularColumna = s('rect', { fill: url('yugular'), rx: 3 });
@@ -360,7 +360,7 @@ export function crearVistaCorazon(op: OpcionesVistaCorazon): VistaCentral {
     ver(arteriaHalo, d.haloPresion > 0.5);
     poner(arteriaHalo, { cx: ar.cx, cy: ar.cy, r: f1(d.calibreArt + ARTERIA.pared + d.haloPresion / 2), 'stroke-width': Math.max(0.5, d.haloPresion) });
     poner(arteriaLuz, { cx: ar.cx, cy: ar.cy, r: d.calibreArt });
-    // Venas (solo escritorio): el calibre, la venoconstricción del simpático.
+    // Vena: el calibre, la venoconstricción del simpático.
     ver(venas, !!D.vena);
     if (D.vena) {
       const v = caminoVena(D.tobillo);

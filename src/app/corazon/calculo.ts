@@ -58,10 +58,14 @@ export const APERTURA = 34;
 /**
  * Trayecto de la onda del gasto por la aorta del fondo: de la entrada de la aorta ascendente
  * (`AORTA[0]`, donde acaba la raíz que sale de la válvula) hasta el cayado. Es una línea por
- * dentro del vaso, no su contorno. La raíz (`raizAortica`) va de la válvula a `AORTA[0]`.
+ * dentro del vaso, no su contorno. La raíz (`raizAortica`) va de la válvula a `AORTA[0]`. El último punto queda
+ * dentro del cayado del fondo, a más de `MARGEN_CAYADO` del borde (`lugares.borde_cayado`): el frente de la oleada
+ * se corta ahí, no pasa del final del vaso (retoque tras la K).
  */
-export const AORTA: [number, number][] = [[398, 556], [386, 500], [364, 440], [378, 382], [390, 336], [418, 318], [452, 322]];
+export const AORTA: [number, number][] = [[398, 556], [386, 500], [364, 440], [378, 382], [390, 336], [418, 318], [430, 330]];
 export const caminoAorta = () => `M${AORTA[0].join(' ')}C${AORTA.slice(1, 4).flat().join(' ')} ${AORTA.slice(4).flat().join(' ')}`;
+/** Lo que el último punto de `AORTA` queda por dentro del borde derecho del cayado del fondo. */
+export const MARGEN_CAYADO = 10;
 /** Largo de una cúbica (medida a trozos). */
 function largoCubica(p0: number[], p1: number[], p2: number[], p3: number[]): number {
   let largo = 0;
@@ -117,11 +121,11 @@ export interface DisposicionCorazon {
   gasto: { x: number; y: number };
   auricula: { x: number; y: number };
   valvula: { x: number; y: number };
-  /** Las venas (simpático), del tobillo a la cava inferior: solo en el escritorio (decisión de Edu). */
+  /** La vena (simpático), de la pierna a la cava inferior: en el móvil y en el escritorio. */
   vena: string;
 }
 /**
- * Vena de la pierna a la cava inferior (solo escritorio; rama corazon-conexiones). Sale de dentro de la
+ * Vena de la pierna a la cava inferior (móvil y escritorio; rama corazon-conexiones). Sale de dentro de la
  * pierna por el centro de su borde de arriba, sube, gira y entra en la cava del fondo de lado, en
  * horizontal (como entran las venas renales), a media altura: `CAVA` está en el eje de la cava
  * inferior que da `corazon.json` (`lugares.eje_cava_inferior`, de tools/fondos/exportar.py). Una
@@ -144,7 +148,7 @@ const caja = (vb: string): Caja => {
  * Móvil (≤ 720 px) y escritorio. Un solo fondo para los dos (decisión de Edu): el
  * escritorio tiene un viewBox más ancho que la imagen, con orillas que la funden
  * con la página, y la circulación va en los márgenes. Sin segunda franja en el
- * móvil: cada pieza junto al vaso del fondo del que sale.
+ * móvil: cada pieza junto al vaso del fondo del que sale (la vena sí sale en el móvil).
  */
 export const DISPOSICION: Record<Disposicion, DisposicionCorazon> = {
   movil: {
@@ -158,7 +162,7 @@ export const DISPOSICION: Record<Disposicion, DisposicionCorazon> = {
     gasto: { x: 474, y: 330 },
     auricula: { x: 582, y: 470 },
     valvula: { x: 364, y: 588 },
-    vena: '',
+    vena: caminoVena({ x: 70, y: 846 }).d,
   },
   escritorio: {
     viewBox: '-290 236 1404 760', caja: caja('-290 236 1404 760'), letra: 0.92,
