@@ -315,3 +315,22 @@ Revisión de Fable 5.2 `docs/glucemia/revision-g8c-fable.md` (Y1–Y15, Z1–Z12
 - **D3:** «baja ≈ 0,2» entre dos cifras normales en «Horas»; manda la flecha «=».
 - **D4:** la nota 5, la I2 y la I3 saltan en «Horas» con la partida aguda, donde el riñón no actúa; que una interacción pida la partida tocaría el motor ([MODELO]).
 
+
+## Validación de Edu (4 dic 2026)
+
+Edu aprueba con la recomendación de la coordinadora:
+
+- **Supuestos sin artículo, aprobados:**
+  - consejos de «En la consulta» (S5, S-d y W9);
+  - S7, el suplemento de rápida;
+  - S-a, las cetonas ≥ 1,5 mmol/L de la guía pediátrica en adultos;
+  - S-c, la 471 en el músculo;
+  - la frase del reto 9;
+  - S2, el freno de la 464.
+- **Equivalencias de escala, aprobadas:**
+  - S-g, S-b, S4 y U1–U4;
+  - cetonas que no bajan de lo normal y el tramo de abajo de la 406 y la 408;
+  - S3, S6 y S-f.
+- **Límites, aprobados como límites dichos y sin recalibrar ahora:** O1, O2/T12, K7 (HbA1c del GLP-1), U5, U9, cetonas sin inercia, tira positiva desde ≈ 250 mg/dL y sin estado hiperosmolar. Las instantáneas no cambian.
+- **Queda para una fase pequeña más adelante:** K6 (el sano entrenado con metformina y GLP-1 sale con la glucosa «baja» y con el aviso «no empezar»), porque puede confundir.
+- **Búsqueda de artículos:** se buscan en PubMed artículos que pudieran sustituir los supuestos por frases cotejadas (ver el apartado siguiente cuando se haga).
