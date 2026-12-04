@@ -5408,6 +5408,8 @@ button.analito .chip-fuera {
    cada velo aórtico gira sobre su bisagra. */
 .cz-latido { transform-box: fill-box; transform-origin: center; }
 .cz-velo { transform-box: fill-box; }
+/* Animaciones en coordenadas del usuario (la aurícula, la mitral): el origen es el (0, 0) del grupo. */
+.cz-local { transform-box: view-box; transform-origin: 0 0; }
 .en-movil .vista-corazon-svg { border-radius: 6px; }
 .en-movil .vista-corazon.cz-movil {
   display: block;

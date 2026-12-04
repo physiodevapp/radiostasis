@@ -184,6 +184,10 @@ export interface DibujoCorazon {
   tensa: boolean;
   conFA: boolean;
   contornoA: string;
+  /** Cámaras (rama corazon-camaras): cavidad de la aurícula, su contorno normal (punteado) y la geometría de la mitral. */
+  interiorA: string;
+  normalA: string;
+  camaras: Camaras;
   /** Líquido en los alvéolos, de 0 a 1 (desde el corte del perfil). */
   liquido: number;
   /** Apertura de la válvula aórtica (de 34 a 8,5), largo de la onda del gasto y, en el corte de la arteria, luz y halo de la presión. */
@@ -275,15 +279,10 @@ export function calcularDibujo(
   const rA = f1(AI.r * (1 + 0.3 * pll));
   const bordeA = f1(3 + 7 * Math.max(0, pll));
   const conFA = fa >= RUEDA_ACTIVA;
-  const amp = 2 + 3 * fa;
-  let contornoA = '';
-  const n = 60;
-  for (let i = 0; i <= n; i++) {
-    const a = (i / n) * 2 * Math.PI;
-    const rr = rA + (conFA ? (i % 2 ? amp : -amp) * (0.6 + 0.4 * Math.sin(i * 2.3)) : 0);
-    contornoA += `${i ? 'L' : 'M'}${f1(AI.cx + rr * Math.cos(a))} ${f1(AI.cy + rr * Math.sin(a))}`;
-  }
-  contornoA += 'Z';
+  const camaras = geometriaCamaras(rx, ry, g, centro, rA);
+  const contornoA = contornoAuricula(camaras, rA, 0, conFA ? 2 + 3 * fa : 0);
+  const interiorA = contornoAuricula(camaras, rA, GROSOR_AURICULA, 0);
+  const normalA = contornoAuricula(camaras, AI.r, 0, 0);
   const liquido = recorte((pll - CORTE_PERFIL) / 0.75, 0, 1);
 
   // Válvula, chorro y arterias.
@@ -321,7 +320,7 @@ export function calcularDibujo(
 
   return {
     escala, rx, ry, g, grosor, centro, valvula: { x: VALVULA.cx, y: VALVULA.cy }, mitral: { ...VI.base }, feDibujo, sSist: f2(sSist), sPared: f2(sPared), fibrosis, nFibrosis,
-    rA, bordeA, tensa, conFA, contornoA, liquido, apertura, grosorVelos, chorro, anchoOnda, intensidadOnda, cierreVelos, calibreArt, haloPresion,
+    rA, bordeA, tensa, conFA, contornoA, interiorA, normalA, camaras, liquido, apertura, grosorVelos, chorro, anchoOnda, intensidadOnda, cierreVelos, calibreArt, haloPresion,
     luzVena, yugular, edema, T, RR, f, estenosis: est >= RUEDA_ACTIVA, conFibrosis: rem >= 0.15, descripcion,
   };
 }
@@ -347,6 +346,206 @@ export const centroSistole = (d: Pick<DibujoCorazon, 'ry' | 'sSist'>) => f1(ORIG
 
 /** Transformación del grupo del ventrículo: de la base, girado, al centro de la cavidad. */
 export const transformVentriculo = (centro: number) => `translate(${VI.base.x} ${VI.base.y}) rotate(${-VI.giro}) translate(0 ${centro})`;
+
+// ─────────────────────────── Cámaras: aurícula y mitral ───────────────────────────
+
+/**
+ * Aurícula izquierda como cámara y mitral con dos valvas (rama `corazon-camaras`,
+ * 4 dic 2026). Nada de esto cambia una fórmula del modelo: el tamaño de la aurícula
+ * sigue siendo `rA` (la presión de llenado), su borde `bordeA` y su tensión `tensa`.
+ * Lo nuevo es la forma, que sale de la del ventrículo:
+ *
+ * - La mitral está en el hombro de la base, donde la recta que va del punto sobre el
+ *   que se contrae el ventrículo (`ORIGEN_CONTRACCION`) hacia la aurícula del fondo
+ *   (`AI`) corta la mitad de la pared. Sus dos bisagras (el anillo) están en la mitad
+ *   de la pared, a ±`MITRAL.abertura` radianes de ese punto; la valva anterior (la del
+ *   lado de la aorta) es más larga que la posterior.
+ * - La aurícula se apoya en el anillo y crece por esa recta (`u`), con su techo en `R`.
+ *   Como `R`, el anillo `M` y el origen `O` están en la misma recta, la aurícula puede
+ *   seguir al anillo en el latido con una escala sobre `R` y el giro de la pared sobre
+ *   `O` (`fasesLatido`): el anillo baja en la sístole y la aurícula se estira sin
+ *   despegarse.
+ *
+ * Las coordenadas `local` son las del grupo del ventrículo (centro de la cavidad, eje
+ * hacia la punta, `transformVentriculo`); las demás, las del fondo. Ningún contorno
+ * del render se calca: la forma es una gota con cuello, de Bézier.
+ */
+export const MITRAL = {
+  /** Media abertura del anillo, en radianes de la elipse de la mitad de la pared. */
+  abertura: 0.24,
+  /** Fracción del anillo que cubre la valva anterior (la posterior, el resto) y grosor de las valvas en la bisagra. */
+  anterior: 0.58,
+  grosor: 5,
+  /** Lo que se separan las dos valvas abiertas de la dirección del llenado (grados). */
+  divergencia: 14,
+};
+/** Hacia dónde crece la aurícula desde el anillo: su cavidad en el fondo, algo a la derecha de `AI` para dejar libre la válvula aórtica. */
+export const EJE_AURICULA = { x: 502, y: 528 };
+/** Grosor de la pared de la aurícula (la cavidad, por dentro). */
+export const GROSOR_AURICULA = 6.5;
+
+export interface Valva {
+  /** Bisagra en coordenadas locales del ventrículo. */
+  bisagra: Punto;
+  /** Ángulo de la valva cerrada (grados, en coordenadas locales) y largo. */
+  angulo: number;
+  largo: number;
+  /** Cuánto gira sobre la bisagra para abrirse hacia el ventrículo (grados). */
+  abrir: number;
+  /** La valva, dibujada cerrada desde su bisagra (0, 0). */
+  d: string;
+}
+
+export interface Camaras {
+  /** Origen de la contracción, anillo y techo de la aurícula, en el fondo; `u`, dirección del anillo al techo; `e`, perpendicular. */
+  O: Punto;
+  M: Punto;
+  u: Punto;
+  e: Punto;
+  /** Distancia del origen al anillo y del anillo al techo. */
+  m: number;
+  h: number;
+  /** Origen de la contracción en coordenadas locales (y = ORIGEN_CONTRACCION · ry). */
+  origenLocal: number;
+  /** Boca de la mitral en la pared (coordenadas locales), del color de la cavidad. */
+  boca: string;
+  /** Anillo: las dos bisagras (locales). */
+  anillo: [Punto, Punto];
+  /** Valva anterior y posterior. */
+  valvas: [Valva, Valva];
+  /** Media anchura del anillo, para el cuello de la aurícula. */
+  cuello: number;
+}
+
+const C37 = Math.cos((VI.giro * Math.PI) / 180);
+const S37 = Math.sin((VI.giro * Math.PI) / 180);
+/** De coordenadas locales del ventrículo (con su `centro`) al fondo, y al revés. */
+export const aFondo = (p: Punto, centro: number): Punto => ({ x: VI.base.x + p.x * C37 + (p.y + centro) * S37, y: VI.base.y - p.x * S37 + (p.y + centro) * C37 });
+export const aLocal = (p: Punto, centro: number): Punto => {
+  const dx = p.x - VI.base.x;
+  const dy = p.y - VI.base.y;
+  return { x: dx * C37 - dy * S37, y: dx * S37 + dy * C37 - centro };
+};
+/** Corte del rayo O + t·d (t > 0) con la elipse de semiejes a, b centrada en el origen. */
+function corteElipse(O: Punto, d: Punto, a: number, b: number): number {
+  const A = (d.x * d.x) / (a * a) + (d.y * d.y) / (b * b);
+  const B = 2 * ((O.x * d.x) / (a * a) + (O.y * d.y) / (b * b));
+  const Cc = (O.x * O.x) / (a * a) + (O.y * O.y) / (b * b) - 1;
+  return (-B + Math.sqrt(Math.max(0, B * B - 4 * A * Cc))) / (2 * A);
+}
+const grados = (r: number) => (r * 180) / Math.PI;
+const normalizar = (a: number) => ((((a + 180) % 360) + 360) % 360) - 180;
+
+export function geometriaCamaras(rx: number, ry: number, g: number, centro: number, rA: number): Camaras {
+  const origenLocal = ORIGEN_CONTRACCION * ry;
+  const Ol = { x: 0, y: origenLocal };
+  const Al = aLocal(EJE_AURICULA, centro);
+  const largo = Math.hypot(Al.x - Ol.x, Al.y - Ol.y);
+  const dl = { x: (Al.x - Ol.x) / largo, y: (Al.y - Ol.y) / largo };
+  // Anillo: en la mitad de la pared.
+  const a = rx + g / 2;
+  const b = ry + g / 2;
+  const t = corteElipse(Ol, dl, a, b);
+  const Ml = { x: Ol.x + t * dl.x, y: Ol.y + t * dl.y };
+  const fi = Math.atan2(Ml.y / b, Ml.x / a);
+  const enElipse = (aa: number, bb: number, f: number): Punto => ({ x: aa * Math.cos(f), y: bb * Math.sin(f) });
+  const da = MITRAL.abertura;
+  // La bisagra anterior es la del lado de la aorta (x local menor: hacia el tabique y la válvula aórtica).
+  const h1 = enElipse(a, b, fi - da);
+  const h2 = enElipse(a, b, fi + da);
+  const [ant, post] = h1.x < h2.x ? [h1, h2] : [h2, h1];
+  // Boca: de fuera de la pared a bien dentro de la cavidad (la tapa la cavidad en la diástole).
+  const fuera = (f: number) => enElipse(rx + g + 1.5, ry + g + 1.5, f);
+  const dentro = (f: number) => enElipse(rx * 0.55, ry * 0.7, f);
+  const boca = [fuera(fi - da * 0.82), fuera(fi + da * 0.82), dentro(fi + da * 0.9), dentro(fi - da * 0.9)]
+    .map((p, i) => `${i ? 'L' : 'M'}${f1(p.x)} ${f1(p.y)}`).join('') + 'Z';
+  // Valvas: cerradas se tocan en el punto de coaptación, un poco abombadas hacia la aurícula; abiertas, hacia el ventrículo.
+  const cuerda = { x: post.x - ant.x, y: post.y - ant.y };
+  const ancho = Math.hypot(cuerda.x, cuerda.y);
+  const coapta = { x: ant.x + MITRAL.anterior * cuerda.x + dl.x * 12, y: ant.y + MITRAL.anterior * cuerda.y + dl.y * 12 };
+  const llenado = grados(Math.atan2(-dl.y, -dl.x));
+  const valva = (bis: Punto, lado: number): Valva => {
+    const vx = coapta.x - bis.x;
+    const vy = coapta.y - bis.y;
+    const largoV = Math.hypot(vx, vy) + 2;
+    const angulo = grados(Math.atan2(vy, vx));
+    const abrir = normalizar(llenado + lado * MITRAL.divergencia - angulo);
+    const w = MITRAL.grosor;
+    // Hoja: gruesa en la bisagra, fina en el borde libre, algo curva.
+    const d = `M0 ${-w}C${f1(largoV * 0.45)} ${f1(-w * 1.1)} ${f1(largoV * 0.85)} ${f1(-w * 0.5)} ${f1(largoV)} 0` +
+      `C${f1(largoV * 0.8)} ${f1(w * 0.45)} ${f1(largoV * 0.4)} ${f1(w * 0.8)} 0 ${w}Z`;
+    return { bisagra: { x: f1(bis.x), y: f1(bis.y) }, angulo: f1(angulo), largo: f1(largoV), abrir: f1(abrir), d };
+  };
+  // Lado: la anterior se abre hacia el tabique y la posterior hacia la pared libre.
+  const lado = Math.sign(cuerda.x * dl.y - cuerda.y * dl.x) || 1;
+  const valvas: [Valva, Valva] = [valva(ant, lado), valva(post, -lado)];
+  // Del ventrículo al fondo.
+  const O = aFondo(Ol, centro);
+  const M = aFondo(Ml, centro);
+  const Ag = EJE_AURICULA;
+  const lg = Math.hypot(Ag.x - O.x, Ag.y - O.y);
+  const u = { x: (Ag.x - O.x) / lg, y: (Ag.y - O.y) / lg };
+  const e = { x: -u.y, y: u.x };
+  const forma = formaAuricula(rA);
+  return {
+    O: { x: f1(O.x), y: f1(O.y) }, M: { x: f1(M.x), y: f1(M.y) }, u: { x: f2(u.x), y: f2(u.y) }, e: { x: f2(e.x), y: f2(e.y) },
+    m: f1(Math.hypot(M.x - O.x, M.y - O.y)), h: f1(forma.techo), origenLocal: f1(origenLocal), boca,
+    anillo: [valvas[0].bisagra, valvas[1].bisagra], valvas, cuello: f1(ancho / 2),
+  };
+}
+
+/** Medidas de la gota de la aurícula para un radio (el de la IC5: `rA`). */
+function formaAuricula(r: number) {
+  const ra = 1.4 * r;
+  const rb = 1.25 * r;
+  const panza = 0.7 * rb;
+  return { ra, rb, panza, techo: panza + rb };
+}
+
+/**
+ * Contorno de la aurícula (en el fondo): una gota con el cuello en el anillo mitral,
+ * la panza a los lados y el techo redondo, algo ladeado hacia fuera. `dentro`: lo que
+ * se mete hacia dentro (la cavidad); `dientes`: amplitud del borde dentado de la
+ * fibrilación (0 sin ella). Se muestrea en 60 puntos, como el círculo de la IC5.
+ */
+export function contornoAuricula(c: Pick<Camaras, 'M' | 'u' | 'e' | 'cuello'>, r: number, dentro: number, dientes: number): string {
+  const { ra, rb, panza } = formaAuricula(r);
+  const A = ra - dentro;
+  const B = rb - dentro;
+  const n = Math.max(4, c.cuello + 4 - dentro * 0.6);
+  const y0 = -4;
+  const lad = 0.12 * ra;
+  // Cuatro cúbicas en el marco de la aurícula (x hacia `e`, y hacia el techo).
+  const P: [number, number][][] = [
+    [[-n, y0], [-n - 0.15 * (A - n), y0 + 0.5 * panza], [-A, panza - 0.5 * panza], [-A, panza]],
+    [[-A, panza], [-A, panza + 0.56 * B], [lad - 0.56 * A, panza + B], [lad, panza + B]],
+    [[lad, panza + B], [lad + 0.56 * A, panza + B], [A, panza + 0.56 * B], [A, panza]],
+    [[A, panza], [A, panza - 0.5 * panza], [n + 0.15 * (A - n), y0 + 0.5 * panza], [n, y0]],
+  ];
+  const pts: [number, number][] = [];
+  for (const [p0, p1, p2, p3] of P)
+    for (let k = 0; k < 15; k++) {
+      const t = k / 15;
+      const s1 = 1 - t;
+      pts.push([0, 1].map((j) => s1 * s1 * s1 * p0[j] + 3 * s1 * s1 * t * p1[j] + 3 * s1 * t * t * p2[j] + t * t * t * p3[j]) as [number, number]);
+    }
+  pts.push([n, y0]);
+  const cy = panza;
+  let o = '';
+  pts.forEach(([x, y], i) => {
+    // Dientes de la fibrilación hacia fuera y hacia dentro, por la normal aproximada (desde la panza), salvo en el cuello.
+    if (dientes && i > 2 && i < pts.length - 3) {
+      const l = Math.hypot(x, y - cy) || 1;
+      const k = (i % 2 ? dientes : -dientes) * (0.6 + 0.4 * Math.sin(i * 2.3));
+      x += (k * x) / l;
+      y += (k * (y - cy)) / l;
+    }
+    const gx = c.M.x + x * c.e.x + y * c.u.x;
+    const gy = c.M.y + x * c.e.y + y * c.u.y;
+    o += `${i ? 'L' : 'M'}${f1(gx)} ${f1(gy)}`;
+  });
+  return `${o}Z`;
+}
 
 // ─────────────────────────── Rótulos ───────────────────────────
 
@@ -453,6 +652,9 @@ export const FASES = {
   /** Giro de la pared en la eyección (grados; la torsión del ventrículo) y contracción de la aurícula. */
   giro: -3.5,
   contraccionAuricula: 0.84,
+  /** La mitral se abre del todo esto después de la relajación isovolumétrica; en la diástasis se queda a medias (y la aurícula la vuelve a abrir). */
+  abreMitral: 0.04,
+  mitralDiastasis: 0.5,
 };
 
 /**
@@ -464,10 +666,15 @@ export const FASES = {
  * llenado rápido → diástasis → contracción de la aurícula, que completa el llenado justo
  * antes del latido siguiente. Con fibrilación la aurícula no se contrae (tiembla: lo
  * anima la vista), el llenado acaba sin ella y los intervalos son irregulares.
+ * Desde la rama `corazon-camaras`, la aurícula sigue al anillo mitral, que va con la
+ * pared (giro sobre el origen de la contracción y escala sobre su techo, `geometriaCamaras`),
+ * y las dos valvas de la mitral se cierran en la contracción isovolumétrica y la
+ * eyección, se abren del todo en el llenado rápido, se quedan a medias en la diástasis
+ * y vuelven a abrirse con la contracción de la aurícula.
  * `largoAorta`: el del trayecto de la onda (en la vista, el de `AORTA`).
  */
 export function fasesLatido(
-  d: Pick<DibujoCorazon, 'RR' | 'T' | 'sSist' | 'sPared' | 'conFA' | 'chorro' | 'cierreVelos'>,
+  d: Pick<DibujoCorazon, 'RR' | 'T' | 'sSist' | 'sPared' | 'conFA' | 'chorro' | 'cierreVelos' | 'camaras'>,
   largoAorta = LARGO_AORTA,
 ) {
   const total = d.RR.reduce((a, b) => a + b, 0);
@@ -482,6 +689,17 @@ export function fasesLatido(
   const auricula: Fotograma[] = [];
   const velo: Fotograma[] = [];
   const onda: Fotograma[] = [];
+  const valvaA: Fotograma[] = [];
+  const valvaP: Fotograma[] = [];
+  // La aurícula sigue al anillo (que va con la pared): giro sobre O, escala k sobre su techo y su propia contracción c sobre el anillo.
+  // En el marco con origen en O: V = techo − O, W = anillo − O (los dos por la recta u). k = 1 + m · (1 − s) / h deja el anillo donde lo pone la pared.
+  const cam = d.camaras;
+  const V = { x: f1((cam.m + cam.h) * cam.u.x), y: f1((cam.m + cam.h) * cam.u.y) };
+  const W = { x: f1(cam.m * cam.u.x), y: f1(cam.m * cam.u.y) };
+  const auriculaEn = (sPared: number, giro: number, c: number) =>
+    `rotate(${f2(giro)}deg) translate(${V.x}px, ${V.y}px) scale(${f2(1 + (cam.m * (1 - sPared)) / cam.h)}) ` +
+    `translate(${f1(W.x - V.x)}px, ${f1(W.y - V.y)}px) scale(${f2(c)}) translate(${-W.x}px, ${-W.y}px)`;
+  const abrirValva = (v: Valva, a: number) => `rotate(${f1(v.abrir * a)}deg)`;
   const L = d.chorro;
   // La onda: el trazo mide L y recorre la aorta; dashoffset L = la cabeza en la válvula; −largo = la cola al final.
   const dash = (x: number) => `${f1(x)}px`;
@@ -497,6 +715,28 @@ export function fasesLatido(
     const tA = t + rr - F.auricula;
     const fin = t + rr;
     const pPared = (k: number) => f2(1 - (1 - d.sPared) * k);
+    const tAm = fin - 0.04;
+    // La pared en cada momento: [instante, escala, giro, contracción de la aurícula, apertura de la mitral (0 cerrada, 1 abierta)].
+    const sA = pPared(1 - (preA - ss) / (1 - ss || 1));
+    const conA = !d.conFA;
+    const momentos: [number, number, number, number, number][] = [
+      [t, 1, 0, conA ? 0.92 : 1, 0],
+      [tI, pPared(0.15), 0, 1, 0],
+      [t + F.eyeccion * s * 0.7, pPared(0.8), F.giro, 1, 0],
+      [tE, d.sPared, F.giro * 0.6, 1, 0],
+      [tR, pPared(0.9), 0, 1, 0],
+      [tR + F.abreMitral * s, pPared(0.9 + (F.abreMitral / (F.llenadoRapido - F.relajacion)) * (0.1 - (rapido - ss) / (1 - ss || 1))), 0, 1, 1],
+      [tL, pPared(1 - (rapido - ss) / (1 - ss || 1)), 0, 1, F.mitralDiastasis + 0.25],
+      [tA, sA, 0, 1, conA ? F.mitralDiastasis : F.mitralDiastasis + 0.1],
+      [tAm, f2(sA + 0.75 * (1 - sA)), 0, conA ? F.contraccionAuricula : 1, conA ? 1 : F.mitralDiastasis + 0.1],
+      [fin, 1, 0, conA ? 0.92 : 1, 0],
+    ];
+    for (const [ti, k, giro, c, a] of momentos) {
+      pared.push({ offset: o(ti), transform: esc(k, giro) });
+      auricula.push({ offset: o(ti), transform: auriculaEn(k, giro, c) });
+      valvaA.push({ offset: o(ti), transform: abrirValva(cam.valvas[0], a) });
+      valvaP.push({ offset: o(ti), transform: abrirValva(cam.valvas[1], a) });
+    }
     cavidad.push(
       { offset: o(t), transform: esc(1) },
       { offset: o(tI), transform: esc(1) },
@@ -506,27 +746,6 @@ export function fasesLatido(
       { offset: o(tA), transform: esc(preA) },
       { offset: o(fin), transform: esc(1) },
     );
-    pared.push(
-      { offset: o(t), transform: esc(1) },
-      { offset: o(tI), transform: esc(pPared(0.15)) },
-      { offset: o(t + F.eyeccion * s * 0.7), transform: esc(pPared(0.8), F.giro) },
-      { offset: o(tE), transform: esc(d.sPared, F.giro * 0.6) },
-      { offset: o(tR), transform: esc(pPared(0.9)) },
-      { offset: o(tL), transform: esc(pPared(1 - (rapido - ss) / (1 - ss || 1))) },
-      { offset: o(tA), transform: esc(pPared(1 - (preA - ss) / (1 - ss || 1))) },
-      { offset: o(fin), transform: esc(1) },
-    );
-    // La aurícula se llena mientras el ventrículo expulsa (la base baja y la estira), se vacía al abrirse la mitral y se contrae al final.
-    if (!d.conFA)
-      auricula.push(
-        { offset: o(t), transform: esc(0.92) },
-        { offset: o(tI + 0.02), transform: esc(1) },
-        { offset: o(tE), transform: esc(1.05) },
-        { offset: o(tL), transform: esc(1) },
-        { offset: o(tA), transform: esc(1) },
-        { offset: o(fin - 0.04), transform: esc(F.contraccionAuricula) },
-        { offset: o(fin), transform: esc(0.92) },
-      );
     velo.push(
       { offset: o(t), transform: cerrado },
       { offset: o(tI), transform: cerrado },
@@ -559,7 +778,10 @@ export function fasesLatido(
     pared: cerrar(pared),
     velo: cerrar(velo),
     onda: cerrar(onda),
-    auricula: d.conFA ? [] : cerrar(auricula),
+    /** La aurícula sigue al anillo; con fibrilación no se contrae (tiembla: lo anima la vista). */
+    auricula: cerrar(auricula),
+    /** Valvas de la mitral (anterior y posterior): cerradas en la sístole, abiertas en el llenado rápido y con la aurícula. */
+    valvas: [cerrar(valvaA), cerrar(valvaP)] as [Fotograma[], Fotograma[]],
   };
 }
 
