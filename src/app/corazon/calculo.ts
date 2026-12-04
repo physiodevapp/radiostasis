@@ -3,107 +3,128 @@ import type { Escala, Estado } from '../../motor/tipos';
 import { cercaDelLimite, CORTE_PERFIL, LIMITE_PERFIL, NOMBRE_PERFIL, perfilHemodinamico, type Perfil } from '../../temas/insuficiencia-cardiaca/perfil';
 
 /**
- * Vista «corazón» de la insuficiencia cardíaca (fase IC5): de los valores del
- * modelo (−1 a +1, 0 = normal; rigidez, remodelado y las ruedas de estenosis y
- * fibrilación, de 0 a 1) a las propiedades del dibujo y del perfil. Es la tabla
- * «valor del modelo → propiedad visual» de docs/insuficiencia-cardiaca/vista-ic4.md
- * (en el prototipo, `corazon.js`, `calcular`), sin DOM: lo usan el dibujo
- * (vista.ts), el perfil (perfil.ts) y los tests.
+ * Vista «corazón» de la insuficiencia cardíaca (fase IC5; rediseño gráfico del
+ * 4 dic 2026, docs/rediseno/vista-rediseno.md): de los valores del modelo (−1 a
+ * +1, 0 = normal; rigidez, remodelado y las ruedas de estenosis y fibrilación,
+ * de 0 a 1) a las propiedades del dibujo y del perfil. Es la tabla «valor del
+ * modelo → propiedad visual» (en el prototipo, `corazon-rediseno.js`), sin DOM:
+ * lo usan el dibujo (vista.ts), el perfil (perfil.ts) y los tests.
  *
- * Coordenadas en el viewBox de la vista (800 × 380); el móvil recorta a
- * `VIEWBOX_MOVIL`.
+ * Coordenadas en píxeles del fondo anatómico (`public/fondos/corazon.webp`,
+ * 824 × 1188, de Z-Anatomy). Las fórmulas son las de la IC4 multiplicadas por
+ * la escala del fondo; el móvil y el escritorio usan el mismo fondo y las mismas
+ * coordenadas del corazón, con distinto viewBox y las piezas de la circulación en
+ * otro sitio (`DISPOSICION`). Ninguna coordenada calca un contorno del render:
+ * el fondo enseña lo que no cambia y la capa, lo que cambia.
  */
 
-export const ANCHO = 800;
-export const ALTO = 380;
-/**
- * Móvil (IC9): arriba, el recorte de la decisión 5 (pulmón, aurícula, ventrículo,
- * válvula y el arranque de la aorta, x 8–460 e y 20–372); debajo, una segunda
- * franja solo del móvil con la circulación (`FRANJA_MOVIL`). Así se ve todo lo
- * que se ve en el escritorio sin encoger los rótulos.
- */
-export const VIEWBOX_MOVIL = '8 20 452 652';
-export const CAJA_MOVIL = { x: 8, y: 20, w: 452, h: 652 };
-
-/**
- * Segunda franja del móvil (IC9), en coordenadas del mismo viewBox, debajo del
- * recorte de arriba (desde y 384). La aorta baja por el borde derecho y entra en
- * la franja; de ahí, las arterias a los tejidos (izquierda), la vena a la pierna,
- * y la vuelta por abajo hasta el corazón derecho y la yugular (derecha). En medio,
- * la tira de ritmo. La pierna es la del escritorio desplazada (`pierna`).
- */
-export const FRANJA_MOVIL = {
-  /** Aorta: baja por x 446 desde la del recorte (y 64) y gira a la izquierda en y 412 hasta x 250. */
-  aorta: 'M446 64V396Q446 412 430 412H250',
-  arterias: 'M256 412C200 412 180 404 120 404M256 412C200 412 180 448 120 448',
-  tejidos: { x: 36, y: 394, w: 84, h: 66 },
-  /** Desplazamiento de la pierna del escritorio (su borde de arriba, x 708–748 e y 196, queda en x 58–98 e y 500). */
-  pierna: { dx: -650, dy: 304 },
-  bajada: 'M78 460V502',
-  vena: 'M112 648H346V598',
-  derecho: { x: 312, y: 540, w: 68, h: 58 },
-  yugular: { x: 424, y: 500, w: 16, h: 92 },
-  tira: { x: 136, y: 552, w: 164, h: 44 },
-};
-
-/**
- * Rótulos de la franja del móvil (IC9): posición, letra y el texto más largo que
- * pueden llevar. El test comprueba que caben en el viewBox y no se pisan.
- */
-export interface RotuloMovil {
-  id: string;
-  x: number;
-  y: number;
-  tam: number;
-  ancla: 'start' | 'middle' | 'end';
-  /** El texto más largo posible (con «↑↑» y « · irregular»). */
-  largo: string;
-}
-export const ROTULOS_FRANJA: RotuloMovil[] = [
-  { id: 'gasto', x: 452, y: 452, tam: 20, ancla: 'end', largo: 'Gasto ↓↓' },
-  { id: 'gastoSub', x: 452, y: 472, tam: 15, ancla: 'end', largo: 'lo que sale por la válvula' },
-  { id: 'arterias', x: 136, y: 496, tam: 20, ancla: 'start', largo: 'Arterias ↑↑' },
-  { id: 'presion', x: 136, y: 516, tam: 16, ancla: 'start', largo: 'presión ↑↑' },
-  { id: 'tejidos', x: 78, y: 480, tam: 15, ancla: 'middle', largo: 'tejidos' },
-  { id: 'ritmo', x: 136, y: 544, tam: 18, ancla: 'start', largo: 'Ritmo ↑↑ · irregular' },
-  { id: 'venas', x: 414, y: 524, tam: 20, ancla: 'end', largo: 'Venas ↑↑' },
-  { id: 'yugular', x: 452, y: 614, tam: 15, ancla: 'end', largo: 'yugular' },
-  { id: 'derecho1', x: 346, y: 566, tam: 13, ancla: 'middle', largo: 'corazón' },
-  { id: 'derecho2', x: 346, y: 582, tam: 13, ancla: 'middle', largo: 'derecho' },
-  { id: 'tobillos', x: 136, y: 628, tam: 20, ancla: 'start', largo: 'Tobillos ↑↑' },
-];
-
-/** Caja aproximada de un rótulo (ancho medio de un carácter, 0,55 de la letra). */
-export function cajaRotulo(r: RotuloMovil) {
-  const w = r.largo.length * r.tam * 0.55;
-  const x = r.ancla === 'start' ? r.x : r.ancla === 'end' ? r.x - w : r.x - w / 2;
-  return { x, y: r.y - r.tam * 0.8, w, h: r.tam };
-}
+/** El fondo: ruta relativa (la build usa `base: './'`) y su tamaño en píxeles. */
+export const FONDO = { href: 'fondos/corazon.webp', licencia: 'fondos/LICENCIA.txt', w: 824, h: 1188 };
+/** Crédito bajo el dibujo y atribución completa (Ajustes). */
+export const CREDITO = 'Anatomía: Z-Anatomy y BodyParts3D · CC BY-SA';
+export const ATRIBUCION =
+  'El fondo de la vista «Corazón» es una obra derivada de Z-Anatomy (Gauthier Kervyn, Marcin Zielinski y colaboradores, CC BY-SA 4.0), ' +
+  'a su vez basado en BodyParts3D (The Database Center for Life Science, CC BY-SA 2.1 Japón). Se distribuye con licencia CC BY-SA 4.0; ' +
+  'la licencia afecta solo a esa imagen, no al código.';
 
 /** Limita x al intervalo [a, b] (por defecto, de −1 a +1). Un valor que no es un número cuenta como 0. */
 export const recorte = (x: number | undefined, a = -1, b = 1) => (Number.isFinite(x) ? Math.max(a, Math.min(b, x as number)) : 0);
 export const f1 = (n: number) => Math.round(n * 10) / 10;
 const f2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Ventrículo izquierdo: centro, cavidad normal en diástole y giro (la punta abajo a la izquierda). */
-export const VI = { cx: 298, cy: 258, rx: 34, ry: 56, giro: 24 };
-/** Aurícula izquierda (radio normal). */
-export const AI = { cx: 236, cy: 104, r: 30 };
-export const PULMON = { x: 22, y: 34, w: 156, h: 172 };
-/** Nueve alvéolos de radio 15, en tres filas desplazadas. */
-export const ALVEOLOS: [number, number][] = [];
-for (let f = 0; f < 3; f++) for (let c = 0; c < 3; c++) ALVEOLOS.push([52 + c * 44 + (f % 2) * 8, 76 + f * 44]);
-export const R_ALVEOLO = 15;
-export const TOBILLO = { x: 690, y: 300 };
+/**
+ * Ventrículo izquierdo: la base, en el plano de las válvulas del fondo, no se
+ * mueve; el eje va hacia la punta, abajo a la derecha (girado `giro` grados).
+ * Cavidad normal en diástole `rx` × `ry` y pared normal `g`.
+ */
+export const VI = { base: { x: 446, y: 604 }, giro: 37, rx: 70, ry: 115, g: 25 };
+/** El centro de la cavidad está a esta fracción de (ry + g) de la base, por el eje. */
+export const CENTRO_VI = 0.86;
+/** Aurícula izquierda (radio normal), sobre su cavidad abierta en el fondo. */
+export const AI = { cx: 476, cy: 537, r: 34 };
+/** Válvula aórtica del fondo, girada `giro` grados; apertura normal. */
+export const VALVULA = { cx: 398, cy: 571, giro: -8 };
+export const APERTURA = 34;
+/** Diez alvéolos por racimo (desplazamientos desde el centro del racimo) y su radio. */
+export const ALVEOLOS: [number, number][] = [[-36, -30], [0, -34], [36, -30], [-54, 4], [-18, 2], [18, 2], [54, 4], [-36, 36], [0, 38], [36, 36]];
+export const R_ALVEOLO = 17;
 /** Orden de las 14 marcas de fibrosis: con pocas, se reparten parejas por la pared. */
 export const ORDEN_FIBROSIS = [0, 7, 3, 10, 5, 12, 1, 8, 4, 11, 6, 13, 2, 9];
 /** Desde aquí una rueda cuenta como girada (fibrilación, estenosis): la flecha «↑». */
 export const RUEDA_ACTIVA = 0.15;
-/** Edema que se dibuja (ondas, chip del móvil) y con fóvea. */
+/** Edema que se dibuja (ondas) y con fóvea. */
 export const EDEMA_VISIBLE = 0.05;
 export const EDEMA_FOVEA = 0.3;
 /** Intervalos de los seis latidos de un ciclo con fibrilación (suman 6). */
 export const RR_FIBRILACION = [0.7, 1.3, 0.85, 1.15, 0.6, 1.4];
+
+export interface Caja {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export type Disposicion = 'movil' | 'escritorio';
+export interface DisposicionCorazon {
+  viewBox: string;
+  caja: Caja;
+  /** Factor de la letra de los rótulos (30 unidades en el móvil). */
+  letra: number;
+  pulmones: { cx: number; cy: number }[];
+  yugular: Caja;
+  /** Corte de una arteria; el rótulo, debajo (centrado o con su ancla en `rx`). */
+  arterias: { cx: number; cy: number; ancla: 'start' | 'middle' | 'end'; rx: number };
+  /** Esquina de arriba a la izquierda del tobillo (la pierna mide 108 × 140). */
+  tobillo: { x: number; y: number };
+  ritmo: Caja;
+  ventriculo: { x: number; y: number };
+  gasto: { x: number; y: number };
+  auricula: { x: number; y: number };
+  valvula: { x: number; y: number };
+  /** Las venas (simpático), del tobillo a la cava inferior: solo en el escritorio (decisión de Edu). */
+  vena: string;
+}
+const caja = (vb: string): Caja => {
+  const [x, y, w, h] = vb.split(' ').map(Number);
+  return { x, y, w, h };
+};
+/**
+ * Móvil (≤ 720 px) y escritorio. Un solo fondo para los dos (decisión de Edu): el
+ * escritorio tiene un viewBox más ancho que la imagen, con orillas que la funden
+ * con la página, y la circulación va en los márgenes. Sin segunda franja en el
+ * móvil: cada pieza junto al vaso del fondo del que sale.
+ */
+export const DISPOSICION: Record<Disposicion, DisposicionCorazon> = {
+  movil: {
+    viewBox: '40 236 744 760', caja: caja('40 236 744 760'), letra: 1,
+    pulmones: [{ cx: 150, cy: 690 }, { cx: 702, cy: 604 }],
+    yugular: { x: 266, y: 272, w: 24, h: 152 },
+    arterias: { cx: 712, cy: 298, ancla: 'end', rx: 776 },
+    tobillo: { x: 70, y: 846 },
+    ritmo: { x: 474, y: 946, w: 296, h: 48 },
+    ventriculo: { x: 470, y: 868 },
+    gasto: { x: 474, y: 330 },
+    auricula: { x: 582, y: 470 },
+    valvula: { x: 356, y: 512 },
+    vena: '',
+  },
+  escritorio: {
+    viewBox: '-290 236 1404 760', caja: caja('-290 236 1404 760'), letra: 0.92,
+    pulmones: [{ cx: 150, cy: 690 }, { cx: 702, cy: 604 }],
+    yugular: { x: 266, y: 272, w: 24, h: 152 },
+    arterias: { cx: 930, cy: 330, ancla: 'middle', rx: 930 },
+    tobillo: { x: -230, y: 824 },
+    ritmo: { x: 820, y: 914, w: 270, h: 56 },
+    ventriculo: { x: 560, y: 880 },
+    gasto: { x: 474, y: 336 },
+    auricula: { x: 582, y: 470 },
+    valvula: { x: 356, y: 524 },
+    vena: 'M-150 846C-150 780 60 790 300 870',
+  },
+};
+/** Radio del corte de la arteria normal (luz + pared) y medidas de la pierna. */
+export const ARTERIA = { luz: 24, pared: 7 };
+export const PIERNA = { w: 108, h: 140 };
 
 export interface Punto {
   x: number;
@@ -119,7 +140,9 @@ export interface DibujoCorazon {
   g: number;
   /** Rigidez sin remodelado (regla 3), de 0 a 1. */
   grosor: number;
-  /** Bases del ventrículo: la válvula aórtica y la mitral. */
+  /** Distancia de la base al centro de la cavidad, por el eje (crece hacia la punta). */
+  centro: number;
+  /** La válvula aórtica y la mitral (fijas: las del fondo). */
   valvula: Punto;
   mitral: Punto;
   /** Fracción del área que sale en cada latido (de 0,1 a 0,75) y escala lineal de la cavidad en sístole. */
@@ -127,7 +150,7 @@ export interface DibujoCorazon {
   sSist: number;
   /** Escala de la pared en sístole: conserva su área y engrosa. */
   sPared: number;
-  /** Trama de fibrosis (trazado en coordenadas del ventrículo) y cuántas marcas. */
+  /** Trama de fibrosis (trazado en coordenadas del centro de la cavidad, sin girar) y cuántas marcas. */
   fibrosis: string;
   nFibrosis: number;
   /** Aurícula: radio, grosor del borde, tensa (presión de llenado ≥ 0,15) y fibrilación. */
@@ -138,11 +161,13 @@ export interface DibujoCorazon {
   contornoA: string;
   /** Líquido en los alvéolos, de 0 a 1 (desde el corte del perfil). */
   liquido: number;
-  /** Apertura de la válvula aórtica (de 22 a 5,5), largo del chorro, calibre de las arterias y pared de la aorta. */
+  /** Apertura de la válvula aórtica (de 34 a 8,5), largo del chorro y, en el corte de la arteria, luz y pared. */
   apertura: number;
+  /** Grosor de los velos aórticos: se engruesan con la estenosis (duda 5 del diseño: que se vea en el móvil sin rótulo). */
+  grosorVelos: number;
   chorro: number;
   calibreArt: number;
-  paredAorta: number;
+  paredArteria: number;
   /** Luz de las venas (venoconstricción del simpático), altura de la columna de la yugular y edema de 0 a 1. */
   luzVena: number;
   yugular: number;
@@ -152,6 +177,10 @@ export interface DibujoCorazon {
   RR: number[];
   /** Flechas de los rótulos. */
   f: Record<'precarga' | 'fevi' | 'pll' | 'gc' | 'fc' | 'rvp' | 'pam' | 'pv' | 'vec', string>;
+  /** Estenosis aórtica girada (rótulo «válvula estrecha» fuera de los retos). */
+  estenosis: boolean;
+  /** Remodelado visible (rótulo «fibrosis»). */
+  conFibrosis: boolean;
   /** Para el lector de pantalla. */
   descripcion: string;
 }
@@ -185,45 +214,38 @@ export function calcularDibujo(
   const est = recorte(entradas.estenosisAortica ?? s.estenosisAortica ?? 0, 0, 1);
   const fa = recorte(entradas.fibrilacionAuricular ?? s.fibrilacionAuricular ?? 0, 0, 1);
 
-  // Ventrículo: tamaño (precarga) y vaciado (FEVI).
+  // Ventrículo: tamaño (precarga) y vaciado (FEVI). Crece hacia la punta desde la base.
   const k = 1 + 0.35 * precarga;
   const rx = f1(VI.rx * k);
   const ry = f1(VI.ry * k);
   const feDibujo = recorte(0.6 * (1 + 0.8 * fevi), 0.1, 0.75);
   const sSist = Math.sqrt(1 - feDibujo);
-  // Regla 3, con el adelgazamiento por remodelado de la decisión 8.
+  // Regla 3, con el adelgazamiento por remodelado de la decisión 8 de la IC4.
   const grosor = Math.max(0, rig - 0.3 * rem);
-  const g = f1(Math.max(7, 12 * (1 + 1.2 * grosor - 0.25 * rem)));
+  const g = f1(Math.max(14, VI.g * (1 + 1.2 * grosor - 0.25 * rem)));
+  const centro = f1(CENTRO_VI * (ry + g));
   const W = (rx + g) * (ry + g) - rx * ry;
   const sPared = Math.sqrt((rx * ry * sSist * sSist + W) / ((rx + g) * (ry + g)));
-  const base = (lado: number): Punto => {
-    const xl = lado * 0.4 * (rx + g);
-    const yl = -0.917 * (ry + g);
-    const t = (VI.giro * Math.PI) / 180;
-    return { x: f1(VI.cx + xl * Math.cos(t) - yl * Math.sin(t)), y: f1(VI.cy + xl * Math.sin(t) + yl * Math.cos(t)) };
-  };
   const nFibrosis = Math.round(14 * rem);
   let fibrosis = '';
   for (let i = 0; i < nFibrosis; i++) {
     const a = (((ORDEN_FIBROSIS[i] * 360) / 14) * Math.PI) / 180;
-    const x = (rx + g / 2) * Math.cos(a);
-    const y = (ry + g / 2) * Math.sin(a);
     const nx = Math.cos(a);
     const ny = Math.sin(a);
-    const tx = -ny;
-    const ty = nx;
-    const l = Math.min(4, g / 2 - 1);
-    fibrosis += `M${f1(x - nx * l - tx * 2)} ${f1(y - ny * l - ty * 2)}L${f1(x + tx * 2)} ${f1(y + ty * 2)}L${f1(x + nx * l - tx * 2)} ${f1(y + ny * l - ty * 2)}`;
+    const x = (rx + g / 2) * nx;
+    const y = (ry + g / 2) * ny;
+    const l = Math.min(7, g / 2 - 2);
+    fibrosis += `M${f1(x - nx * l + ny * 3)} ${f1(y - ny * l - nx * 3)}L${f1(x - ny * 3)} ${f1(y + nx * 3)}L${f1(x + nx * l + ny * 3)} ${f1(y + ny * l - nx * 3)}`;
   }
 
   // Aurícula y pulmón: la presión de llenado.
   const tensa = pll >= CORTE_PERFIL;
   const rA = f1(AI.r * (1 + 0.3 * pll));
-  const bordeA = f1(2 + 4 * Math.max(0, pll));
+  const bordeA = f1(3 + 7 * Math.max(0, pll));
   const conFA = fa >= RUEDA_ACTIVA;
-  const amp = 1.2 + 1.8 * fa;
+  const amp = 2 + 3 * fa;
   let contornoA = '';
-  const n = 56;
+  const n = 60;
   for (let i = 0; i <= n; i++) {
     const a = (i / n) * 2 * Math.PI;
     const rr = rA + (conFA ? (i % 2 ? amp : -amp) * (0.6 + 0.4 * Math.sin(i * 2.3)) : 0);
@@ -232,15 +254,17 @@ export function calcularDibujo(
   contornoA += 'Z';
   const liquido = recorte((pll - CORTE_PERFIL) / 0.75, 0, 1);
 
-  // Válvula, chorro, aorta y arterias.
-  const apertura = f1(22 * (1 - 0.75 * est));
-  const chorro = f1(70 * (1 + 0.7 * gc));
-  const calibreArt = f1(14 * (1 - 0.4 * rvp));
-  const paredAorta = f1(2.5 + 3 * Math.max(0, pam));
+  // Válvula, chorro y arterias.
+  const apertura = f1(APERTURA * (1 - 0.75 * est));
+  const grosorVelos = f1(8 + 8 * est);
+  const chorro = f1(130 * (1 + 0.7 * gc));
+  const calibreArt = f1(ARTERIA.luz * (1 - 0.4 * rvp));
+  const paredArteria = f1(ARTERIA.pared + 9 * Math.max(0, pam));
 
   // Venas, yugular y tobillos.
-  const luzVena = f1(12 * (1 - 0.35 * recorte(simp, 0, 1)));
-  const yugular = f1(recorte(34 * (1 + 1.5 * pv), 6, 92));
+  const luzVena = f1(14 * (1 - 0.35 * recorte(simp, 0, 1)));
+  const YG = DISPOSICION.movil.yugular;
+  const yugular = f1(recorte(YG.h * 0.37 * (1 + 1.5 * pv), 8, YG.h));
   const edema = recorte((vec - 0.15) / 0.8, 0, 1);
 
   // Ritmo.
@@ -261,10 +285,77 @@ export function calcularDibujo(
     `Presión venosa ${f.pv}${edema > EDEMA_VISIBLE ? ', edemas' : ''}. Ritmo ${conFA ? 'rápido e irregular' : fc >= 0.15 ? 'rápido y regular' : 'regular'}.`;
 
   return {
-    escala, rx, ry, g, grosor, valvula: base(1), mitral: base(-1), feDibujo, sSist: f2(sSist), sPared: f2(sPared), fibrosis, nFibrosis,
-    rA, bordeA, tensa, conFA, contornoA, liquido, apertura, chorro, calibreArt, paredAorta,
-    luzVena, yugular, edema, T, RR, f, descripcion,
+    escala, rx, ry, g, grosor, centro, valvula: { x: VALVULA.cx, y: VALVULA.cy }, mitral: { ...VI.base }, feDibujo, sSist: f2(sSist), sPared: f2(sPared), fibrosis, nFibrosis,
+    rA, bordeA, tensa, conFA, contornoA, liquido, apertura, grosorVelos, chorro, calibreArt, paredArteria,
+    luzVena, yugular, edema, T, RR, f, estenosis: est >= RUEDA_ACTIVA, conFibrosis: rem >= 0.15, descripcion,
   };
+}
+
+/** Transformación del grupo del ventrículo: de la base, girado, al centro de la cavidad. */
+export const transformVentriculo = (centro: number) => `translate(${VI.base.x} ${VI.base.y}) rotate(${-VI.giro}) translate(0 ${centro})`;
+
+// ─────────────────────────── Rótulos ───────────────────────────
+
+/** Un rótulo del dibujo: texto corto sobre una placa del color de la página. */
+export interface Rotulo {
+  id: string;
+  x: number;
+  y: number;
+  /** Letra en unidades del viewBox. */
+  tam: number;
+  ancla: 'start' | 'middle' | 'end';
+  texto: string;
+  /** Segunda línea (estado) en `texto2`; lo que hay que mirar, en ámbar. */
+  tono: 'texto' | 'texto2' | 'acento';
+}
+
+/** Ancho medio de un carácter, en fracciones de la letra (las placas y el test de que caben). */
+export const ANCHO_CARACTER = 0.53;
+
+/** Placa de un rótulo (y su caja, para el test). */
+export function cajaRotulo(r: Pick<Rotulo, 'x' | 'y' | 'tam' | 'ancla' | 'texto'>): Caja & { rx: number } {
+  const w = r.texto.length * r.tam * ANCHO_CARACTER;
+  const x0 = r.ancla === 'start' ? r.x : r.ancla === 'end' ? r.x - w : r.x - w / 2;
+  return { x: f1(x0 - r.tam * 0.25), y: f1(r.y - r.tam * 0.92), w: f1(w + r.tam * 0.5), h: f1(r.tam * 1.24), rx: f1(r.tam * 0.2) };
+}
+
+/**
+ * Los rótulos de la vista en una disposición: nombre y flecha, y debajo el
+ * estado. En un reto sin corregir (`ocultas`) no nombran la causa: «no se
+ * contrae» en lugar de «fibrila» y sin rótulo en la válvula estrecha.
+ */
+export function rotulosVista(d: DibujoCorazon, dis: Disposicion, ocultas = false): Rotulo[] {
+  const D = DISPOSICION[dis];
+  const L = D.letra;
+  const r: Rotulo[] = [];
+  const poner = (id: string, x: number, y: number, tam: number, ancla: Rotulo['ancla'], texto: string, tono: Rotulo['tono'] = 'texto') =>
+    r.push({ id, x, y, tam: f1(tam * L), ancla, texto, tono });
+  const pul = D.pulmones[0];
+  poner('pulmon', pul.cx, pul.cy - 66, 30, 'middle', `Pulmón ${d.liquido > 0 ? d.f.pll : '='}`);
+  poner('pulmon2', pul.cx, pul.cy + 86, 24, 'middle', d.liquido > 0 ? 'líquido' : 'seco', 'texto2');
+  const yg = D.yugular;
+  poner('yugular', yg.x - 14, yg.y + 30, 30, 'end', `Yugular ${d.f.pv}`);
+  poner('yugular2', yg.x - 14, yg.y + 58, 22, 'end', 'presión venosa', 'texto2');
+  const ar = D.arterias;
+  poner('arterias', ar.rx, ar.cy + 74, 30, ar.ancla, `Arterias ${d.f.rvp}`);
+  poner('arterias2', ar.rx, ar.cy + 100, 22, ar.ancla, `presión ${d.f.pam}`, 'texto2');
+  const tb = D.tobillo;
+  const conEdema = d.edema > EDEMA_VISIBLE;
+  poner('tobillos', tb.x + 130, tb.y + 104, 30, 'start', `Tobillos ${conEdema ? d.f.vec : '='}`);
+  poner('tobillos2', tb.x + 130, tb.y + 130, 22, 'start', conEdema ? 'edemas' : 'sin edemas', 'texto2');
+  const ri = D.ritmo;
+  poner('ritmo', ri.x, ri.y - 12, 28, 'start', `Ritmo ${d.f.fc}${d.conFA ? ' · irregular' : ''}`);
+  const ve = D.ventriculo;
+  poner('ventriculo', ve.x, ve.y, 30, 'middle', `Ventrículo ${d.f.precarga}`);
+  poner('ventriculo2', ve.x, ve.y + 28, 24, 'middle', `vacía ${d.f.fevi}${d.conFibrosis ? ' · fibrosis' : d.grosor >= 0.15 ? ' · pared gruesa' : ''}`, 'texto2');
+  const au = D.auricula;
+  poner('auricula', au.x, au.y, 30, 'start', `Aurícula ${d.f.pll}`);
+  poner('auricula2', au.x, au.y + 28, 24, 'start', d.conFA ? (ocultas ? 'no se contrae' : 'fibrila') : d.tensa ? 'tensa' : 'normal', d.tensa || d.conFA ? 'acento' : 'texto2');
+  const ga = D.gasto;
+  poner('gasto', ga.x, ga.y, 30, 'start', `Gasto ${d.f.gc}`);
+  poner('gasto2', ga.x, ga.y + 26, 22, 'start', 'el chorro', 'texto2');
+  if (d.estenosis && !ocultas) poner('valvula', D.valvula.x, D.valvula.y, 22, 'end', 'válvula estrecha', 'acento');
+  return r;
 }
 
 /** Fotograma de una animación del latido (Web Animations): `offset` de 0 a 1. */
@@ -324,9 +415,12 @@ export function fasesLatido(d: Pick<DibujoCorazon, 'RR' | 'T' | 'sSist' | 'sPare
  * fibrilación, onda P antes de cada uno; con ella, sin P y con la línea de base
  * dentada. El ritmo se lee sin animación.
  */
-export function tiraRitmo(d: Pick<DibujoCorazon, 'T' | 'RR' | 'conFA'>, x0: number, y0: number, ancho: number): string {
+export function tiraRitmo(d: Pick<DibujoCorazon, 'T' | 'RR' | 'conFA'>, x0: number, y0: number, ancho: number, k = 1): string {
+  // `k` agranda la forma de cada complejo (no el tiempo): 1,5 sobre el fondo.
   const seg = 3;
   const px = ancho / seg;
+  const y = (dy: number) => f1(y0 + dy * k);
+  const x = (dx: number) => dx * k;
   let tiempo = 0;
   let i = 0;
   let o = `M${x0} ${y0}`;
@@ -334,15 +428,15 @@ export function tiraRitmo(d: Pick<DibujoCorazon, 'T' | 'RR' | 'conFA'>, x0: numb
     const rr = d.T * d.RR[i % 6];
     const xs = x0 + tiempo * px;
     const xq = xs + rr * px * 0.45;
-    if (xq + 21 > x0 + ancho) break;
+    if (xq + x(21) > x0 + ancho) break;
     if (d.conFA) {
-      for (let xx = xs + 3; xx < xq - 2; xx += 4) o += `L${f1(xx)} ${f1(y0 + ((Math.floor(xx / 4) % 2) ? -1.6 : 1.4))}`;
+      for (let xx = xs + x(3); xx < xq - x(2); xx += x(4)) o += `L${f1(xx)} ${y((Math.floor((xx - x0) / x(4)) % 2) ? -1.6 : 1.4)}`;
     } else {
       const xp = xq - rr * px * 0.18;
-      o += `L${f1(xp - 4)} ${y0}Q${f1(xp)} ${y0 - 5} ${f1(xp + 4)} ${y0}`;
+      o += `L${f1(xp - x(4))} ${y0}Q${f1(xp)} ${y(-5)} ${f1(xp + x(4))} ${y0}`;
     }
-    o += `L${f1(xq - 2)} ${y0}L${f1(xq)} ${y0 + 3}L${f1(xq + 2.5)} ${y0 - 18}L${f1(xq + 5)} ${y0 + 6}L${f1(xq + 7)} ${y0}`;
-    o += `Q${f1(xq + 14)} ${y0 - 5} ${f1(xq + 21)} ${y0}`;
+    o += `L${f1(xq - x(2))} ${y0}L${f1(xq)} ${y(3)}L${f1(xq + x(2.5))} ${y(-18)}L${f1(xq + x(5))} ${y(6)}L${f1(xq + x(7))} ${y0}`;
+    o += `Q${f1(xq + x(14))} ${y(-5)} ${f1(xq + x(21))} ${y0}`;
     tiempo += rr;
     i++;
   }

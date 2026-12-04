@@ -2617,6 +2617,14 @@ button.analito .chip-fuera {
   font-size: 12px;
   color: var(--tenue);
 }
+.acerca-de h3 {
+  margin: 4px 0 2px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--texto-2);
+}
+.acerca-de .nota-ajustes { margin: 0; }
+.acerca-de a { color: inherit; }
 @media (min-width: 1200px) and (max-width: 1499px) {
   .boton-ajustes .texto-boton {
     position: absolute;
@@ -5368,15 +5376,22 @@ button.analito .chip-fuera {
   border-radius: 10px;
   font-family: var(--letra);
 }
-.cz-texto { fill: #EDE6D6; font-size: 13px; }
+/* Rediseño (docs/rediseno/vista-rediseno.md): rótulos en unidades del viewBox
+   (atributo font-size), sobre placa; el crédito del fondo, en HTML bajo el dibujo. */
+.cz-rotulo { font-weight: 500; }
+.cz-texto { fill: #EDE6D6; }
+.cz-texto2 { fill: #CFC6B6; }
+.cz-acento { fill: #F2B544; }
 .cz-tenue { fill: #A89F91; }
-.cz-pequeno { font-size: 11px; }
-.cz-doce { font-size: 12px; }
-.cz-diminuto { font-size: 10px; }
 .cz-mono { font-family: var(--mono); }
-.cz-mov { font-size: 20px; }
-.cz-mov-chico { font-size: 17px; }
-.cz-chip { font-size: 16px; }
+.cz-credito {
+  margin: 4px 0 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--tenue);
+}
+.cz-credito a { color: inherit; }
 .cz-latido { transform-box: fill-box; transform-origin: center; }
 .cz-chorro { transform-origin: left center; }
 .en-movil .vista-corazon-svg { border-radius: 6px; }

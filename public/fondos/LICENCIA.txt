@@ -1,0 +1,50 @@
+# Licencia del fondo anatómico de la vista «Corazón»
+
+La imagen `corazon.webp` de esta carpeta es una **obra derivada** y se distribuye bajo la licencia
+**Creative Commons Atribución-CompartirIgual 4.0 Internacional (CC BY-SA 4.0)**:
+https://creativecommons.org/licenses/by-sa/4.0/deed.es
+
+Esta licencia se aplica solo a los archivos de esta carpeta (`corazon.webp` y `corazon.json`). El
+código de Radiostasis no es obra derivada de esta imagen y no queda afectado. La aplicación dibuja
+encima, en SVG, el ventrículo izquierdo, la aurícula izquierda, la válvula aórtica y la
+circulación; esas capas son propias y no calcan ningún contorno de la imagen.
+
+## Atribución
+
+- **Z-Anatomy — The libre 3D atlas of anatomy — CC BY-SA 4.0.** Gauthier Kervyn (diseño, 3D,
+  anatomía), Marcin Zielinski (complemento de Blender) y colaboradores.
+  https://github.com/Z-Anatomy/Models-of-human-anatomy
+- **BodyParts3D — The Database Center for Life Science — CC BY-SA 2.1 Japón.** Modelo original de
+  Kousaku Okubo. https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
+
+## De dónde sale cada pieza
+
+Z-Anatomy no dice pieza a pieza de qué modelo sale cada una. Su `License.txt` («ATTRIBUTIONS»)
+nombra cinco modelos de terceros incluidos o adaptados: «Brainder» y «White matter» (University of
+Washington), «Cranial Nerves and Foramina» (University of Dundee, CC BY 4.0), «Anatomy of the
+Inner Ear» (University of Dundee, CC BY-NC-SA 4.0) y «Kidney» (Lissie Cowley, CC BY-NC 4.0).
+**Ninguna pieza de este fondo es de esas zonas**: no hay encéfalo, sustancia blanca, nervios
+craneales, oído interno ni riñón. Todo es de Z-Anatomy, a partir de BodyParts3D: las cuatro
+cámaras, las valvas y los músculos papilares, la aorta ascendente, el cayado y los troncos
+supraaórticos izquierdos y el braquiocefálico, las cavas, los troncos braquiocefálicos venosos, las
+cuatro venas pulmonares y los cinco lóbulos pulmonares (colecciones «5: Cardiovascular system» y
+«8: Visceral systems»; 29 piezas).
+
+## Qué se ha cambiado
+
+Lo hace `tools/fondos/exportar.py` (fondo `corazon-app`), a partir de `Startup.blend` de Z-Anatomy
+(versión del 2023-05-02, en `Z-Anatomy.zip`):
+
+1. Se toman solo las piezas de una lista cerrada, por nombre exacto. El script se para si alguna es
+   del riñón, del oído interno, del encéfalo o de los nervios craneales.
+2. Se aplican sus modificadores y los vasos (curvas con grosor) se convierten en malla.
+3. Se quita lo que queda delante de un plano coronal inclinado 20° hacia atrás por arriba (la
+   aorta ascendente, con su propio plano coronal por su eje).
+4. Se pintan con materiales propios: colores apagados y cálidos (sepia). Los pulmones, y también el
+   ventrículo izquierdo, la aurícula izquierda, los tres velos aórticos, la valva posterior de la
+   mitral y el músculo papilar del ventrículo izquierdo, como capas translúcidas («fantasma») con
+   el borde marcado.
+5. Se renderiza con Cycles (Blender 5.2 como módulo de Python), con una cámara ortográfica de
+   frente, y se compone sobre un fondo liso (#1C1916) en WebP.
+6. `corazon.json` no es obra derivada de las mallas: da la escala del render y las cajas de las
+   piezas, para colocar las capas SVG con números.

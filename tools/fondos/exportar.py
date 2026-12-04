@@ -1,7 +1,9 @@
 # ============================================================
 # Radiostasis · tools/fondos/exportar.py
-# Fondos anatómicos DE PRUEBA para el rediseño gráfico (paso 0 de
-# docs/rediseno/encargo-diseno.md). No los carga la app: sirven para el modo diseño.
+# Fondos anatómicos para el rediseño gráfico (docs/rediseno/encargo-diseno.md). Los de prueba
+# (paso 0) sirven para el modo diseño; «corazon-app» es el definitivo de la vista «corazón»
+# (public/fondos/corazon.webp), con el ventrículo izquierdo, la aurícula izquierda y la válvula
+# aórtica «fantasma»: los dibuja la capa SVG (docs/rediseno/vista-rediseno.md, decisión 1).
 #
 #   python -m venv venv && venv/bin/pip install bpy==5.2.5 pillow numpy
 #   venv/bin/python -I tools/fondos/exportar.py <Startup.blend> <carpeta de salida> [fondo ...]
@@ -96,6 +98,8 @@ VALVULAS = ['Anterior semilunar leaflet of pulmonary valve', 'Left semilunar lea
             'Anterior papillary muscle of right ventricle', 'Inferior papillary muscle of left ventricle',
             'Inferior papillary muscle of right ventricle', 'Septal papillary muscle of right ventricle']
 VALVULA_AORTICA = ['Left coronary leaflet', 'Right coronary leaflet', 'Non-coronary leaflet']
+# La mitral y el papilar del ventrículo izquierdo: en el fondo definitivo van fantasma con él.
+LADO_IZQUIERDO_VALVULAS = ['Posterior leaflet of left atrioventricular valve', 'Inferior papillary muscle of left ventricle']
 # Sin la aorta torácica descendente ni la tráquea: en el corte coronal salían como restos
 # sueltos (el trozo de vaso a la derecha y los anillos traqueales).
 GRANDES_ARTERIAS = ['Ascending aorta', 'Aortic arch', 'Brachiocephalic trunk',
@@ -150,6 +154,9 @@ ESTILO = {
     'pulmon': '#5E4E46', 'hueso': '#A89880', 'musculo': '#5E3A30',
     'higado': '#6B3A2E', 'visceras': '#8A6A58', 'glandula': '#9A6E58', 'grasa': '#9C8C70',
     'piel': '#B8A48E', 'interior': '#2A1E1A',
+    # Las piezas que dibuja la capa SVG van fantasma (translúcidas): el fondo dice dónde están,
+    # la capa dice su tamaño. Un poco más claras que el miocardio para que el borde se lea.
+    'miocardio_fantasma': '#7A4A3E', 'valvula_fantasma': '#8A7666',
     'seccion_miocardio': '#A8664F', 'seccion_arteria': '#A8604C', 'seccion_vena': '#6E5458',
     'luz': (1.0, 0.94, 0.86),
 }
@@ -165,6 +172,20 @@ FONDOS = {
             'vena': GRANDES_VENAS + VENAS_PULMONARES, 'pulmon': PULMONES},
     fantasma={'pulmon'}, corte='coronal', lugares=('corazon',), sin_cortar=set(GRANDES_ARTERIAS[1:]),
     formatos={'movil': (824, 1188, 0.36), 'escritorio': (1600, 760, 0.42)}),
+  # Definitivo de la app (4 dic 2026, decisiones de Edu): un solo fondo para el móvil y el
+  # escritorio; el ventrículo izquierdo, la aurícula izquierda, los tres velos aórticos y,
+  # dentro del ventrículo, la mitral y su papilar,
+  # cortados como los demás pero fantasma («fantasma_cortado»), para que la capa SVG no tenga
+  # debajo un segundo ventrículo de otro tamaño. Mismo encuadre que «corazon-movil».
+  'corazon-app': dict(
+    piezas={'miocardio': ['Right ventricle', 'Right atrium'], 'miocardio_fantasma': ['Left ventricle', 'Left atrium'],
+            'valvula': [v for v in VALVULAS if v not in VALVULA_AORTICA + LADO_IZQUIERDO_VALVULAS],
+            'valvula_fantasma': VALVULA_AORTICA + LADO_IZQUIERDO_VALVULAS,
+            'arteria': GRANDES_ARTERIAS, 'vena': GRANDES_VENAS + VENAS_PULMONARES, 'pulmon': PULMONES},
+    fantasma={'pulmon', 'miocardio_fantasma', 'valvula_fantasma'},
+    fantasma_cortado={'miocardio_fantasma', 'valvula_fantasma'},
+    corte='coronal', lugares=('corazon',), sin_cortar=set(GRANDES_ARTERIAS[1:]),
+    archivo='corazon', formatos={'app': (824, 1188, 0.36)}),
   'vasos': dict(
     piezas={'piel': PIEL_AULA, 'arteria': ARTERIAS, 'vena': VENAS, 'miocardio': CORAZON},
     fantasma={'piel'}, lugares=('rinon',), difuminar=(0.99, 0.90),
@@ -411,7 +432,9 @@ def fondo(nombre, cfg):
         print('plano coronal: punto', tuple(round(x, 3) for x in p), 'normal', tuple(round(x, 3) for x in n))
         # Los fantasmas no se cortan; el cayado y los troncos supraaórticos tampoco, para que la
         # aorta ascendente cortada siga hacia arriba y no quede un trozo suelto.
-        sin_corte = {x for g in fant for x in cfg['piezas'][g]} | cfg.get('sin_cortar', set())
+        # Los «fantasma_cortado» sí se cortan (son cámaras abiertas, solo que translúcidas).
+        sin_corte = {x for g in fant - cfg.get('fantasma_cortado', set()) for x in cfg['piezas'][g]} | \
+                    cfg.get('sin_cortar', set())
         for k in list(mallas):
             if k in sin_corte: continue
             if k in CORTE_PROPIO:
@@ -449,7 +472,7 @@ def fondo(nombre, cfg):
         dif = None
         if cfg.get('difuminar'):
             dif = tuple(pr.px(0, z)[1] for z in cfg['difuminar'])
-        webp = os.path.join(SALIDA, f'{nombre}-{formato}.webp')
+        webp = os.path.join(SALIDA, (cfg['archivo'] if 'archivo' in cfg else f'{nombre}-{formato}') + '.webp')
         peso, q = componer(png, webp, ancho, alto, dif)
         os.remove(png)
         lugares = {}

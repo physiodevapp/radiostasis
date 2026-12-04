@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { agruparEstela, CAJA_MOVIL, cajaRotulo, calcularDibujo, FRANJA_MOVIL, fasesLatido, leerPerfil, leyendaPerfil, ROTULOS_FRANJA, tiraRitmo, VI, VIEWBOX_MOVIL } from '../src/app/corazon/calculo';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import {
+  agruparEstela, APERTURA, ARTERIA, cajaRotulo, calcularDibujo, DISPOSICION, EDEMA_VISIBLE, fasesLatido, FONDO, leerPerfil, leyendaPerfil, PIERNA, rotulosVista,
+  tiraRitmo, VI, type Caja, type Disposicion,
+} from '../src/app/corazon/calculo';
 import { simular } from '../src/motor/motor';
 import type { Escala } from '../src/motor/tipos';
 import { insuficienciaCardiaca as m } from '../src/temas/insuficiencia-cardiaca';
@@ -52,7 +56,7 @@ describe('lo que el dibujo tiene que distinguir', () => {
   });
 
   it('la válvula estrecha solo en el 7 (y en el 55, que es el 7 con la sesión)', () => {
-    for (const c of m.casos) expect(dibujo(c.id).apertura < 22, `caso ${c.id}`).toBe(c.id === 7 || c.id === 55);
+    for (const c of m.casos) expect(dibujo(c.id).apertura < APERTURA, `caso ${c.id}`).toBe(c.id === 7 || c.id === 55);
   });
 
   it('las arterias más estrechas en el 5 que en el 7', () => expect(dibujo(5).calibreArt).toBeLessThan(dibujo(7).calibreArt));
@@ -264,46 +268,122 @@ describe('revisión de Fable 5.2 de los textos de la IC5 (P1–P3, P7 y P8)', ()
   });
 });
 
-describe('IC9: el móvil enseña toda la vista', () => {
-  const dentro = (c: { x: number; y: number; w: number; h: number }) => {
-    expect(c.x).toBeGreaterThanOrEqual(CAJA_MOVIL.x);
-    expect(c.y).toBeGreaterThanOrEqual(CAJA_MOVIL.y);
-    expect(c.x + c.w).toBeLessThanOrEqual(CAJA_MOVIL.x + CAJA_MOVIL.w);
-    expect(c.y + c.h).toBeLessThanOrEqual(CAJA_MOVIL.y + CAJA_MOVIL.h);
+describe('rediseño: el fondo anatómico y la disposición sin segunda franja', () => {
+  const dentro = (c: Caja, vb: Caja, que: string) => {
+    expect(c.x, que).toBeGreaterThanOrEqual(vb.x);
+    expect(c.y, que).toBeGreaterThanOrEqual(vb.y);
+    expect(c.x + c.w, que).toBeLessThanOrEqual(vb.x + vb.w);
+    expect(c.y + c.h, que).toBeLessThanOrEqual(vb.y + vb.h);
   };
-  const pisa = (a: { x: number; y: number; w: number; h: number }, b: typeof a) =>
-    a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const pisa = (a: Caja, b: Caja) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  /** Las piezas de la circulación de una disposición, como cajas (el tobillo con el edema a tope). */
+  const piezas = (dis: Disposicion): [string, Caja][] => {
+    const D = DISPOSICION[dis];
+    const r = ARTERIA.luz + ARTERIA.pared + 9;
+    return [
+      ['yugular', D.yugular],
+      ['arteria', { x: D.arterias.cx - r, y: D.arterias.cy - r, w: 2 * r, h: 2 * r }],
+      ['tobillo', { x: D.tobillo.x - 14, y: D.tobillo.y, w: PIERNA.w + 28, h: PIERNA.h }],
+      ['ritmo', D.ritmo],
+    ];
+  };
+  // Todos los casos y, además, lo que da los rótulos más largos (fibrilación, estenosis, todo al máximo y al mínimo).
+  const extremos = [1, -1].map((x) => Object.fromEntries(m.nodos.map((n) => [n.id, x])));
+  const dibujos = [
+    ...m.casos.map((c) => dibujo(c.id)),
+    ...extremos.map((e) => calcularDibujo(e, { estenosisAortica: 1, fibrilacionAuricular: 1 }, 'estable')),
+    calcularDibujo(extremos[0], {}, 'estable'),
+    normal,
+  ];
 
-  it('el viewBox del móvil conserva el recorte de arriba y añade la franja debajo', () => {
-    expect(VIEWBOX_MOVIL).toBe(`${CAJA_MOVIL.x} ${CAJA_MOVIL.y} ${CAJA_MOVIL.w} ${CAJA_MOVIL.h}`);
-    expect([CAJA_MOVIL.x, CAJA_MOVIL.y, CAJA_MOVIL.w]).toEqual([8, 20, 452]);
-    expect(CAJA_MOVIL.y + CAJA_MOVIL.h).toBeGreaterThan(372 + 250);
+  it('el fondo: ruta relativa, servido por Vite con su licencia al lado, por debajo de 150 kB', () => {
+    expect(FONDO.href).not.toMatch(/^\//);
+    const ruta = `public/${FONDO.href}`;
+    expect(existsSync(ruta)).toBe(true);
+    expect(statSync(ruta).size).toBeLessThan(150_000);
+    expect(readFileSync(`public/${FONDO.licencia}`, 'utf8')).toMatch(/CC BY-SA 4\.0[\s\S]*Z-Anatomy[\s\S]*BodyParts3D/);
+    // El service worker lo guarda para usarlo sin conexión.
+    expect(readFileSync('vite.config.ts', 'utf8')).toContain(`'${FONDO.href}'`);
   });
 
-  it('los elementos de la franja caben en el viewBox y no suben al recorte de arriba (y < 384)', () => {
-    const { tejidos, derecho, yugular, tira, pierna } = FRANJA_MOVIL;
-    for (const c of [tejidos, derecho, yugular, tira]) {
-      dentro(c);
-      expect(c.y).toBeGreaterThanOrEqual(384);
+  it('un solo fondo: los dos viewBox caben en la altura del fondo y el del móvil, también en su ancho', () => {
+    for (const dis of ['movil', 'escritorio'] as const) {
+      const vb = DISPOSICION[dis].caja;
+      expect(DISPOSICION[dis].viewBox).toBe(`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+      expect(vb.y).toBeGreaterThanOrEqual(0);
+      expect(vb.y + vb.h).toBeLessThanOrEqual(FONDO.h);
     }
-    // La pierna del escritorio (x 662–772 con el edema a tope, y 196–350), desplazada.
-    dentro({ x: 662 + pierna.dx, y: 196 + pierna.dy, w: 110, h: 154 });
+    dentro(DISPOSICION.movil.caja, { x: 0, y: 0, w: FONDO.w, h: FONDO.h }, 'móvil');
   });
 
-  it('los rótulos de la franja son grandes (desde 13 px), caben y no se pisan entre sí ni con las cajas', () => {
-    const cajas = ROTULOS_FRANJA.map(cajaRotulo);
-    cajas.forEach(dentro);
-    for (const r of ROTULOS_FRANJA) expect(r.tam).toBeGreaterThanOrEqual(r.id.startsWith('derecho') ? 13 : 15);
-    for (let i = 0; i < cajas.length; i++) for (let j = i + 1; j < cajas.length; j++) expect(pisa(cajas[i], cajas[j]), `${ROTULOS_FRANJA[i].id} y ${ROTULOS_FRANJA[j].id}`).toBe(false);
-    const { tira, yugular, tejidos } = FRANJA_MOVIL;
-    for (const [i, r] of ROTULOS_FRANJA.entries()) {
-      if (r.id.startsWith('derecho')) continue;
-      for (const c of [tira, yugular, tejidos]) expect(pisa(cajas[i], c), `${r.id}`).toBe(false);
+  it('la base del ventrículo y las válvulas no se mueven: el ventrículo crece hacia la punta', () => {
+    for (const d of dibujos) {
+      expect(d.valvula).toEqual(dibujos[0].valvula);
+      expect(d.mitral).toEqual(VI.base);
     }
+    expect(dibujo(3).centro).toBeGreaterThan(normal.centro);
+    expect(dibujo(5).centro).toBeGreaterThan(dibujo(1).centro - 100);
   });
 
-  it('Y1: los rótulos de la franja no nombran ninguna causa', () => {
-    for (const r of ROTULOS_FRANJA) expect(r.largo).not.toMatch(/fibril|estrech|estenosis|sal\b|infarto/i);
+  it('sin venas en el móvil (decisión de Edu); en el escritorio, sí', () => {
+    expect(DISPOSICION.movil.vena).toBe('');
+    expect(DISPOSICION.escritorio.vena).not.toBe('');
+  });
+
+  for (const dis of ['movil', 'escritorio'] as const) {
+    it(`${dis}: las piezas de la circulación caben en el viewBox y no se pisan`, () => {
+      const p = piezas(dis);
+      for (const [que, c] of p) dentro(c, DISPOSICION[dis].caja, que);
+      for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) expect(pisa(p[i][1], p[j][1]), `${p[i][0]} y ${p[j][0]}`).toBe(false);
+    });
+
+    it(`${dis}: los rótulos caben, no se pisan entre sí ni con las piezas de la circulación, y se leen`, () => {
+      const vb = DISPOSICION[dis].caja;
+      const minimo = dis === 'movil' ? 22 : 20; // unos 12 px en un móvil de 412 y 9 en el escritorio a 1366 (dibujo de 600 px)
+      for (const d of dibujos) {
+        for (const ocultas of [false, true]) {
+          const rs = rotulosVista(d, dis, ocultas);
+          const cajas = rs.map(cajaRotulo);
+          rs.forEach((r, i) => {
+            dentro(cajas[i], vb, r.id);
+            expect(r.tam, r.id).toBeGreaterThanOrEqual(minimo);
+          });
+          // Las dos líneas de un mismo rótulo («Yugular ↑» y «presión venosa») van juntas: sus placas se tocan.
+          const mismo = (a: string, b: string) => a.replace(/2$/, '') === b.replace(/2$/, '');
+          for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) if (!mismo(rs[i].id, rs[j].id)) expect(pisa(cajas[i], cajas[j]), `${rs[i].id} y ${rs[j].id}`).toBe(false);
+          for (const [i, r] of rs.entries()) for (const [que, c] of piezas(dis)) expect(pisa(cajas[i], c), `${r.id} y ${que}`).toBe(false);
+        }
+      }
+    });
+  }
+
+  it('el móvil enseña lo mismo que el escritorio (los mismos rótulos)', () => {
+    const ids = (dis: Disposicion) => rotulosVista(dibujo(9), dis).map((r) => r.id);
+    expect(ids('movil')).toEqual(ids('escritorio'));
+  });
+
+  it('Y1: en un reto sin corregir los rótulos no nombran la causa; fuera del reto, sí', () => {
+    const textos = (id: number, ocultas: boolean) => rotulosVista(dibujo(id), 'movil', ocultas).map((r) => r.texto).join(' · ');
+    expect(textos(9, true)).not.toMatch(/fibril/);
+    expect(textos(9, true)).toMatch(/no se contrae/);
+    expect(textos(7, true)).not.toMatch(/estrech/);
+    expect(textos(9, false)).toMatch(/fibrila/);
+    expect(textos(7, false)).toMatch(/válvula estrecha/);
+  });
+
+  it('el pulmón y los tobillos dicen «=» si no se dibuja líquido ni edema', () => {
+    const r = Object.fromEntries(rotulosVista(dibujo(13), 'movil').map((x) => [x.id, x.texto]));
+    expect(r.pulmon).toBe('Pulmón =');
+    expect(r.pulmon2).toBe('seco');
+    expect(dibujo(13).edema > EDEMA_VISIBLE ? r.tobillos : 'Tobillos =').toBe(r.tobillos);
+  });
+
+  it('la tira de ritmo agrandada sobre el fondo no se sale de su caja', () => {
+    for (const id of [1, 8, 9]) {
+      const ri = DISPOSICION.movil.ritmo;
+      const xs = [...tiraRitmo(dibujo(id), ri.x + 8, ri.y + 32, ri.w - 16, 1.5).matchAll(/[MLQ]\s*(-?[\d.]+)/g)].map((x) => Number(x[1]));
+      expect(Math.max(...xs)).toBeLessThanOrEqual(ri.x + ri.w);
+    }
   });
 });
 

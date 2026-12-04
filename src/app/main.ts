@@ -5,7 +5,7 @@ import { causasDeReto, clavesAutomaticas, corregirReto, entradasDelReto, ocultas
 import { retoDelProfesor } from './reto-profesor';
 import type { Caso, CorreccionReto, Escala, Estado, Interaccion, Momento, Partida, Reto } from '../motor/tipos';
 import { comoFrase, textoSegunda, textoSinCifra, traducir, traducirConPartida, type Traduccion, type ValorOrientativo } from '../motor/valores';
-import { CORTE_PERFIL } from './corazon/calculo';
+import { ATRIBUCION as ATRIBUCION_FONDO, CORTE_PERFIL, FONDO as FONDO_CORAZON } from './corazon/calculo';
 import { temaPorId, TEMA_POR_DEFECTO } from '../temas/registro';
 import { h, s } from './dom';
 import { iniciarAmpliarIA } from './ampliar-ia';
@@ -422,6 +422,12 @@ const contenidoAjustes = [
   }),
   h('p', { class: 'nota-ajustes nota-valores' }, notaValores),
   h('p', { class: 'nota-ajustes' }, 'Estos ajustes y el del sonido se guardan en este dispositivo.'),
+  // Rediseño gráfico: «Acerca de», con la atribución completa del fondo anatómico (CC BY-SA) en los temas que lo usan.
+  ...(tema.vista.central.tipo === 'corazon'
+    ? [h('div', { class: 'acerca-de' },
+      h('h3', {}, 'Acerca de'),
+      h('p', { class: 'nota-ajustes' }, ATRIBUCION_FONDO, ' ', h('a', { href: FONDO_CORAZON.licencia, target: '_blank', rel: 'noopener' }, 'Licencia y atribución'), '.'))]
+    : []),
 ].filter((_, i) => Object.keys(valoresOrientativos).length > 0 || (i !== 3 && i !== 4));
 panelAjustes.append(...contenidoAjustes);
 // En el móvil, Ajustes es una hoja como las demás: asa, deslizar hacia abajo

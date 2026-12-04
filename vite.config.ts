@@ -38,7 +38,8 @@ const serviceWorker: Plugin = {
   apply: 'build',
   generateBundle(_opciones, bundle) {
     const archivos = Object.keys(bundle).filter((f) => !/^banco|\/banco[-.]/.test(f) && !f.endsWith('.map'));
-    const publicos = ['manifest.json', 'favicon.svg', 'apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+    const publicos = ['manifest.json', 'favicon.svg', 'apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png',
+      'fondos/corazon.webp', 'fondos/LICENCIA.txt'];
     const lista = ['./', './index.html', ...[...archivos, ...publicos].map((f) => `./${f}`)];
     const plantilla = readFileSync(resolve(import.meta.dirname, 'src/pwa/sw.js'), 'utf8');
     this.emitFile({
