@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Tabla de la vista corazón</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}td,th{border-top:1px solid #3A342E;padding:8px 10px;vertical-align:top;text-align:left}th{color:#CFC6B6;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase}code{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F1E6CF}</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; padding: 48px; background: #1C1916; color: #EDE6D6; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">Valor del modelo → propiedad visual, sobre el fondo</h1>
+<p style="margin: 0; color: #CFC6B6; max-width: 980px">Coordenadas en píxeles del fondo del móvil (<code>corazon-movil.webp</code>, 824 × 1188). Vista del móvil: viewBox <code>40 236 744 760</code>. Escritorio: el mismo fondo y las mismas capas, con viewBox <code>-290 236 1404 760</code> (márgenes a los lados para la circulación). Valores de −1 a +1; rigidez, remodelado y las ruedas, de 0 a 1. Las fórmulas son las de <code>calculo.ts</code> (IC4 e IC9), escaladas al fondo (× 2,05 en el ventrículo).</p>
+<table style="border-collapse: collapse; width: 100%">
+<thead><tr><th style="width: 170px">Capa</th><th style="width: 150px">Valor</th><th>Fórmula y estilo</th><th style="width: 300px">Dónde cae sobre el fondo</th></tr></thead>
+<tbody>
+<tr><td>Oscurecido</td><td>—</td><td><code>#1C1916</code> al 18 % sobre todo el fondo; en el escritorio, orillas de 70 px que lo funden con la página</td><td>Toda la imagen</td></tr>
+<tr><td>Velos</td><td>—</td><td>Degradado radial de <code>#1C1916</code> (0,92 → 0). Apagan lo que la capa vuelve a dibujar</td><td>VI: elipse 118 × 182, centro (446, 754), girada −37° sobre la base (446, 604). AI: círculo (476, 537) r 58. Válvula: elipse (398, 571) 54 × 36</td></tr>
+<tr><td>Ventrículo: lleno</td><td><code>precarga</code></td><td>k = 1 + 0,35 · precarga; rx = 70 k, ry = 115 k. Relleno <code>#2E1716</code>, borde crema 2,4. Crece hacia la punta: la base no se mueve</td><td>Base fija en (446, 604), en el plano de las válvulas del fondo; centro a 0,86 · (ry + g) por el eje, girado 37° (punta abajo a la derecha)</td></tr>
+<tr><td>Hasta dónde se vacía</td><td><code>fevi</code></td><td>fe = recorte(0,6 · (1 + 0,8 · fevi); 0,1 a 0,75); s = √(1 − fe); elipse rx · s, ry · s; ámbar 3, discontinua 8 6. El latido va de una a otra</td><td>Mismo centro y giro que la cavidad</td></tr>
+<tr><td>Tamaño normal</td><td>—</td><td>Elipse 70 × 115, crema punteada 3 7, opacidad 0,6</td><td>Centro normal (446, 724), mismo giro</td></tr>
+<tr><td>Pared</td><td><code>rigidezVentricular</code>, <code>remodelado</code></td><td>grosor = máx(0; rigidez − 0,3 · remodelado); g = máx(14; 25 · (1 + 1,2 · grosor − 0,25 · remodelado)). Degradado <code>#C47A62</code> → <code>#8E4A3C</code> (el tono de corte del render), borde <code>#D9A08F</code></td><td>Elipse rx + g, ry + g, mismo centro y giro</td></tr>
+<tr><td>Fibrosis</td><td><code>remodelado</code></td><td>n = redondeo(14 · remodelado) zigzags crema 2,6 en la mitad de la pared, con el orden de la IC4</td><td>En la pared</td></tr>
+<tr><td>Aurícula: tamaño</td><td><code>presionLlenado</code></td><td>rA = 34 · (1 + 0,3 · presionLlenado); círculo punteado r 34 (lo normal)</td><td>Centro (476, 537): la cavidad abierta de la aurícula izquierda del render</td></tr>
+<tr><td>Aurícula: tensión</td><td><code>presionLlenado</code></td><td>Borde 3 + 7 · máx(0; pll). Desde 0,15: borde ámbar, relleno <code>#7A2A2A</code>, «tensa»; si no, <code>#C98C80</code>, <code>#4E2324</code>, «normal»</td><td>Ídem</td></tr>
+<tr><td>Fibrilación</td><td>rueda <code>fibrilacionAuricular</code></td><td>Desde 0,15: contorno dentado de 60 puntos, amplitud 2 + 3 · rueda; tiembla; sin contracción. Rótulo «fibrila» (en un reto sin corregir, «no se contrae»)</td><td>Ídem</td></tr>
+<tr><td>Válvula aórtica</td><td>rueda <code>estenosisAortica</code></td><td>apertura = 34 · (1 − 0,75 · rueda); dos velos crema de 8</td><td>Centro (398, 571), girada −8°: la válvula del render</td></tr>
+<tr><td>Chorro</td><td><code>gc</code>, apertura</td><td>Cuña ámbar degradada; ancho = 0,8 · apertura, largo = 130 · (1 + 0,7 · gc). Sale en cada sístole</td><td>De la válvula hacia arriba, por la luz de la aorta ascendente del render</td></tr>
+<tr><td>Alvéolos</td><td><code>presionLlenado</code></td><td>líquido = recorte((pll − 0,15) / 0,75; 0 a 1). Diez alvéolos r 17 por racimo; nivel <code>#5B7D96</code>, superficie <code>#B9D3E0</code></td><td>Sobre los pulmones translúcidos: (150, 690) y (702, 604)</td></tr>
+<tr><td>Yugular</td><td><code>presionVenosa</code></td><td>Tubo 24 × 152; alto = recorte(152 · 0,37 · (1 + 1,5 · pv); 8 a 152); línea de lo normal a 0,63 del alto</td><td>(266, 272), encima de la cava superior del render, de la que sale</td></tr>
+<tr><td>Arterias</td><td><code>rvp</code>, <code>pam</code></td><td>Corte de una arteria: luz r = 24 · (1 − 0,4 · rvp); pared = 7 + 9 · máx(0; pam); anillo punteado r 31 (lo normal)</td><td>Móvil (712, 298), junto a la subclavia; escritorio (930, 330), en el margen</td></tr>
+<tr><td>Tobillo</td><td><code>vec</code></td><td>edema = recorte((vec − 0,15) / 0,8; 0 a 1); el tobillo se ensancha 14 · edema por lado; ondas desde 0,05; fóvea desde 0,3</td><td>Móvil (70, 846), abajo a la izquierda; escritorio (−230, 824)</td></tr>
+<tr><td>Venas</td><td><code>simpatico</code></td><td>Luz = 14 · (1 − 0,35 · recorte(simp; 0 a 1)); pared + 6</td><td>Solo escritorio: del tobillo a la cava inferior del render</td></tr>
+<tr><td>Ritmo</td><td><code>fc</code>, rueda</td><td>T = 0,92 / (1 + 0,6 · fc); con fibrilación, intervalos 0,7 · 1,3 · 0,85 · 1,15 · 0,6 · 1,4; 3 s; sin onda P y línea temblorosa con fibrilación</td><td>Móvil (482, 942) 290 × 48; escritorio (820, 914) 270 × 56</td></tr>
+<tr><td>Rótulos</td><td>las flechas</td><td>Nombre + flecha sobre placa <code>#1C1916</code> al 72 %; 30 unidades de viewBox (16,6 px en el móvil de 412; 14 px en el escritorio)</td><td>Fuera de las cámaras: arriba (yugular, gasto, arterias), a la derecha (aurícula), abajo (ventrículo, tobillo, ritmo)</td></tr>
+</tbody>
+</table>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1900}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

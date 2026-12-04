@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Corazón en Clásico</title>
+<script src="./support.js"></script>
+<script src="./corazon-rediseno.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}a{color:#CFC6B6}a:hover{color:#EDE6D6}</style>
+</helmet>
+<div style="width: 1004px; height: 900px; box-sizing: border-box; padding: 0 52px; background: #14120F; display: flex; gap: 64px; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif">
+<sc-for list="{{casos}}" as="c" hint-placeholder-count="2">
+<div style="width: 412px; height: 900px; box-sizing: border-box; background: #1C1916; color: #EDE6D6; display: flex; flex-direction: column; font-size: 15px; line-height: 1.35">
+<div style="height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #3A342E">
+<span style="font-size: 14px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase">Radiostasis</span>
+<span style="color: #A89F91; font-size: 13px">Clásico</span>
+<span style="flex-grow: 1"></span>
+<span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; color: #F2B544">Estado estable</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 6px 16px">
+<div style="display: flex; flex-direction: column; flex-grow: 1">
+<span style="font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #CFC6B6">Corazón</span>
+<span style="font-size: 17px; color: #F2B544">Húmedo y frío</span>
+</div>
+<button style="min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #5A5148; background: #26221E; color: #EDE6D6; font: inherit">Pausa</button>
+</div>
+<dc-import name="CorazonVista" caso="{{c.id}}" disposicion="movil" hint-size="412px,421px"></dc-import>
+<div style="display: flex; justify-content: space-between; padding: 4px 16px 0; font-size: 12px; color: #A89F91">
+<span>{{c.titulo}}</span>
+<a href="https://github.com/Z-Anatomy/Models-of-human-anatomy">Anatomía: Z-Anatomy · CC BY-SA</a>
+</div>
+<div style="margin: 16px 16px 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<div style="border: 1px solid #3A342E; border-radius: 10px; background: #26221E; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<div style="width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #5A4E44, #2A221C 62%, #120E0B); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5)"></div>
+<span>{{c.causa}}</span>
+<span style="font-family: 'IBM Plex Mono', monospace; color: #F2B544">1</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="border: 1px solid #3A342E; border-radius: 6px; background: #1C1916; padding: 8px 10px; display: flex; align-items: center; gap: 8px"><span style="width: 26px; height: 14px; border-radius: 26px 26px 0 0; border: 2px solid #F2B544; border-bottom: none"></span><span style="flex-grow: 1">Rigidez</span><b style="font-family: 'IBM Plex Mono', monospace; color: #F2B544">↑↑</b></div>
+<div style="border: 1px solid #3A342E; border-radius: 6px; background: #1C1916; padding: 8px 10px; display: flex; align-items: center; gap: 8px"><span style="width: 26px; height: 14px; border-radius: 26px 26px 0 0; border: 2px solid #F2B544; border-bottom: none"></span><span style="flex-grow: 1">Presión de llenado</span><b style="font-family: 'IBM Plex Mono', monospace; color: #F2B544">↑↑</b></div>
+</div>
+</div>
+<p style="margin: 14px 16px 0; color: #CFC6B6">El dibujo es el mismo en los dos temas: el fondo sepia y las capas no cambian. Solo cambian los mandos (baquelita) y las ventanas (vúmetro).</p>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1004,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return { casos: [
+{ id: '5', titulo: 'Caso 5 · FE conservada', causa: 'Hipertensión' },
+{ id: '9', titulo: 'Caso 9 · Fibrilación y ventrículo rígido', causa: 'Fibrilación' }
+] };
+}
+}
+</script>
+</body>
+</html>

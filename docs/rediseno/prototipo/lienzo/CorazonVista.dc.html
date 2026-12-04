@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vista corazón</title>
+<script src="./support.js"></script>
+<script src="./corazon-rediseno.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0;background:#1C1916}</style>
+</helmet>
+<div style="position: relative; container-type: inline-size; width: 100%; background: #1C1916; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; color: #EDE6D6">
+<svg viewBox="{{viewBox}}" role="img" aria-label="{{aria}}" style="display: block; width: 100%; height: auto">
+<defs>
+<radialGradient id="velo"><stop offset="0" stop-color="#1C1916" stop-opacity="0.92"></stop><stop offset="0.72" stop-color="#1C1916" stop-opacity="0.85"></stop><stop offset="1" stop-color="#1C1916" stop-opacity="0"></stop></radialGradient>
+<radialGradient id="pared" cx="0.4" cy="0.35" r="0.75"><stop offset="0" stop-color="#C47A62"></stop><stop offset="1" stop-color="#8E4A3C"></stop></radialGradient>
+<radialGradient id="latido"><stop offset="0" stop-color="#3A1C1A"></stop><stop offset="1" stop-color="#4A2220"></stop></radialGradient>
+<linearGradient id="chorro" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#F2B544" stop-opacity="0.95"></stop><stop offset="1" stop-color="#F2B544" stop-opacity="0.1"></stop></linearGradient>
+<linearGradient id="orillaI"><stop offset="0" stop-color="#1C1916"></stop><stop offset="1" stop-color="#1C1916" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="orillaD" x1="1" x2="0"><stop offset="0" stop-color="#1C1916"></stop><stop offset="1" stop-color="#1C1916" stop-opacity="0"></stop></linearGradient>
+</defs>
+<image href="{{fondo}}" x="0" y="0" width="824" height="1188"></image>
+<rect x="0" y="0" width="824" height="1188" fill="#1C1916" opacity="0.18"></rect>
+<rect x="0" y="0" width="70" height="1188" fill="url(#orillaI)"></rect>
+<rect x="754" y="0" width="70" height="1188" fill="url(#orillaD)"></rect>
+<sc-for list="{{corazon}}" as="c" hint-placeholder-count="12">
+<path d="{{c.d}}" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="{{c.sw}}" stroke-dasharray="{{c.dash}}" opacity="{{c.op}}" transform="{{c.tr}}" stroke-linecap="round" stroke-linejoin="round"></path>
+</sc-for>
+<sc-for list="{{fuera}}" as="c" hint-placeholder-count="40">
+<path d="{{c.d}}" fill="{{c.fill}}" stroke="{{c.stroke}}" stroke-width="{{c.sw}}" stroke-dasharray="{{c.dash}}" opacity="{{c.op}}" stroke-linecap="round" stroke-linejoin="round"></path>
+</sc-for>
+</svg>
+<sc-for list="{{rotulos}}" as="t" hint-placeholder-count="14">
+<span style="{{t.estilo}}">{{t.t}}</span>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"caso":{"editor":"enum","options":["normal","2","3","5","7","9","11","13"],"default":"3"},"disposicion":{"editor":"enum","options":["movil","escritorio"],"default":"movil"},"ocultas":{"editor":"boolean","default":false},"$preview":{"width":412,"height":421}}'>
+class Component extends DCLogic {
+renderVals() {
+const R = window.RSC;
+const id = String(this.props.caso ?? '3');
+const dis = this.props.disposicion ?? 'movil';
+if (!R) return { viewBox: '40 236 744 760', fondo: '', corazon: [], fuera: [], rotulos: [], aria: 'Vista del corazón' };
+const caso = R.CASOS[id] || R.CASOS['3'];
+const r = R.calcular(caso.v, { disposicion: dis, ocultas: !!this.props.ocultas });
+const vb = r.viewBox.split(' ').map(Number);
+const desp = { start: '0', middle: '-50%', end: '-100%' };
+const rotulos = r.rotulos.map((t) => ({ t: t.t, estilo: 'position: absolute; white-space: nowrap; line-height: 1.15; font-weight: 500; padding: 0 0.25em; border-radius: 0.2em; background: rgba(28, 25, 22, 0.72); color: ' + t.color + '; left: ' + ((t.x - vb[0]) / vb[2] * 100).toFixed(2) + '%; top: ' + ((t.y - vb[1]) / vb[3] * 100).toFixed(2) + '%; font-size: ' + (t.tam / vb[2] * 100).toFixed(3) + 'cqw; transform: translate(' + desp[t.ancla] + ', -82%)' }));
+return { viewBox: r.viewBox, fondo: '/_blob/6ba873b80906e6823d2f297083ef93fa', corazon: r.corazon, fuera: r.fuera, rotulos: rotulos, aria: r.aria };
+}
+}
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 ## Notas para Edu (y para la sesión de diseño)
 
-- **Dónde:** un artefacto de diseño de Claude, en una sesión nueva, con el sistema de diseño «Radiostasis» (https://claude.ai/code/artifact/66ea3313-e7c3-4521-a056-c74ba275394a).
+- **Dónde:** un artefacto de diseño de Claude, en una sesión nueva, con el sistema de diseño «Radiostasis» (https://claude.ai/artifact/Di5wCsVeT9ftzuDq6LzfpM).
 - **Qué adjuntar:**
   - capturas del móvil de las cuatro vistas actuales: hipertensión, natremia en «Horas» con sudor, insuficiencia cardíaca caso 3 y glucemia caso 9. Están en `docs/*/capturas-*`;
   - los fondos de prueba del paso 0 (`docs/rediseno/fondos-prueba/*.webp`) y sus JSON con los lugares del riñón, del cerebro y de las cámaras.

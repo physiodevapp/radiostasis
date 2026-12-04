@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Fondos que exportar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;display=swap">
+<style>body{margin:0}td,th{border-top:1px solid #3A342E;padding:8px 10px;vertical-align:top;text-align:left}th{color:#CFC6B6;font-weight:500;font-size:13px;letter-spacing:.06em;text-transform:uppercase}code{font-family:'IBM Plex Mono',monospace;font-size:13px;color:#F1E6CF}</style>
+</helmet>
+<div style="width: 1280px; box-sizing: border-box; padding: 48px; background: #1C1916; color: #EDE6D6; font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; font-size: 15px; line-height: 1.4; display: flex; flex-direction: column; gap: 16px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 600">Fondos para la exportación definitiva</h1>
+<p style="margin: 0; color: #CFC6B6; max-width: 980px">Para <code>tools/fondos/exportar.py</code>. Común a los cuatro: sepia sobre <code>#1C1916</code> sólido (el mismo en Retro y en Clásico), cámara ortográfica de frente, luz arriba a la izquierda; lo que enseña, macizo; el contexto, translúcido con borde Fresnel; ningún píxel a menos de 60 del ámbar ni del azul. Dos tamaños por fondo: 824 × 1188 (móvil) y 1236 × 1782 (1,5 ×, escritorio y pantallas densas), WebP calidad 80, menos de 150 kB el del móvil. Sin riñón, cerebro ni oído interno: el script se para.</p>
+<table style="border-collapse: collapse; width: 100%">
+<thead><tr><th style="width: 150px">Fondo</th><th>Piezas y capas</th><th style="width: 260px">Encuadre</th><th style="width: 300px">Cambios frente a la prueba</th></tr></thead>
+<tbody>
+<tr><td><code>corazon</code></td><td>Las 29 piezas de la prueba. Macizo: aurícula y ventrículo derechos, tabique, aorta, cavas y venas pulmonares. <b>Fantasma (translúcido):</b> ventrículo izquierdo, aurícula izquierda y velos aórticos, que dibuja la capa. Pulmones translúcidos</td><td>Corte coronal inclinado 20°; 36 cm de alto, centrado 2 cm por encima de las cámaras (el de la prueba). Un solo encuadre para móvil y escritorio: el escritorio pone márgenes a los lados</td><td>Ventrículo, aurícula izquierda y válvula aórtica, fantasma (así sobran los velos). Se quita la vena pulmonar superior derecha que asoma. No hace falta <code>corazon-escritorio</code></td></tr>
+<tr><td><code>vasos</code></td><td>Piel translúcida (sin región urogenital ni anal), corazón macizo. <b>Fantasma:</b> aorta, arterias del brazo, cavas y venas del brazo, que dibuja la capa con su calibre. Suprarrenales y vasos renales, macizos</td><td>De 0,88 a 1,80 m, difuminado en la cadera. Escritorio: el cuerpo a la izquierda (<code>x</code> del encuadre) y sitio a la derecha para la lupa de la arteriola</td><td>Arterias y venas, fantasma. Hueco para el riñón (ya está)</td></tr>
+<tr><td><code>agua-sodio</code></td><td>Piel muy translúcida, suprarrenales, aorta abdominal, cava inferior y vasos renales</td><td>De 0,88 a 1,80 m; escritorio, cuerpo a la izquierda y el panel de compartimentos al lado</td><td>Piel más discreta (menos opacidad) para que el panel y la célula manden. Cerebro y riñones, fuera (ya está)</td></tr>
+<tr><td><code>combustible</code></td><td>Macizo: hígado, páncreas, suprarrenales, aorta, cava, vasos renales y psoas. Translúcido: piel, esqueleto, estómago, duodeno, intestino, bazo y epiplón</td><td>De 0,88 a 1,38 m (el de la prueba); escritorio, de 0,92 a 1,30</td><td>Estómago y duodeno más translúcidos: el páncreas tiene que verse entero bajo las células β</td></tr>
+</tbody>
+</table>
+<h2 style="margin: 16px 0 0; font-size: 20px; font-weight: 600">Junto a cada imagen</h2>
+<p style="margin: 0; max-width: 980px">Un JSON como los de la prueba: <code>viewBox</code>, <code>metros_a_px</code>, <code>lugares</code> (cámaras, válvula, riñones, cerebro) y, nuevo, el punto de la base del ventrículo y el centro de la cavidad de la aurícula izquierda, para que la capa no se coloque a ojo. La carpeta, con su <code>LICENCIA.txt</code> (CC BY-SA 4.0).</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1300}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

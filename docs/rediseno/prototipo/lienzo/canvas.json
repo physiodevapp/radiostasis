@@ -1,0 +1,13 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-12-04T07:39:05Z"},"title":"Radiostasis · rediseño gráfico","launch":{"view":"canvas"},"pages":[],
+"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":1366,"h":768,"title":"Escritorio · caso 3 (Retro)"},
+"RedisenoCorazonMovil.dc.html":{"x":0,"y":1111,"w":2316,"h":900,"title":"Móvil · casos 2, 3, 5, 9 y 11 (Retro)"},
+"RedisenoCorazonClasico.dc.html":{"x":0,"y":2131,"w":1004,"h":900,"title":"Clásico · casos 5 y 9"},
+"RedisenoPautas.dc.html":{"x":1084,"y":2131,"w":1476,"h":900,"title":"Pautas · las otras tres vistas"},
+"RedisenoTabla.dc.html":{"x":0,"y":3151,"w":1280,"h":1900,"title":"Tabla · valor del modelo → propiedad visual"},
+"RedisenoFondos.dc.html":{"x":1360,"y":3151,"w":1280,"h":1300,"title":"Fondos para la exportación definitiva"},
+"CorazonVista.dc.html":{"x":1446,"y":0,"w":412,"h":421,"title":"Componente: la vista «corazón»"}
+},
+"order":["Main.dc.html","CorazonVista.dc.html","RedisenoCorazonMovil.dc.html","RedisenoCorazonClasico.dc.html","RedisenoPautas.dc.html","RedisenoTabla.dc.html","RedisenoFondos.dc.html"],
+"notes":{"t1":{"x":0,"y":-260,"text":"Radiostasis · rediseño gráfico (prueba de concepto: la vista «corazón»)","kind":"title1","maxW":1860}},
+"designSystems":[{"title":"Radiostasis","namespace":"radiostasis","artifact":"https://claude.ai/artifact/Di5wCsVeT9ftzuDq6LzfpM","version":"1795549480-952c","copiedAt":"2026-12-04T07:39:05Z"}]}

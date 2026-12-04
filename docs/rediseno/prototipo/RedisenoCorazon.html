@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rediseño del corazón</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&display=swap">
+<style>
+  :root { --fondo: #1C1916; --superficie: #26221E; --linea: #3A342E; --texto: #EDE6D6; --texto-2: #CFC6B6; --tenue: #A89F91; --acento: #F2B544; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #14120F; color: var(--texto); font: 15px/1.35 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif; }
+  .fila { display: flex; flex-wrap: wrap; gap: 32px; padding: 24px; align-items: flex-start; }
+  .movil { width: 412px; background: var(--fondo); }
+  .escritorio { width: 880px; background: var(--fondo); }
+  .cab { display: flex; align-items: center; gap: 8px; padding: 8px 16px; }
+  .cab b { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); font-weight: 500; }
+  .cab span { color: var(--acento); }
+  .pie { display: flex; justify-content: space-between; gap: 8px; padding: 4px 16px 12px; font-size: 12px; color: var(--tenue); }
+  .pie a { color: var(--texto-2); }
+  button { min-width: 44px; min-height: 44px; margin-left: auto; border-radius: 8px; border: 1px solid #5A5148; background: var(--superficie); color: var(--texto); font: inherit; }
+  .unico .fila { padding: 0; }
+  .unico .movil { width: 100%; }
+  @media (prefers-reduced-motion: reduce) { .latido { animation: none !important; } }
+</style>
+</head>
+<body>
+<main id="raiz"></main>
+<script src="corazon-rediseno.js"></script>
+<script>
+  // ?caso=3&dis=movil|escritorio enseña una sola vista (para las capturas); sin nada, todas.
+  var q = new URLSearchParams(location.search);
+  var fondo = '../fondos-prueba/corazon-movil.webp';
+  var perfil = { normal: 'Seco y caliente', 2: 'Húmedo y frío', 3: 'Húmedo y frío', 5: 'Húmedo y frío', 7: 'Húmedo y caliente', 9: 'Húmedo y frío', 11: 'Húmedo y caliente', 13: 'Seco y caliente' };
+  function vista(id, dis) {
+    var c = RSC.CASOS[id];
+    var r = RSC.calcular(c.v, { disposicion: dis, fondo: fondo, ocultas: q.has('reto') });
+    return '<section class="' + dis + '"><div class="cab"><div><b>Corazón</b><br><span>' + perfil[id] + '</span></div><button type="button">Pausa</button></div>' +
+      RSC.svg(r) + '<div class="pie"><span>' + c.titulo + ' · ' + c.escala + '</span><a href="../fondos-prueba/LICENCIA.txt">Anatomía: Z-Anatomy y BodyParts3D · CC BY-SA</a></div></section>';
+  }
+  var raiz = document.getElementById('raiz');
+  if (q.get('caso')) {
+    document.body.classList.add('unico');
+    raiz.innerHTML = '<div class="fila">' + vista(q.get('caso'), q.get('dis') || 'movil') + '</div>';
+  } else {
+    raiz.innerHTML = '<div class="fila">' + ['2', '3', '5', '9', '11'].map(function (id) { return vista(id, 'movil'); }).join('') + '</div>' +
+      '<div class="fila">' + vista('3', 'escritorio') + vista('7', 'movil') + vista('13', 'movil') + vista('normal', 'movil') + '</div>';
+  }
+</script>
+</body>
+</html>
