@@ -67,3 +67,25 @@ Es una reducción de entre el 70 % y el 85 % en lo que se carga siempre. Donde m
    - `npm test` debe seguir en verde.
 2. **Revisión:** yo reviso que la raíz se entiende sola y que el mapa es correcto.
 3. **Fusión en `main`:** solo cuando tú lo apruebes.
+
+## Cómo quedó
+
+Aplicada el 4 dic 2026 en la rama `claude-md`. Se movió el texto sin reescribirlo; solo se añadieron frases de enlace, el mapa, la regla de fases nuevas y las filas de los documentos que no estaban en la tabla (para que el test de índices pase). `node scripts/comprobar-claude-md.mjs` comprueba que cada línea no vacía del `CLAUDE.md` de `origin/main` está en los archivos nuevos.
+
+| Archivo | Bytes |
+| --- | --- |
+| `CLAUDE.md` | 10688 |
+| `src/temas/hipertension/CLAUDE.md` | 748 |
+| `src/temas/natremia/CLAUDE.md` | 5062 |
+| `src/temas/insuficiencia-cardiaca/CLAUDE.md` | 9012 |
+| `src/temas/glucemia/CLAUDE.md` | 12795 |
+| `src/app/corazon/CLAUDE.md` | 5953 |
+| `src/app/glucemia/CLAUDE.md` | 3002 |
+| `src/app/natremia/CLAUDE.md` | 694 |
+| `docs/README.md` | 4239 |
+| `docs/natremia/README.md` | 7795 |
+| `docs/insuficiencia-cardiaca/README.md` | 10195 |
+| `docs/glucemia/README.md` | 12552 |
+| `docs/rediseno/README.md` | 4488 |
+
+La raíz queda en unos 10,7 KB, por encima de los 6–8 KB previstos: las reglas con Edu, PhysiQ y el despliegue (≈4 KB) y los principios comunes (≈4 KB) son texto que se pidió mantener entero; para bajar más habría que recortar o reescribir.

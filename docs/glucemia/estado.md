@@ -2,7 +2,7 @@
 
 **El tema de glucemia está completo** (G1–G8d). Queda solo la fusión en `main`, cuando Edu la pida.
 
-Traspaso de la sesión coordinadora de la rama `glucemia` (fases G1–G6c hechas con subagentes en un mismo contenedor). Lo que sigue es para la sesión o sesiones que continúen el tema. Manda `CLAUDE.md`; el detalle de cada fase está en los documentos enlazados.
+Traspaso de la sesión coordinadora de la rama `glucemia` (fases G1–G6c hechas con subagentes en un mismo contenedor). Lo que sigue es para la sesión o sesiones que continúen el tema. Mandan `CLAUDE.md` y `src/temas/glucemia/CLAUDE.md`; el detalle de cada fase está en los documentos enlazados.
 
 ## La rama ya está en GitHub
 
