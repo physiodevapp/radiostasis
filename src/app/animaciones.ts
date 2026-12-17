@@ -63,71 +63,6 @@ const texto = (x: number, y: number, t: string, clase = 'an-texto', ancla: 'star
 
 // ─────────────── ADH y acuaporinas ───────────────
 
-const aldosterona: Definicion = {
-  titulo: 'En la célula principal del túbulo colector',
-  descripcion:
-    'Animación: la aldosterona entra en la célula y en el núcleo; aparecen canales de sodio y bombas sodio-potasio nuevos; el sodio pasa de la orina a la sangre y el potasio de la sangre a la orina.',
-  duracion: 11000,
-  pasos: [
-    { texto: 'La aldosterona llega por la sangre y atraviesa la membrana.', desde: 0, hasta: 0.12 },
-    { texto: 'Se une a su receptor, dentro de la célula, y los dos entran juntos en el núcleo.', desde: 0.12, hasta: 0.3 },
-    { texto: 'La célula fabrica canales de Na⁺ y bombas Na⁺/K⁺ nuevos, que van a las membranas.', desde: 0.3, hasta: 0.48 },
-    { texto: 'El Na⁺ entra desde la orina y la bomba lo saca a la sangre; el K⁺ que mete la bomba sale a la orina.', desde: 0.48, hasta: 1 },
-  ],
-  nota: NOTA_GENERAL,
-  dibujar(svg, p) {
-    svg.append(
-      s('rect', { x: 0, y: 0, width: 120, height: 240, class: 'an-orina' }),
-      s('rect', { x: 120, y: 0, width: 160, height: 240, class: 'an-celula' }),
-      s('rect', { x: 280, y: 0, width: 120, height: 240, class: 'an-sangre' }),
-      s('line', { x1: 120, y1: 0, x2: 120, y2: 240, class: 'an-membrana' }),
-      s('line', { x1: 280, y1: 0, x2: 280, y2: 240, class: 'an-membrana' }),
-      texto(60, 20, 'Orina', 'an-zona', 'middle'),
-      texto(200, 20, 'Célula', 'an-zona', 'middle'),
-      texto(340, 20, 'Sangre', 'an-zona', 'middle'),
-      s('rect', { x: 113, y: 55, width: 14, height: 10, rx: 2, class: 'an-canal' }),
-      texto(128, 44, 'canal de Na⁺', 'an-texto'),
-      s('rect', { x: 113, y: 165, width: 14, height: 10, rx: 2, class: 'an-canal' }),
-      texto(128, 160, 'canal de K⁺', 'an-texto'),
-      s('circle', { cx: 280, cy: 115, r: 13, class: 'an-bomba' }),
-      texto(280, 119, 'ATP', 'an-texto-oscuro', 'middle'),
-      texto(270, 92, 'bomba Na⁺/K⁺', 'an-texto', 'end'),
-    );
-    const nucleo = s('ellipse', { cx: 200, cy: 208, rx: 42, ry: 16, class: 'an-nucleo' });
-    const brillo = s('ellipse', { cx: 200, cy: 208, rx: 48, ry: 21, class: 'an-brillo' });
-    svg.append(brillo, nucleo, texto(200, 212, 'núcleo', 'an-texto', 'middle'));
-    p.opacidad(brillo, [[0, 0], [0.24, 0], [0.28, 1], [0.44, 1], [0.5, 0]]);
-    const hormona = s('g', {}, s('polygon', { points: '-9,-5 0,-10 9,-5 9,5 0,10 -9,5', class: 'an-hormona' }));
-    svg.append(hormona, texto(362, 232, 'aldosterona', 'an-texto', 'middle'));
-    p.ruta(hormona, [[0, 362, 205, 0], [0.03, 362, 205, 1], [0.12, 280, 190], [0.2, 236, 186], [0.28, 206, 204], [0.32, 200, 208, 0], [1, 200, 208, 0]]);
-    // Canal y bomba nuevos.
-    const canalNuevo = s('rect', { x: -7, y: -5, width: 14, height: 10, rx: 2, class: 'an-canal an-nuevo' });
-    const bombaNueva = s('g', {}, s('circle', { r: 13, class: 'an-bomba an-nuevo' }), texto(0, 4, 'ATP', 'an-texto-oscuro', 'middle'));
-    svg.append(canalNuevo, bombaNueva);
-    p.ruta(canalNuevo, [[0, 196, 196, 0], [0.3, 196, 196, 0], [0.32, 190, 190, 1], [0.45, 120, 88], [0.95, 120, 88, 1], [1, 120, 88, 0]]);
-    p.ruta(bombaNueva, [[0, 204, 196, 0], [0.32, 204, 196, 0], [0.34, 210, 190, 1], [0.47, 280, 148], [0.95, 280, 148, 1], [1, 280, 148, 0]]);
-    // Sodio: de la orina a la sangre.
-    for (let i = 0; i < 4; i++) {
-      const t = 0.48 + i * 0.11;
-      const yc = i % 2 ? 88 : 60;
-      const yb = i % 2 ? 148 : 115;
-      const na = s('g', {}, s('circle', { r: 7, class: 'an-na' }), texto(0, 3.5, 'Na', 'an-ion', 'middle'));
-      svg.append(na);
-      p.ruta(na, [[0, 40, yc, 0], [t, 40, yc, 0], [t + 0.02, 48, yc, 1], [t + 0.05, 120, yc], [t + 0.1, 200, (yc + yb) / 2 + 10], [t + 0.14, 280, yb], [t + 0.18, 360, yb, 0]]);
-    }
-    // Potasio: de la sangre a la orina.
-    for (let i = 0; i < 3; i++) {
-      const t = 0.52 + i * 0.14;
-      const yb = i % 2 ? 148 : 115;
-      const k = s('g', {}, s('circle', { r: 6.5, class: 'an-k' }), texto(0, 3.5, 'K', 'an-ion', 'middle'));
-      svg.append(k);
-      p.ruta(k, [[0, 360, yb + 18, 0], [t, 360, yb + 18, 0], [t + 0.02, 352, yb + 16, 1], [t + 0.05, 280, yb + 6], [t + 0.1, 200, 160], [t + 0.14, 120, 170], [t + 0.18, 40, 172, 0]]);
-    }
-  },
-};
-
-// ─────────────── Regaliz y 11β-HSD2 ───────────────
-
 const regaliz: Definicion = {
   titulo: 'En la célula principal del túbulo colector',
   descripcion:
@@ -466,7 +401,7 @@ const frankStarling: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { aldosterona, regaliz, renina, placa, osmolitos, frankStarling };
+export const animaciones: Record<string, Definicion> = { regaliz, renina, placa, osmolitos, frankStarling };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {

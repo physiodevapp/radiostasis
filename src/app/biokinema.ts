@@ -27,6 +27,13 @@ export const migradas: Record<string, Migrada> = {
     resumen:
       'La ADH llega por la sangre y se une a su receptor V2. Dentro de la célula se forma AMPc, que activa la PKA; las vesículas con acuaporina 2 se funden con la membrana del lado de la orina y el agua pasa de la orina a la sangre: la orina se concentra.',
   },
+  aldosterona: {
+    proceso: 'aldosterona-enac',
+    paso: 1,
+    titulo: 'En la célula principal del túbulo colector',
+    resumen:
+      'La aldosterona entra en la célula y se une a su receptor; juntos van al núcleo. La célula fabrica más canales de sodio (ENaC) y más bombas de sodio y potasio. El sodio entra desde la orina y la bomba lo saca a la sangre; el potasio que mete la bomba sale a la orina.',
+  },
 };
 
 /** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */
