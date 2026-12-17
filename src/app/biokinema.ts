@@ -1,0 +1,40 @@
+/**
+ * Animaciones que ya viven en biokinema (physiodevapp/biokinema): la ficha las
+ * enseña con su modo visor en lugar del SVG propio de `animaciones.ts`.
+ * Sin DOM, para poder probarlo en los tests.
+ *
+ * Contrato del visor: docs/visor.md de biokinema. Lo molecular se explica allí
+ * (con sus fuentes) y aquí solo se incrusta; no se duplica.
+ */
+
+export const BIOKINEMA = 'https://biokinema.edu-gamboa-rodriguez.workers.dev/';
+
+export interface Migrada {
+  /** Id del proceso en biokinema. */
+  proceso: string;
+  /** Paso con el que se abre (desde 1). */
+  paso: number;
+  titulo: string;
+  /** Texto que se lee sin conexión y que recibe la IA si se pregunta por la ficha. */
+  resumen: string;
+}
+
+export const migradas: Record<string, Migrada> = {
+  adh: {
+    proceso: 'adh-acuaporina-2',
+    paso: 1,
+    titulo: 'En la célula del túbulo colector',
+    resumen:
+      'La ADH llega por la sangre y se une a su receptor V2. Dentro de la célula se forma AMPc, que activa la PKA; las vesículas con acuaporina 2 se funden con la membrana del lado de la orina y el agua pasa de la orina a la sangre: la orina se concentra.',
+  },
+};
+
+/** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */
+export function urlVisor(m: Migrada): string {
+  return `${BIOKINEMA}?visor&tema=oscuro#${m.proceso}/${m.paso}`;
+}
+
+/** Dirección del proceso completo, con su clínica, su test y sus fuentes. */
+export function urlProceso(m: Migrada): string {
+  return `${BIOKINEMA}#${m.proceso}/${m.paso}`;
+}

@@ -1,4 +1,6 @@
 import { h, s } from './dom';
+import { migradas } from './biokinema';
+import { crearVisor } from './visor-biokinema';
 
 /**
  * Animaciones del mecanismo celular de las fichas (hito 3d; antes «fuera de
@@ -60,65 +62,6 @@ const texto = (x: number, y: number, t: string, clase = 'an-texto', ancla: 'star
   s('text', { x, y, class: clase, 'text-anchor': ancla }, t);
 
 // ─────────────── ADH y acuaporinas ───────────────
-
-const adh: Definicion = {
-  titulo: 'En la célula del túbulo colector',
-  descripcion:
-    'Animación: la ADH llega por la sangre y se une a su receptor; las vesículas con acuaporinas se funden con la membrana del lado de la orina y el agua pasa de la orina a la sangre.',
-  duracion: 9000,
-  pasos: [
-    { texto: 'La ADH llega por la sangre y se une a su receptor V2.', desde: 0, hasta: 0.2 },
-    { texto: 'Las vesículas con acuaporina 2 se funden con la membrana del lado de la orina.', desde: 0.2, hasta: 0.42 },
-    { texto: 'El agua pasa de la orina a la célula por las acuaporinas y sale a la sangre: la orina se concentra.', desde: 0.42, hasta: 1 },
-  ],
-  nota: NOTA_GENERAL,
-  dibujar(svg, p) {
-    svg.append(
-      s('rect', { x: 0, y: 0, width: 110, height: 240, class: 'an-orina' }),
-      s('rect', { x: 110, y: 0, width: 180, height: 240, class: 'an-celula' }),
-      s('rect', { x: 290, y: 0, width: 110, height: 240, class: 'an-sangre' }),
-      s('line', { x1: 110, y1: 0, x2: 110, y2: 240, class: 'an-membrana' }),
-      s('line', { x1: 290, y1: 0, x2: 290, y2: 240, class: 'an-membrana' }),
-      texto(55, 20, 'Orina', 'an-zona', 'middle'),
-      texto(200, 20, 'Célula', 'an-zona', 'middle'),
-      texto(345, 20, 'Sangre', 'an-zona', 'middle'),
-      // Acuaporinas de la membrana de la sangre (siempre presentes).
-      ...[140, 175].map((y) => s('rect', { x: 284, y: y - 5, width: 12, height: 10, rx: 2, class: 'an-canal' })),
-      texto(200, 226, 'acuaporinas', 'an-texto-tenue', 'middle'),
-    );
-    // Receptor V2 en la membrana de la sangre.
-    const brillo = s('circle', { cx: 290, cy: 70, r: 14, class: 'an-brillo' });
-    svg.append(brillo, s('path', { d: 'M283 62 v16 h14 v-16', class: 'an-receptor' }), texto(298, 98, 'receptor V2', 'an-texto'));
-    p.opacidad(brillo, [[0, 0], [0.17, 0], [0.2, 1], [0.92, 1], [1, 0]]);
-    // ADH.
-    const hormona = s('g', {}, s('polygon', { points: '-9,-5 0,-10 9,-5 9,5 0,10 -9,5', class: 'an-hormona' }), texto(0, -14, 'ADH', 'an-texto', 'middle'));
-    svg.append(hormona);
-    p.ruta(hormona, [[0, 370, 70, 0], [0.04, 370, 70, 1], [0.18, 306, 70], [0.92, 306, 70, 1], [1, 306, 70, 0]]);
-    // Vesículas que se funden con la membrana de la orina y se convierten en canales.
-    const carriles = [80, 125, 170];
-    carriles.forEach((y, i) => {
-      const vesicula = s('g', {}, s('circle', { r: 11, class: 'an-vesicula' }), s('rect', { x: -5, y: -4, width: 10, height: 8, rx: 2, class: 'an-canal' }));
-      svg.append(vesicula);
-      const x0 = 200 + (i % 2) * 18;
-      p.ruta(vesicula, [[0, x0, y + 10, 0], [0.18, x0, y + 10, 1], [0.38 + i * 0.01, 122, y], [0.42, 116, y, 0], [1, 116, y, 0]]);
-      const canal = s('rect', { x: 104, y: y - 5, width: 12, height: 10, rx: 2, class: 'an-canal' });
-      svg.append(canal);
-      p.opacidad(canal, [[0, 0], [0.38, 0], [0.42, 1], [0.94, 1], [1, 0]]);
-    });
-    // Agua: de la orina a la sangre.
-    for (let i = 0; i < 6; i++) {
-      const y = carriles[i % 3];
-      const yb = i % 2 ? 175 : 140;
-      const t = 0.42 + i * 0.06;
-      const gota = s('circle', { r: 4.5, class: 'an-agua' });
-      svg.append(gota);
-      p.ruta(gota, [[0, 30, y, 0], [t, 30, y, 0], [t + 0.02, 40, y, 1], [t + 0.08, 110, y], [t + 0.15, 200, (y + yb) / 2], [t + 0.21, 290, yb], [t + 0.25, 350, yb, 0]]);
-    }
-    svg.append(texto(55, 226, 'agua', 'an-texto-tenue', 'middle'));
-  },
-};
-
-// ─────────────── Aldosterona: canales y bomba Na/K ───────────────
 
 const aldosterona: Definicion = {
   titulo: 'En la célula principal del túbulo colector',
@@ -523,10 +466,12 @@ const frankStarling: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { adh, aldosterona, regaliz, renina, placa, osmolitos, frankStarling };
+export const animaciones: Record<string, Definicion> = { aldosterona, regaliz, renina, placa, osmolitos, frankStarling };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {
+  // Las que ya están en biokinema se enseñan con su visor (src/app/biokinema.ts).
+  if (migradas[id]) return crearVisor(id);
   const def = animaciones[id];
   if (!def) return null;
   const lista: Animation[] = [];

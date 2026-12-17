@@ -1985,6 +1985,18 @@ p {
 .animacion-svg text {
   font-family: var(--letra);
 }
+.ficha-visor-marco {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: #17122a;
+}
+.ficha-visor-resumen {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
 .an-orina { fill: #1f2630; }
 .an-celula { fill: #3a2f28; }
 .an-sangre { fill: #3a1c1c; }
