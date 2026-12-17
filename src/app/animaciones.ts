@@ -38,7 +38,6 @@ interface Pista {
   propiedad(el: Element, frames: Keyframe[], duracion?: number): void;
 }
 
-const NOTA_GENERAL = 'Esquema simplificado: muestra los pasos principales del mecanismo celular, no todos.';
 
 /** Completa los extremos 0 y 1 repitiendo el primer y el último punto. */
 function extremos<T extends { offset: number }>(frames: T[]): T[] {
@@ -60,68 +59,6 @@ function trasladar(puntos: Punto[]): Keyframe[] {
 
 const texto = (x: number, y: number, t: string, clase = 'an-texto', ancla: 'start' | 'middle' | 'end' = 'start') =>
   s('text', { x, y, class: clase, 'text-anchor': ancla }, t);
-
-// ─────────────── ADH y acuaporinas ───────────────
-
-const regaliz: Definicion = {
-  titulo: 'En la célula principal del túbulo colector',
-  descripcion:
-    'Animación en dos partes. Sin regaliz, la enzima 11β-HSD2 convierte el cortisol en cortisona, que no activa el receptor. Con regaliz, el ácido glicirrícico bloquea la enzima y el cortisol ocupa el receptor de la aldosterona.',
-  duracion: 12000,
-  pasos: [
-    { texto: 'Sin regaliz: la enzima 11β-HSD2 convierte el cortisol en cortisona, que no activa el receptor.', desde: 0, hasta: 0.47 },
-    { texto: 'Con regaliz: el ácido glicirrícico bloquea la enzima.', desde: 0.47, hasta: 0.62 },
-    { texto: 'El cortisol llega intacto, ocupa el receptor de la aldosterona y actúa como ella: más Na⁺ reabsorbido y más K⁺ perdido.', desde: 0.62, hasta: 1 },
-  ],
-  nota: NOTA_GENERAL,
-  dibujar(svg, p) {
-    svg.append(
-      s('rect', { x: 0, y: 0, width: 300, height: 240, class: 'an-celula' }),
-      s('rect', { x: 300, y: 0, width: 100, height: 240, class: 'an-sangre' }),
-      s('line', { x1: 300, y1: 0, x2: 300, y2: 240, class: 'an-membrana' }),
-      texto(350, 20, 'Sangre', 'an-zona', 'middle'),
-    );
-    const sin = texto(12, 22, 'Sin regaliz', 'an-zona');
-    const con = texto(12, 22, 'Con regaliz', 'an-zona an-zona-acento');
-    svg.append(sin, con);
-    p.opacidad(sin, [[0, 1], [0.46, 1], [0.48, 0], [0.98, 0], [1, 1]]);
-    p.opacidad(con, [[0, 0], [0.46, 0], [0.48, 1], [0.98, 1], [1, 0]]);
-    // Enzima.
-    svg.append(
-      s('rect', { x: 208, y: 58, width: 64, height: 26, rx: 13, class: 'an-enzima' }),
-      texto(240, 75, '11β-HSD2', 'an-texto-oscuro', 'middle'),
-    );
-    const bloqueo = s('path', { d: 'M212 54 l56 34 M268 54 l-56 34', class: 'an-bloqueo' });
-    svg.append(bloqueo);
-    p.opacidad(bloqueo, [[0, 0], [0.57, 0], [0.6, 1], [0.97, 1], [1, 0]]);
-    // Receptor de aldosterona.
-    const brillo = s('circle', { cx: 110, cy: 140, r: 22, class: 'an-brillo' });
-    svg.append(
-      brillo,
-      s('path', { d: 'M94 128 v22 h32 v-22', class: 'an-receptor' }),
-      texto(110, 176, 'receptor de aldosterona', 'an-texto', 'middle'),
-    );
-    p.opacidad(brillo, [[0, 0], [0.78, 0], [0.82, 1], [0.97, 1], [1, 0]]);
-    const efecto = texto(110, 205, 'más Na⁺ dentro · más K⁺ fuera', 'an-texto-acento', 'middle');
-    svg.append(efecto);
-    p.opacidad(efecto, [[0, 0], [0.84, 0], [0.88, 1], [0.97, 1], [1, 0]]);
-    // Sin regaliz: el cortisol pasa por la enzima y sale como cortisona.
-    const molecula = (clase: string, rotulo: string) =>
-      s('g', {}, s('circle', { r: 9, class: clase }), texto(0, -14, rotulo, 'an-texto', 'middle'));
-    const cortisol1 = molecula('an-cortisol', 'cortisol');
-    const cortisona = molecula('an-cortisona', 'cortisona');
-    svg.append(cortisol1, cortisona);
-    p.ruta(cortisol1, [[0, 370, 72, 0], [0.03, 370, 72, 1], [0.14, 276, 72], [0.17, 262, 72, 0], [1, 262, 72, 0]]);
-    p.ruta(cortisona, [[0, 212, 72, 0], [0.16, 212, 72, 0], [0.18, 200, 76, 1], [0.32, 126, 110], [0.36, 140, 104], [0.44, 60, 60, 0], [1, 60, 60, 0]]);
-    // Con regaliz: el ácido bloquea la enzima y el cortisol ocupa el receptor.
-    const acido = s('g', {}, s('polygon', { points: '0,-9 9,7 -9,7', class: 'an-regaliz' }), texto(0, -14, 'ácido glicirrícico', 'an-texto', 'middle'));
-    svg.append(acido);
-    p.ruta(acido, [[0, 360, 46, 0], [0.48, 360, 46, 0], [0.5, 352, 46, 1], [0.58, 240, 44], [0.97, 240, 44, 1], [1, 240, 44, 0]]);
-    const cortisol2 = molecula('an-cortisol', 'cortisol');
-    svg.append(cortisol2);
-    p.ruta(cortisol2, [[0, 370, 112, 0], [0.6, 370, 112, 0], [0.62, 360, 112, 1], [0.7, 250, 116], [0.8, 110, 140], [0.97, 110, 140, 1], [1, 110, 140, 0]]);
-  },
-};
 
 // ─────────────── Del LDL a la célula espumosa ───────────────
 
@@ -322,7 +259,7 @@ const frankStarling: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { regaliz, placa, osmolitos, frankStarling };
+export const animaciones: Record<string, Definicion> = { placa, osmolitos, frankStarling };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {

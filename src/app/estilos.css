@@ -1999,32 +1999,21 @@ p {
 }
 .an-orina { fill: #1f2630; }
 .an-celula { fill: #3a2f28; }
-.an-sangre { fill: #3a1c1c; }
 .an-fondo { fill: #2a221d; }
 .an-membrana { stroke: var(--texto-2); stroke-width: 2; }
-.an-zona { fill: var(--texto-2); font-size: 13px; font-weight: 600; }
-.an-zona-acento { fill: var(--acento); }
 .an-texto { fill: var(--texto); font-size: 11px; }
 .an-texto-tenue { fill: var(--tenue); font-size: 11px; }
-.an-texto-oscuro { fill: #1c1916; font-size: 10px; font-family: var(--mono); }
 .an-texto-acento { fill: var(--acento); font-size: 12px; font-weight: 600; }
 .an-ion { fill: #1c1916; font-size: 8px; font-weight: 700; }
 .an-canal { fill: var(--texto); }
 .an-nuevo { stroke: var(--acento); stroke-width: 1.5; }
 .an-bomba { fill: var(--texto); }
 .an-nucleo { fill: #4e4036; stroke: var(--tenue); }
-.an-brillo { fill: var(--acento); opacity: 0; filter: blur(4px); }
-.an-receptor { fill: none; stroke: var(--texto); stroke-width: 3; stroke-linecap: round; }
 .an-hormona { fill: var(--acento); }
 .an-vesicula { fill: none; stroke: var(--baja); stroke-width: 1.5; }
 .an-agua { fill: var(--baja); }
 .an-na { fill: var(--acento); }
 .an-k { fill: var(--baja); }
-.an-enzima { fill: #b9d3a0; }
-.an-bloqueo { stroke: #e2574c; stroke-width: 4; stroke-linecap: round; }
-.an-cortisol { fill: #e8955a; }
-.an-cortisona { fill: #8a8178; }
-.an-regaliz { fill: #7cc47a; }
 /* Fase IC5: Frank-Starling (ficha de la precarga). */
 .an-cavidad { fill: #3a1214; stroke: #ede6d6; stroke-width: 1.4; }
 .an-eje { fill: none; stroke: var(--tenue); stroke-width: 1.4; }

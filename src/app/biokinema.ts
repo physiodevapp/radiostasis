@@ -41,6 +41,13 @@ export const migradas: Record<string, Migrada> = {
     resumen:
       'Las células granulares de la arteriola aferente guardan renina en gránulos. La sueltan a la sangre cuando baja la presión en la aferente, cuando llega poco NaCl a la mácula densa y cuando el simpático estimula sus receptores β1. En la sangre, la renina corta el angiotensinógeno en angiotensina I, que la ECA convierte en angiotensina II.',
   },
+  regaliz: {
+    proceso: 'regaliz-11bhsd2',
+    paso: 1,
+    titulo: 'En la célula principal del túbulo colector',
+    resumen:
+      'El cortisol y la aldosterona se unen igual de bien al receptor mineralocorticoide. En el riñón, la enzima 11β-HSD2 convierte el cortisol en cortisona, que no lo activa. El ácido glicirrícico del regaliz bloquea la enzima: el cortisol ocupa el receptor y actúa como la aldosterona, con más sodio retenido y más potasio perdido.',
+  },
 };
 
 /** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */
