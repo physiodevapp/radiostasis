@@ -55,6 +55,13 @@ export const migradas: Record<string, Migrada> = {
     resumen:
       'El tabaco, la hipertensión, la diabetes y el LDL alto dañan el endotelio. El LDL entra en la íntima y se oxida; los monocitos se pegan, entran y se hacen macrófagos, que captan el LDL oxidado y se convierten en células espumosas. El músculo liso de la media sube y forma con colágeno una capa fibrosa sobre la placa.',
   },
+  osmolitos: {
+    proceso: 'osmolitos-cerebro',
+    paso: 2,
+    titulo: 'En una célula del cerebro',
+    resumen:
+      'Si baja el sodio de la sangre, entra agua en las células del cerebro por la acuaporina 4 y se hinchan dentro del cráneo. En horas sueltan potasio y cloruro, y en unos dos días osmolitos como la taurina y el mioinositol: sale agua y recuperan casi su tamaño. Recuperar los osmolitos tarda días, por eso corregir deprisa las encoge.',
+  },
 };
 
 /** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */

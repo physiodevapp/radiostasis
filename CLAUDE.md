@@ -42,7 +42,7 @@ Como en `physiodevapp/dualkinema` y `physiodevapp/orbicula`.
 
 - Plan acordado con Edu (17 dic 2026): las animaciones celulares de `src/app/animaciones.ts` pasan a biokinema una a una y la ficha las enseña con su **modo visor** (iframe). La curva de Frank-Starling se queda aquí.
 - Migradas: `src/app/biokinema.ts` (`migradas`: id de la animación → proceso y paso de biokinema, título y resumen). `crearAnimacion` las desvía a `src/app/visor-biokinema.ts`; las fichas siguen diciendo `animacion: 'adh'`. Al migrar otra: añádela a `migradas` y borra su `Definicion`.
-- Ya migradas: `adh` → `adh-acuaporina-2`; `aldosterona` → `aldosterona-enac`; `renina` → `renina-yuxtaglomerular`; `regaliz` → `regaliz-11bhsd2`; `placa` → `placa-ateroma`.
+- Ya migradas: `adh` → `adh-acuaporina-2`; `aldosterona` → `aldosterona-enac`; `renina` → `renina-yuxtaglomerular`; `regaliz` → `regaliz-11bhsd2`; `placa` → `placa-ateroma`; `osmolitos` → `osmolitos-cerebro`.
 - El visor ajusta su altura con `postMessage` (comprobando el origen) y, sin conexión o si no responde en 12 s, enseña el resumen y el enlace. Contrato (direcciones y mensajes): `docs/visor.md` de biokinema; no se cambia sin avisar en los dos repos.
 - Si un dato aparece en los dos proyectos, debe coincidir.
 
