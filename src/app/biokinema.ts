@@ -34,6 +34,13 @@ export const migradas: Record<string, Migrada> = {
     resumen:
       'La aldosterona entra en la célula y se une a su receptor; juntos van al núcleo. La célula fabrica más canales de sodio (ENaC) y más bombas de sodio y potasio. El sodio entra desde la orina y la bomba lo saca a la sangre; el potasio que mete la bomba sale a la orina.',
   },
+  renina: {
+    proceso: 'renina-yuxtaglomerular',
+    paso: 1,
+    titulo: 'En el aparato yuxtaglomerular',
+    resumen:
+      'Las células granulares de la arteriola aferente guardan renina en gránulos. La sueltan a la sangre cuando baja la presión en la aferente, cuando llega poco NaCl a la mácula densa y cuando el simpático estimula sus receptores β1. En la sangre, la renina corta el angiotensinógeno en angiotensina I, que la ECA convierte en angiotensina II.',
+  },
 };
 
 /** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */

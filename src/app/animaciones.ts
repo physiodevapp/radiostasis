@@ -123,85 +123,6 @@ const regaliz: Definicion = {
   },
 };
 
-// ─────────────── Mácula densa y renina ───────────────
-
-const renina: Definicion = {
-  titulo: 'En el aparato yuxtaglomerular',
-  descripcion:
-    'Animación: la sangre llega al glomérulo por la arteriola aferente y el túbulo de la misma nefrona pasa junto a ella. Cuando baja la presión en la aferente o llega poco NaCl a la mácula densa, las células granulares liberan renina a la sangre.',
-  duracion: 10000,
-  pasos: [
-    { texto: 'La sangre llega al glomérulo por la arteriola aferente. El túbulo de la misma nefrona vuelve a pasar junto a ella: ahí está la mácula densa, que mide el NaCl que pasa.', desde: 0, hasta: 0.35 },
-    { texto: 'Baja la presión en la aferente (estenosis, poco volumen) o llega poco NaCl a la mácula densa.', desde: 0.35, hasta: 0.5 },
-    { texto: 'Las células granulares de la pared de la aferente liberan renina a la sangre. El simpático (receptores β1) también las estimula.', desde: 0.5, hasta: 1 },
-  ],
-  nota: NOTA_GENERAL,
-  dibujar(svg, p) {
-    svg.append(
-      s('rect', { x: 0, y: 0, width: 400, height: 240, class: 'an-fondo' }),
-      // Arteriola aferente.
-      s('rect', { x: 0, y: 38, width: 285, height: 44, class: 'an-pared-vaso' }),
-      s('rect', { x: 0, y: 46, width: 290, height: 28, class: 'an-luz' }),
-      texto(8, 30, 'arteriola aferente', 'an-texto'),
-      // Glomérulo.
-      s('circle', { cx: 325, cy: 95, r: 55, class: 'an-capsula' }),
-      s('path', { d: 'M290 70 q20 -25 40 0 t30 20 q10 25 -15 35 t-40 -5 q-20 -20 -5 -35', class: 'an-ovillo' }),
-      texto(325, 168, 'glomérulo', 'an-texto', 'middle'),
-      // Túbulo distal.
-      s('rect', { x: 0, y: 92, width: 250, height: 34, class: 'an-tubulo' }),
-      s('rect', { x: 0, y: 100, width: 250, height: 18, class: 'an-luz-tubulo' }),
-      texto(8, 140, 'túbulo distal', 'an-texto'),
-    );
-    // Mácula densa: células altas y apretadas en la pared del túbulo que toca la aferente.
-    for (let x = 150; x <= 232; x += 9) svg.append(s('rect', { x, y: 88, width: 7, height: 12, rx: 2, class: 'an-macula' }));
-    // Células granulares en la pared inferior de la aferente.
-    for (let x = 150; x <= 232; x += 21) svg.append(s('rect', { x, y: 74, width: 18, height: 10, rx: 3, class: 'an-granular' }));
-    svg.append(
-      s('line', { x1: 190, y1: 100, x2: 150, y2: 170, class: 'an-guia' }),
-      texto(150, 182, 'mácula densa', 'an-texto', 'middle'),
-      s('line', { x1: 230, y1: 84, x2: 230, y2: 196, class: 'an-guia' }),
-      texto(230, 208, 'células granulares', 'an-texto', 'middle'),
-    );
-    // Flujo continuo de hematíes (en la aferente) y de NaCl (en el túbulo).
-    const flujo = (clase: string, y: number, n: number, sentido: 1 | -1, dur: number, rx: number) => {
-      const grupoMenos = s('g', {});
-      const grupo = s('g', {}, grupoMenos);
-      for (let i = 0; i < n; i++) {
-        const el = s('ellipse', { rx, ry: rx * 0.6, class: clase });
-        (i % 2 ? grupoMenos : grupo).append(el);
-        const desfase = i / n;
-        const x0 = sentido > 0 ? -10 : 260;
-        const x1 = sentido > 0 ? 290 : -10;
-        const yy = y + ((i * 7) % 3) * 4 - 4;
-        p.propiedad(el, [
-          { offset: 0, transform: `translate(${x0 + (x1 - x0) * desfase}px, ${yy}px)` },
-          { offset: 1 - desfase, transform: `translate(${x1}px, ${yy}px)` },
-          { offset: 1 - desfase + 0.0001, transform: `translate(${x0}px, ${yy}px)` },
-          { offset: 1, transform: `translate(${x0 + (x1 - x0) * desfase}px, ${yy}px)` },
-        ].filter((f) => f.offset <= 1), dur);
-      }
-      svg.append(grupo);
-      return grupoMenos;
-    };
-    const menosSangre = flujo('an-hematie', 60, 10, 1, 2500, 7);
-    const menosSal = flujo('an-nacl', 109, 10, -1, 3000, 3.5);
-    p.opacidad(menosSangre, [[0, 1], [0.35, 1], [0.42, 0], [0.95, 0], [1, 1]]);
-    p.opacidad(menosSal, [[0, 1], [0.35, 1], [0.42, 0], [0.95, 0], [1, 1]]);
-    const aviso = texto(140, 232, 'presión ↓ · NaCl ↓', 'an-texto-acento', 'middle');
-    svg.append(aviso);
-    p.opacidad(aviso, [[0, 0], [0.36, 0], [0.42, 1], [0.95, 1], [1, 0]]);
-    // Renina: sale de las células granulares a la luz y viaja con la sangre.
-    for (let i = 0; i < 6; i++) {
-      const t = 0.5 + i * 0.07;
-      const x = 158 + (i % 4) * 21;
-      const granulo = s('circle', { r: 4, class: 'an-renina' });
-      svg.append(granulo);
-      p.ruta(granulo, [[0, x, 79, 0], [t, x, 79, 0], [t + 0.02, x, 76, 1], [t + 0.06, x + 10, 62], [t + 0.12, x + 90, 58], [t + 0.14, x + 110, 58, 0]]);
-    }
-    svg.append(s('circle', { cx: 330, cy: 214, r: 4, class: 'an-renina' }), texto(340, 218, 'renina', 'an-texto'));
-  },
-};
-
 // ─────────────── Del LDL a la célula espumosa ───────────────
 
 const placa: Definicion = {
@@ -401,7 +322,7 @@ const frankStarling: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { regaliz, renina, placa, osmolitos, frankStarling };
+export const animaciones: Record<string, Definicion> = { regaliz, placa, osmolitos, frankStarling };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {

@@ -2031,21 +2031,11 @@ p {
 .an-curva-sana { fill: none; stroke: var(--texto); stroke-width: 2.4; }
 .an-curva-danada { fill: none; stroke: var(--acento); stroke-width: 2.4; stroke-dasharray: 6 4; }
 .an-punto { fill: var(--acento); stroke: #1c1916; stroke-width: 2; }
-.an-pared-vaso { fill: var(--arteria-media); }
 .an-luz { fill: #5e1517; }
-.an-capsula { fill: #2f2420; stroke: var(--tenue); stroke-width: 2; }
-.an-ovillo { fill: none; stroke: var(--sangre); stroke-width: 6; stroke-linecap: round; }
-.an-tubulo { fill: #6b5a4e; }
-.an-luz-tubulo { fill: #2a3340; }
-.an-macula { fill: #c9b089; }
-.an-granular { fill: #c98a80; stroke: var(--acento); stroke-width: 1.5; }
 .an-guia { stroke: var(--tenue); stroke-width: 1; stroke-dasharray: 3 3; }
 /* Osmolitos (natremia, fase N5): el sodio de fuera y el agua que entra o sale. */
 .an-sodio { fill: var(--texto); opacity: 0.85; }
 .an-agua-flecha { fill: none; stroke: var(--texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.an-hematie { fill: var(--sangre); }
-.an-nacl { fill: #e8e2d0; }
-.an-renina { fill: var(--acento); }
 .an-intima { fill: #e8c9b8; }
 .an-media { fill: var(--arteria-media); }
 .an-lamina { fill: none; stroke: var(--arteria-elastina); stroke-width: 2; }
