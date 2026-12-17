@@ -60,89 +60,6 @@ function trasladar(puntos: Punto[]): Keyframe[] {
 const texto = (x: number, y: number, t: string, clase = 'an-texto', ancla: 'start' | 'middle' | 'end' = 'start') =>
   s('text', { x, y, class: clase, 'text-anchor': ancla }, t);
 
-// ─────────────── Del LDL a la célula espumosa ───────────────
-
-const placa: Definicion = {
-  titulo: 'En la pared de la arteria grande',
-  descripcion:
-    'Animación: el endotelio se daña, el LDL entra en la íntima y se oxida, un monocito entra y se convierte en macrófago, el macrófago se llena de LDL y se convierte en célula espumosa, y el músculo liso y el colágeno forman una capa fibrosa sobre la placa.',
-  duracion: 14000,
-  pasos: [
-    { texto: 'El tabaco, la diabetes, la hipertensión o el LDL alto dañan el endotelio.', desde: 0, hasta: 0.12 },
-    { texto: 'El LDL entra en la íntima y se oxida.', desde: 0.12, hasta: 0.3 },
-    { texto: 'Un monocito se pega al endotelio, entra y se convierte en macrófago.', desde: 0.3, hasta: 0.55 },
-    { texto: 'El macrófago se llena de LDL oxidado: es una célula espumosa.', desde: 0.55, hasta: 0.72 },
-    { texto: 'Llegan células de músculo liso de la media y forman colágeno: una capa fibrosa cubre la placa.', desde: 0.72, hasta: 1 },
-  ],
-  nota: 'Esquema simplificado: en la realidad la placa tarda años en formarse.',
-  dibujar(svg, p) {
-    svg.append(
-      s('rect', { x: 0, y: 0, width: 400, height: 80, class: 'an-luz' }),
-      s('rect', { x: 0, y: 88, width: 400, height: 64, class: 'an-intima' }),
-      s('rect', { x: 0, y: 152, width: 400, height: 88, class: 'an-media' }),
-      s('path', { d: 'M0 152' + ' q10 -3 20 0 t20 0'.repeat(10), class: 'an-lamina' }),
-    );
-    for (let x = 0; x < 400; x += 40) svg.append(s('rect', { x: x + 1, y: 80, width: 38, height: 8, rx: 3, class: 'an-endotelio' }));
-    for (let i = 0; i < 9; i++) {
-      const x = 20 + i * 44;
-      const y = 175 + (i % 3) * 20;
-      svg.append(s('ellipse', { cx: x, cy: y, rx: 18, ry: 5, class: 'an-musculo' }));
-    }
-    svg.append(
-      texto(392, 20, 'luz', 'an-texto', 'end'),
-      texto(392, 76, 'endotelio', 'an-texto', 'end'),
-      texto(392, 132, 'íntima', 'an-texto', 'end'),
-      texto(392, 230, 'media', 'an-texto', 'end'),
-    );
-    // 1. Daño del endotelio.
-    const lesion = s('rect', { x: 161, y: 78, width: 38, height: 12, rx: 3, class: 'an-lesion' });
-    svg.append(lesion);
-    p.opacidad(lesion, [[0, 0], [0.03, 0], [0.1, 1], [0.97, 1], [1, 0]]);
-    // 2. LDL que entra y se oxida.
-    const destinos: [number, number][] = [[160, 110], [185, 128], [205, 105], [222, 125], [175, 140]];
-    destinos.forEach(([x, y], i) => {
-      // LDL: el círculo oxidado aparece encima del fresco.
-      const oxidado = s('circle', { r: 5, class: 'an-ldl-ox' });
-      const ldl = s('g', {}, s('circle', { r: 5, class: 'an-ldl' }), oxidado);
-      svg.append(ldl);
-      p.opacidad(oxidado, [[0, 0], [0.27, 0], [0.32, 1], [1, 1]]);
-      const t = 0.1 + i * 0.03;
-      p.ruta(ldl, [[0, 20 + i * 15, 40 + (i % 3) * 12, 0], [t, 20 + i * 15, 40 + (i % 3) * 12, 0], [t + 0.02, 40 + i * 15, 42, 1], [t + 0.07, 180, 74], [t + 0.1, x, y], [0.55, x, y], [0.64, 196, 122], [0.67, 196, 122, 0], [1, 196, 122, 0]]);
-    });
-    // 3. Monocito → macrófago.
-    const monocito = s('g', {}, s('circle', { r: 11, class: 'an-monocito' }), s('path', { d: 'M-5 -2 q5 -6 10 0 q-5 5 -10 0', class: 'an-nucleo-celula' }));
-    svg.append(monocito);
-    p.ruta(monocito, [[0, -20, 45, 0], [0.3, -20, 45, 0], [0.31, -10, 45, 1], [0.4, 180, 68], [0.48, 192, 112], [0.55, 196, 122], [0.66, 196, 122, 1], [0.69, 196, 122, 0], [1, 196, 122, 0]]);
-    // 4. Célula espumosa.
-    const espumosa = s(
-      'g',
-      {},
-      s('circle', { r: 19, class: 'an-espumosa' }),
-      ...[[-8, -6], [6, -9], [9, 5], [-4, 8], [-10, 4], [2, 0]].map(([x, y]) => s('circle', { cx: x, cy: y, r: 3.5, class: 'an-vacuola' })),
-    );
-    svg.append(espumosa);
-    p.ruta(espumosa, [[0, 196, 122, 0], [0.66, 196, 122, 0], [0.7, 196, 122, 1], [0.97, 196, 122, 1], [1, 196, 122, 0]]);
-    const rotuloEspumosa = texto(250, 118, 'célula espumosa', 'an-texto');
-    svg.append(rotuloEspumosa);
-    p.opacidad(rotuloEspumosa, [[0, 0], [0.68, 0], [0.72, 1], [0.97, 1], [1, 0]]);
-    // 5. Músculo liso que migra y capa fibrosa.
-    [[150, 195, 165, 98], [240, 175, 228, 100]].forEach(([x0, y0, x1, y1]) => {
-      const celula = s('ellipse', { rx: 18, ry: 5, class: 'an-musculo an-migra' });
-      svg.append(celula);
-      p.ruta(celula, [[0, x0, y0, 0], [0.72, x0, y0, 0], [0.73, x0, y0, 1], [0.85, x1, y1], [0.97, x1, y1, 1], [1, x1, y1, 0]]);
-    });
-    const capa = s('path', { d: 'M130 80 q66 -46 132 0', class: 'an-capa' });
-    const bulto = s('path', { d: 'M120 80 q76 -60 152 0 z', class: 'an-bulto' });
-    svg.insertBefore(bulto, svg.children[1]);
-    svg.append(capa);
-    p.opacidad(bulto, [[0, 0], [0.84, 0], [0.92, 1], [0.97, 1], [1, 0]]);
-    p.opacidad(capa, [[0, 0], [0.84, 0], [0.92, 1], [0.97, 1], [1, 0]]);
-    const rotuloCapa = texto(196, 30, 'capa fibrosa', 'an-texto', 'middle');
-    svg.append(rotuloCapa);
-    p.opacidad(rotuloCapa, [[0, 0], [0.86, 0], [0.92, 1], [0.97, 1], [1, 0]]);
-  },
-};
-
 // ─────────────── Osmolitos cerebrales (natremia, fase N5) ───────────────
 
 const osmolitos: Definicion = {
@@ -259,7 +176,7 @@ const frankStarling: Definicion = {
   },
 };
 
-export const animaciones: Record<string, Definicion> = { placa, osmolitos, frankStarling };
+export const animaciones: Record<string, Definicion> = { osmolitos, frankStarling };
 
 /** Bloque de la ficha: título, botón de pausa, dibujo, pasos que se resaltan y aviso. */
 export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void } | null {

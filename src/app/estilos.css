@@ -2020,26 +2020,10 @@ p {
 .an-curva-sana { fill: none; stroke: var(--texto); stroke-width: 2.4; }
 .an-curva-danada { fill: none; stroke: var(--acento); stroke-width: 2.4; stroke-dasharray: 6 4; }
 .an-punto { fill: var(--acento); stroke: #1c1916; stroke-width: 2; }
-.an-luz { fill: #5e1517; }
 .an-guia { stroke: var(--tenue); stroke-width: 1; stroke-dasharray: 3 3; }
 /* Osmolitos (natremia, fase N5): el sodio de fuera y el agua que entra o sale. */
 .an-sodio { fill: var(--texto); opacity: 0.85; }
 .an-agua-flecha { fill: none; stroke: var(--texto); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.an-intima { fill: #e8c9b8; }
-.an-media { fill: var(--arteria-media); }
-.an-lamina { fill: none; stroke: var(--arteria-elastina); stroke-width: 2; }
-.an-endotelio { fill: var(--arteria-intima); stroke: #b77a6c; }
-.an-musculo { fill: #a8584f; }
-.an-migra { stroke: var(--acento); stroke-width: 1.5; }
-.an-lesion { fill: #3a1010; stroke: #e2574c; stroke-width: 1.5; }
-.an-ldl { fill: #f2d36b; }
-.an-ldl-ox { fill: #a8702e; }
-.an-monocito { fill: #d6d0e6; stroke: #8a7fa8; }
-.an-nucleo-celula { fill: #6e5f94; }
-.an-espumosa { fill: #f3e2b8; stroke: #c9a24a; stroke-width: 1.5; }
-.an-vacuola { fill: #fff7e0; stroke: #d8bf7a; }
-.an-capa { fill: none; stroke: var(--acento); stroke-width: 4; stroke-linecap: round; }
-.an-bulto { fill: #e8c9b8; }
 
 /* Analítica: cada valor abre su ficha */
 .analito-celda {

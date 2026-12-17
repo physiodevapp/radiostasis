@@ -48,6 +48,13 @@ export const migradas: Record<string, Migrada> = {
     resumen:
       'El cortisol y la aldosterona se unen igual de bien al receptor mineralocorticoide. En el riñón, la enzima 11β-HSD2 convierte el cortisol en cortisona, que no lo activa. El ácido glicirrícico del regaliz bloquea la enzima: el cortisol ocupa el receptor y actúa como la aldosterona, con más sodio retenido y más potasio perdido.',
   },
+  placa: {
+    proceso: 'placa-ateroma',
+    paso: 1,
+    titulo: 'En la pared de la arteria grande',
+    resumen:
+      'El tabaco, la hipertensión, la diabetes y el LDL alto dañan el endotelio. El LDL entra en la íntima y se oxida; los monocitos se pegan, entran y se hacen macrófagos, que captan el LDL oxidado y se convierten en células espumosas. El músculo liso de la media sube y forma con colágeno una capa fibrosa sobre la placa.',
+  },
 };
 
 /** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */
