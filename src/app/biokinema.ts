@@ -64,12 +64,33 @@ export const migradas: Record<string, Migrada> = {
   },
 };
 
+/**
+ * Animaciones que se quedan aquí (no son celulares) pero tienen su base celular
+ * en un proceso de biokinema: la ficha añade un enlace a él debajo de la animación.
+ */
+export interface BaseCelular {
+  /** Id del proceso en biokinema. */
+  proceso: string;
+  /** Paso con el que se abre (desde 1). */
+  paso: number;
+  /** Texto del enlace. */
+  texto: string;
+}
+
+export const basesCelulares: Record<string, BaseCelular> = {
+  frankStarling: {
+    proceso: 'contraccion-sarcomero',
+    paso: 6,
+    texto: 'La base celular: el sarcómero estirado aprovecha mejor el mismo calcio. Verlo en biokinema ↗',
+  },
+};
+
 /** Dirección del visor (Radiostasis tiene siempre el tema oscuro). */
 export function urlVisor(m: Migrada): string {
   return `${BIOKINEMA}?visor&tema=oscuro#${m.proceso}/${m.paso}`;
 }
 
 /** Dirección del proceso completo, con su clínica, su test y sus fuentes. */
-export function urlProceso(m: Migrada): string {
+export function urlProceso(m: { proceso: string; paso: number }): string {
   return `${BIOKINEMA}#${m.proceso}/${m.paso}`;
 }

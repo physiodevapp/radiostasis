@@ -1,5 +1,5 @@
 import { h, s } from './dom';
-import { migradas } from './biokinema';
+import { basesCelulares, migradas, urlProceso } from './biokinema';
 import { crearVisor } from './visor-biokinema';
 
 /**
@@ -177,6 +177,9 @@ export function crearAnimacion(id: string): { raiz: HTMLElement; detener(): void
     h('ol', { class: 'ficha-animacion-pasos' }, ...pasos),
     h('p', { class: 'ficha-aviso pequeno' }, def.nota),
   );
+  // Base celular en biokinema (p. ej. el sarcómero bajo la curva de Frank-Starling).
+  const base = basesCelulares[id];
+  if (base) raiz.append(h('p', { class: 'ficha-aviso pequeno' }, h('a', { href: urlProceso(base), target: '_blank', rel: 'noopener' }, base.texto)));
   return {
     raiz,
     detener() {
