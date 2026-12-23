@@ -10,6 +10,14 @@ Autor: Edu (fisioterapeuta y desarrollador web autodidacta, GitHub `physiodevapp
 - Edu trabaja solo desde el móvil (Pixel 8) con pantalla externa y teclado. No tiene entorno local: todo debe poder probarse en el navegador y desplegarse sin pasos manuales en un ordenador.
 - Antes de cambiar el modelo fisiológico (signos, intensidades, relaciones), díselo y explica el motivo: es contenido docente y él lo valida.
 
+## Memoria de Kinema y coordinación con Codex
+
+Instrucción permanente de Edu (23 dic 2026). Radiostasis se llama Kinostasis en Kinema, el conjunto del que forma parte, y su memoria común está en el repositorio privado `physiodevapp/kinema-workspace`.
+
+- **Antes de empezar**, lee en su rama `main` `AGENTS.md`, `ESTADO.md`, `COORDINACION.md` y `educacion/kinostasis.md`. Si el repositorio no está en la sesión, añádelo con `add_repo` y permiso de escritura, o léelo con `gh api "repos/physiodevapp/kinema-workspace/contents/<archivo>?ref=main"`. Si no tienes acceso, díselo a Edu antes de seguir.
+- **Al completar** una auditoría, investigación, revisión técnica, fase o decisión arquitectónica relevante, regístrala allí aunque la fase siga abierta, según «Registro y coordinación con Codex» de su `AGENTS.md`. Codex la consulta en GitHub.
+- Esa memoria manda en prioridades, reparto y coordinación. Para el código de este repositorio mandan estas instrucciones.
+
 ## Primera tarea: alinear con PhysiQ
 
 Este simulador puede acabar siendo un satélite del ecosistema PhysiQ (hub PWA en el repo `physiodevapp/physiq`, satélites en repos propios). Antes de elegir tecnología, revisa ese repo (pide acceso si no lo tienes) y sigue sus convenciones de stack, estructura y despliegue. Si no hay acceso o no hay convención clara, propón a Edu:
