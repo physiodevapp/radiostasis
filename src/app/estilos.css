@@ -1992,6 +1992,29 @@ p {
   border-radius: 8px;
   background: #17122a;
 }
+.ficha-visor-hueco {
+  position: relative;
+}
+.ficha-visor-carga {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 24px 16px;
+  border-radius: 8px;
+  background: #17122a;
+  color: #fff;
+  font-size: 14px;
+}
+.ficha-visor-fallo {
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* El `display` de sus clases anula el atributo hidden: hay que repetirlo aquí. */
+.ficha-aviso[hidden],
+.ficha-visor-hueco[hidden],
+.ficha-visor-carga[hidden] {
+  display: none;
+}
 .ficha-visor-resumen {
   margin: 0;
   font-size: 14px;
