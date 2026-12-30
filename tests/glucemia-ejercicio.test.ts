@@ -299,7 +299,7 @@ describe('reglas y límites de la revisión', () => {
       for (const s of [0.5, 1]) expect(mapaGlucosaCetonas(sesion({ ...p, sesionAerobica: s }).valores).cetoacidosis, `${JSON.stringify(p)} sesión ${s}`).toBe(false);
     }
     expect(CETONAS_ACIDOSIS).toBe(0.35);
-  });
+  }, 30000); // Cerca de 5 s en una máquina lenta de GitHub.
 
   it('X13 · el aviso de «no empezar» en matriz: glucemia × cetonas × diabetes', () => {
     const a = m.avisos!;

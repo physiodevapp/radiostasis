@@ -461,7 +461,7 @@ describe('revisión del rediseño (R1–R22 y B1–B3 de docs/rediseno/revision-
     for (const r of rotulosVista(extremo, 'movil')) todos.add(r.texto);
     for (const t of ['se vacía ↑↑ · pared gruesa · fibrosis', 'estrechas · presión ↑↑', 'Ritmo ↑↑ · irregular', 'algo hinchados', 'no se contrae', 'válvula estrecha'])
       expect(todos.has(t), t).toBe(true);
-  });
+  }, 30000); // Cerca de 5 s en una máquina lenta de GitHub.
 });
 
 describe('latido con fases (rediseño, 4 dic 2026)', () => {
