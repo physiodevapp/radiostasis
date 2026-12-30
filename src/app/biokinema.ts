@@ -94,3 +94,26 @@ export function urlVisor(m: Migrada): string {
 export function urlProceso(m: { proceso: string; paso: number }): string {
   return `${BIOKINEMA}#${m.proceso}/${m.paso}`;
 }
+
+/** Lo que interesa de un mensaje del visor: su altura (px) o el paso en el que está (desde 1). */
+export interface MensajeVisor {
+  altura?: number;
+  paso?: number;
+}
+
+/**
+ * Lee un mensaje `biokinema:altura` o `biokinema:paso` (docs/visor.md de biokinema).
+ * Devuelve null si no es ninguno de los dos o no trae datos válidos. El origen
+ * lo comprueba quien lo recibe.
+ */
+export function leerMensajeVisor(datos: unknown, proceso: string): MensajeVisor | null {
+  if (typeof datos !== 'object' || datos === null) return null;
+  const d = datos as Record<string, unknown>;
+  if (d.tipo === 'biokinema:altura') {
+    return typeof d.altura === 'number' && Number.isFinite(d.altura) && d.altura > 0 ? { altura: Math.ceil(d.altura) } : null;
+  }
+  if (d.tipo === 'biokinema:paso') {
+    return d.proceso === proceso && Number.isInteger(d.paso) && (d.paso as number) >= 1 ? { paso: d.paso as number } : null;
+  }
+  return null;
+}
